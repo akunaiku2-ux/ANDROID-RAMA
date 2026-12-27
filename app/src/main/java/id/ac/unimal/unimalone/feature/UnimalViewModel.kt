@@ -11,16 +11,26 @@ import android.os.Build
 import android.os.PersistableBundle
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.google.firebase.ai.type.Content
+import com.google.firebase.ai.type.content
 import id.ac.unimal.unimalone.academic.AcademicEngine
 import id.ac.unimal.unimalone.academic.ClassReminderScheduler
+import id.ac.unimal.unimalone.ai.AiAttachmentPayload
+import id.ac.unimal.unimalone.ai.AiChatMessage
+import id.ac.unimal.unimalone.ai.AiChatRole
+import id.ac.unimal.unimalone.ai.AiConversationKind
+import id.ac.unimal.unimalone.ai.AiConversationSummary
 import id.ac.unimal.unimalone.ai.AiMode
 import id.ac.unimal.unimalone.ai.AiUiState
+import id.ac.unimal.unimalone.ai.FileTextExtractor
 import id.ac.unimal.unimalone.app.ExternalIntentHelper
 import id.ac.unimal.unimalone.app.UnimalOneApplication
 import id.ac.unimal.unimalone.core.AppError
 import id.ac.unimal.unimalone.core.AppResult
+import id.ac.unimal.unimalone.domain.AccessRights
 import id.ac.unimal.unimalone.domain.AppLanguage
 import id.ac.unimal.unimalone.domain.AppSettings
+import id.ac.unimal.unimalone.domain.ColorPalette
 import id.ac.unimal.unimalone.domain.DayOfWeekId
 import id.ac.unimal.unimalone.domain.GpaCourseItem
 import id.ac.unimal.unimalone.domain.GpaScenario
@@ -29,6 +39,7 @@ import id.ac.unimal.unimalone.domain.RamaAttachment
 import id.ac.unimal.unimalone.domain.RamaRecord
 import id.ac.unimal.unimalone.domain.RamaSearchQuery
 import id.ac.unimal.unimalone.domain.RamaSearchResult
+import id.ac.unimal.unimalone.domain.RamaSessionState
 import id.ac.unimal.unimalone.domain.RamaSyncProgress
 import id.ac.unimal.unimalone.domain.RamaSyncState
 import id.ac.unimal.unimalone.domain.RetakePolicy
@@ -37,6 +48,7 @@ import id.ac.unimal.unimalone.domain.SyncMode
 import id.ac.unimal.unimalone.domain.TargetGpaEstimate
 import id.ac.unimal.unimalone.domain.ThemeMode
 import id.ac.unimal.unimalone.rama.CitationExporter
+import id.ac.unimal.unimalone.rama.RamaNormalizer
 import id.ac.unimal.unimalone.security.AccountService
 import id.ac.unimal.unimalone.security.AccountSummary
 import kotlinx.coroutines.CancellationException
@@ -96,6 +108,7 @@ class UnimalViewModel(application: Application) : AndroidViewModel(application) 
     val accounts: StateFlow<List<AccountSummary>> = _accounts.asStateFlow()
     val hasStoredCredential = MutableStateFlow(container.credentialStore.hasStoredCredential())
     val isKeystoreAvailable: Boolean = container.credentialStore.isPlatformKeystoreAvailable
+    val ramaSessionState: StateFlow<RamaSessionState> = container.ramaAuthManager.sessionState
 
     private val _searchQuery = MutableStateFlow(RamaSearchQuery())
     val searchQuery: StateFlow<RamaSearchQuery> = _searchQuery.asStateFlow()
@@ -140,14 +153,39 @@ class UnimalViewModel(application: Application) : AndroidViewModel(application) 
     private val _targetEstimate = MutableStateFlow<TargetGpaEstimate?>(null)
     val targetEstimate: StateFlow<TargetGpaEstimate?> = _targetEstimate.asStateFlow()
 
-    // AI Research Assistant state (Public data only)
+    // AI Research Assistant state (multi-turn conversation)
     private val _aiState = MutableStateFlow<AiUiState>(AiUiState.Idle)
     val aiState: StateFlow<AiUiState> = _aiState.asStateFlow()
 
     private val _aiMode = MutableStateFlow(AiMode.GENERAL)
     val aiMode: StateFlow<AiMode> = _aiMode.asStateFlow()
 
+    private val _aiMessages = MutableStateFlow<List<AiChatMessage>>(emptyList())
+    val aiMessages: StateFlow<List<AiChatMessage>> = _aiMessages.asStateFlow()
+
+    val aiConversations: StateFlow<List<AiConversationSummary>> = container.aiHistoryRepository.conversations
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+
+    private val _activeAiConversationId = MutableStateFlow<String?>(null)
+    val activeAiConversationId: StateFlow<String?> = _activeAiConversationId.asStateFlow()
+
+    private val aiHistory = mutableListOf<Content>()
+    private var activeConversationTitle: String = ""
+    private var activeConversationKind: AiConversationKind = AiConversationKind.CHAT
+    private var activeConversationOaiId: String? = null
+    private var activeConversationAttachment: String? = null
+    private var activeConversationCreatedAtMs: Long = 0L
+    private var nextAiSequenceIndex: Int = 0
+
+    private var liveDivisions: List<id.ac.unimal.unimalone.rama.RamaDivisionEntry> = emptyList()
+    private var liveYearsForScope: List<Int> = emptyList()
+    private var liveYearsFromWeb: Boolean = false
+    private var isLoadingLiveYears: Boolean = false
+    private var isLoadingLiveRecords: Boolean = false
+
     private var searchJob: Job? = null
+    private var liveYearsJob: Job? = null
+    private var liveRecordsJob: Job? = null
     private var aiJob: Job? = null
     private var appliedInitialPublishedFilter = false
 
@@ -162,6 +200,7 @@ class UnimalViewModel(application: Application) : AndroidViewModel(application) 
             }
         }
         executeSearch()
+        refreshRamaLiveFilters(forceRefresh = false)
     }
 
     fun showMessage(message: String) {
@@ -186,6 +225,7 @@ class UnimalViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     fun setThemeMode(mode: ThemeMode) { viewModelScope.launch { container.settingsRepository.setThemeMode(mode) } }
+    fun setColorPalette(palette: ColorPalette) { viewModelScope.launch { container.settingsRepository.setColorPalette(palette) } }
     fun setDynamicColor(enabled: Boolean) { viewModelScope.launch { container.settingsRepository.setDynamicColor(enabled) } }
     fun setLanguage(lang: AppLanguage) { viewModelScope.launch { container.settingsRepository.setLanguage(lang) } }
     fun setAppLock(enabled: Boolean) { viewModelScope.launch { container.settingsRepository.setAppLock(enabled) } }
@@ -238,10 +278,12 @@ class UnimalViewModel(application: Application) : AndroidViewModel(application) 
         if (saved != null) {
             if (service == AccountService.PORTAL && makeActive) {
                 container.httpClientFactory.clearPortalSession()
+            } else if (service == AccountService.RAMA && makeActive) {
+                container.ramaAuthManager.signOut()
             }
             refreshAccountsState()
             _statusMessage.value = if (id == null) {
-                "Akun ${service.displayName} disimpan terenkripsi."
+                "Akun ${service.displayName} disimpan."
             } else {
                 "Akun ${service.displayName} diperbarui."
             }
@@ -258,6 +300,8 @@ class UnimalViewModel(application: Application) : AndroidViewModel(application) 
         if (container.credentialStore.setActiveAccount(service, accountId)) {
             if (service == AccountService.PORTAL) {
                 container.httpClientFactory.clearPortalSession()
+            } else if (service == AccountService.RAMA) {
+                container.ramaAuthManager.signOut()
             }
             refreshAccountsState()
             val active = _accounts.value.firstOrNull { it.id == accountId }
@@ -270,9 +314,11 @@ class UnimalViewModel(application: Application) : AndroidViewModel(application) 
         if (container.credentialStore.deleteAccount(accountId)) {
             if (target?.service == AccountService.PORTAL) {
                 container.httpClientFactory.clearPortalSession()
+            } else if (target?.service == AccountService.RAMA && target.isActive) {
+                container.ramaAuthManager.signOut()
             }
             refreshAccountsState()
-            _statusMessage.value = "Akun dihapus dari brankas lokal."
+            _statusMessage.value = "Akun dihapus."
         }
     }
 
@@ -301,17 +347,135 @@ class UnimalViewModel(application: Application) : AndroidViewModel(application) 
         executeSearch(append = false)
     }
 
+    fun signInRama() {
+        viewModelScope.launch {
+            when (val res = container.ramaAuthManager.signInWithActiveAccount()) {
+                is AppResult.Success -> _statusMessage.value = "Berhasil masuk ke RAMA."
+                is AppResult.Failure -> _statusMessage.value = res.error.userMessage
+            }
+        }
+    }
+
+    fun signOutRama() {
+        container.ramaAuthManager.signOut()
+        _statusMessage.value = "Sesi RAMA ditutup."
+    }
+
     fun clearStoredCredentials() {
         container.credentialStore.clearCredentials()
         container.httpClientFactory.clearPortalSession()
+        container.ramaAuthManager.signOut()
         refreshAccountsState()
         _statusMessage.value = "Kredensial & sesi lokal telah dihapus."
     }
 
     // ---- RAMA Search & Sync ----
     fun updateSearchQuery(transform: (RamaSearchQuery) -> RamaSearchQuery) {
-        _searchQuery.value = transform(_searchQuery.value).copy(offset = 0)
+        val prev = _searchQuery.value
+        var next = transform(prev).copy(offset = 0)
+        val scopeChanged = next.facultyName != prev.facultyName || next.prodiName != prev.prodiName
+        val yearChanged = next.year != prev.year
+        if (next.facultyName != prev.facultyName) {
+            next = next.copy(prodiName = null, year = null)
+        } else if (next.prodiName != prev.prodiName) {
+            next = next.copy(year = null)
+        }
+        _searchQuery.value = next
         executeSearch(append = false)
+        if (scopeChanged) {
+            refreshYearsForScope(next.facultyName, next.prodiName, forceRefresh = false)
+        } else if (yearChanged && next.year != null) {
+            fetchLiveRecordsForCurrentQuery(next)
+        }
+    }
+
+    fun resetRamaFilters() {
+        _searchQuery.value = _searchQuery.value.copy(
+            facultyName = null,
+            prodiName = null,
+            year = null,
+            bookmarkedOnly = false,
+            offset = 0
+        )
+        executeSearch(append = false)
+        refreshYearsForScope(null, null, forceRefresh = false)
+    }
+
+    fun refreshRamaLiveFilters(forceRefresh: Boolean = true) {
+        val current = _searchQuery.value
+        viewModelScope.launch {
+            try {
+                if (forceRefresh) container.ramaRepository.clearWebIndexCache()
+                val fetched = container.ramaRepository.fetchRealtimeDivisions(forceRefresh)
+                if (fetched.isNotEmpty()) {
+                    liveDivisions = fetched
+                    executeSearch(append = false)
+                }
+            } catch (ce: CancellationException) {
+                throw ce
+            } catch (_: Exception) {
+                // Keep local options silently when offline
+            }
+        }
+        refreshYearsForScope(current.facultyName, current.prodiName, forceRefresh = forceRefresh)
+    }
+
+    private fun refreshYearsForScope(facultyName: String?, prodiName: String?, forceRefresh: Boolean) {
+        liveYearsJob?.cancel()
+        liveYearsJob = viewModelScope.launch {
+            isLoadingLiveYears = true
+            _searchResult.value = _searchResult.value.copy(isLoadingLiveYears = true)
+            try {
+                val snapshot = container.ramaRepository.fetchRealtimeYears(
+                    facultyName = facultyName,
+                    prodiName = prodiName,
+                    forceRefresh = forceRefresh
+                )
+                if (snapshot.years.isNotEmpty()) {
+                    liveYearsForScope = snapshot.years
+                    liveYearsFromWeb = snapshot.fromWeb
+                }
+            } catch (ce: CancellationException) {
+                throw ce
+            } catch (_: Exception) {
+                // Retain local fallback years when offline
+            } finally {
+                isLoadingLiveYears = false
+                applyMergedFacetsToCurrentResult()
+            }
+        }
+    }
+
+    private fun applyMergedFacetsToCurrentResult() {
+        val current = _searchResult.value
+        val q = _searchQuery.value
+        val mergedFaculties = mergeFaculties(current.availableFaculties)
+        val mergedProdi = mergeProdi(current.availableProdi, q.facultyName)
+        val mergedYears = (current.availableYears + liveYearsForScope).distinct().sortedDescending()
+        _searchResult.value = current.copy(
+            availableFaculties = mergedFaculties,
+            availableProdi = mergedProdi,
+            availableYears = mergedYears,
+            yearsFromWeb = liveYearsFromWeb,
+            isLoadingLiveYears = isLoadingLiveYears,
+            isLoadingLiveRecords = isLoadingLiveRecords
+        )
+    }
+
+    private fun mergeFaculties(localFaculties: List<String>): List<String> {
+        val webFaculties = liveDivisions.map { it.facultyName }
+        return id.ac.unimal.unimalone.rama.RamaFacultyMapper.sortFaculties(localFaculties + webFaculties)
+    }
+
+    private fun mergeProdi(localProdi: List<String>, facultyName: String?): List<String> {
+        val webProdi = liveDivisions
+            .filter { facultyName == null || it.facultyName == facultyName }
+            .map { it.name }
+            .filter { name ->
+                val lower = name.lowercase()
+                !lower.startsWith("fakultas ") && name.length >= 3
+            }
+        return (localProdi + webProdi).distinct().sorted()
     }
 
     fun loadMoreSearchResults() {
@@ -329,12 +493,26 @@ class UnimalViewModel(application: Application) : AndroidViewModel(application) 
             try {
                 val query = _searchQuery.value
                 val next = container.ramaRepository.search(query)
+                val mergedYears = (next.availableYears + liveYearsForScope).distinct().sortedDescending()
+                val mergedFaculties = mergeFaculties(next.availableFaculties)
+                val mergedProdi = mergeProdi(next.availableProdi, query.facultyName)
+                val enriched = next.copy(
+                    availableFaculties = mergedFaculties,
+                    availableProdi = mergedProdi,
+                    availableYears = mergedYears,
+                    yearsFromWeb = liveYearsFromWeb,
+                    isLoadingLiveYears = isLoadingLiveYears,
+                    isLoadingLiveRecords = isLoadingLiveRecords
+                )
                 if (append) {
                     val existing = _searchResult.value.records
-                    val merged = (existing + next.records).distinctBy { it.oaiIdentifier }
-                    _searchResult.value = next.copy(records = merged)
+                    val merged = (existing + enriched.records).distinctBy { it.oaiIdentifier }
+                    _searchResult.value = enriched.copy(records = merged)
                 } else {
-                    _searchResult.value = next
+                    _searchResult.value = enriched
+                }
+                if (!append && query.year != null && enriched.records.isEmpty()) {
+                    fetchLiveRecordsForCurrentQuery(query)
                 }
             } catch (ce: CancellationException) {
                 throw ce
@@ -346,8 +524,61 @@ class UnimalViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
+    private fun fetchLiveRecordsForCurrentQuery(query: RamaSearchQuery) {
+        val targetYear = query.year ?: return
+        liveRecordsJob?.cancel()
+        liveRecordsJob = viewModelScope.launch {
+            isLoadingLiveRecords = true
+            _searchResult.value = _searchResult.value.copy(isLoadingLiveRecords = true)
+            try {
+                val live = container.ramaRepository.fetchRealtimeRecordsForYear(
+                    facultyName = query.facultyName,
+                    prodiName = query.prodiName,
+                    year = targetYear,
+                    forceRefresh = false
+                )
+                val needle = query.text.trim().lowercase()
+                val filtered = live.filter { rec ->
+                    if (needle.isEmpty()) true
+                    else rec.titleClean.lowercase().contains(needle) ||
+                        rec.authors.any { it.display.lowercase().contains(needle) } ||
+                        rec.prodiName.orEmpty().lowercase().contains(needle)
+                }
+                val current = _searchResult.value
+                val currentQ = _searchQuery.value
+                if (currentQ.year == targetYear &&
+                    currentQ.facultyName == query.facultyName &&
+                    currentQ.prodiName == query.prodiName
+                ) {
+                    val combined = (current.records + filtered)
+                        .distinctBy { it.eprintId?.toString() ?: it.oaiIdentifier }
+                    _searchResult.value = current.copy(
+                        records = combined,
+                        totalCount = maxOf(current.totalCount, combined.size),
+                        isLoadingLiveRecords = false
+                    )
+                }
+            } catch (ce: CancellationException) {
+                throw ce
+            } catch (_: Exception) {
+                // Keep local results silently
+            } finally {
+                isLoadingLiveRecords = false
+                _searchResult.value = _searchResult.value.copy(isLoadingLiveRecords = false)
+            }
+        }
+    }
+
     fun selectRecord(record: RamaRecord) {
         _selectedRecord.value = record
+        if (record.abstractClean.isNullOrBlank() && record.oaiIdentifier.startsWith("oai:")) {
+            viewModelScope.launch {
+                val detailed = container.ramaRepository.fetchRecordDetailLive(record.oaiIdentifier)
+                if (detailed != null && _selectedRecord.value?.oaiIdentifier == record.oaiIdentifier) {
+                    _selectedRecord.value = detailed
+                }
+            }
+        }
     }
 
     fun loadAdvisorProfile(advisorName: String) {
@@ -415,7 +646,12 @@ class UnimalViewModel(application: Application) : AndroidViewModel(application) 
 
         viewModelScope.launch {
             _downloadingAttachmentUrl.value = attachment.url
-            val res = container.downloadManager.downloadSingleAttachment(oaiId, attachment)
+            val allowRestricted = container.ramaAuthManager.isSignedIn
+            val res = container.downloadManager.downloadSingleAttachment(
+                oaiIdentifier = oaiId,
+                attachment = attachment,
+                allowRestrictedWithSession = allowRestricted
+            )
             _downloadingAttachmentUrl.value = null
             when (res) {
                 is AppResult.Success -> {
@@ -599,47 +835,404 @@ class UnimalViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
-    // ---- AI Research Assistant (Public Data Only) ----
+    // ---- AI Research Assistant (Multi-turn Conversation & File Summarization) ----
     fun setAiMode(mode: AiMode) {
         _aiMode.value = mode
     }
 
-    fun clearAiResponse() {
+    fun startNewAiChat() {
         aiJob?.cancel()
+        aiHistory.clear()
+        _aiMessages.value = emptyList()
         _aiState.value = AiUiState.Idle
+        _activeAiConversationId.value = null
+        activeConversationTitle = ""
+        activeConversationKind = AiConversationKind.CHAT
+        activeConversationOaiId = null
+        activeConversationAttachment = null
+        activeConversationCreatedAtMs = 0L
+        nextAiSequenceIndex = 0
+    }
+
+    fun clearAiResponse() = startNewAiChat()
+
+    fun openAiConversation(conversationId: String) {
+        aiJob?.cancel()
+        viewModelScope.launch {
+            val loaded = container.aiHistoryRepository.loadConversation(conversationId) ?: return@launch
+            aiHistory.clear()
+            aiHistory.addAll(loaded.modelHistory)
+            _activeAiConversationId.value = loaded.summary.id
+            activeConversationTitle = loaded.summary.title
+            activeConversationKind = loaded.summary.kind
+            activeConversationOaiId = loaded.summary.oaiIdentifier
+            activeConversationAttachment = loaded.summary.attachmentLabel
+            activeConversationCreatedAtMs = loaded.summary.createdAtMs
+            nextAiSequenceIndex = loaded.nextSequenceIndex
+            _aiMode.value = loaded.summary.mode
+            _aiMessages.value = loaded.messages
+            val lastOk = loaded.messages.lastOrNull { it.role == AiChatRole.ASSISTANT && !it.isError }
+            _aiState.value = if (lastOk != null) {
+                AiUiState.Success(lastOk.displayText, lastOk.mode ?: loaded.summary.mode, lastOk.sources)
+            } else {
+                AiUiState.Idle
+            }
+        }
+    }
+
+    fun deleteAiConversation(conversationId: String) {
+        viewModelScope.launch {
+            container.aiHistoryRepository.deleteConversation(conversationId)
+            if (_activeAiConversationId.value == conversationId) {
+                startNewAiChat()
+            }
+        }
+    }
+
+    fun clearAllAiHistory() {
+        viewModelScope.launch {
+            container.aiHistoryRepository.clearAll()
+            startNewAiChat()
+        }
     }
 
     fun sendAiPrompt(rawPrompt: String) {
         val prompt = rawPrompt.trim()
         if (prompt.isEmpty()) return
         if (container.researchAiService.containsBlockedPii(prompt)) {
-            _aiState.value = AiUiState.Error("Terdeteksi pola mirip NIM, email, atau kata kunci sensitif. Hapus data pribadi sebelum mengirim.")
+            _statusMessage.value = "Hapus data sensitif (NIM, email, atau password) sebelum mengirim."
             return
         }
+        val hiddenPrompt = if (aiHistory.isNotEmpty()) {
+            "$prompt\n\n[Instruksi tersembunyi: Langsung jawab tanpa pengantar atau basa-basi. Hindari kata klise (konteks, krusial, holistik, komprehensif, tercermin, mencerminkan, dinamika, fundamental). Tabel dan LaTeX hanya dipakai jika benar-benar diperlukan oleh isi pertanyaan atau data, bukan dipaksakan.]"
+        } else {
+            prompt
+        }
+        if (_activeAiConversationId.value == null) {
+            _activeAiConversationId.value = UUID.randomUUID().toString()
+            activeConversationTitle = prompt.take(80)
+            activeConversationKind = AiConversationKind.CHAT
+            activeConversationOaiId = null
+            activeConversationAttachment = null
+            activeConversationCreatedAtMs = System.currentTimeMillis()
+            nextAiSequenceIndex = 0
+        }
+        runAiTurn(
+            visibleUserText = prompt,
+            hiddenModelPrompt = hiddenPrompt,
+            attachmentLabel = null,
+            attachmentPayload = null
+        )
+    }
+
+    fun startRamaSummary(record: RamaRecord, requestedAttachment: RamaAttachment? = null) {
+        aiJob?.cancel()
+        aiHistory.clear()
+        _aiMessages.value = emptyList()
+
+        val academicTitle = RamaNormalizer.toAcademicTitleCase(record.titleClean)
+        val isSignedIn = container.ramaAuthManager.isSignedIn
+
+        val candidateAttachment = requestedAttachment ?: pickBestAttachmentForAi(record, isSignedIn)
+        val attachmentLabel = candidateAttachment?.fileName
+
+        val convId = UUID.randomUUID().toString()
+        val createdAt = System.currentTimeMillis()
+        _activeAiConversationId.value = convId
+        activeConversationTitle = academicTitle
+        activeConversationKind = AiConversationKind.SUMMARY
+        activeConversationOaiId = record.oaiIdentifier
+        activeConversationAttachment = attachmentLabel
+        activeConversationCreatedAtMs = createdAt
+        nextAiSequenceIndex = 0
+
+        val userMsg = AiChatMessage(
+            role = AiChatRole.USER,
+            displayText = "Ringkas: $academicTitle",
+            attachmentLabel = attachmentLabel,
+            timestampMs = createdAt
+        )
+        val assistantMsgId = UUID.randomUUID().toString()
+        val pendingAssistant = AiChatMessage(
+            id = assistantMsgId,
+            role = AiChatRole.ASSISTANT,
+            displayText = "",
+            mode = _aiMode.value,
+            isStreaming = true
+        )
+        _aiMessages.value = listOf(userMsg, pendingAssistant)
+        _aiState.value = AiUiState.Loading
 
         val activeMode = _aiMode.value
-        aiJob?.cancel()
         aiJob = viewModelScope.launch {
-            _aiState.value = AiUiState.Loading
-            try {
-                val result = container.researchAiService.generateStream(prompt, activeMode) { update ->
-                    if (update.text.isNotEmpty()) {
-                        _aiState.value = AiUiState.Streaming(update.text, update.sources)
+            var payload: AiAttachmentPayload? = null
+            var lockedNotice: String? = null
+
+            if (candidateAttachment != null) {
+                val canAttemptDownload = candidateAttachment.accessRights == AccessRights.PUBLIC || isSignedIn
+                val localFile = candidateAttachment.localPath?.let { File(it) }?.takeIf { it.exists() }
+                val fileToRead = if (localFile != null) {
+                    localFile
+                } else if (canAttemptDownload) {
+                    when (val dl = container.downloadManager.downloadSingleAttachment(
+                        oaiIdentifier = record.oaiIdentifier,
+                        attachment = candidateAttachment,
+                        allowRestrictedWithSession = isSignedIn
+                    )) {
+                        is AppResult.Success -> {
+                            _selectedRecord.value = container.ramaRepository.getRecordByOaiId(record.oaiIdentifier)
+                            dl.data
+                        }
+                        is AppResult.Failure -> {
+                            lockedNotice = dl.error.userMessage
+                            null
+                        }
+                    }
+                } else {
+                    lockedNotice = "Lampiran terkunci. Masuk ke akun RAMA untuk membaca isi dokumen lengkap."
+                    null
+                }
+
+                if (fileToRead != null) {
+                    payload = FileTextExtractor.loadForAi(fileToRead, candidateAttachment.extension)
+                    if (payload == null) {
+                        lockedNotice = "Ukuran file melebihi batas pembacaan langsung atau format tidak didukung; ringkasan disusun dari metadata & abstrak."
                     }
                 }
-                if (result.text.isNotBlank()) {
-                    _aiState.value = AiUiState.Success(result.text, activeMode, result.sources)
-                } else {
-                    _aiState.value = AiUiState.Error("Model mengembalikan respons kosong.")
-                }
-            } catch (_: TimeoutCancellationException) {
-                _aiState.value = AiUiState.Error("Permintaan AI habis waktu. Coba lagi atau gunakan mode Cepat.")
-            } catch (ce: CancellationException) {
-                throw ce
-            } catch (e: Exception) {
-                container.diagnosticLogger.log("ERROR", "AI", "Inference error type=${e.javaClass.simpleName}")
-                _aiState.value = AiUiState.Error(e.localizedMessage ?: "Gagal menghubungi layanan Gemini melalui Firebase AI Logic.")
             }
+
+            val hiddenPrompt = buildRamaSummaryPrompt(
+                record = record,
+                academicTitle = academicTitle,
+                hasDocument = payload != null,
+                fallbackNotice = lockedNotice
+            )
+
+            executeAiRequest(
+                conversationId = convId,
+                conversationTitle = academicTitle,
+                conversationKind = AiConversationKind.SUMMARY,
+                conversationOaiId = record.oaiIdentifier,
+                conversationAttachment = attachmentLabel,
+                conversationCreatedAtMs = createdAt,
+                sequenceStart = 0,
+                userMessage = userMsg,
+                assistantMsgId = assistantMsgId,
+                hiddenModelPrompt = hiddenPrompt,
+                attachmentPayload = payload,
+                activeMode = activeMode
+            )
+        }
+    }
+
+    private fun pickBestAttachmentForAi(record: RamaRecord, isSignedIn: Boolean): RamaAttachment? {
+        val readable = record.attachments.filter {
+            it.extension.equals("pdf", true) || it.extension.equals("docx", true)
+        }
+        val localReady = readable.firstOrNull { !it.localPath.isNullOrBlank() && File(it.localPath).exists() }
+        if (localReady != null) return localReady
+
+        val accessible = readable.filter { it.accessRights == AccessRights.PUBLIC || isSignedIn }
+        val preferred = accessible.sortedByDescending {
+            val name = it.fileName.lowercase()
+            when {
+                "full" in name || "skripsi" in name || "tesis" in name || "artikel" in name -> 3
+                "bab" in name || "isi" in name || "abstrak" in name -> 2
+                else -> 1
+            }
+        }
+        return preferred.firstOrNull() ?: readable.firstOrNull()
+    }
+
+    private fun buildRamaSummaryPrompt(
+        record: RamaRecord,
+        academicTitle: String,
+        hasDocument: Boolean,
+        fallbackNotice: String?
+    ): String {
+        val sb = StringBuilder()
+        if (hasDocument) {
+            sb.appendLine("Baca dokumen karya ilmiah terlampir lalu tulis ringkasan langsung pada intinya.")
+        } else {
+            sb.appendLine("Tulis ringkasan berdasarkan metadata dan abstrak di bawah ini tanpa kalimat pembuka.")
+            if (!fallbackNotice.isNullOrBlank()) {
+                sb.appendLine("Sampaikan singkat di bagian paling akhir: $fallbackNotice")
+            }
+        }
+        sb.appendLine()
+        sb.appendLine("Judul: $academicTitle")
+        if (record.authors.isNotEmpty()) sb.appendLine("Penulis: ${record.authors.joinToString("; ") { it.display }}")
+        if (!record.prodiName.isNullOrBlank()) sb.appendLine("Program Studi: ${record.prodiName}")
+        if (record.publicationYear != null) sb.appendLine("Tahun: ${record.publicationYear}")
+        if (!record.abstractClean.isNullOrBlank()) {
+            sb.appendLine("Abstrak: ${record.abstractClean.take(4000)}")
+        }
+        sb.appendLine()
+        sb.appendLine("Susun langsung dengan bagian berikut (tanpa kalimat pengantar mengenai cara penulisan):")
+        sb.appendLine("## Inti Penelitian")
+        sb.appendLine("## Masalah & Tujuan")
+        sb.appendLine("## Metode")
+        sb.appendLine("## Hasil Utama")
+        sb.appendLine("## Keterbatasan & Saran")
+        sb.appendLine("Gunakan bahasa akademis yang lugas, bukan robotik, tanpa kata klise (konteks, krusial, holistik, komprehensif, tercermin, mencerminkan, dinamika, fundamental). Tebalkan istilah atau angka penting. Gunakan tabel Markdown HANYA jika ada perbandingan data/metrik multi-baris yang benar-benar cocok ditabelkan. Gunakan LaTeX HANYA jika ada rumus/persamaan matematis aktual di sumber; angka biasa seperti persentase, tahun, atau nilai uji sederhana tetap ditulis sebagai teks biasa.")
+        return sb.toString()
+    }
+
+    private fun runAiTurn(
+        visibleUserText: String,
+        hiddenModelPrompt: String,
+        attachmentLabel: String?,
+        attachmentPayload: AiAttachmentPayload?
+    ) {
+        val convId = _activeAiConversationId.value ?: UUID.randomUUID().toString().also {
+            _activeAiConversationId.value = it
+            activeConversationTitle = visibleUserText.take(80)
+            activeConversationKind = AiConversationKind.CHAT
+            activeConversationCreatedAtMs = System.currentTimeMillis()
+            nextAiSequenceIndex = 0
+        }
+        val convTitle = activeConversationTitle.ifBlank { visibleUserText.take(80) }
+        val convKind = activeConversationKind
+        val convOaiId = activeConversationOaiId
+        val convAttach = activeConversationAttachment
+        val convCreatedAt = activeConversationCreatedAtMs.takeIf { it > 0L } ?: System.currentTimeMillis()
+        val seqStart = nextAiSequenceIndex
+
+        val userMsg = AiChatMessage(
+            role = AiChatRole.USER,
+            displayText = visibleUserText,
+            attachmentLabel = attachmentLabel
+        )
+        val assistantMsgId = UUID.randomUUID().toString()
+        val activeMode = _aiMode.value
+        val pendingAssistant = AiChatMessage(
+            id = assistantMsgId,
+            role = AiChatRole.ASSISTANT,
+            displayText = "",
+            mode = activeMode,
+            isStreaming = true
+        )
+        _aiMessages.value = _aiMessages.value + userMsg + pendingAssistant
+        _aiState.value = AiUiState.Loading
+
+        aiJob?.cancel()
+        aiJob = viewModelScope.launch {
+            executeAiRequest(
+                conversationId = convId,
+                conversationTitle = convTitle,
+                conversationKind = convKind,
+                conversationOaiId = convOaiId,
+                conversationAttachment = convAttach,
+                conversationCreatedAtMs = convCreatedAt,
+                sequenceStart = seqStart,
+                userMessage = userMsg,
+                assistantMsgId = assistantMsgId,
+                hiddenModelPrompt = hiddenModelPrompt,
+                attachmentPayload = attachmentPayload,
+                activeMode = activeMode
+            )
+        }
+    }
+
+    private suspend fun executeAiRequest(
+        conversationId: String,
+        conversationTitle: String,
+        conversationKind: AiConversationKind,
+        conversationOaiId: String?,
+        conversationAttachment: String?,
+        conversationCreatedAtMs: Long,
+        sequenceStart: Int,
+        userMessage: AiChatMessage,
+        assistantMsgId: String,
+        hiddenModelPrompt: String,
+        attachmentPayload: AiAttachmentPayload?,
+        activeMode: AiMode
+    ) {
+        val historySnapshot = aiHistory.toList()
+        val userContent = container.researchAiService.buildUserContent(hiddenModelPrompt, attachmentPayload)
+        try {
+            val result = container.researchAiService.generateChatStream(
+                history = historySnapshot,
+                userPrompt = hiddenModelPrompt,
+                attachment = attachmentPayload,
+                mode = activeMode
+            ) { update ->
+                if (update.text.isNotEmpty()) {
+                    _aiState.value = AiUiState.Streaming(update.text, update.sources)
+                    updateAssistantMessage(assistantMsgId) {
+                        it.copy(
+                            displayText = update.text,
+                            sources = update.sources,
+                            isStreaming = true,
+                            isError = false
+                        )
+                    }
+                }
+            }
+            if (result.text.isNotBlank()) {
+                val finalAssistant = AiChatMessage(
+                    id = assistantMsgId,
+                    role = AiChatRole.ASSISTANT,
+                    displayText = result.text,
+                    sources = result.sources,
+                    mode = activeMode,
+                    isStreaming = false,
+                    isError = false
+                )
+                aiHistory.add(userContent)
+                aiHistory.add(content(role = "model") { text(result.text) })
+                nextAiSequenceIndex = sequenceStart + 2
+                _aiState.value = AiUiState.Success(result.text, activeMode, result.sources)
+                updateAssistantMessage(assistantMsgId) { finalAssistant }
+
+                runCatching {
+                    container.aiHistoryRepository.saveTurn(
+                        conversationId = conversationId,
+                        title = conversationTitle,
+                        kind = conversationKind,
+                        oaiIdentifier = conversationOaiId,
+                        attachmentLabel = conversationAttachment,
+                        mode = activeMode,
+                        userMessage = userMessage,
+                        hiddenUserPrompt = hiddenModelPrompt,
+                        assistantMessage = finalAssistant,
+                        sequenceStart = sequenceStart,
+                        createdAtMs = conversationCreatedAtMs
+                    )
+                }.onFailure { err ->
+                    container.diagnosticLogger.log("WARN", "AI_HISTORY", "Save failed: ${err.javaClass.simpleName}")
+                }
+            } else {
+                val err = "Respons kosong. Silakan coba lagi."
+                _aiState.value = AiUiState.Error(err)
+                updateAssistantMessage(assistantMsgId) {
+                    it.copy(displayText = err, isStreaming = false, isError = true)
+                }
+            }
+        } catch (_: TimeoutCancellationException) {
+            val err = "Permintaan habis waktu. Coba lagi atau pilih mode Cepat."
+            _aiState.value = AiUiState.Error(err)
+            updateAssistantMessage(assistantMsgId) {
+                it.copy(displayText = err, isStreaming = false, isError = true)
+            }
+        } catch (ce: CancellationException) {
+            throw ce
+        } catch (e: Exception) {
+            container.diagnosticLogger.log("ERROR", "AI", "Inference error type=${e.javaClass.simpleName}")
+            val err = e.localizedMessage ?: "Layanan Asisten Riset tidak dapat dihubungi."
+            _aiState.value = AiUiState.Error(err)
+            updateAssistantMessage(assistantMsgId) {
+                it.copy(displayText = err, isStreaming = false, isError = true)
+            }
+        }
+    }
+
+    private fun updateAssistantMessage(
+        messageId: String,
+        transform: (AiChatMessage) -> AiChatMessage
+    ) {
+        _aiMessages.value = _aiMessages.value.map { msg ->
+            if (msg.id == messageId) transform(msg) else msg
         }
     }
 }

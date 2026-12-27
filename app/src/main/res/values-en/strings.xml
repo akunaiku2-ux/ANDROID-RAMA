@@ -59,17 +59,17 @@
     <string name="home_last_sync_never">Never synced</string>
     <string name="home_last_sync_prefix">Last synced: %1$s</string>
     <string name="home_next_class_title">Next Scheduled Class</string>
-    <string name="home_next_class_empty">No saved classes yet. Add entries manually or use the Portal once selectors are verified.</string>
+    <string name="home_next_class_empty">No classes yet. Tap to add your schedule.</string>
     <string name="home_gpa_sim_label">GPA Simulation</string>
-    <string name="home_gpa_empty">No GPA calculator scenario saved yet.</string>
-    <string name="home_portal_status_title">Academic Portal Status</string>
-    <string name="home_portal_unverified">Parser Unverified (Browser Mode Available)</string>
+    <string name="home_gpa_empty">No GPA scenario yet.</string>
+    <string name="home_portal_status_title">Academic Portal</string>
+    <string name="home_portal_unverified">Browser Mode</string>
     <string name="home_grade_changes_title">Grade Changes</string>
-    <string name="home_grade_changes_empty">No valid KHS snapshot comparison available yet.</string>
-    <string name="home_shortcuts_title">Official Campus Shortcuts</string>
-    <string name="home_ai_card_title">AI Research Assistant (Public Data)</string>
-    <string name="home_ai_card_desc">Summarize public RAMA abstracts, search campus info via Google Search, or brainstorm thesis topics with Deep Thinking mode.</string>
-    <string name="home_ai_open">Open Assistant</string>
+    <string name="home_grade_changes_empty">No saved grade records yet.</string>
+    <string name="home_shortcuts_title">Campus Services</string>
+    <string name="home_ai_card_title">Research Assistant</string>
+    <string name="home_ai_card_desc">Summarize RAMA papers and continue research conversations seamlessly.</string>
+    <string name="home_ai_open">Open</string>
 
     <!-- RAMA -->
     <string name="rama_title">RAMA Repository</string>
@@ -81,37 +81,37 @@
     <string name="rama_filter_partial">Partial</string>
     <string name="rama_filter_metadata">Metadata Only</string>
     <string name="rama_results_count">%1$d records found</string>
-    <string name="rama_empty_title">No Local RAMA Records Yet</string>
-    <string name="rama_empty_desc">Run a 90-day Quick Sync or Full Sync to store thesis metadata from rama.unimal.ac.id in your offline database.</string>
-    <string name="rama_sync_sheet_title">RAMA OAI-PMH Sync</string>
+    <string name="rama_empty_title">No Local Archive Yet</string>
+    <string name="rama_empty_desc">Run a sync to save RAMA publications on this device.</string>
+    <string name="rama_sync_sheet_title">RAMA Sync</string>
     <string name="rama_sync_quick">Quick Sync (90 days)</string>
-    <string name="rama_sync_incremental">Incremental Sync</string>
+    <string name="rama_sync_incremental">Incremental Update</string>
     <string name="rama_sync_full">Full Sync</string>
     <string name="rama_sync_status_running">Syncing page %1$d…</string>
     <string name="rama_sync_status_paused">Sync paused on page %1$d</string>
     <string name="rama_sync_counts">New: %1$d • Updated: %2$d • Deleted: %3$d</string>
-    <string name="rama_detail_title">Record Details</string>
-    <string name="rama_detail_ocr_warning">Title shows signs of OCR noise — raw title is preserved for audit.</string>
+    <string name="rama_detail_title">Paper Details</string>
+    <string name="rama_detail_ocr_warning">Title may contain OCR noise; original text is kept.</string>
     <string name="rama_detail_authors">Authors</string>
     <string name="rama_detail_advisors">Advisors</string>
     <string name="rama_detail_subjects">Subjects</string>
     <string name="rama_detail_abstract">Abstract</string>
     <string name="rama_detail_attachments">Attachments</string>
-    <string name="rama_detail_source">Open Original Source</string>
+    <string name="rama_detail_source">Open in RAMA</string>
     <string name="rama_detail_export_ris">RIS</string>
     <string name="rama_detail_export_bibtex">BibTeX</string>
     <string name="rama_detail_export_csv">CSV</string>
-    <string name="rama_detail_ai_summary">Summarize with AI</string>
+    <string name="rama_detail_ai_summary">Summarize</string>
     <string name="rama_access_public">Public</string>
-    <string name="rama_access_restricted">Restricted</string>
-    <string name="rama_access_unknown">Unclear (Restricted)</string>
+    <string name="rama_access_restricted">Locked</string>
+    <string name="rama_access_unknown">Restricted</string>
     <string name="rama_advisor_title">Advisor Profile</string>
-    <string name="rama_advisor_note">Topic summary is computed from local metadata keyword aggregation (not AI analysis).</string>
+    <string name="rama_advisor_note">Topics aggregated from local archive keywords.</string>
     <string name="rama_pdf_viewer_title">PDF Reader</string>
     <string name="rama_pdf_page">Page %1$d of %2$d</string>
     <string name="rama_download">Download</string>
     <string name="rama_open">Open</string>
-    <string name="rama_restricted_download_msg">This attachment is restricted or not confirmed public; download is blocked.</string>
+    <string name="rama_restricted_download_msg">Sign in to RAMA to access this attachment.</string>
 
     <!-- Portal -->
     <string name="portal_title">Academic Portal</string>
@@ -157,16 +157,16 @@
     <string name="cache_clear_diagnostics">Clear Diagnostic Logs</string>
     <string name="cache_bookmark_protected">Bookmarks and GPA scenarios remain protected when clearing cache.</string>
 
-    <!-- AI Assistant (Public Data Only) -->
-    <string name="ai_title">AI Research Assistant</string>
-    <string name="ai_privacy_banner">Privacy Guard: Never enter student ID (NIM), passwords, KRS, KHS, transcripts, or personal data. Use only for public academic data.</string>
-    <string name="ai_mode_general">General</string>
-    <string name="ai_mode_search">Google Search</string>
-    <string name="ai_mode_deep">Deep Thinking</string>
-    <string name="ai_mode_fast">Quick Lite</string>
-    <string name="ai_prompt_hint">Ask about thesis topics, public Unimal info, or paste a public RAMA abstract…</string>
-    <string name="ai_pii_warning">Possible student ID (NIM) or sensitive keyword detected. Remove personal data before sending.</string>
-    <string name="ai_sources_title">Google Search Sources</string>
+    <!-- Research Assistant -->
+    <string name="ai_title">Research Assistant</string>
+    <string name="ai_privacy_banner">Do not enter student ID, passwords, or private data.</string>
+    <string name="ai_mode_general">Standard</string>
+    <string name="ai_mode_search">Web Search</string>
+    <string name="ai_mode_deep">Deep</string>
+    <string name="ai_mode_fast">Fast</string>
+    <string name="ai_prompt_hint">Ask a research question or follow up…</string>
+    <string name="ai_pii_warning">Remove personal data before sending.</string>
+    <string name="ai_sources_title">Sources</string>
 
     <!-- Settings -->
     <string name="settings_title">Settings</string>
@@ -196,8 +196,8 @@
 
     <!-- Multi-Account Login Vault (Portal & RAMA) -->
     <string name="accounts_title">Portal &amp; RAMA Accounts</string>
-    <string name="accounts_subtitle">Manage encrypted local usernames &amp; passwords to switch accounts quickly.</string>
-    <string name="accounts_security_note">Stored encrypted on this device (Android Keystore AES-256-GCM, no backup/cloud). Does not auto-submit credentials because Portal/RAMA post-login HTML parsing is unverified.</string>
+    <string name="accounts_subtitle">Manage Portal &amp; RAMA accounts for quick access.</string>
+    <string name="accounts_security_note">Stored encrypted on this device and never sent to the cloud.</string>
     <string name="accounts_add_button">Add Account</string>
     <string name="accounts_edit_title">Edit Account</string>
     <string name="accounts_add_title">Save New Account</string>

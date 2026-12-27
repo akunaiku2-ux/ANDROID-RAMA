@@ -35,10 +35,13 @@ class AttachmentDownloadManager(
     suspend fun downloadSingleAttachment(
         oaiIdentifier: String,
         attachment: RamaAttachment,
+        allowRestrictedWithSession: Boolean = false,
         maxBytes: Long = AppConstants.MAX_ATTACHMENT_BYTES
     ): AppResult<File> = withContext(Dispatchers.IO) {
-        if (attachment.accessRights != AccessRights.PUBLIC) {
-            return@withContext AppResult.Failure(AppError.AttachmentRestricted())
+        if (attachment.accessRights != AccessRights.PUBLIC && !allowRestrictedWithSession) {
+            return@withContext AppResult.Failure(
+                AppError.AttachmentRestricted("Lampiran ini terkunci. Masuk ke akun RAMA untuk membukanya.")
+            )
         }
 
         val validation = UrlSecurityValidator.validateUrl(
@@ -71,10 +74,22 @@ class AttachmentDownloadManager(
         return@withContext try {
             val req = Request.Builder().url(attachment.url).get().build()
             httpFactory.client.newCall(req).execute().use { response ->
+                if (response.code == 401 || response.code == 403) {
+                    return@withContext AppResult.Failure(
+                        AppError.AttachmentRestricted("Sesi RAMA diperlukan atau telah berakhir. Silakan masuk ulang.")
+                    )
+                }
                 if (!response.isSuccessful) {
                     return@withContext AppResult.Failure(AppError.HttpFailure(response.code))
                 }
                 val body = response.body ?: return@withContext AppResult.Failure(AppError.AttachmentUnavailable())
+                val contentType = response.header("Content-Type").orEmpty().lowercase()
+                val extLower = attachment.extension.lowercase()
+                if (contentType.contains("text/html") && (extLower == "pdf" || extLower == "docx")) {
+                    return@withContext AppResult.Failure(
+                        AppError.AttachmentRestricted("Sesi RAMA diperlukan atau telah berakhir. Silakan masuk ulang.")
+                    )
+                }
                 if (body.contentLength() > maxBytes) {
                     return@withContext AppResult.Failure(AppError.ResponseTooLarge(maxBytes))
                 }
@@ -102,6 +117,11 @@ class AttachmentDownloadManager(
                 val magicValid = verifyFileSignature(tempFile, attachment.extension)
                 if (!magicValid) {
                     tempFile.delete()
+                    if (attachment.accessRights != AccessRights.PUBLIC) {
+                        return@withContext AppResult.Failure(
+                            AppError.AttachmentRestricted("Sesi RAMA diperlukan atau telah berakhir. Silakan masuk ulang.")
+                        )
+                    }
                     return@withContext AppResult.Failure(AppError.InvalidContentType(attachment.extension))
                 }
 

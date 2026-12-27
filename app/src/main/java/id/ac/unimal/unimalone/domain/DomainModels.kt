@@ -119,6 +119,7 @@ data class RamaSearchQuery(
     val text: String = "",
     val publishedOnly: Boolean = true,
     val level: QualificationLevel? = null,
+    val facultyName: String? = null,
     val prodiName: String? = null,
     val year: Int? = null,
     val tier: AttachmentTier? = null,
@@ -134,9 +135,13 @@ data class RamaSearchQuery(
 data class RamaSearchResult(
     val records: List<RamaRecord>,
     val totalCount: Int,
+    val availableFaculties: List<String> = emptyList(),
     val availableProdi: List<String> = emptyList(),
     val availableYears: List<Int> = emptyList(),
-    val ftsEngine: String = "FTS5"
+    val ftsEngine: String = "FTS5",
+    val yearsFromWeb: Boolean = false,
+    val isLoadingLiveYears: Boolean = false,
+    val isLoadingLiveRecords: Boolean = false
 )
 
 enum class PortalParseStatus {
@@ -279,6 +284,15 @@ enum class ThemeMode {
     SYSTEM, LIGHT, DARK, AMOLED
 }
 
+enum class ColorPalette(val labelId: String, val labelEn: String) {
+    EMERALD("Zamrud", "Emerald"),
+    OCEAN("Samudra", "Ocean"),
+    INDIGO("Nila", "Indigo"),
+    CRIMSON("Marun", "Crimson"),
+    AMBER("Emas", "Amber"),
+    SLATE("Monokrom", "Slate")
+}
+
 enum class AppLanguage(val code: String) {
     INDONESIAN("id"),
     ENGLISH("en")
@@ -287,6 +301,7 @@ enum class AppLanguage(val code: String) {
 data class AppSettings(
     val onboardingCompleted: Boolean = false,
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
+    val colorPalette: ColorPalette = ColorPalette.EMERALD,
     val dynamicColorEnabled: Boolean = false,
     val language: AppLanguage = AppLanguage.INDONESIAN,
     val appLockEnabled: Boolean = false,
@@ -299,6 +314,19 @@ data class AppSettings(
     val reminderLeadMinutes: Int = 15,
     val cacheLimitMb: Int = 512
 )
+
+enum class RamaSessionStatus {
+    SIGNED_OUT, SIGNING_IN, SIGNED_IN, ERROR
+}
+
+data class RamaSessionState(
+    val status: RamaSessionStatus = RamaSessionStatus.SIGNED_OUT,
+    val accountLabel: String? = null,
+    val username: String? = null,
+    val message: String? = null
+) {
+    val isSignedIn: Boolean get() = status == RamaSessionStatus.SIGNED_IN
+}
 
 data class AppDiagnostic(
     val id: Long = 0,

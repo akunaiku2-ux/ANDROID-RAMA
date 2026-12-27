@@ -46,6 +46,19 @@ class IsolatedSessionCookieJar : CookieJar {
         }
     }
 
+    fun clearHost(host: String) {
+        store.remove(host.lowercase())
+    }
+
+    fun hasCookiesForHost(host: String): Boolean {
+        val now = System.currentTimeMillis()
+        val list = store[host.lowercase()] ?: return false
+        synchronized(list) {
+            list.removeAll { it.expiresAt <= now }
+            return list.isNotEmpty()
+        }
+    }
+
     fun clearAll() {
         store.clear()
     }

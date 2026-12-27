@@ -26,6 +26,95 @@ object RamaNormalizer {
         "by", "from", "an", "a", "using", "based", "study", "analysis"
     )
 
+    private val lowercaseMinorWords = setOf(
+        // Indonesian conjunctions, prepositions, articles
+        "dan", "atau", "di", "ke", "dari", "pada", "dengan", "untuk", "yang",
+        "terhadap", "oleh", "secara", "dalam", "sebagai", "antara", "tentang",
+        "atas", "bagi", "guna", "melalui", "maupun", "serta", "tanpa", "hingga",
+        "sampai", "setelah", "sebelum", "karena", "namun", "tetapi", "yakni",
+        "yaitu", "agar", "supaya", "jika", "bila", "bahwa", "pun", "per",
+        // English conjunctions, prepositions, articles
+        "a", "an", "the", "and", "or", "but", "nor", "of", "in", "on", "at",
+        "to", "for", "with", "by", "from", "as", "into", "via", "vs", "vs.",
+        "over", "under", "between", "through", "about", "after", "before"
+    )
+
+    private val knownAcronyms = setOf(
+        "AI", "ML", "DL", "IOT", "IIOT", "CNN", "RNN", "LSTM", "GRU", "SVM",
+        "KNN", "NLP", "OCR", "API", "REST", "JSON", "XML", "HTML", "CSS", "PHP",
+        "SQL", "MYSQL", "NOSQL", "PDF", "DOCX", "CSV", "RIS", "GPS", "GIS",
+        "RFID", "NFC", "QR", "UI", "UX", "LED", "LCD", "PCB", "PLTS", "PLTB",
+        "PLTA", "PLTMH", "PWM", "PID", "SMS", "HTTP", "HTTPS", "URL", "LAN",
+        "WAN", "VPN", "DNS", "SSL", "TLS", "RSA", "AES", "SHA", "RAM", "ROM",
+        "CPU", "GPU", "FPS", "USB", "RGB", "HSV", "CNN", "YOLO", "AHP", "SAW",
+        "TOPSIS", "MOORA", "WP", "MFEP", "SPK", "DSS", "ERP", "CRM", "POS",
+        "MIS", "SIM", "SIA", "KRS", "KHS", "IPK", "IPS", "SKS", "KKN", "PKM",
+        "UKM", "UMKM", "BUMN", "BUMD", "BUMG", "BPJS", "RSUD", "RSU", "PUSKESMAS",
+        "COVID", "WHO", "PBB", "BMKG", "BPBD", "BPS", "PLN", "PDAM", "PT", "CV",
+        "UD", "SD", "SDN", "SMP", "SMA", "SMK", "SMAN", "MAN", "MIN", "MTS",
+        "UNIMAL", "NAD", "ROI", "ROE", "ROA", "DER", "NPM", "EPS", "PER", "PBV",
+        "GDP", "PDRB", "IHK", "IPM", "CSR", "GCG", "SDM", "SOP", "KPI", "SWOT",
+        "DMAIC", "FMEA", "OEE", "EOQ", "MRP", "JIT", "SNI", "ISO", "WHO", "DNA",
+        "RNA", "HIV", "TB", "TBC", "DBD", "ISPA", "PCR", "ELISA", "BOD", "COD",
+        "TSS", "TDS", "DO", "PH", "NPK", "CBR", "UCS", "SPT", "ABT", "RAB",
+        "BIM", "CAD", "GIS", "SAR", "UAV", "2D", "3D", "4G", "5G", "AC", "DC",
+        "IT", "ICT", "HR", "PR", "QA", "QC", "K3", "APD", "P3K", "CCTV", "ATM"
+    )
+
+    private val properNouns = mapOf(
+        "unimal" to "Unimal",
+        "malikussaleh" to "Malikussaleh",
+        "lhokseumawe" to "Lhokseumawe",
+        "aceh" to "Aceh",
+        "indonesia" to "Indonesia",
+        "sumatera" to "Sumatera",
+        "sumatra" to "Sumatra",
+        "bireuen" to "Bireuen",
+        "pidie" to "Pidie",
+        "langsa" to "Langsa",
+        "banda" to "Banda",
+        "medan" to "Medan",
+        "jakarta" to "Jakarta",
+        "jawa" to "Jawa",
+        "malaysia" to "Malaysia",
+        "islam" to "Islam",
+        "syariah" to "Syariah",
+        "android" to "Android",
+        "ios" to "iOS",
+        "firebase" to "Firebase",
+        "flutter" to "Flutter",
+        "kotlin" to "Kotlin",
+        "laravel" to "Laravel",
+        "python" to "Python",
+        "javascript" to "JavaScript",
+        "arduino" to "Arduino",
+        "esp32" to "ESP32",
+        "esp8266" to "ESP8266",
+        "stm32" to "STM32",
+        "mikrotik" to "MikroTik",
+        "whatsapp" to "WhatsApp",
+        "youtube" to "YouTube",
+        "tiktok" to "TikTok",
+        "instagram" to "Instagram",
+        "facebook" to "Facebook",
+        "google" to "Google",
+        "matlab" to "MATLAB",
+        "spss" to "SPSS",
+        "smartpls" to "SmartPLS",
+        "eviews" to "EViews",
+        "autocad" to "AutoCAD",
+        "arcgis" to "ArcGIS",
+        "qgis" to "QGIS",
+        "word" to "Word",
+        "excel" to "Excel",
+        "iot" to "IoT",
+        "covid-19" to "COVID-19",
+        "ph" to "pH"
+    )
+
+    private val romanNumeralRegex = Regex("^(?:I|II|III|IV|V|VI|VII|VIII|IX|X|XI|XII)$", RegexOption.IGNORE_CASE)
+    private val dottedAbbrevRegex = Regex("^(?:[A-Za-z]\\.){2,}$")
+
     fun normalizeWhitespace(input: String): String {
         return input
             .replace('\uF0B0', '°')
@@ -45,6 +134,116 @@ object RamaNormalizer {
             cleaned
         }
         return fixed to isOcrNoisy
+    }
+
+    /**
+     * Formats raw RAMA repository titles (frequently ALL CAPS) into natural
+     * academic title case: capitalizes principal words, keeps Indonesian and
+     * English conjunctions/prepositions lowercase unless at the start of the
+     * title or right after a subtitle separator (`:`, `-`, `—`, `(`, `"`),
+     * and preserves technical acronyms & proper nouns.
+     */
+    fun toAcademicTitleCase(raw: String): String {
+        val cleaned = normalizeWhitespace(raw)
+        if (cleaned.isEmpty()) return ""
+
+        val letters = cleaned.filter { it.isLetter() }
+        val upperRatio = if (letters.isEmpty()) 0.0 else letters.count { it.isUpperCase() }.toDouble() / letters.length
+        val lowerRatio = if (letters.isEmpty()) 0.0 else letters.count { it.isLowerCase() }.toDouble() / letters.length
+
+        // Re-case aggressively when ALL-CAPS or all-lowercase; for mixed-case titles only fix minor-word casing subtly.
+        val shouldRecaseAll = upperRatio >= 0.72 || lowerRatio >= 0.96
+
+        val tokens = cleaned.split(" ")
+        val out = ArrayList<String>(tokens.size)
+        var capitalizeNext = true
+
+        tokens.forEachIndexed { idx, token ->
+            if (token.isEmpty()) return@forEachIndexed
+            val formatted = formatAcademicToken(token, forceCapitalize = capitalizeNext, isLast = idx == tokens.lastIndex, recaseAll = shouldRecaseAll)
+            out.add(formatted)
+
+            capitalizeNext = token.endsWith(":") ||
+                token.endsWith(";") ||
+                token.endsWith("?") ||
+                token.endsWith("!") ||
+                token.endsWith(".") && !dottedAbbrevRegex.matches(token) ||
+                token == "-" || token == "–" || token == "—" || token == "/"
+        }
+        return out.joinToString(" ")
+    }
+
+    private fun formatAcademicToken(
+        token: String,
+        forceCapitalize: Boolean,
+        isLast: Boolean,
+        recaseAll: Boolean
+    ): String {
+        val prefix = token.takeWhile { it in "(\"'[“‘" }
+        val suffix = token.takeLastWhile { it in ")\"',.;:!?]”’" }
+        val coreStart = prefix.length
+        val coreEnd = (token.length - suffix.length).coerceAtLeast(coreStart)
+        val core = token.substring(coreStart, coreEnd)
+        if (core.isEmpty()) return token
+
+        val forceCap = forceCapitalize || prefix.any { it in "(\"[“‘" }
+
+        // Handle hyphenated words (e.g. "ALAT-ALAT", "COVID-19", "E-COMMERCE", "SISTEM-INFORMASI")
+        val lowerWhole = core.lowercase(Locale.ROOT)
+        properNouns[lowerWhole]?.let { return "$prefix$it$suffix" }
+
+        if (core.contains("-") && !core.equals("covid-19", ignoreCase = true)) {
+            val parts = core.split("-")
+            val rebuilt = parts.mapIndexed { i, part ->
+                if (part.isEmpty()) "" else formatCoreWord(
+                    part,
+                    forceCap = forceCap || i == 0,
+                    allowLowerMinor = i > 0 && !isLast,
+                    recaseAll = recaseAll
+                )
+            }.joinToString("-")
+            return "$prefix$rebuilt$suffix"
+        }
+
+        val formattedCore = formatCoreWord(
+            core,
+            forceCap = forceCap,
+            allowLowerMinor = !forceCap && !isLast,
+            recaseAll = recaseAll
+        )
+        return "$prefix$formattedCore$suffix"
+    }
+
+    private fun formatCoreWord(
+        word: String,
+        forceCap: Boolean,
+        allowLowerMinor: Boolean,
+        recaseAll: Boolean
+    ): String {
+        val lower = word.lowercase(Locale.ROOT)
+        val upper = word.uppercase(Locale.ROOT)
+
+        properNouns[lower]?.let { return it }
+        if (dottedAbbrevRegex.matches(word)) return word.uppercase(Locale.ROOT)
+        if (upper in knownAcronyms) return upper
+        if (word.any { it.isDigit() } && word.length <= 6 && word.any { it.isLetter() }) return upper
+        if (romanNumeralRegex.matches(word) && (word.length > 1 || forceCap)) return upper
+
+        if (allowLowerMinor && lower in lowercaseMinorWords) {
+            return lower
+        }
+
+        if (!recaseAll) {
+            // Preserve intentional mixed casing like "JavaScript", "iOS", "ePrints"
+            val hasMixedCase = word.any { it.isUpperCase() } && word.any { it.isLowerCase() }
+            if (hasMixedCase) return word
+            // Keep short ALL-CAPS abbreviations likely intentional (2–4 letters)
+            if (word.length in 2..4 && word.all { it.isUpperCase() }) return word
+            if (forceCap) return word.replaceFirstChar { it.titlecase(Locale.ROOT) }
+            return lower.replaceFirstChar { it.titlecase(Locale.ROOT) }
+        }
+
+        return lower.replaceFirstChar { it.titlecase(Locale.ROOT) }
     }
 
     fun detectOcrNoise(title: String): Boolean {

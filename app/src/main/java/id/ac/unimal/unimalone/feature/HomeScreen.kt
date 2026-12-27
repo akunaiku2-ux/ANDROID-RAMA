@@ -27,8 +27,8 @@ import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.Calculate
 import androidx.compose.material.icons.outlined.ManageAccounts
 import androidx.compose.material.icons.outlined.School
+import androidx.compose.material.icons.automirrored.outlined.TrendingUp
 import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material.icons.outlined.TrendingUp
 import androidx.compose.material.icons.rounded.Sync
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -118,7 +118,7 @@ fun HomeScreen(
     }
     val primaryAccount = activePortal ?: activeRama
     val dateLabel = remember(settings.language) {
-        val locale = if (settings.language == AppLanguage.ENGLISH) Locale.ENGLISH else Locale("id", "ID")
+        val locale = if (settings.language == AppLanguage.ENGLISH) Locale.ENGLISH else Locale.forLanguageTag("id-ID")
         SimpleDateFormat("EEEE, d MMM", locale).format(Date())
     }
     val showScrollTop by remember {
@@ -390,8 +390,8 @@ fun HomeScreen(
                             iconTint = MaterialTheme.colorScheme.onSurface,
                             title = stringResource(R.string.nav_portal),
                             subtitle = if (gradeCount > 0) "$gradeCount nilai tersimpan lokal" else stringResource(R.string.home_portal_unverified),
-                            trailingValue = if (portalProfile.status == PortalParseStatus.VERIFIED) "Terverifikasi" else "Unverified",
-                            trailingColor = if (portalProfile.status == PortalParseStatus.VERIFIED) semantic.success else semantic.warning,
+                            trailingValue = if (portalProfile.status == PortalParseStatus.VERIFIED) "Terhubung" else "Web",
+                            trailingColor = if (portalProfile.status == PortalParseStatus.VERIFIED) semantic.success else MaterialTheme.colorScheme.outline,
                             onClick = onOpenPortal
                         )
                         HorizontalDivider(
@@ -400,7 +400,7 @@ fun HomeScreen(
                             modifier = Modifier.padding(start = 52.dp)
                         )
                         GroupedActionRow(
-                            icon = Icons.Outlined.TrendingUp,
+                            icon = Icons.AutoMirrored.Outlined.TrendingUp,
                             iconTint = MaterialTheme.colorScheme.onSurfaceVariant,
                             title = if (settings.language == AppLanguage.ENGLISH) "Target GPA & tools" else "Kalkulator target IPK",
                             subtitle = if (settings.language == AppLanguage.ENGLISH) "GPA scenarios, cache, and campus links" else "Skenario IPK, cache, dan utilitas kampus",
@@ -469,13 +469,7 @@ fun HomeScreen(
                 }
             }
 
-            item(key = "disclaimer") {
-                Text(
-                    text = stringResource(R.string.disclaimer_text),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.outline,
-                    modifier = Modifier.padding(horizontal = 2.dp, vertical = 4.dp)
-                )
+            item(key = "bottom_spacer") {
                 Spacer(Modifier.height(16.dp))
             }
         }

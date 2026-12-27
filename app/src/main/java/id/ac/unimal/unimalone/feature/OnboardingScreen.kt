@@ -192,7 +192,7 @@ fun OnboardingScreen(
                                         color = MaterialTheme.colorScheme.onSurface
                                     )
                                     Text(
-                                        text = "Data akademik, jadwal, dan akun disimpan lokal di perangkat (AES-256-GCM via Android Keystore) tanpa Firestore atau iklan. Backup otomatis Android dinonaktifkan. Asisten Riset AI bersifat opsional untuk data publik non-pribadi.",
+                                        text = "Data akademik, jadwal, dan akun tersimpan terenkripsi di perangkat Anda tanpa iklan atau pelacakan.",
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )

@@ -4,17 +4,22 @@ import id.ac.unimal.unimalone.academic.AcademicEngine
 import id.ac.unimal.unimalone.database.UnimalDatabase
 import id.ac.unimal.unimalone.domain.AccessRights
 import id.ac.unimal.unimalone.domain.AttachmentCategory
+import id.ac.unimal.unimalone.domain.AttachmentTier
 import id.ac.unimal.unimalone.domain.DayOfWeekId
 import id.ac.unimal.unimalone.domain.GpaCourseItem
 import id.ac.unimal.unimalone.domain.GradeEntry
+import id.ac.unimal.unimalone.domain.MetadataSource
+import id.ac.unimal.unimalone.domain.PersonName
 import id.ac.unimal.unimalone.domain.PortalParseStatus
 import id.ac.unimal.unimalone.domain.QualificationLevel
 import id.ac.unimal.unimalone.domain.RamaAttachment
+import id.ac.unimal.unimalone.domain.RamaRecord
 import id.ac.unimal.unimalone.domain.RamaStatus
 import id.ac.unimal.unimalone.domain.RetakePolicy
 import id.ac.unimal.unimalone.domain.ScheduleEntry
 import id.ac.unimal.unimalone.rama.CitationExporter
 import id.ac.unimal.unimalone.rama.OaiXmlParser
+import id.ac.unimal.unimalone.rama.RamaFacultyMapper
 import id.ac.unimal.unimalone.rama.RamaNormalizer
 import id.ac.unimal.unimalone.rama.SetSpecDecoder
 import id.ac.unimal.unimalone.security.AbiCompatibilityChecker
@@ -170,5 +175,74 @@ class UnimalCoreTests {
 
         // Only incomplete or empty -> null
         assertEquals(null, AcademicEngine.findNextUpcomingClass(emptyList(), mondayMorning))
+    }
+
+    @Test
+    fun normalizer_toAcademicTitleCase_formatsAllCapsAndPreservesConjunctionsAndAcronyms() {
+        val raw = "ANALISIS PERFORMA JARINGAN IOT DAN AI UNTUK MONITORING ENERGI DI UNIVERSITAS MALIKUSSALEH: STUDI KASUS COVID-19"
+        val formatted = RamaNormalizer.toAcademicTitleCase(raw)
+        assertTrue(formatted.startsWith("Analisis Performa Jaringan "))
+        assertTrue(formatted.contains("IoT") || formatted.contains("IOT"))
+        assertTrue(formatted.contains(" dan "))
+        assertTrue(formatted.contains(" untuk "))
+        assertTrue(formatted.contains(" di "))
+        assertTrue(formatted.contains(": Studi Kasus "))
+        assertTrue(formatted.contains("COVID-19"))
+    }
+
+    @Test
+    fun citationExporter_exportsAcademicTitleAndFacultyAcrossFormats() {
+        val rec = RamaRecord(
+            oaiIdentifier = "oai:rama.unimal.ac.id:999",
+            eprintId = 999L,
+            datestampUtc = "2025-08-01T00:00:00Z",
+            isDeleted = false,
+            status = RamaStatus.PUBLISHED,
+            recordType = "thesis",
+            qualificationLevel = QualificationLevel.S1,
+            qualificationName = "Sarjana",
+            prodiCode = "55201",
+            prodiName = "Teknik Informatika",
+            titleRaw = "SISTEM INFORMASI PEMANTAUAN AIR DAN SUHU BERBASIS IOT",
+            titleClean = "SISTEM INFORMASI PEMANTAUAN AIR DAN SUHU BERBASIS IOT",
+            titleIsOcrNoisy = false,
+            abstractRaw = "Abstrak singkat.",
+            abstractClean = "Abstrak singkat.",
+            authors = listOf(PersonName("Aulia Rahman", "Aulia Rahman")),
+            advisors = listOf(PersonName("Dr. Budi", "Dr. Budi")),
+            subjects = emptyList(),
+            setSpecs = emptyList(),
+            dateRaw = "2025",
+            issuedRaw = "2025",
+            publicationYear = 2025,
+            eprintUrl = "https://rama.unimal.ac.id/999/",
+            attachments = emptyList(),
+            tier = AttachmentTier.METADATA_ONLY,
+            source = MetadataSource.UKETD_DC
+        )
+
+        val ris = CitationExporter.toRis(listOf(rec))
+        assertTrue(ris.contains("TI  - Sistem Informasi Pemantauan Air dan Suhu Berbasis"))
+        assertTrue(ris.contains("Fakultas Teknik"))
+
+        val bib = CitationExporter.toBibTex(listOf(rec))
+        assertTrue(bib.contains("title = {Sistem Informasi Pemantauan Air dan Suhu Berbasis"))
+        assertTrue(bib.contains("{IoT}") || bib.contains("{IOT}"))
+
+        val csv = CitationExporter.toCsv(listOf(rec))
+        assertTrue(csv.contains("faculty"))
+        assertTrue(csv.contains("Fakultas Teknik"))
+        assertTrue(csv.contains("Sistem Informasi Pemantauan Air dan Suhu Berbasis"))
+    }
+
+    @Test
+    fun facultyMapper_mapsUnimalDepartmentsCorrectly() {
+        assertEquals(RamaFacultyMapper.FACULTY_TEKNIK, RamaFacultyMapper.resolveFaculty("Teknik Informatika"))
+        assertEquals(RamaFacultyMapper.FACULTY_FEB, RamaFacultyMapper.resolveFaculty("Akuntansi"))
+        assertEquals(RamaFacultyMapper.FACULTY_HUKUM, RamaFacultyMapper.resolveFaculty("Ilmu Hukum"))
+        assertEquals(RamaFacultyMapper.FACULTY_PERTANIAN, RamaFacultyMapper.resolveFaculty("Agroteknologi"))
+        assertEquals(RamaFacultyMapper.FACULTY_KEDOKTERAN, RamaFacultyMapper.resolveFaculty("Kedokteran"))
+        assertEquals(RamaFacultyMapper.FACULTY_FISIP, RamaFacultyMapper.resolveFaculty("Ilmu Komunikasi"))
+        assertEquals(RamaFacultyMapper.FACULTY_FKIP, RamaFacultyMapper.resolveFaculty("Pendidikan Matematika"))
     }
 }

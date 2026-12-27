@@ -242,3 +242,44 @@ data class DiagnosticEventEntity(
     @ColumnInfo(name = "correlation_id") val correlationId: String,
     @ColumnInfo(name = "message_redacted") val messageRedacted: String
 )
+
+@Entity(
+    tableName = "ai_conversations",
+    indices = [Index("updated_at_ms")]
+)
+data class AiConversationEntity(
+    @PrimaryKey val id: String,
+    val title: String,
+    val kind: String,
+    @ColumnInfo(name = "oai_identifier") val oaiIdentifier: String? = null,
+    @ColumnInfo(name = "attachment_label") val attachmentLabel: String? = null,
+    @ColumnInfo(name = "mode_name") val modeName: String,
+    @ColumnInfo(name = "preview_text") val previewText: String = "",
+    @ColumnInfo(name = "message_count") val messageCount: Int = 0,
+    @ColumnInfo(name = "created_at_ms") val createdAtMs: Long,
+    @ColumnInfo(name = "updated_at_ms") val updatedAtMs: Long
+)
+
+@Entity(
+    tableName = "ai_messages",
+    foreignKeys = [ForeignKey(
+        entity = AiConversationEntity::class,
+        parentColumns = ["id"],
+        childColumns = ["conversation_id"],
+        onDelete = ForeignKey.CASCADE
+    )],
+    indices = [Index("conversation_id"), Index(value = ["conversation_id", "sequence_index"])]
+)
+data class AiMessageEntity(
+    @PrimaryKey val id: String,
+    @ColumnInfo(name = "conversation_id") val conversationId: String,
+    val role: String,
+    @ColumnInfo(name = "display_text") val displayText: String,
+    @ColumnInfo(name = "model_text") val modelText: String,
+    @ColumnInfo(name = "attachment_label") val attachmentLabel: String? = null,
+    @ColumnInfo(name = "sources_json") val sourcesJson: String = "[]",
+    @ColumnInfo(name = "mode_name") val modeName: String? = null,
+    @ColumnInfo(name = "is_error") val isError: Boolean = false,
+    @ColumnInfo(name = "created_at_ms") val createdAtMs: Long,
+    @ColumnInfo(name = "sequence_index") val sequenceIndex: Int
+)

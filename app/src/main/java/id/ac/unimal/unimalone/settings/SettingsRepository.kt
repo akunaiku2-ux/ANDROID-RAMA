@@ -12,6 +12,7 @@ import androidx.datastore.preferences.preferencesDataStore
 import id.ac.unimal.unimalone.core.AppConstants
 import id.ac.unimal.unimalone.domain.AppLanguage
 import id.ac.unimal.unimalone.domain.AppSettings
+import id.ac.unimal.unimalone.domain.ColorPalette
 import id.ac.unimal.unimalone.domain.ThemeMode
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -23,6 +24,7 @@ class SettingsRepository(private val context: Context) {
     private object Keys {
         val ONBOARDING_COMPLETED = booleanPreferencesKey("onboarding_completed")
         val THEME_MODE = stringPreferencesKey("theme_mode")
+        val COLOR_PALETTE = stringPreferencesKey("color_palette")
         val DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color")
         val LANGUAGE = stringPreferencesKey("language")
         val APP_LOCK = booleanPreferencesKey("app_lock")
@@ -40,6 +42,7 @@ class SettingsRepository(private val context: Context) {
         AppSettings(
             onboardingCompleted = prefs[Keys.ONBOARDING_COMPLETED] ?: false,
             themeMode = runCatching { ThemeMode.valueOf(prefs[Keys.THEME_MODE] ?: "SYSTEM") }.getOrDefault(ThemeMode.SYSTEM),
+            colorPalette = runCatching { ColorPalette.valueOf(prefs[Keys.COLOR_PALETTE] ?: "EMERALD") }.getOrDefault(ColorPalette.EMERALD),
             dynamicColorEnabled = prefs[Keys.DYNAMIC_COLOR] ?: false,
             language = AppLanguage.entries.firstOrNull { it.code == prefs[Keys.LANGUAGE] } ?: AppLanguage.INDONESIAN,
             appLockEnabled = prefs[Keys.APP_LOCK] ?: false,
@@ -61,6 +64,10 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setThemeMode(mode: ThemeMode) {
         context.settingsDataStore.edit { it[Keys.THEME_MODE] = mode.name }
+    }
+
+    suspend fun setColorPalette(palette: ColorPalette) {
+        context.settingsDataStore.edit { it[Keys.COLOR_PALETTE] = palette.name }
     }
 
     suspend fun setDynamicColor(enabled: Boolean) {

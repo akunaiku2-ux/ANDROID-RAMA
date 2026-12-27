@@ -5,6 +5,7 @@ import android.database.sqlite.SQLiteException
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import androidx.sqlite.db.SupportSQLiteOpenHelper
 import androidx.sqlite.db.framework.FrameworkSQLiteOpenHelperFactory
@@ -27,15 +28,18 @@ import id.ac.unimal.unimalone.core.formatUtcIso
         CourseEntryEntity::class,
         GradeEntryEntity::class,
         GpaScenarioEntity::class,
-        DiagnosticEventEntity::class
+        DiagnosticEventEntity::class,
+        AiConversationEntity::class,
+        AiMessageEntity::class
     ],
-    version = 1,
+    version = 2,
     exportSchema = false
 )
 abstract class UnimalDatabase : RoomDatabase() {
     abstract fun ramaDao(): RamaDao
     abstract fun academicDao(): AcademicDao
     abstract fun storageDao(): StorageAndDiagnosticDao
+    abstract fun aiHistoryDao(): AiHistoryDao
 
     @Volatile
     var activeFtsEngine: String = "LIKE"
@@ -116,7 +120,62 @@ abstract class UnimalDatabase : RoomDatabase() {
     }
 
     private fun ensureFtsTable(db: SupportSQLiteDatabase) {
+        val existingSql = queryExistingFtsSql(db)
+        if (existingSql != null) {
+            activeFtsEngine = when {
+                existingSql.contains("fts5", ignoreCase = true) -> "FTS5"
+                existingSql.contains("fts4", ignoreCase = true) -> "FTS4"
+                else -> "LIKE"
+            }
+            return
+        }
+
+        val compileOptions = queryCompileOptions(db)
+        val supportsFts5 = compileOptions.any { it.contains("FTS5") }
+        val supportsFts4 = compileOptions.isEmpty() ||
+            compileOptions.any { it.contains("FTS4") || it.contains("FTS3") }
+
+        if (supportsFts5 && tryCreateFts5(db)) {
+            activeFtsEngine = "FTS5"
+            return
+        }
+        if (supportsFts4 && tryCreateFts4(db)) {
+            activeFtsEngine = "FTS4"
+            return
+        }
+        activeFtsEngine = "LIKE"
+    }
+
+    private fun queryExistingFtsSql(db: SupportSQLiteDatabase): String? {
+        return try {
+            db.query(
+                "SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'rama_records_fts'"
+            ).use { cursor ->
+                if (cursor.moveToFirst() && !cursor.isNull(0)) cursor.getString(0) else null
+            }
+        } catch (_: SQLiteException) {
+            null
+        }
+    }
+
+    private fun queryCompileOptions(db: SupportSQLiteDatabase): Set<String> {
+        val options = mutableSetOf<String>()
         try {
+            db.query("PRAGMA compile_options").use { cursor ->
+                while (cursor.moveToNext()) {
+                    if (!cursor.isNull(0)) {
+                        options.add(cursor.getString(0).uppercase())
+                    }
+                }
+            }
+        } catch (_: SQLiteException) {
+            // Fall through with empty options
+        }
+        return options
+    }
+
+    private fun tryCreateFts5(db: SupportSQLiteDatabase): Boolean {
+        return try {
             db.execSQL(
                 """
                 CREATE VIRTUAL TABLE IF NOT EXISTS rama_records_fts USING fts5(
@@ -131,27 +190,31 @@ abstract class UnimalDatabase : RoomDatabase() {
                 )
                 """.trimIndent()
             )
-            activeFtsEngine = "FTS5"
+            true
         } catch (_: SQLiteException) {
-            try {
-                db.execSQL(
-                    """
-                    CREATE VIRTUAL TABLE IF NOT EXISTS rama_records_fts USING fts4(
-                        record_id,
-                        title_clean,
-                        abstract_clean,
-                        authors,
-                        advisors,
-                        prodi_name,
-                        subjects,
-                        tokenize=unicode61
-                    )
-                    """.trimIndent()
+            false
+        }
+    }
+
+    private fun tryCreateFts4(db: SupportSQLiteDatabase): Boolean {
+        return try {
+            db.execSQL(
+                """
+                CREATE VIRTUAL TABLE IF NOT EXISTS rama_records_fts USING fts4(
+                    record_id,
+                    title_clean,
+                    abstract_clean,
+                    authors,
+                    advisors,
+                    prodi_name,
+                    subjects,
+                    tokenize=unicode61
                 )
-                activeFtsEngine = "FTS4"
-            } catch (_: SQLiteException) {
-                activeFtsEngine = "LIKE"
-            }
+                """.trimIndent()
+            )
+            true
+        } catch (_: SQLiteException) {
+            false
         }
     }
 
@@ -174,6 +237,61 @@ abstract class UnimalDatabase : RoomDatabase() {
                 .filter { it.isNotEmpty() }
                 .take(10)
                 .joinToString(" AND ") { "\"$it\"*" }
+        }
+
+        val MIGRATION_1_2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `ai_conversations` (
+                        `id` TEXT NOT NULL,
+                        `title` TEXT NOT NULL,
+                        `kind` TEXT NOT NULL,
+                        `oai_identifier` TEXT,
+                        `attachment_label` TEXT,
+                        `mode_name` TEXT NOT NULL,
+                        `preview_text` TEXT NOT NULL,
+                        `message_count` INTEGER NOT NULL,
+                        `created_at_ms` INTEGER NOT NULL,
+                        `updated_at_ms` INTEGER NOT NULL,
+                        PRIMARY KEY(`id`)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_ai_conversations_updated_at_ms` ON `ai_conversations` (`updated_at_ms`)"
+                )
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `ai_messages` (
+                        `id` TEXT NOT NULL,
+                        `conversation_id` TEXT NOT NULL,
+                        `role` TEXT NOT NULL,
+                        `display_text` TEXT NOT NULL,
+                        `model_text` TEXT NOT NULL,
+                        `attachment_label` TEXT,
+                        `sources_json` TEXT NOT NULL,
+                        `mode_name` TEXT,
+                        `is_error` INTEGER NOT NULL,
+                        `created_at_ms` INTEGER NOT NULL,
+                        `sequence_index` INTEGER NOT NULL,
+                        PRIMARY KEY(`id`),
+                        FOREIGN KEY(`conversation_id`) REFERENCES `ai_conversations`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_ai_messages_conversation_id` ON `ai_messages` (`conversation_id`)"
+                )
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS `index_ai_messages_conversation_id_sequence_index` ON `ai_messages` (`conversation_id`, `sequence_index`)"
+                )
+                val now = formatUtcIso(System.currentTimeMillis())
+                db.execSQL(
+                    "INSERT OR IGNORE INTO schema_migrations (version, applied_at_utc, description) VALUES (2, ?, ?)",
+                    arrayOf<Any>(now, "Add persistent AI summary and conversation history tables")
+                )
+            }
         }
 
         fun build(context: Context): UnimalDatabase {
@@ -212,6 +330,7 @@ abstract class UnimalDatabase : RoomDatabase() {
                 DB_NAME
             )
                 .openHelperFactory(fkFactory)
+                .addMigrations(MIGRATION_1_2)
                 .setJournalMode(JournalMode.WRITE_AHEAD_LOGGING)
                 .addCallback(object : Callback() {
                     override fun onOpen(db: SupportSQLiteDatabase) {
@@ -225,6 +344,10 @@ abstract class UnimalDatabase : RoomDatabase() {
                         db.execSQL(
                             "INSERT OR IGNORE INTO schema_migrations (version, applied_at_utc, description) VALUES (1, ?, ?)",
                             arrayOf<Any>(now, "Initial Unimal One v1 schema with FTS support")
+                        )
+                        db.execSQL(
+                            "INSERT OR IGNORE INTO schema_migrations (version, applied_at_utc, description) VALUES (2, ?, ?)",
+                            arrayOf<Any>(now, "Add persistent AI summary and conversation history tables")
                         )
                     }
                 })

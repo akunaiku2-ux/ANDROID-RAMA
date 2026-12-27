@@ -183,10 +183,10 @@ fun PortalScreen(
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        text = if (profile.status == PortalParseStatus.VERIFIED) "Selector terverifikasi"
-                        else "Selector belum terverifikasi",
+                        text = if (profile.status == PortalParseStatus.VERIFIED) "Terhubung"
+                        else "Mode Browser",
                         style = MaterialTheme.typography.bodySmall,
-                        color = if (profile.status == PortalParseStatus.VERIFIED) semantic.success else semantic.warning
+                        color = if (profile.status == PortalParseStatus.VERIFIED) semantic.success else MaterialTheme.colorScheme.outline
                     )
                 }
                 Row(verticalAlignment = Alignment.CenterVertically) {
@@ -398,7 +398,7 @@ fun PortalScreen(
                                                         text = buildList {
                                                             add(dayLabel)
                                                             entry.room?.let { add("R. $it") }
-                                                            entry.courseCode?.takeIf { it.isNotBlank() }?.let { add(it) }
+                                                            entry.courseCode.takeIf { it.isNotBlank() }?.let { add(it) }
                                                         }.joinToString(" · "),
                                                         style = MaterialTheme.typography.bodySmall,
                                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -446,8 +446,8 @@ fun PortalScreen(
                             item(key = "unverified_academic_$tab") {
                                 EmptyStateCard(
                                     icon = Icons.Outlined.Security,
-                                    title = "${tabs[tab]} belum terverifikasi",
-                                    description = "Unimal One tidak menampilkan data akademik rekaan. Buka Portal Akademik resmi melalui browser untuk melihat ${tabs[tab]}.",
+                                    title = tabs[tab],
+                                    description = "Buka Portal Akademik resmi melalui browser untuk melihat ${tabs[tab]}.",
                                     actionLabel = stringResource(R.string.portal_open_external_btn),
                                     onAction = {
                                         val target = if (settings.allowPortalHttp) AppConstants.PORTAL_HTTP_URL else AppConstants.PORTAL_HTTPS_URL

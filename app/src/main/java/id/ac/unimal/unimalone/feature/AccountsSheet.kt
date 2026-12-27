@@ -28,6 +28,8 @@ import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Edit
 import androidx.compose.material.icons.outlined.Key
+import androidx.compose.material.icons.automirrored.outlined.Login
+import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
@@ -35,6 +37,7 @@ import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -70,6 +73,8 @@ import id.ac.unimal.unimalone.core.AppConstants
 import id.ac.unimal.unimalone.design.AccountMonogram
 import id.ac.unimal.unimalone.design.LocalSemanticColors
 import id.ac.unimal.unimalone.design.MinimalFilterPill
+import id.ac.unimal.unimalone.domain.RamaSessionState
+import id.ac.unimal.unimalone.domain.RamaSessionStatus
 import id.ac.unimal.unimalone.security.AccountService
 import id.ac.unimal.unimalone.security.AccountSummary
 
@@ -84,6 +89,9 @@ fun AccountsManagerSheet(
     initialService: AccountService = AccountService.PORTAL,
     allowPortalHttp: Boolean,
     isKeystoreAvailable: Boolean,
+    ramaSessionState: RamaSessionState = RamaSessionState(),
+    onSignInRama: () -> Unit = {},
+    onSignOutRama: () -> Unit = {},
     onDismiss: () -> Unit,
     onUpsertAccount: (id: String?, service: AccountService, label: String, username: String, password: String, makeActive: Boolean) -> Unit,
     onSwitchAccount: (AccountService, String) -> Unit,
@@ -150,6 +158,76 @@ fun AccountsManagerSheet(
                     onClick = { selectedService = AccountService.RAMA },
                     modifier = Modifier.weight(1f).testTag("account_tab_rama")
                 )
+            }
+
+            if (selectedService == AccountService.RAMA && ramaCount > 0) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                        .padding(horizontal = 14.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(
+                            text = when (ramaSessionState.status) {
+                                RamaSessionStatus.SIGNED_IN -> "Sesi RAMA aktif"
+                                RamaSessionStatus.SIGNING_IN -> "Sedang masuk…"
+                                RamaSessionStatus.ERROR -> "Gagal masuk RAMA"
+                                RamaSessionStatus.SIGNED_OUT -> "Sesi RAMA belum aktif"
+                            },
+                            style = MaterialTheme.typography.titleSmall,
+                            color = if (ramaSessionState.isSignedIn) semantic.success else MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = when (ramaSessionState.status) {
+                                RamaSessionStatus.SIGNED_IN -> "Lampiran terkunci siap dibaca & diringkas"
+                                RamaSessionStatus.ERROR -> ramaSessionState.message ?: "Periksa akun dan coba lagi"
+                                else -> "Masuk untuk membuka & meringkas file terkunci"
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    when (ramaSessionState.status) {
+                        RamaSessionStatus.SIGNING_IN -> {
+                            CircularProgressIndicator(
+                                modifier = Modifier.size(20.dp),
+                                strokeWidth = 2.dp
+                            )
+                        }
+                        RamaSessionStatus.SIGNED_IN -> {
+                            Surface(
+                                onClick = onSignOutRama,
+                                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                shape = RoundedCornerShape(10.dp),
+                                modifier = Modifier.heightIn(min = 48.dp).testTag("rama_sign_out_button")
+                            ) {
+                                Row(
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
+                                ) {
+                                    Icon(Icons.AutoMirrored.Outlined.Logout, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    Text("Keluar", style = MaterialTheme.typography.labelLarge)
+                                }
+                            }
+                        }
+                        else -> {
+                            Button(
+                                onClick = onSignInRama,
+                                shape = RoundedCornerShape(10.dp),
+                                modifier = Modifier.heightIn(min = 48.dp).testTag("rama_sign_in_button")
+                            ) {
+                                Icon(Icons.AutoMirrored.Outlined.Login, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text("Masuk")
+                            }
+                        }
+                    }
+                }
             }
 
             if (serviceAccounts.isEmpty()) {

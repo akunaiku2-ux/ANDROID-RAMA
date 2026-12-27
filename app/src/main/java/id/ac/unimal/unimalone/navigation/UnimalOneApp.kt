@@ -160,9 +160,13 @@ fun UnimalOneApp(
     val diagnostics by viewModel.diagnostics.collectAsStateWithLifecycle()
     val accounts by viewModel.accounts.collectAsStateWithLifecycle()
     val hasStoredCredential by viewModel.hasStoredCredential.collectAsStateWithLifecycle()
+    val ramaSessionState by viewModel.ramaSessionState.collectAsStateWithLifecycle()
     val statusMessage by viewModel.statusMessage.collectAsStateWithLifecycle()
     val aiState by viewModel.aiState.collectAsStateWithLifecycle()
     val aiMode by viewModel.aiMode.collectAsStateWithLifecycle()
+    val aiMessages by viewModel.aiMessages.collectAsStateWithLifecycle()
+    val aiConversations by viewModel.aiConversations.collectAsStateWithLifecycle()
+    val activeAiConversationId by viewModel.activeAiConversationId.collectAsStateWithLifecycle()
 
     val isArm64 = remember { AbiCompatibilityChecker.isArm64Supported() }
     val primaryAbi = remember { AbiCompatibilityChecker.primaryAbi() }
@@ -185,7 +189,6 @@ fun UnimalOneApp(
 
     var lockInitialized by remember { mutableStateOf(false) }
     var isAppUnlocked by remember { mutableStateOf(!settings.appLockEnabled) }
-    var pendingAiPrompt by remember { mutableStateOf("") }
     var showAccountsSheet by remember { mutableStateOf(false) }
     var accountsInitialService by remember { mutableStateOf(AccountService.PORTAL) }
 
@@ -204,7 +207,7 @@ fun UnimalOneApp(
     val baseConfig = LocalConfiguration.current
     val activityResultOwner = LocalActivityResultRegistryOwner.current
     val backDispatcherOwner = LocalOnBackPressedDispatcherOwner.current
-    val targetLocale = remember(settings.language.code) { Locale(settings.language.code) }
+    val targetLocale = remember(settings.language.code) { Locale.forLanguageTag(settings.language.code) }
     val localizedConfig = remember(baseConfig, targetLocale) {
         Configuration(baseConfig).apply {
             setLocale(targetLocale)
@@ -231,6 +234,7 @@ fun UnimalOneApp(
     CompositionLocalProvider(*providedLocals) {
         UnimalOneTheme(
             themeMode = settings.themeMode,
+            colorPalette = settings.colorPalette,
             dynamicColor = settings.dynamicColorEnabled
         ) {
             val semantic = LocalSemanticColors.current
@@ -507,7 +511,6 @@ fun UnimalOneApp(
                                             showAccountsSheet = true
                                         },
                                         onOpenAiAssistant = {
-                                            pendingAiPrompt = ""
                                             navController.navigate(Routes.AI_ASSISTANT) { launchSingleTop = true }
                                         }
                                     )
@@ -520,7 +523,10 @@ fun UnimalOneApp(
                                         isSearching = isSearching,
                                         syncProgress = syncProgress,
                                         accounts = accounts,
+                                        ramaSessionState = ramaSessionState,
                                         onQueryChange = { viewModel.updateSearchQuery(it) },
+                                        onResetFilters = { viewModel.resetRamaFilters() },
+                                        onRefreshLiveFilters = { viewModel.refreshRamaLiveFilters(forceRefresh = true) },
                                         onLoadMore = { viewModel.loadMoreSearchResults() },
                                         onRecordClick = { rec ->
                                             viewModel.selectRecord(rec)
@@ -546,6 +552,7 @@ fun UnimalOneApp(
                                             advisorRecords = advisorRecords,
                                             downloadingAttachmentUrl = downloadingUrl,
                                             allowPortalHttp = settings.allowPortalHttp,
+                                            ramaSessionState = ramaSessionState,
                                             onBack = { navController.popBackStack() },
                                             onToggleBookmark = { viewModel.toggleBookmark(record.oaiIdentifier) },
                                             onAdvisorClick = { viewModel.loadAdvisorProfile(it) },
@@ -554,9 +561,13 @@ fun UnimalOneApp(
                                             },
                                             onDownloadOrOpen = { att -> viewModel.downloadOrOpenAttachment(record.oaiIdentifier, att) },
                                             onExportCitation = { format -> viewModel.exportCitation(record, format) },
-                                            onSummarizeWithAi = { prompt ->
-                                                pendingAiPrompt = prompt
+                                            onSummarizeWithAi = { targetRecord, targetAttachment ->
+                                                viewModel.startRamaSummary(targetRecord, targetAttachment)
                                                 navController.navigate(Routes.AI_ASSISTANT) { launchSingleTop = true }
+                                            },
+                                            onOpenRamaAccounts = {
+                                                accountsInitialService = AccountService.RAMA
+                                                showAccountsSheet = true
                                             }
                                         )
                                     } else {
@@ -621,12 +632,17 @@ fun UnimalOneApp(
 
                                 composable(Routes.AI_ASSISTANT) {
                                     AiAssistantScreen(
+                                        messages = aiMessages,
+                                        conversations = aiConversations,
+                                        activeConversationId = activeAiConversationId,
                                         aiState = aiState,
                                         aiMode = aiMode,
-                                        initialPrompt = pendingAiPrompt,
                                         onModeChange = { viewModel.setAiMode(it) },
                                         onSendPrompt = { viewModel.sendAiPrompt(it) },
-                                        onClear = { viewModel.clearAiResponse() },
+                                        onNewChat = { viewModel.startNewAiChat() },
+                                        onOpenConversation = { viewModel.openAiConversation(it) },
+                                        onDeleteConversation = { viewModel.deleteAiConversation(it) },
+                                        onClearHistory = { viewModel.clearAllAiHistory() },
                                         onBack = { navController.popBackStack() }
                                     )
                                 }
@@ -643,6 +659,7 @@ fun UnimalOneApp(
                                             showAccountsSheet = true
                                         },
                                         onThemeChange = { viewModel.setThemeMode(it) },
+                                        onColorPaletteChange = { viewModel.setColorPalette(it) },
                                         onDynamicColorChange = { viewModel.setDynamicColor(it) },
                                         onLanguageChange = { viewModel.setLanguage(it) },
                                         onAppLockChange = { viewModel.setAppLock(it) },
@@ -670,6 +687,9 @@ fun UnimalOneApp(
                     initialService = accountsInitialService,
                     allowPortalHttp = settings.allowPortalHttp,
                     isKeystoreAvailable = viewModel.isKeystoreAvailable,
+                    ramaSessionState = ramaSessionState,
+                    onSignInRama = { viewModel.signInRama() },
+                    onSignOutRama = { viewModel.signOutRama() },
                     onDismiss = { showAccountsSheet = false },
                     onUpsertAccount = { id, svc, label, user, pass, makeActive ->
                         viewModel.upsertAccount(id, svc, label, user, pass, makeActive)

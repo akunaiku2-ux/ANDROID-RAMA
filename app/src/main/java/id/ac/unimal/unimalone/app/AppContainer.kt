@@ -7,12 +7,14 @@ import android.net.Uri
 import androidx.browser.customtabs.CustomTabsIntent
 import androidx.core.content.FileProvider
 import id.ac.unimal.unimalone.academic.AcademicRepository
+import id.ac.unimal.unimalone.ai.AiHistoryRepository
 import id.ac.unimal.unimalone.ai.ResearchAiService
 import id.ac.unimal.unimalone.database.DiagnosticLogger
 import id.ac.unimal.unimalone.database.UnimalDatabase
 import id.ac.unimal.unimalone.network.HttpClientFactory
 import id.ac.unimal.unimalone.portal.PortalSelectorEngine
 import id.ac.unimal.unimalone.rama.AttachmentDownloadManager
+import id.ac.unimal.unimalone.rama.RamaAuthManager
 import id.ac.unimal.unimalone.rama.RamaRepository
 import id.ac.unimal.unimalone.security.SecureCredentialStore
 import id.ac.unimal.unimalone.security.UrlSecurityValidator
@@ -40,10 +42,12 @@ class AppContainer(val context: Context) {
         onDiagnosticLog = { sev, sub, msg -> diagnosticLogger.log(sev, sub, msg) }
     )
 
+    val ramaAuthManager = RamaAuthManager(credentialStore, httpClientFactory, diagnosticLogger)
     val ramaRepository = RamaRepository(database, httpClientFactory, diagnosticLogger)
     val downloadManager = AttachmentDownloadManager(context, database, httpClientFactory, diagnosticLogger)
     val portalEngine = PortalSelectorEngine(context, httpClientFactory)
     val academicRepository = AcademicRepository(database)
+    val aiHistoryRepository = AiHistoryRepository(database)
     val researchAiService = ResearchAiService()
 
     init {

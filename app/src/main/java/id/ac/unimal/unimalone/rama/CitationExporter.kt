@@ -4,15 +4,29 @@ import id.ac.unimal.unimalone.domain.RamaRecord
 
 object CitationExporter {
 
+    private val bibAcronymTokenRegex = Regex("\\b([A-Z]{2,}|[A-Z][a-z]*[A-Z][A-Za-z]*|[A-Za-z]+\\d[A-Za-z0-9]*|COVID-19|IoT|iOS|pH)\\b")
+
+    fun formatTitleForCitation(rawTitle: String): String {
+        return RamaNormalizer.toAcademicTitleCase(rawTitle)
+    }
+
     fun toRis(records: List<RamaRecord>): String {
         val sb = StringBuilder()
         for (record in records) {
+            val formattedTitle = formatTitleForCitation(record.titleClean)
             sb.appendLine("TY  - THES")
-            sb.appendLine("TI  - ${cleanLine(record.titleClean)}")
+            sb.appendLine("TI  - ${cleanLine(formattedTitle)}")
             record.authors.forEach { sb.appendLine("AU  - ${cleanLine(it.display)}") }
             record.advisors.forEach { sb.appendLine("A2  - ${cleanLine(it.display)}") }
             record.publicationYear?.let { sb.appendLine("PY  - $it") }
-            record.prodiName?.let { sb.appendLine("PB  - Universitas Malikussaleh ($it)") }
+            val faculty = RamaFacultyMapper.resolveFaculty(record.prodiName, record.prodiCode, record.setSpecs)
+            val prodiPart = record.prodiName?.takeIf { it.isNotBlank() }?.let { " ($it)" } ?: ""
+            val publisher = if (faculty != RamaFacultyMapper.FACULTY_OTHER) {
+                "Universitas Malikussaleh, $faculty$prodiPart"
+            } else {
+                "Universitas Malikussaleh$prodiPart"
+            }
+            sb.appendLine("PB  - ${cleanLine(publisher)}")
             record.abstractClean?.takeIf { it.isNotBlank() }?.let { sb.appendLine("AB  - ${cleanLine(it)}") }
             record.subjects.forEach { sb.appendLine("KW  - ${cleanLine(it.label)}") }
             record.eprintUrl?.let { sb.appendLine("UR  - ${cleanLine(it)}") }
@@ -33,9 +47,17 @@ object CitationExporter {
                 ?.ifBlank { "unimal" } ?: "unimal"
             val yearSlug = record.publicationYear?.toString() ?: "nd"
             val key = "${authorSlug}_${yearSlug}_${record.eprintId ?: idx + 1}"
+            val formattedTitle = formatTitleForCitation(record.titleClean)
+            val bibTitle = protectBibTexAcronyms(escapeBibTex(formattedTitle))
 
-            sb.appendLine("@mastersthesis{$key,")
-            sb.appendLine("  title = {${escapeBibTex(record.titleClean)}},")
+            val entryType = when (record.qualificationLevel?.name) {
+                "S3" -> "phdthesis"
+                "S2" -> "mastersthesis"
+                else -> "mastersthesis"
+            }
+
+            sb.appendLine("@$entryType{$key,")
+            sb.appendLine("  title = {$bibTitle},")
             if (record.authors.isNotEmpty()) {
                 val joined = record.authors.joinToString(" and ") { escapeBibTex(it.display) }
                 sb.appendLine("  author = {$joined},")
@@ -53,15 +75,17 @@ object CitationExporter {
 
     fun toCsv(records: List<RamaRecord>): String {
         val sb = StringBuilder()
-        sb.appendLine("oai_identifier,title,authors,advisors,year,level,prodi,status,tier,eprint_url")
+        sb.appendLine("oai_identifier,title,authors,advisors,year,level,faculty,prodi,status,tier,eprint_url")
         for (record in records) {
+            val faculty = RamaFacultyMapper.resolveFaculty(record.prodiName, record.prodiCode, record.setSpecs)
             val row = listOf(
                 record.oaiIdentifier,
-                record.titleClean,
+                formatTitleForCitation(record.titleClean),
                 record.authors.joinToString("; ") { it.display },
                 record.advisors.joinToString("; ") { it.display },
                 record.publicationYear?.toString().orEmpty(),
                 record.qualificationLevel?.name.orEmpty(),
+                faculty,
                 record.prodiName.orEmpty(),
                 record.status.name,
                 record.tier.name,
@@ -70,6 +94,12 @@ object CitationExporter {
             sb.appendLine(row)
         }
         return sb.toString()
+    }
+
+    private fun protectBibTexAcronyms(escaped: String): String {
+        return bibAcronymTokenRegex.replace(escaped) { match ->
+            "{${match.value}}"
+        }
     }
 
     private fun cleanLine(text: String): String = text.replace('\n', ' ').replace('\r', ' ').trim()

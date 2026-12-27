@@ -1,5 +1,8 @@
 package id.ac.unimal.unimalone.design
 
+import android.app.Activity
+import android.content.Context
+import android.content.ContextWrapper
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -14,12 +17,14 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
@@ -27,85 +32,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.view.WindowCompat
 import com.example.R
+import id.ac.unimal.unimalone.domain.ColorPalette
 import id.ac.unimal.unimalone.domain.ThemeMode
-
-// Quiet Swiss Campus Utility Palette (Linear / Things 3 / Readwise calibrated neutrals)
-// Primary = pure high-contrast Carbon Ink; Secondary = surgical Unimal Emerald signal
-private val LightColors = lightColorScheme(
-    primary = Color(0xFF111113),             // Carbon ink buttons & active emphasis
-    onPrimary = Color(0xFFFFFFFF),
-    primaryContainer = Color(0xFFF4F4F5),    // Quiet neutral well
-    onPrimaryContainer = Color(0xFF111113),
-    secondary = Color(0xFF0B6E4F),           // Surgical Unimal Emerald signal
-    onSecondary = Color(0xFFFFFFFF),
-    secondaryContainer = Color(0xFFE6F4EF),
-    onSecondaryContainer = Color(0xFF06402E),
-    tertiary = Color(0xFF9A6518),            // Quiet amber/bookmark accent
-    onTertiary = Color(0xFFFFFFFF),
-    tertiaryContainer = Color(0xFFFBF1DF),
-    onTertiaryContainer = Color(0xFF472C04),
-    background = Color(0xFFFFFFFF),          // Pure crisp porcelain canvas
-    onBackground = Color(0xFF09090B),
-    surface = Color(0xFFFFFFFF),
-    onSurface = Color(0xFF09090B),
-    surfaceVariant = Color(0xFFF4F4F5),
-    onSurfaceVariant = Color(0xFF52525B),
-    surfaceContainerLowest = Color(0xFFFFFFFF),
-    surfaceContainerLow = Color(0xFFF7F7F8),
-    surfaceContainer = Color(0xFFF4F4F5),
-    surfaceContainerHigh = Color(0xFFEBEBEE),
-    surfaceContainerHighest = Color(0xFFE4E4E7),
-    outline = Color(0xFF71717A),
-    outlineVariant = Color(0xFFEAEAEF),      // Whisper-thin hairline
-    error = Color(0xFFDC2626),
-    onError = Color(0xFFFFFFFF),
-    errorContainer = Color(0xFFFEE2E2),
-    onErrorContainer = Color(0xFF7F1D1D)
-)
-
-private val DarkColors = darkColorScheme(
-    primary = Color(0xFFFAFAFA),             // Crisp chalk ink in dark mode
-    onPrimary = Color(0xFF09090B),
-    primaryContainer = Color(0xFF1C1C20),
-    onPrimaryContainer = Color(0xFFFAFAFA),
-    secondary = Color(0xFF34D399),           // Crisp emerald signal on dark carbon
-    onSecondary = Color(0xFF042F21),
-    secondaryContainer = Color(0xFF0C2E22),
-    onSecondaryContainer = Color(0xFFA7F3D0),
-    tertiary = Color(0xFFFBBF24),            // Warm bookmark amber
-    onTertiary = Color(0xFF422006),
-    tertiaryContainer = Color(0xFF362409),
-    onTertiaryContainer = Color(0xFFFDE68A),
-    background = Color(0xFF09090B),          // True deep carbon
-    onBackground = Color(0xFFFAFAFA),
-    surface = Color(0xFF09090B),
-    onSurface = Color(0xFFFAFAFA),
-    surfaceVariant = Color(0xFF18181B),
-    onSurfaceVariant = Color(0xFFA1A1AA),
-    surfaceContainerLowest = Color(0xFF09090B),
-    surfaceContainerLow = Color(0xFF121215),
-    surfaceContainer = Color(0xFF18181B),
-    surfaceContainerHigh = Color(0xFF222226),
-    surfaceContainerHighest = Color(0xFF2A2A2F),
-    outline = Color(0xFF71717A),
-    outlineVariant = Color(0xFF232329),
-    error = Color(0xFFF87171),
-    onError = Color(0xFF450A0A),
-    errorContainer = Color(0xFF3F1313),
-    onErrorContainer = Color(0xFFFECACA)
-)
-
-private val AmoledColors = DarkColors.copy(
-    background = Color(0xFF000000),
-    surface = Color(0xFF000000),
-    surfaceContainerLowest = Color(0xFF000000),
-    surfaceContainerLow = Color(0xFF0B0B0D),
-    surfaceContainer = Color(0xFF121215),
-    surfaceContainerHigh = Color(0xFF1A1A1E),
-    surfaceContainerHighest = Color(0xFF232327),
-    outlineVariant = Color(0xFF1F1F24)
-)
 
 @Immutable
 data class SemanticColors(
@@ -123,7 +53,353 @@ data class SemanticColors(
     val hairline: Color
 )
 
-private val LightSemantic = SemanticColors(
+@Immutable
+private data class PaletteAccentTokens(
+    val lightPrimary: Color,
+    val lightOnPrimary: Color,
+    val lightPrimaryContainer: Color,
+    val lightOnPrimaryContainer: Color,
+    val lightSecondary: Color,
+    val lightOnSecondary: Color,
+    val lightSecondaryContainer: Color,
+    val lightOnSecondaryContainer: Color,
+    val lightTertiary: Color,
+    val lightOnTertiary: Color,
+    val lightTertiaryContainer: Color,
+    val lightOnTertiaryContainer: Color,
+    val darkPrimary: Color,
+    val darkOnPrimary: Color,
+    val darkPrimaryContainer: Color,
+    val darkOnPrimaryContainer: Color,
+    val darkSecondary: Color,
+    val darkOnSecondary: Color,
+    val darkSecondaryContainer: Color,
+    val darkOnSecondaryContainer: Color,
+    val darkTertiary: Color,
+    val darkOnTertiary: Color,
+    val darkTertiaryContainer: Color,
+    val darkOnTertiaryContainer: Color,
+    val lightBgTint: Color,
+    val lightSurfaceLow: Color,
+    val lightSurface: Color,
+    val lightSurfaceHigh: Color,
+    val lightSurfaceHighest: Color,
+    val lightHairline: Color,
+    val darkBgTint: Color,
+    val darkSurfaceLow: Color,
+    val darkSurface: Color,
+    val darkSurfaceHigh: Color,
+    val darkSurfaceHighest: Color,
+    val darkHairline: Color,
+    val swatch: Color
+)
+
+private val PaletteMap: Map<ColorPalette, PaletteAccentTokens> = mapOf(
+    ColorPalette.EMERALD to PaletteAccentTokens(
+        lightPrimary = Color(0xFF0E4D36),
+        lightOnPrimary = Color(0xFFFFFFFF),
+        lightPrimaryContainer = Color(0xFFD7F0E4),
+        lightOnPrimaryContainer = Color(0xFF062C1E),
+        lightSecondary = Color(0xFF0B6E4F),
+        lightOnSecondary = Color(0xFFFFFFFF),
+        lightSecondaryContainer = Color(0xFFE6F4EF),
+        lightOnSecondaryContainer = Color(0xFF06402E),
+        lightTertiary = Color(0xFF9A6518),
+        lightOnTertiary = Color(0xFFFFFFFF),
+        lightTertiaryContainer = Color(0xFFFBF1DF),
+        lightOnTertiaryContainer = Color(0xFF472C04),
+        darkPrimary = Color(0xFF5EEAD4),
+        darkOnPrimary = Color(0xFF052920),
+        darkPrimaryContainer = Color(0xFF0E392C),
+        darkOnPrimaryContainer = Color(0xFFCFFAF0),
+        darkSecondary = Color(0xFF34D399),
+        darkOnSecondary = Color(0xFF042F21),
+        darkSecondaryContainer = Color(0xFF0C2E22),
+        darkOnSecondaryContainer = Color(0xFFA7F3D0),
+        darkTertiary = Color(0xFFFBBF24),
+        darkOnTertiary = Color(0xFF422006),
+        darkTertiaryContainer = Color(0xFF362409),
+        darkOnTertiaryContainer = Color(0xFFFDE68A),
+        lightBgTint = Color(0xFFFAFBF9),
+        lightSurfaceLow = Color(0xFFF3F6F4),
+        lightSurface = Color(0xFFECF1EE),
+        lightSurfaceHigh = Color(0xFFE3EAE6),
+        lightSurfaceHighest = Color(0xFFD9E2DD),
+        lightHairline = Color(0xFFE0E7E3),
+        darkBgTint = Color(0xFF0B100E),
+        darkSurfaceLow = Color(0xFF121A16),
+        darkSurface = Color(0xFF18221D),
+        darkSurfaceHigh = Color(0xFF212D27),
+        darkSurfaceHighest = Color(0xFF2A3831),
+        darkHairline = Color(0xFF23302A),
+        swatch = Color(0xFF0B6E4F)
+    ),
+    ColorPalette.OCEAN to PaletteAccentTokens(
+        lightPrimary = Color(0xFF0C4A6E),
+        lightOnPrimary = Color(0xFFFFFFFF),
+        lightPrimaryContainer = Color(0xFFD7ECFA),
+        lightOnPrimaryContainer = Color(0xFF082F49),
+        lightSecondary = Color(0xFF0284C7),
+        lightOnSecondary = Color(0xFFFFFFFF),
+        lightSecondaryContainer = Color(0xFFE0F2FE),
+        lightOnSecondaryContainer = Color(0xFF075985),
+        lightTertiary = Color(0xFF0F766E),
+        lightOnTertiary = Color(0xFFFFFFFF),
+        lightTertiaryContainer = Color(0xFFCCFBF1),
+        lightOnTertiaryContainer = Color(0xFF134E4A),
+        darkPrimary = Color(0xFF7DD3FC),
+        darkOnPrimary = Color(0xFF082F49),
+        darkPrimaryContainer = Color(0xFF0F3650),
+        darkOnPrimaryContainer = Color(0xFFE0F2FE),
+        darkSecondary = Color(0xFF38BDF8),
+        darkOnSecondary = Color(0xFF062C42),
+        darkSecondaryContainer = Color(0xFF0E2F44),
+        darkOnSecondaryContainer = Color(0xFFBAE6FD),
+        darkTertiary = Color(0xFF2DD4BF),
+        darkOnTertiary = Color(0xFF042F2E),
+        darkTertiaryContainer = Color(0xFF0B3534),
+        darkOnTertiaryContainer = Color(0xFF99F6E4),
+        lightBgTint = Color(0xFFF8FBFD),
+        lightSurfaceLow = Color(0xFFF0F5F9),
+        lightSurface = Color(0xFFE7EFF5),
+        lightSurfaceHigh = Color(0xFFDDE7EF),
+        lightSurfaceHighest = Color(0xFFD1DFE9),
+        lightHairline = Color(0xFFDCE5EC),
+        darkBgTint = Color(0xFF090F14),
+        darkSurfaceLow = Color(0xFF101920),
+        darkSurface = Color(0xFF16212A),
+        darkSurfaceHigh = Color(0xFF1F2D38),
+        darkSurfaceHighest = Color(0xFF273744),
+        darkHairline = Color(0xFF22303B),
+        swatch = Color(0xFF0284C7)
+    ),
+    ColorPalette.INDIGO to PaletteAccentTokens(
+        lightPrimary = Color(0xFF3730A3),
+        lightOnPrimary = Color(0xFFFFFFFF),
+        lightPrimaryContainer = Color(0xFFE0E7FF),
+        lightOnPrimaryContainer = Color(0xFF1E1B4B),
+        lightSecondary = Color(0xFF4F46E5),
+        lightOnSecondary = Color(0xFFFFFFFF),
+        lightSecondaryContainer = Color(0xFFEEF2FF),
+        lightOnSecondaryContainer = Color(0xFF312E81),
+        lightTertiary = Color(0xFF7C3AED),
+        lightOnTertiary = Color(0xFFFFFFFF),
+        lightTertiaryContainer = Color(0xFFF3E8FF),
+        lightOnTertiaryContainer = Color(0xFF4C1D95),
+        darkPrimary = Color(0xFFA5B4FC),
+        darkOnPrimary = Color(0xFF1E1B4B),
+        darkPrimaryContainer = Color(0xFF27245B),
+        darkOnPrimaryContainer = Color(0xFFE0E7FF),
+        darkSecondary = Color(0xFF818CF8),
+        darkOnSecondary = Color(0xFF1A1745),
+        darkSecondaryContainer = Color(0xFF232152),
+        darkOnSecondaryContainer = Color(0xFFC7D2FE),
+        darkTertiary = Color(0xFFC4B5FD),
+        darkOnTertiary = Color(0xFF2E1065),
+        darkTertiaryContainer = Color(0xFF311E59),
+        darkOnTertiaryContainer = Color(0xFFEDE9FE),
+        lightBgTint = Color(0xFFFAFAFD),
+        lightSurfaceLow = Color(0xFFF3F3FA),
+        lightSurface = Color(0xFFECECF6),
+        lightSurfaceHigh = Color(0xFFE3E3F0),
+        lightSurfaceHighest = Color(0xFFD9D9EA),
+        lightHairline = Color(0xFFE1E1EE),
+        darkBgTint = Color(0xFF0C0C14),
+        darkSurfaceLow = Color(0xFF13131E),
+        darkSurface = Color(0xFF1A1A28),
+        darkSurfaceHigh = Color(0xFF242436),
+        darkSurfaceHighest = Color(0xFF2E2E44),
+        darkHairline = Color(0xFF272739),
+        swatch = Color(0xFF4F46E5)
+    ),
+    ColorPalette.CRIMSON to PaletteAccentTokens(
+        lightPrimary = Color(0xFF881337),
+        lightOnPrimary = Color(0xFFFFFFFF),
+        lightPrimaryContainer = Color(0xFFFFE4E6),
+        lightOnPrimaryContainer = Color(0xFF4C0519),
+        lightSecondary = Color(0xFFBE123C),
+        lightOnSecondary = Color(0xFFFFFFFF),
+        lightSecondaryContainer = Color(0xFFFFF1F2),
+        lightOnSecondaryContainer = Color(0xFF881337),
+        lightTertiary = Color(0xFFB45309),
+        lightOnTertiary = Color(0xFFFFFFFF),
+        lightTertiaryContainer = Color(0xFFFEF3C7),
+        lightOnTertiaryContainer = Color(0xFF78350F),
+        darkPrimary = Color(0xFFFDA4AF),
+        darkOnPrimary = Color(0xFF4C0519),
+        darkPrimaryContainer = Color(0xFF4C1425),
+        darkOnPrimaryContainer = Color(0xFFFFE4E6),
+        darkSecondary = Color(0xFFFB7185),
+        darkOnSecondary = Color(0xFF420616),
+        darkSecondaryContainer = Color(0xFF431322),
+        darkOnSecondaryContainer = Color(0xFFFECDD3),
+        darkTertiary = Color(0xFFFCD34D),
+        darkOnTertiary = Color(0xFF451A03),
+        darkTertiaryContainer = Color(0xFF3A240B),
+        darkOnTertiaryContainer = Color(0xFFFEF3C7),
+        lightBgTint = Color(0xFFFCFAFA),
+        lightSurfaceLow = Color(0xFFF7F2F3),
+        lightSurface = Color(0xFFF1EAEB),
+        lightSurfaceHigh = Color(0xFFE9DFE1),
+        lightSurfaceHighest = Color(0xFFE0D4D7),
+        lightHairline = Color(0xFFE8DFE1),
+        darkBgTint = Color(0xFF120B0D),
+        darkSurfaceLow = Color(0xFF1B1215),
+        darkSurface = Color(0xFF23181C),
+        darkSurfaceHigh = Color(0xFF2D2024),
+        darkSurfaceHighest = Color(0xFF38282D),
+        darkHairline = Color(0xFF312227),
+        swatch = Color(0xFFBE123C)
+    ),
+    ColorPalette.AMBER to PaletteAccentTokens(
+        lightPrimary = Color(0xFF92400E),
+        lightOnPrimary = Color(0xFFFFFFFF),
+        lightPrimaryContainer = Color(0xFFFEF3C7),
+        lightOnPrimaryContainer = Color(0xFF451A03),
+        lightSecondary = Color(0xFFB45309),
+        lightOnSecondary = Color(0xFFFFFFFF),
+        lightSecondaryContainer = Color(0xFFFFFBEB),
+        lightOnSecondaryContainer = Color(0xFF78350F),
+        lightTertiary = Color(0xFF0F766E),
+        lightOnTertiary = Color(0xFFFFFFFF),
+        lightTertiaryContainer = Color(0xFFCCFBF1),
+        lightOnTertiaryContainer = Color(0xFF115E59),
+        darkPrimary = Color(0xFFFCD34D),
+        darkOnPrimary = Color(0xFF3B1F04),
+        darkPrimaryContainer = Color(0xFF452C0A),
+        darkOnPrimaryContainer = Color(0xFFFEF3C7),
+        darkSecondary = Color(0xFFFBBF24),
+        darkOnSecondary = Color(0xFF3A1F03),
+        darkSecondaryContainer = Color(0xFF3A250A),
+        darkOnSecondaryContainer = Color(0xFFFDE68A),
+        darkTertiary = Color(0xFF5EEAD4),
+        darkOnTertiary = Color(0xFF042F2E),
+        darkTertiaryContainer = Color(0xFF0E3533),
+        darkOnTertiaryContainer = Color(0xFFCCFBF1),
+        lightBgTint = Color(0xFFFCFBF8),
+        lightSurfaceLow = Color(0xFFF6F3ED),
+        lightSurface = Color(0xFFEFEBE2),
+        lightSurfaceHigh = Color(0xFFE7E1D6),
+        lightSurfaceHighest = Color(0xFFDDD5C8),
+        lightHairline = Color(0xFFE6E0D5),
+        darkBgTint = Color(0xFF110E09),
+        darkSurfaceLow = Color(0xFF1A150F),
+        darkSurface = Color(0xFF221C14),
+        darkSurfaceHigh = Color(0xFF2C251B),
+        darkSurfaceHighest = Color(0xFF372E22),
+        darkHairline = Color(0xFF30281D),
+        swatch = Color(0xFFB45309)
+    ),
+    ColorPalette.SLATE to PaletteAccentTokens(
+        lightPrimary = Color(0xFF111113),
+        lightOnPrimary = Color(0xFFFFFFFF),
+        lightPrimaryContainer = Color(0xFFF0F0F3),
+        lightOnPrimaryContainer = Color(0xFF111113),
+        lightSecondary = Color(0xFF3F3F46),
+        lightOnSecondary = Color(0xFFFFFFFF),
+        lightSecondaryContainer = Color(0xFFF4F4F5),
+        lightOnSecondaryContainer = Color(0xFF18181B),
+        lightTertiary = Color(0xFF0B6E4F),
+        lightOnTertiary = Color(0xFFFFFFFF),
+        lightTertiaryContainer = Color(0xFFE6F4EF),
+        lightOnTertiaryContainer = Color(0xFF06402E),
+        darkPrimary = Color(0xFFFAFAFA),
+        darkOnPrimary = Color(0xFF09090B),
+        darkPrimaryContainer = Color(0xFF1F1F24),
+        darkOnPrimaryContainer = Color(0xFFFAFAFA),
+        darkSecondary = Color(0xFFD4D4D8),
+        darkOnSecondary = Color(0xFF18181B),
+        darkSecondaryContainer = Color(0xFF27272A),
+        darkOnSecondaryContainer = Color(0xFFF4F4F5),
+        darkTertiary = Color(0xFF34D399),
+        darkOnTertiary = Color(0xFF042F21),
+        darkTertiaryContainer = Color(0xFF0C2E22),
+        darkOnTertiaryContainer = Color(0xFFA7F3D0),
+        lightBgTint = Color(0xFFFFFFFF),
+        lightSurfaceLow = Color(0xFFF7F7F8),
+        lightSurface = Color(0xFFF1F1F4),
+        lightSurfaceHigh = Color(0xFFE9E9EE),
+        lightSurfaceHighest = Color(0xFFE1E1E7),
+        lightHairline = Color(0xFFEAEAEF),
+        darkBgTint = Color(0xFF09090B),
+        darkSurfaceLow = Color(0xFF121215),
+        darkSurface = Color(0xFF18181B),
+        darkSurfaceHigh = Color(0xFF222226),
+        darkSurfaceHighest = Color(0xFF2A2A2F),
+        darkHairline = Color(0xFF232329),
+        swatch = Color(0xFF3F3F46)
+    )
+)
+
+fun paletteSwatchColor(palette: ColorPalette): Color {
+    return PaletteMap[palette]?.swatch ?: Color(0xFF0B6E4F)
+}
+
+private fun buildLightScheme(tokens: PaletteAccentTokens): ColorScheme = lightColorScheme(
+    primary = tokens.lightPrimary,
+    onPrimary = tokens.lightOnPrimary,
+    primaryContainer = tokens.lightPrimaryContainer,
+    onPrimaryContainer = tokens.lightOnPrimaryContainer,
+    secondary = tokens.lightSecondary,
+    onSecondary = tokens.lightOnSecondary,
+    secondaryContainer = tokens.lightSecondaryContainer,
+    onSecondaryContainer = tokens.lightOnSecondaryContainer,
+    tertiary = tokens.lightTertiary,
+    onTertiary = tokens.lightOnTertiary,
+    tertiaryContainer = tokens.lightTertiaryContainer,
+    onTertiaryContainer = tokens.lightOnTertiaryContainer,
+    background = tokens.lightBgTint,
+    onBackground = Color(0xFF0F1114),
+    surface = tokens.lightBgTint,
+    onSurface = Color(0xFF0F1114),
+    surfaceVariant = tokens.lightSurface,
+    onSurfaceVariant = Color(0xFF474C54),
+    surfaceContainerLowest = Color(0xFFFFFFFF),
+    surfaceContainerLow = tokens.lightSurfaceLow,
+    surfaceContainer = tokens.lightSurface,
+    surfaceContainerHigh = tokens.lightSurfaceHigh,
+    surfaceContainerHighest = tokens.lightSurfaceHighest,
+    outline = Color(0xFF646B75),
+    outlineVariant = tokens.lightHairline,
+    error = Color(0xFFDC2626),
+    onError = Color(0xFFFFFFFF),
+    errorContainer = Color(0xFFFEE2E2),
+    onErrorContainer = Color(0xFF7F1D1D)
+)
+
+private fun buildDarkScheme(tokens: PaletteAccentTokens, amoled: Boolean): ColorScheme = darkColorScheme(
+    primary = tokens.darkPrimary,
+    onPrimary = tokens.darkOnPrimary,
+    primaryContainer = tokens.darkPrimaryContainer,
+    onPrimaryContainer = tokens.darkOnPrimaryContainer,
+    secondary = tokens.darkSecondary,
+    onSecondary = tokens.darkOnSecondary,
+    secondaryContainer = tokens.darkSecondaryContainer,
+    onSecondaryContainer = tokens.darkOnSecondaryContainer,
+    tertiary = tokens.darkTertiary,
+    onTertiary = tokens.darkOnTertiary,
+    tertiaryContainer = tokens.darkTertiaryContainer,
+    onTertiaryContainer = tokens.darkOnTertiaryContainer,
+    background = if (amoled) Color(0xFF000000) else tokens.darkBgTint,
+    onBackground = Color(0xFFF5F6F7),
+    surface = if (amoled) Color(0xFF000000) else tokens.darkBgTint,
+    onSurface = Color(0xFFF5F6F7),
+    surfaceVariant = if (amoled) Color(0xFF101013) else tokens.darkSurface,
+    onSurfaceVariant = Color(0xFFB4B9C2),
+    surfaceContainerLowest = if (amoled) Color(0xFF000000) else tokens.darkBgTint,
+    surfaceContainerLow = if (amoled) Color(0xFF0A0A0D) else tokens.darkSurfaceLow,
+    surfaceContainer = if (amoled) Color(0xFF121216) else tokens.darkSurface,
+    surfaceContainerHigh = if (amoled) Color(0xFF1A1A20) else tokens.darkSurfaceHigh,
+    surfaceContainerHighest = if (amoled) Color(0xFF23232A) else tokens.darkSurfaceHighest,
+    outline = Color(0xFF8C939E),
+    outlineVariant = if (amoled) Color(0xFF1F1F26) else tokens.darkHairline,
+    error = Color(0xFFF87171),
+    onError = Color(0xFF450A0A),
+    errorContainer = Color(0xFF3F1313),
+    onErrorContainer = Color(0xFFFECACA)
+)
+
+private val DefaultLightSemantic = SemanticColors(
     success = Color(0xFF0B6E4F),
     successContainer = Color(0xFFE6F4EF),
     onSuccessContainer = Color(0xFF06402E),
@@ -135,25 +411,44 @@ private val LightSemantic = SemanticColors(
     onInfoBlueContainer = Color(0xFF1E3A8A),
     neutralBadge = Color(0xFFF4F4F5),
     onNeutralBadge = Color(0xFF3F3F46),
-    hairline = Color(0xFFEAEAEF)
+    hairline = Color(0xFFE0E7E3)
 )
 
-private val DarkSemantic = SemanticColors(
-    success = Color(0xFF34D399),
-    successContainer = Color(0xFF0C2E22),
-    onSuccessContainer = Color(0xFFA7F3D0),
-    warning = Color(0xFFFBBF24),
-    warningContainer = Color(0xFF362409),
-    onWarningContainer = Color(0xFFFDE68A),
-    infoBlue = Color(0xFF60A5FA),
-    infoBlueContainer = Color(0xFF11213D),
-    onInfoBlueContainer = Color(0xFFBFDBFE),
-    neutralBadge = Color(0xFF18181B),
-    onNeutralBadge = Color(0xFFD4D4D8),
-    hairline = Color(0xFF232329)
-)
+private fun buildSemanticColors(colorScheme: ColorScheme, useDark: Boolean, amoled: Boolean): SemanticColors {
+    return if (useDark) {
+        SemanticColors(
+            success = Color(0xFF34D399),
+            successContainer = Color(0xFF0C2E22),
+            onSuccessContainer = Color(0xFFA7F3D0),
+            warning = Color(0xFFFBBF24),
+            warningContainer = Color(0xFF362409),
+            onWarningContainer = Color(0xFFFDE68A),
+            infoBlue = Color(0xFF60A5FA),
+            infoBlueContainer = Color(0xFF11213D),
+            onInfoBlueContainer = Color(0xFFBFDBFE),
+            neutralBadge = colorScheme.surfaceContainer,
+            onNeutralBadge = colorScheme.onSurfaceVariant,
+            hairline = if (amoled) Color(0xFF1F1F26) else colorScheme.outlineVariant
+        )
+    } else {
+        SemanticColors(
+            success = Color(0xFF0B6E4F),
+            successContainer = Color(0xFFE6F4EF),
+            onSuccessContainer = Color(0xFF06402E),
+            warning = Color(0xFF9A6518),
+            warningContainer = Color(0xFFFBF1DF),
+            onWarningContainer = Color(0xFF5A3908),
+            infoBlue = Color(0xFF2563EB),
+            infoBlueContainer = Color(0xFFEFF6FF),
+            onInfoBlueContainer = Color(0xFF1E3A8A),
+            neutralBadge = colorScheme.surfaceContainer,
+            onNeutralBadge = colorScheme.onSurfaceVariant,
+            hairline = colorScheme.outlineVariant
+        )
+    }
+}
 
-val LocalSemanticColors = staticCompositionLocalOf { LightSemantic }
+val LocalSemanticColors = staticCompositionLocalOf { DefaultLightSemantic }
 
 val LoraFontFamily = FontFamily(
     Font(R.font.lora, FontWeight.Normal),
@@ -178,7 +473,6 @@ val TabularNumericStyle = TextStyle(
     fontFeatureSettings = "tnum"
 )
 
-// Quiet natural sentence-case section label (replaces robotic ALL-CAPS mono spam)
 val OverlineStyle = TextStyle(
     fontFamily = PlusJakartaSansFontFamily,
     fontWeight = FontWeight.SemiBold,
@@ -307,9 +601,16 @@ object UnimalMotion {
     const val ExitDurationMs = 150
 }
 
+private tailrec fun Context.findActivity(): Activity? = when (this) {
+    is Activity -> this
+    is ContextWrapper -> baseContext.findActivity()
+    else -> null
+}
+
 @Composable
 fun UnimalOneTheme(
     themeMode: ThemeMode = ThemeMode.SYSTEM,
+    colorPalette: ColorPalette = ColorPalette.EMERALD,
     dynamicColor: Boolean = false,
     content: @Composable () -> Unit
 ) {
@@ -319,8 +620,10 @@ fun UnimalOneTheme(
         ThemeMode.LIGHT -> false
         ThemeMode.DARK, ThemeMode.AMOLED -> true
     }
+    val useAmoled = themeMode == ThemeMode.AMOLED
 
     val context = LocalContext.current
+    val view = LocalView.current
     val config = LocalConfiguration.current
     val density = LocalDensity.current
     val safeDensity = remember(density.density, density.fontScale) {
@@ -333,16 +636,46 @@ fun UnimalOneTheme(
         buildAdaptiveTypography(config.screenWidthDp)
     }
 
-    val colorScheme: ColorScheme = when {
-        themeMode == ThemeMode.AMOLED -> AmoledColors
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            if (useDark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-        }
-        useDark -> DarkColors
-        else -> LightColors
+    val paletteTokens = remember(colorPalette) {
+        PaletteMap[colorPalette] ?: PaletteMap.getValue(ColorPalette.EMERALD)
     }
 
-    val semantic = if (useDark) DarkSemantic else LightSemantic
+    val colorScheme: ColorScheme = remember(themeMode, colorPalette, dynamicColor, useDark, context) {
+        when {
+            dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
+                val base = if (useDark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+                if (useAmoled) {
+                    base.copy(
+                        background = Color(0xFF000000),
+                        surface = Color(0xFF000000),
+                        surfaceContainerLowest = Color(0xFF000000),
+                        surfaceContainerLow = Color(0xFF0A0A0D),
+                        surfaceContainer = Color(0xFF121216),
+                        surfaceContainerHigh = Color(0xFF1A1A20),
+                        surfaceContainerHighest = Color(0xFF23232A),
+                        outlineVariant = Color(0xFF1F1F26)
+                    )
+                } else {
+                    base
+                }
+            }
+            useDark -> buildDarkScheme(paletteTokens, amoled = useAmoled)
+            else -> buildLightScheme(paletteTokens)
+        }
+    }
+
+    val semantic = remember(colorScheme, useDark, useAmoled) {
+        buildSemanticColors(colorScheme, useDark, useAmoled)
+    }
+
+    if (!view.isInEditMode) {
+        SideEffect {
+            val window = context.findActivity()?.window ?: return@SideEffect
+            val controller = WindowCompat.getInsetsController(window, view)
+            controller.isAppearanceLightStatusBars = !useDark
+            controller.isAppearanceLightNavigationBars = !useDark
+        }
+    }
 
     CompositionLocalProvider(
         LocalSemanticColors provides semantic,

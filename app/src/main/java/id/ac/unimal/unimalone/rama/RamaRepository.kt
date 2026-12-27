@@ -61,7 +61,8 @@ class RamaRepository(
     private val httpFactory: HttpClientFactory,
     private val diagnosticLogger: DiagnosticLogger,
     private val xmlParser: OaiXmlParser = OaiXmlParser(),
-    private val clock: Clock = SystemClock()
+    private val clock: Clock = SystemClock(),
+    private val webIndexClient: RamaWebIndexClient = RamaWebIndexClient(httpFactory)
 ) {
     private val dao = database.ramaDao()
     private val syncMutex = Mutex()
@@ -92,49 +93,108 @@ class RamaRepository(
     val bookmarkCountFlow: Flow<Int> = dao.observeBookmarkCount()
 
     suspend fun search(query: RamaSearchQuery): RamaSearchResult = withContext(Dispatchers.IO) {
-        val prodiOptions = dao.getDistinctProdi()
-        val yearOptions = dao.getDistinctYears()
+        val allFacets = dao.getFilterFacets()
+        val scopedFacets = if (query.publishedOnly) {
+            allFacets.filter { it.status == RamaStatus.PUBLISHED.name }
+        } else {
+            allFacets
+        }
+
+        val facultyOptions = RamaFacultyMapper.sortFaculties(
+            scopedFacets.map { facet ->
+                RamaFacultyMapper.resolveFaculty(
+                    prodiName = facet.prodiName,
+                    prodiCode = facet.prodiCode,
+                    setSpecs = facet.setSpecsCsv.split(",").filter { it.isNotBlank() }
+                )
+            }
+        )
+
+        val effectiveFaculty = query.facultyName?.takeIf { it in facultyOptions }
+
+        val facetsForFaculty = if (effectiveFaculty != null) {
+            scopedFacets.filter { facet ->
+                RamaFacultyMapper.resolveFaculty(
+                    prodiName = facet.prodiName,
+                    prodiCode = facet.prodiCode,
+                    setSpecs = facet.setSpecsCsv.split(",").filter { it.isNotBlank() }
+                ) == effectiveFaculty
+            }
+        } else {
+            scopedFacets
+        }
+
+        val prodiOptions = facetsForFaculty
+            .mapNotNull { it.prodiName?.takeIf { name -> name.isNotBlank() } }
+            .distinct()
+            .sorted()
+
+        val effectiveProdi = query.prodiName?.takeIf { it in prodiOptions }
+
+        val facetsForProdi = if (effectiveProdi != null) {
+            facetsForFaculty.filter { it.prodiName == effectiveProdi }
+        } else {
+            facetsForFaculty
+        }
+
+        val yearOptions = facetsForProdi
+            .mapNotNull { it.publicationYear }
+            .distinct()
+            .sortedDescending()
+
+        val effectiveYear = query.year
+
         val trimmedText = query.text.trim()
+        val needsFacultyOrPostFilter = effectiveFaculty != null || query.accessRights != null || query.extensionFilter != null
 
         val entities: List<RamaRecordEntity>
         val totalCount: Int
 
         if (trimmedText.isNotEmpty() && database.activeFtsEngine != "LIKE") {
-            val ftsIds = database.searchFtsIds(trimmedText, 500)
+            val ftsIds = database.searchFtsIds(trimmedText, 1000)
             if (ftsIds != null) {
                 val allMatches = if (ftsIds.isEmpty()) emptyList() else dao.getRecordsByIds(ftsIds)
                 val bookmarkChecked = allMatches.filter { entity ->
+                    val entityFaculty = RamaFacultyMapper.resolveFaculty(
+                        prodiName = entity.prodiName,
+                        prodiCode = entity.prodiCode,
+                        setSpecs = entity.setSpecsCsv.split(",").filter { it.isNotBlank() }
+                    )
                     !entity.isDeleted &&
                         (!query.publishedOnly || entity.status == RamaStatus.PUBLISHED.name) &&
                         (query.level == null || entity.qualificationLevel == query.level.name) &&
-                        (query.prodiName == null || entity.prodiName == query.prodiName) &&
-                        (query.year == null || entity.publicationYear == query.year) &&
+                        (effectiveFaculty == null || entityFaculty == effectiveFaculty) &&
+                        (effectiveProdi == null || entity.prodiName == effectiveProdi) &&
+                        (effectiveYear == null || entity.publicationYear == effectiveYear) &&
                         (query.tier == null || entity.attachmentTier == query.tier.name) &&
                         (!query.bookmarkedOnly || dao.isBookmarked(entity.id))
                 }
                 val idOrder = ftsIds.withIndex().associate { it.value to it.index }
                 val sorted = bookmarkChecked.sortedBy { idOrder[it.id] ?: Int.MAX_VALUE }
                 totalCount = sorted.size
-                entities = sorted.drop(query.offset).take(query.limit)
+                entities = if (needsFacultyOrPostFilter) sorted else sorted.drop(query.offset).take(query.limit)
             } else {
-                entities = dao.queryRecordsFallback(
+                val fetchLimit = if (needsFacultyOrPostFilter) 5000 else query.limit
+                val fetchOffset = if (needsFacultyOrPostFilter) 0 else query.offset
+                val raw = dao.queryRecordsFallback(
                     publishedOnly = if (query.publishedOnly) 1 else 0,
                     level = query.level?.name,
-                    prodiName = query.prodiName,
-                    year = query.year,
+                    prodiName = effectiveProdi,
+                    year = effectiveYear,
                     tier = query.tier?.name,
                     bookmarkedOnly = if (query.bookmarkedOnly) 1 else 0,
                     advisorQuery = query.advisorQuery?.takeIf { it.isNotBlank() },
                     likeQuery = trimmedText,
                     sortOrder = query.sort.name,
-                    limit = query.limit,
-                    offset = query.offset
+                    limit = fetchLimit,
+                    offset = fetchOffset
                 )
+                entities = raw
                 totalCount = dao.countRecordsFallback(
                     publishedOnly = if (query.publishedOnly) 1 else 0,
                     level = query.level?.name,
-                    prodiName = query.prodiName,
-                    year = query.year,
+                    prodiName = effectiveProdi,
+                    year = effectiveYear,
                     tier = query.tier?.name,
                     bookmarkedOnly = if (query.bookmarkedOnly) 1 else 0,
                     advisorQuery = query.advisorQuery?.takeIf { it.isNotBlank() },
@@ -142,24 +202,26 @@ class RamaRepository(
                 )
             }
         } else {
+            val fetchLimit = if (needsFacultyOrPostFilter) 5000 else query.limit
+            val fetchOffset = if (needsFacultyOrPostFilter) 0 else query.offset
             entities = dao.queryRecordsFallback(
                 publishedOnly = if (query.publishedOnly) 1 else 0,
                 level = query.level?.name,
-                prodiName = query.prodiName,
-                year = query.year,
+                prodiName = effectiveProdi,
+                year = effectiveYear,
                 tier = query.tier?.name,
                 bookmarkedOnly = if (query.bookmarkedOnly) 1 else 0,
                 advisorQuery = query.advisorQuery?.takeIf { it.isNotBlank() },
                 likeQuery = trimmedText.ifBlank { null },
                 sortOrder = query.sort.name,
-                limit = query.limit,
-                offset = query.offset
+                limit = fetchLimit,
+                offset = fetchOffset
             )
             totalCount = dao.countRecordsFallback(
                 publishedOnly = if (query.publishedOnly) 1 else 0,
                 level = query.level?.name,
-                prodiName = query.prodiName,
-                year = query.year,
+                prodiName = effectiveProdi,
+                year = effectiveYear,
                 tier = query.tier?.name,
                 bookmarkedOnly = if (query.bookmarkedOnly) 1 else 0,
                 advisorQuery = query.advisorQuery?.takeIf { it.isNotBlank() },
@@ -167,37 +229,39 @@ class RamaRepository(
             )
         }
 
-        val needsPostFilter = query.accessRights != null || query.extensionFilter != null
+        val facultyFilteredEntities = if (effectiveFaculty != null) {
+            entities.filter { entity ->
+                RamaFacultyMapper.resolveFaculty(
+                    prodiName = entity.prodiName,
+                    prodiCode = entity.prodiCode,
+                    setSpecs = entity.setSpecsCsv.split(",").filter { it.isNotBlank() }
+                ) == effectiveFaculty
+            }
+        } else {
+            entities
+        }
+
         val hydrated: List<RamaRecord>
         val effectiveTotal: Int
-        if (needsPostFilter) {
-            val allRaw = dao.queryRecordsFallback(
-                publishedOnly = if (query.publishedOnly) 1 else 0,
-                level = query.level?.name,
-                prodiName = query.prodiName,
-                year = query.year,
-                tier = query.tier?.name,
-                bookmarkedOnly = if (query.bookmarkedOnly) 1 else 0,
-                advisorQuery = query.advisorQuery?.takeIf { it.isNotBlank() },
-                likeQuery = trimmedText.ifBlank { null },
-                sortOrder = query.sort.name,
-                limit = 500,
-                offset = 0
-            )
-            val filtered = allRaw.map { hydrate(it) }.filter { rec ->
+        if (query.accessRights != null || query.extensionFilter != null) {
+            val filtered = facultyFilteredEntities.map { hydrate(it) }.filter { rec ->
                 (query.accessRights == null || rec.attachments.any { it.accessRights == query.accessRights }) &&
                     (query.extensionFilter == null || rec.attachments.any { it.extension.equals(query.extensionFilter, true) })
             }
             effectiveTotal = filtered.size
             hydrated = filtered.drop(query.offset).take(query.limit)
+        } else if (effectiveFaculty != null) {
+            effectiveTotal = facultyFilteredEntities.size
+            hydrated = facultyFilteredEntities.drop(query.offset).take(query.limit).map { hydrate(it) }
         } else {
             effectiveTotal = totalCount
-            hydrated = entities.map { hydrate(it) }
+            hydrated = facultyFilteredEntities.map { hydrate(it) }
         }
 
         RamaSearchResult(
             records = hydrated,
             totalCount = effectiveTotal,
+            availableFaculties = facultyOptions,
             availableProdi = prodiOptions,
             availableYears = yearOptions,
             ftsEngine = database.activeFtsEngine
@@ -206,6 +270,50 @@ class RamaRepository(
 
     suspend fun getRecordByOaiId(oaiId: String): RamaRecord? = withContext(Dispatchers.IO) {
         dao.getByOaiId(oaiId)?.let { hydrate(it) }
+    }
+
+    suspend fun fetchRealtimeYears(
+        facultyName: String?,
+        prodiName: String?,
+        forceRefresh: Boolean = false
+    ): RamaWebYearsSnapshot = webIndexClient.fetchYearsForFilter(facultyName, prodiName, forceRefresh)
+
+    suspend fun fetchRealtimeDivisions(forceRefresh: Boolean = false): List<RamaDivisionEntry> =
+        webIndexClient.fetchDivisions(forceRefresh)
+
+    suspend fun fetchRealtimeRecordsForYear(
+        facultyName: String?,
+        prodiName: String?,
+        year: Int,
+        forceRefresh: Boolean = false
+    ): List<RamaRecord> = webIndexClient.fetchLiveRecords(facultyName, prodiName, year, forceRefresh)
+
+    suspend fun fetchRecordDetailLive(oaiIdentifier: String): RamaRecord? = withContext(Dispatchers.IO) {
+        val prefixes = listOf("uketd_dc" to MetadataSource.UKETD_DC, "oai_dc" to MetadataSource.OAI_DC)
+        for ((prefix, source) in prefixes) {
+            val url = AppConstants.RAMA_OAI_ENDPOINT.toHttpUrl().newBuilder()
+                .addQueryParameter("verb", "GetRecord")
+                .addQueryParameter("identifier", oaiIdentifier)
+                .addQueryParameter("metadataPrefix", prefix)
+                .build()
+                .toString()
+            val response = executeGet(url, AppConstants.MAX_OAI_XML_BYTES)
+            if (response is AppResult.Success) {
+                val parsed = xmlParser.parseListRecords(ByteArrayInputStream(response.data), source)
+                if (parsed is AppResult.Success && parsed.data.records.isNotEmpty()) {
+                    val rec = parsed.data.records.first()
+                    if (!rec.isDeleted) {
+                        persistPageTransactional(listOf(rec))
+                        return@withContext dao.getByOaiId(rec.oaiIdentifier)?.let { hydrate(it) } ?: rec
+                    }
+                }
+            }
+        }
+        dao.getByOaiId(oaiIdentifier)?.let { hydrate(it) }
+    }
+
+    fun clearWebIndexCache() {
+        webIndexClient.clearCaches()
     }
 
     suspend fun getRecordsByAdvisor(advisorName: String): List<RamaRecord> = withContext(Dispatchers.IO) {

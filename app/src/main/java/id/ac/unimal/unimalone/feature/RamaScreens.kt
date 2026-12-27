@@ -30,12 +30,16 @@ import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.AutoStories
 import androidx.compose.material.icons.outlined.CloudSync
+import androidx.compose.material.icons.outlined.LockOpen
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.rounded.ArrowDropDown
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Sync
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -44,6 +48,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
@@ -80,12 +85,14 @@ import id.ac.unimal.unimalone.design.ScrollToTopFab
 import id.ac.unimal.unimalone.design.SectionHeader
 import id.ac.unimal.unimalone.design.SecureWarningBanner
 import id.ac.unimal.unimalone.design.SyncProgressCard
+import id.ac.unimal.unimalone.domain.AccessRights
 import id.ac.unimal.unimalone.domain.AttachmentTier
 import id.ac.unimal.unimalone.domain.QualificationLevel
 import id.ac.unimal.unimalone.domain.RamaAttachment
 import id.ac.unimal.unimalone.domain.RamaRecord
 import id.ac.unimal.unimalone.domain.RamaSearchQuery
 import id.ac.unimal.unimalone.domain.RamaSearchResult
+import id.ac.unimal.unimalone.domain.RamaSessionState
 import id.ac.unimal.unimalone.domain.RamaSortOption
 import id.ac.unimal.unimalone.domain.RamaSyncProgress
 import id.ac.unimal.unimalone.domain.SyncMode
@@ -102,7 +109,10 @@ fun RamaListScreen(
     isSearching: Boolean,
     syncProgress: RamaSyncProgress,
     accounts: List<AccountSummary>,
+    ramaSessionState: RamaSessionState = RamaSessionState(),
     onQueryChange: ((RamaSearchQuery) -> RamaSearchQuery) -> Unit,
+    onResetFilters: () -> Unit = {},
+    onRefreshLiveFilters: () -> Unit = {},
     onLoadMore: () -> Unit,
     onRecordClick: (RamaRecord) -> Unit,
     onToggleBookmark: (String) -> Unit,
@@ -147,7 +157,7 @@ fun RamaListScreen(
                             color = MaterialTheme.colorScheme.onSurface
                         )
                         Text(
-                            text = "${stringResource(R.string.rama_results_count, result.totalCount)} · ${result.ftsEngine}",
+                            text = stringResource(R.string.rama_results_count, result.totalCount),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.outline
                         )
@@ -284,21 +294,30 @@ fun RamaListScreen(
                 }
             }
 
-            if (result.availableProdi.isNotEmpty()) {
-                item(key = "prodi_pills") {
-                    Spacer(Modifier.height(6.dp))
-                    LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        items(result.availableProdi.take(12)) { prodi ->
-                            MinimalFilterPill(
-                                label = prodi,
-                                selected = query.prodiName == prodi,
-                                onClick = {
-                                    onQueryChange { it.copy(prodiName = if (it.prodiName == prodi) null else prodi) }
-                                }
-                            )
-                        }
-                    }
-                }
+            item(key = "cascading_filters") {
+                Spacer(Modifier.height(10.dp))
+                CascadingRamaFilters(
+                    selectedFaculty = query.facultyName,
+                    selectedProdi = query.prodiName,
+                    selectedYear = query.year,
+                    availableFaculties = result.availableFaculties,
+                    availableProdi = result.availableProdi,
+                    availableYears = result.availableYears,
+                    yearsFromWeb = result.yearsFromWeb,
+                    isLoadingLiveYears = result.isLoadingLiveYears,
+                    isLoadingLiveRecords = result.isLoadingLiveRecords,
+                    onSelectFaculty = { fac ->
+                        onQueryChange { it.copy(facultyName = fac, prodiName = null, year = null) }
+                    },
+                    onSelectProdi = { prodi ->
+                        onQueryChange { it.copy(prodiName = prodi, year = null) }
+                    },
+                    onSelectYear = { yr ->
+                        onQueryChange { it.copy(year = yr) }
+                    },
+                    onRefreshLive = onRefreshLiveFilters,
+                    onReset = onResetFilters
+                )
             }
 
             item(key = "sync_progress") {
@@ -390,7 +409,7 @@ fun RamaListScreen(
             ) {
                 Text(stringResource(R.string.rama_sync_sheet_title), style = MaterialTheme.typography.headlineSmall)
                 Text(
-                    text = "OAI-PMH 2.0 · rama.unimal.ac.id/cgi/oai2 · uketd_dc dengan jeda sopan aktif.",
+                    text = "Pilih mode pembaruan katalog dari rama.unimal.ac.id.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -463,13 +482,15 @@ fun RamaDetailScreen(
     advisorRecords: List<RamaRecord>,
     downloadingAttachmentUrl: String?,
     allowPortalHttp: Boolean,
+    ramaSessionState: RamaSessionState = RamaSessionState(),
     onBack: () -> Unit,
     onToggleBookmark: () -> Unit,
     onAdvisorClick: (String) -> Unit,
     onAdvisorRecordClick: (RamaRecord) -> Unit,
     onDownloadOrOpen: (RamaAttachment) -> Unit,
     onExportCitation: (String) -> Unit,
-    onSummarizeWithAi: (String) -> Unit
+    onSummarizeWithAi: (RamaRecord, RamaAttachment?) -> Unit,
+    onOpenRamaAccounts: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val semantic = LocalSemanticColors.current
@@ -533,8 +554,11 @@ fun RamaDetailScreen(
                 )
 
                 // Authentic academic serif reserved specifically for thesis/paper title
+                val normalizedTitle = remember(record.titleClean) {
+                    RamaNormalizer.toAcademicTitleCase(record.titleClean)
+                }
                 Text(
-                    text = record.titleClean,
+                    text = normalizedTitle,
                     style = MaterialTheme.typography.headlineMedium.copy(
                         fontFamily = LoraFontFamily,
                         fontWeight = FontWeight.SemiBold,
@@ -574,35 +598,7 @@ fun RamaDetailScreen(
                 // Clean AI CTA + borderless citation pills
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Button(
-                        onClick = {
-                            val authorText = record.authors.joinToString(", ") { it.display }.ifBlank { "Tidak tercantum" }
-                            val yearText = record.publicationYear?.toString() ?: "Tidak tercantum"
-                            val abstractText = record.abstractClean?.trim().orEmpty().take(3000)
-                            val prompt = if (abstractText.isNotBlank()) {
-                                """
-                                Buat ringkasan akademik yang rapi, jelas, dan mudah dibaca dari karya ilmiah publik RAMA Unimal berikut.
-                                Tulis dengan kalimat mengalir dalam bahasa Indonesia tanpa simbol Markdown (#, **, *, _, `, ---).
-                                Bagi menjadi beberapa paragraf singkat dengan judul bagian polos berikut bila informasinya tersedia:
-                                Inti Penelitian
-                                Metode dan Pendekatan
-                                Temuan atau Tujuan
-                                Potensi Pengembangan
-
-                                Judul: ${record.titleClean}
-                                Penulis: $authorText ($yearText)
-                                Abstrak: $abstractText
-                                """.trimIndent()
-                            } else {
-                                """
-                                Abstrak tidak tersedia pada metadata ini. Berdasarkan judul saja, jelaskan secara singkat dan jujur kemungkinan fokus topik serta kata kunci riset yang relevan, tanpa mengarang metode atau hasil penelitian.
-                                Tulis dalam paragraf rapi bahasa Indonesia tanpa simbol Markdown (#, **, *, _, `, ---).
-
-                                Judul: ${record.titleClean}
-                                Penulis: $authorText ($yearText)
-                                """.trimIndent()
-                            }
-                            onSummarizeWithAi(prompt)
-                        },
+                        onClick = { onSummarizeWithAi(record, null) },
                         shape = RoundedCornerShape(12.dp),
                         modifier = Modifier
                             .fillMaxWidth()
@@ -695,8 +691,39 @@ fun RamaDetailScreen(
                     }
                 }
 
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     SectionHeader(title = stringResource(R.string.rama_detail_attachments))
+                    val hasLocked = record.attachments.any { it.accessRights != AccessRights.PUBLIC }
+                    if (hasLocked && !ramaSessionState.isSignedIn) {
+                        Surface(
+                            onClick = onOpenRamaAccounts,
+                            color = MaterialTheme.colorScheme.surfaceContainerLow,
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 48.dp)
+                                .testTag("detail_rama_login_prompt")
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(10.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.LockOpen,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                                Text(
+                                    text = "Masuk akun RAMA untuk membuka & meringkas lampiran terkunci",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    modifier = Modifier.weight(1f)
+                                )
+                            }
+                        }
+                    }
                     if (record.attachments.isEmpty()) {
                         Text(
                             text = "Tidak ada lampiran terdaftar (metadata saja).",
@@ -704,13 +731,15 @@ fun RamaDetailScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     } else {
-                        Spacer(Modifier.height(4.dp))
+                        Spacer(Modifier.height(2.dp))
                         HorizontalDivider(thickness = 0.5.dp, color = semantic.hairline)
                         record.attachments.forEach { att ->
                             AttachmentRow(
                                 attachment = att,
                                 isDownloading = downloadingAttachmentUrl == att.url,
-                                onDownloadOrOpen = { onDownloadOrOpen(att) }
+                                isRamaSignedIn = ramaSessionState.isSignedIn,
+                                onDownloadOrOpen = { onDownloadOrOpen(att) },
+                                onSummarizeAttachment = { onSummarizeWithAi(record, att) }
                             )
                         }
                     }
@@ -748,7 +777,7 @@ fun RamaDetailScreen(
                 }
 
                 Text(
-                    text = "Sumber metadata: RAMA Universitas Malikussaleh (OAI-PMH 2.0). Hak cipta tetap milik penulis dan institusi.",
+                    text = "Sumber: RAMA Universitas Malikussaleh.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.outline
                 )
@@ -818,7 +847,7 @@ fun RamaDetailScreen(
                         verticalArrangement = Arrangement.spacedBy(3.dp)
                     ) {
                         Text(
-                            text = rec.titleClean,
+                            text = remember(rec.titleClean) { RamaNormalizer.toAcademicTitleCase(rec.titleClean) },
                             style = MaterialTheme.typography.bodyMedium.copy(
                                 fontFamily = LoraFontFamily,
                                 fontWeight = FontWeight.SemiBold
@@ -873,3 +902,194 @@ private fun CitationPill(
         }
     }
 }
+
+@Composable
+private fun CascadingRamaFilters(
+    selectedFaculty: String?,
+    selectedProdi: String?,
+    selectedYear: Int?,
+    availableFaculties: List<String>,
+    availableProdi: List<String>,
+    availableYears: List<Int>,
+    yearsFromWeb: Boolean,
+    isLoadingLiveYears: Boolean,
+    isLoadingLiveRecords: Boolean,
+    onSelectFaculty: (String?) -> Unit,
+    onSelectProdi: (String?) -> Unit,
+    onSelectYear: (Int?) -> Unit,
+    onRefreshLive: () -> Unit,
+    onReset: () -> Unit
+) {
+    val hasActive = selectedFaculty != null || selectedProdi != null || selectedYear != null
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        FilterDropdownBox(
+            label = "Fakultas",
+            value = selectedFaculty ?: "Semua Fakultas",
+            isSelected = selectedFaculty != null,
+            options = listOf<String?>(null) + availableFaculties,
+            optionLabel = { it ?: "Semua Fakultas" },
+            onSelect = onSelectFaculty,
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("rama_filter_faculty")
+        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            FilterDropdownBox(
+                label = "Jurusan / Prodi",
+                value = selectedProdi ?: "Semua Jurusan",
+                isSelected = selectedProdi != null,
+                options = listOf<String?>(null) + availableProdi,
+                optionLabel = { it ?: "Semua Jurusan" },
+                onSelect = onSelectProdi,
+                modifier = Modifier
+                    .weight(1.6f)
+                    .testTag("rama_filter_prodi")
+            )
+            FilterDropdownBox(
+                label = if (isLoadingLiveYears) "Tahun…" else "Tahun",
+                value = selectedYear?.toString() ?: "Semua",
+                isSelected = selectedYear != null,
+                options = listOf<Int?>(null) + availableYears,
+                optionLabel = { it?.toString() ?: "Semua Tahun" },
+                onSelect = onSelectYear,
+                modifier = Modifier
+                    .weight(1f)
+                    .testTag("rama_filter_year")
+            )
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            val statusText = when {
+                isLoadingLiveRecords -> "Mengambil karya tahun terpilih dari rama.unimal.ac.id…"
+                isLoadingLiveYears -> "Memuat daftar tahun dari rama.unimal.ac.id…"
+                yearsFromWeb && availableYears.isNotEmpty() ->
+                    "${availableYears.size} tahun tersedia langsung dari RAMA"
+                availableYears.isNotEmpty() ->
+                    "${availableYears.size} tahun dari arsip lokal"
+                else -> "Menunggu data tahun dari RAMA"
+            }
+            Text(
+                text = statusText,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.outline,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
+            )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (hasActive) {
+                    TextButton(
+                        onClick = onReset,
+                        modifier = Modifier.testTag("rama_reset_filters_button")
+                    ) {
+                        Text(
+                            text = "Reset",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.primary
+                        )
+                    }
+                }
+                IconButton(
+                    onClick = onRefreshLive,
+                    modifier = Modifier
+                        .size(48.dp)
+                        .testTag("rama_refresh_live_years_button")
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Sync,
+                        contentDescription = "Muat ulang tahun dari RAMA",
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.size(18.dp)
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun <T> FilterDropdownBox(
+    label: String,
+    value: String,
+    isSelected: Boolean,
+    options: List<T>,
+    optionLabel: (T) -> String,
+    onSelect: (T) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    var expanded by remember { mutableStateOf(false) }
+    Box(modifier = modifier) {
+        Surface(
+            onClick = { if (options.size > 1) expanded = true },
+            color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer,
+            contentColor = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
+            shape = RoundedCornerShape(12.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = label,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
+                        else MaterialTheme.colorScheme.outline,
+                        maxLines = 1
+                    )
+                    Text(
+                        text = value,
+                        style = MaterialTheme.typography.bodySmall.copy(
+                            fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Medium
+                        ),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+                Icon(
+                    imageVector = Icons.Rounded.ArrowDropDown,
+                    contentDescription = "Pilih $label",
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+        }
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false },
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+            modifier = Modifier.heightIn(max = 320.dp)
+        ) {
+            options.forEach { option ->
+                val text = optionLabel(option)
+                DropdownMenuItem(
+                    text = {
+                        Text(
+                            text = text,
+                            style = MaterialTheme.typography.bodyMedium,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    },
+                    onClick = {
+                        expanded = false
+                        onSelect(option)
+                    }
+                )
+            }
+        }
+    }
+}
+

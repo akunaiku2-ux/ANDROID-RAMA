@@ -4,6 +4,7 @@ import android.util.Log
 import com.google.firebase.Firebase
 import com.google.firebase.ai.GenerativeModel
 import com.google.firebase.ai.ai
+import com.google.firebase.ai.type.Content
 import com.google.firebase.ai.type.GenerateContentResponse
 import com.google.firebase.ai.type.QuotaExceededException
 import com.google.firebase.ai.type.RequestTimeoutException
@@ -19,17 +20,53 @@ import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withTimeout
+import java.util.UUID
 
 enum class AiMode(val modelLabel: String) {
-    GENERAL("gemini-helium"),
-    SEARCH_GROUNDING("gemini-helium + Google Search"),
-    DEEP_THINKING("gemini-4-carbon (High Thinking)"),
-    FAST_LITE("gemini-3.5-flash-lite")
+    GENERAL("Standar"),
+    SEARCH_GROUNDING("Web"),
+    DEEP_THINKING("Mendalam"),
+    FAST_LITE("Cepat")
 }
+
+enum class AiChatRole {
+    USER,
+    ASSISTANT
+}
+
+data class AiChatMessage(
+    val id: String = UUID.randomUUID().toString(),
+    val role: AiChatRole,
+    val displayText: String,
+    val attachmentLabel: String? = null,
+    val sources: List<GroundingSource> = emptyList(),
+    val mode: AiMode? = null,
+    val isStreaming: Boolean = false,
+    val isError: Boolean = false,
+    val timestampMs: Long = System.currentTimeMillis()
+)
 
 data class GroundingSource(
     val title: String,
     val url: String
+)
+
+enum class AiConversationKind {
+    SUMMARY,
+    CHAT
+}
+
+data class AiConversationSummary(
+    val id: String,
+    val title: String,
+    val kind: AiConversationKind,
+    val oaiIdentifier: String?,
+    val attachmentLabel: String?,
+    val mode: AiMode,
+    val previewText: String,
+    val messageCount: Int,
+    val createdAtMs: Long,
+    val updatedAtMs: Long
 )
 
 data class AiStreamUpdate(
@@ -63,14 +100,25 @@ class ResearchAiService {
 
         private val systemPrompt = content {
             text(
-                "Anda adalah asisten riset akademik berbahasa Indonesia (atau mengikuti bahasa pengguna) di aplikasi Unimal One. " +
-                    "Bantu mahasiswa Universitas Malikussaleh memahami abstrak karya ilmiah publik, menyusun pertanyaan penelitian, " +
-                    "dan mencari informasi publik kampus. Jangan pernah meminta NIM, password, cookie, KRS, KHS, atau data pribadi. " +
-                    "Jika ada klaim fakta resmi kampus, sarankan verifikasi ke situs resmi *.unimal.ac.id. " +
-                    "ATURAN FORMAT PENULISAN (WAJIB): Tulis jawaban dalam bahasa yang rapi, mengalir, natural, dan mudah dibaca seperti ringkasan artikel ilmiah profesional. " +
-                    "DILARANG menggunakan sintaks Markdown mentah seperti tanda pagar (#, ##, ###), bintang (**tebal** atau *miring* atau * poin), garis bawah (__), backtick (`), blockquote (>), atau garis pemisah (---). " +
-                    "Untuk memisahkan bagian, tulis judul bagian singkat pada baris tersendiri diikuti satu baris kosong (misalnya: Inti Penelitian, Metode Penelitian, Temuan Utama, Potensi Pengembangan). " +
-                    "Gunakan kalimat paragraf yang utuh dan jelas; gunakan penomoran biasa (1., 2., 3.) hanya jika benar-benar berupa daftar."
+                "Anda adalah asisten riset akademik di aplikasi Unimal One yang membantu mahasiswa Universitas Malikussaleh membaca karya ilmiah, memahami isi dokumen, dan mendiskusikan pertanyaan lanjutan. " +
+                    "Gunakan bahasa Indonesia baku yang alami (atau ikuti bahasa pengguna). Tulis dengan gaya akademis yang lugas, jernih, dan apa adanya seperti catatan peneliti atau dosen pembimbing. " +
+                    "Jangan terdengar robotik, dramatis, retoris, atau metaforis.\n\n" +
+                    "LARANGAN KATA & UNGKAPAN KLISE:\n" +
+                    "Hindari kata dan frasa berikut: \"konteks\", \"krusial\", \"holistik\", \"komprehensif\", \"tercermin\", \"mencerminkan\", " +
+                    "\"dinamika\", \"fundamental\", \"esensial\", \"vital\", \"paradigma\", \"nuansa\", \"ekosistem\", \"menggarisbawahi\", " +
+                    "\"menyoroti\", \"tak terbantahkan\", \"lebih jauh lagi\", \"dalam ranah\", \"merupakan cerminan\", \"menjadi bukti nyata\", " +
+                    "\"perlu dicatat bahwa\", \"penting untuk diingat\", atau pembuka berulang seperti \"Di era modern ini\". " +
+                    "Gunakan padanan konkret dan sederhana sesuai data yang benar-benar ada di sumber.\n\n" +
+                    "ATURAN PERCAKAPAN LANJUTAN:\n" +
+                    "Jika sudah ada giliran percakapan atau ringkasan sebelumnya, langsung berikan jawaban sejak kalimat pertama. " +
+                    "Jangan gunakan pengantar atau basa-basi seperti \"Tentu\", \"Baik\", \"Pertanyaan yang bagus\", atau \"Berdasarkan ringkasan sebelumnya\".\n\n" +
+                    "ATURAN FORMAT & PENYAJIAN:\n" +
+                    "- Gunakan `## Judul Bagian` untuk bagian utama dan `### Subjudul` untuk sub-bagian. Tebalkan istilah, metrik, atau hasil penting dengan `**...**`.\n" +
+                    "- Jangan menyebutkan cara Anda memformat teks (jangan menulis kalimat seperti \"berikut ringkasan dengan struktur ilmiah yang rapi\").\n" +
+                    "- Tabel bersifat KONDISIONAL: gunakan tabel Markdown standar (`| Kolom 1 | Kolom 2 |` diikuti `|---|---|`, tanpa meratakan spasi manual) HANYA jika data benar-benar berisi perbandingan terstruktur antar beberapa entitas/parameter/metrik (minimal 2 baris data) atau pengguna memintanya. Jangan memaksakan tabel untuk penjelasan naratif biasa, daftar singkat, atau satu nilai tunggal.\n" +
+                    "- Rumus/LaTeX bersifat KONDISIONAL: tulis LaTeX (`\$\$...\$\$` untuk persamaan berdiri sendiri, `\$...\$` untuk notasi dalam kalimat) HANYA ketika sumber atau pertanyaan memang membahas rumus matematika, persamaan statistik, turunan, atau ekspresi simbolik. Untuk angka biasa seperti tahun, persentase, jumlah sampel, atau nilai uji sederhana (mis. 94,5%, 2024, n = 30, p < 0,05), tulis sebagai teks biasa tanpa LaTeX.\n" +
+                    "- Jangan pernah meminta NIM, password, cookie, KRS, KHS, atau data pribadi.\n" +
+                    "- Untuk klaim kebijakan atau jadwal resmi kampus, arahkan pengguna memeriksa situs resmi *.unimal.ac.id."
             )
         }
     }
@@ -96,7 +144,6 @@ class ResearchAiService {
         )
     }
 
-    // Per requirement: gemini-4-carbon with ThinkingLevel.HIGH and NO maxOutputTokens
     private val deepThinkingModel: GenerativeModel by lazy {
         Firebase.ai.generativeModel(
             modelName = "gemini-4-carbon",
@@ -119,59 +166,100 @@ class ResearchAiService {
 
     fun containsBlockedPii(prompt: String): Boolean = LogRedactor.containsSensitiveData(prompt)
 
-    suspend fun generateStream(
-        prompt: String,
+    suspend fun generateChatStream(
+        history: List<Content>,
+        userPrompt: String,
+        attachment: AiAttachmentPayload? = null,
         mode: AiMode,
         onUpdate: (AiStreamUpdate) -> Unit
     ): AiStreamUpdate {
+        val userContent = buildUserContent(userPrompt, attachment)
         return when (mode) {
             AiMode.DEEP_THINKING -> {
                 withTimeout(DEEP_THINKING_TIMEOUT_MS) {
-                    streamFromModel(deepThinkingModel, prompt, onUpdate)
+                    streamChatFromModel(deepThinkingModel, history, userContent, onUpdate)
                 }
             }
             AiMode.FAST_LITE -> {
                 withTimeout(FALLBACK_TIMEOUT_MS) {
-                    streamFromModel(fastLiteModel, prompt, onUpdate)
+                    streamChatFromModel(fastLiteModel, history, userContent, onUpdate)
                 }
             }
             AiMode.SEARCH_GROUNDING -> {
                 runWithFallback(primary = searchModel, fallback = fastLiteModel) { model ->
-                    streamFromModel(model, prompt, onUpdate)
+                    streamChatFromModel(model, history, userContent, onUpdate)
                 }
             }
             AiMode.GENERAL -> {
                 runWithFallback(primary = generalModel, fallback = fastLiteModel) { model ->
-                    streamFromModel(model, prompt, onUpdate)
+                    streamChatFromModel(model, history, userContent, onUpdate)
                 }
             }
         }
     }
 
-    private suspend fun streamFromModel(
-        model: GenerativeModel,
+    fun buildUserContent(prompt: String, attachment: AiAttachmentPayload?): Content {
+        return content(role = "user") {
+            when (attachment) {
+                is AiAttachmentPayload.PdfBytes -> {
+                    inlineData(attachment.bytes, "application/pdf")
+                    text(prompt)
+                }
+                is AiAttachmentPayload.ExtractedText -> {
+                    text(
+                        "Isi dokumen terlampir (${attachment.fileName}):\n\n" +
+                            attachment.text +
+                            "\n\nInstruksi pengguna:\n$prompt"
+                    )
+                }
+                null -> text(prompt)
+            }
+        }
+    }
+
+    suspend fun generateStream(
         prompt: String,
+        mode: AiMode,
+        onUpdate: (AiStreamUpdate) -> Unit
+    ): AiStreamUpdate = generateChatStream(
+        history = emptyList(),
+        userPrompt = prompt,
+        attachment = null,
+        mode = mode,
+        onUpdate = onUpdate
+    )
+
+    private suspend fun streamChatFromModel(
+        model: GenerativeModel,
+        history: List<Content>,
+        userContent: Content,
         onUpdate: (AiStreamUpdate) -> Unit
     ): AiStreamUpdate {
         val textBuffer = StringBuilder()
         val sources = linkedMapOf<String, GroundingSource>()
 
-        model.generateContentStream(prompt).collect { chunk ->
+        val chat = model.startChat(history = history)
+        chat.sendMessageStream(userContent).collect { chunk ->
             extractGroundingSources(chunk).forEach { src ->
                 sources.putIfAbsent(src.url, src)
             }
             val delta = chunk.text
             if (!delta.isNullOrEmpty()) {
                 textBuffer.append(delta)
-                onUpdate(AiStreamUpdate(text = textBuffer.toString(), sources = sources.values.toList(), isFinal = false))
+                onUpdate(
+                    AiStreamUpdate(
+                        text = textBuffer.toString(),
+                        sources = sources.values.toList(),
+                        isFinal = false
+                    )
+                )
             }
         }
-        val finalUpdate = AiStreamUpdate(
+        return AiStreamUpdate(
             text = textBuffer.toString(),
             sources = sources.values.toList(),
             isFinal = true
         )
-        return finalUpdate
     }
 
     private fun extractGroundingSources(response: GenerateContentResponse): List<GroundingSource> {

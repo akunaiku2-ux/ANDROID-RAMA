@@ -4,7 +4,16 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
+
+data class RamaFilterFacetRow(
+    val prodiName: String?,
+    val prodiCode: String?,
+    val setSpecsCsv: String,
+    val publicationYear: Int?,
+    val status: String
+)
 
 @Dao
 interface RamaDao {
@@ -85,6 +94,20 @@ interface RamaDao {
 
     @Query("SELECT DISTINCT publication_year FROM rama_records WHERE is_deleted = 0 AND publication_year IS NOT NULL ORDER BY publication_year DESC")
     suspend fun getDistinctYears(): List<Int>
+
+    @Query(
+        """
+        SELECT
+            prodi_name AS prodiName,
+            prodi_code AS prodiCode,
+            set_specs_csv AS setSpecsCsv,
+            publication_year AS publicationYear,
+            status AS status
+        FROM rama_records
+        WHERE is_deleted = 0
+        """
+    )
+    suspend fun getFilterFacets(): List<RamaFilterFacetRow>
 
     @Query("SELECT * FROM rama_sync_state WHERE id = 1 LIMIT 1")
     fun observeSyncState(): Flow<RamaSyncStateEntity?>
@@ -264,4 +287,28 @@ interface StorageAndDiagnosticDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun recordMigration(migration: SchemaMigrationEntity)
+}
+
+@Dao
+interface AiHistoryDao {
+    @Query("SELECT * FROM ai_conversations ORDER BY updated_at_ms DESC LIMIT 100")
+    fun observeConversations(): Flow<List<AiConversationEntity>>
+
+    @Query("SELECT * FROM ai_conversations WHERE id = :id LIMIT 1")
+    suspend fun getConversationById(id: String): AiConversationEntity?
+
+    @Upsert
+    suspend fun upsertConversation(conversation: AiConversationEntity)
+
+    @Query("SELECT * FROM ai_messages WHERE conversation_id = :conversationId ORDER BY sequence_index ASC")
+    suspend fun getMessages(conversationId: String): List<AiMessageEntity>
+
+    @Upsert
+    suspend fun upsertMessage(message: AiMessageEntity)
+
+    @Query("DELETE FROM ai_conversations WHERE id = :id")
+    suspend fun deleteConversation(id: String)
+
+    @Query("DELETE FROM ai_conversations")
+    suspend fun clearAllConversations()
 }

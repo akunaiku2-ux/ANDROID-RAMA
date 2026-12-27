@@ -258,6 +258,17 @@ class SecureCredentialStore(private val context: Context) {
         rec.username to rec.password
     }
 
+    /**
+     * Reads the active account credentials transiently for explicit HTTPS authentication.
+     * Callers must never log or persist the returned values.
+     */
+    fun getActiveAccountCredentials(service: AccountService): Triple<String, String, String>? = synchronized(lock) {
+        val payload = readVaultLocked()
+        val activeId = payload.activeIdFor(service) ?: return null
+        val rec = payload.accounts.firstOrNull { it.id == activeId && it.service == service } ?: return null
+        Triple(rec.label, rec.username, rec.password)
+    }
+
     fun clearCredentials() = synchronized(lock) {
         clearCredentialsLocked()
     }

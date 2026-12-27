@@ -32,11 +32,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.LockOpen
 import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.CheckCircle
@@ -81,6 +83,7 @@ import id.ac.unimal.unimalone.domain.RamaAttachment
 import id.ac.unimal.unimalone.domain.RamaRecord
 import id.ac.unimal.unimalone.domain.RamaSyncProgress
 import id.ac.unimal.unimalone.domain.SyncStatus
+import id.ac.unimal.unimalone.rama.RamaNormalizer
 import kotlinx.coroutines.delay
 
 /**
@@ -686,7 +689,7 @@ fun RamaRecordCard(
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
                 Text(
-                    text = record.titleClean,
+                    text = remember(record.titleClean) { RamaNormalizer.toAcademicTitleCase(record.titleClean) },
                     style = MaterialTheme.typography.titleMedium,
                     color = MaterialTheme.colorScheme.onSurface,
                     maxLines = 3,
@@ -740,25 +743,40 @@ fun RamaRecordCard(
 fun AttachmentRow(
     attachment: RamaAttachment,
     isDownloading: Boolean,
+    isRamaSignedIn: Boolean = false,
     onDownloadOrOpen: () -> Unit,
+    onSummarizeAttachment: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val semantic = LocalSemanticColors.current
     val isPublic = attachment.accessRights == AccessRights.PUBLIC
+    val isUnlockedViaSession = !isPublic && isRamaSignedIn
     val isDownloaded = attachment.localPath?.let { java.io.File(it).exists() } == true
+    val canSummarize = onSummarizeAttachment != null &&
+        (isPublic || isUnlockedViaSession || isDownloaded) &&
+        (attachment.extension.equals("pdf", true) || attachment.extension.equals("docx", true))
+
     Column(modifier = modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .clickable(onClick = onDownloadOrOpen)
-                .padding(vertical = 12.dp),
+                .padding(vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             Icon(
-                imageVector = if (isPublic) Icons.Outlined.Description else Icons.Outlined.Lock,
+                imageVector = when {
+                    isPublic -> Icons.Outlined.Description
+                    isUnlockedViaSession -> Icons.Outlined.LockOpen
+                    else -> Icons.Outlined.Lock
+                },
                 contentDescription = null,
-                tint = if (isPublic) MaterialTheme.colorScheme.secondary else semantic.warning,
+                tint = when {
+                    isPublic -> MaterialTheme.colorScheme.secondary
+                    isUnlockedViaSession -> semantic.success
+                    else -> semantic.warning
+                },
                 modifier = Modifier.size(19.dp)
             )
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
@@ -769,14 +787,33 @@ fun AttachmentRow(
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
-                    text = when (attachment.accessRights) {
-                        AccessRights.PUBLIC -> "Publik · siap diunduh"
-                        AccessRights.RESTRICTED -> "Terbatas"
-                        AccessRights.UNKNOWN -> "Akses tidak jelas"
+                    text = when {
+                        isDownloaded -> "Tersimpan di perangkat"
+                        isPublic -> "Publik · siap diunduh"
+                        isUnlockedViaSession -> "Terbuka via akun RAMA"
+                        attachment.accessRights == AccessRights.RESTRICTED -> "Terkunci · perlu login RAMA"
+                        else -> "Akses terbatas"
                     },
                     style = MaterialTheme.typography.bodySmall,
-                    color = if (isPublic) MaterialTheme.colorScheme.onSurfaceVariant else semantic.warning
+                    color = when {
+                        isDownloaded || isUnlockedViaSession -> semantic.success
+                        isPublic -> MaterialTheme.colorScheme.onSurfaceVariant
+                        else -> semantic.warning
+                    }
                 )
+            }
+            if (canSummarize) {
+                IconButton(
+                    onClick = { onSummarizeAttachment() },
+                    modifier = Modifier.size(48.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.AutoAwesome,
+                        contentDescription = "Ringkas dokumen ini",
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(19.dp)
+                    )
+                }
             }
             if (isDownloading) {
                 CircularProgressIndicator(

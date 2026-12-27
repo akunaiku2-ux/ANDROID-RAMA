@@ -24,6 +24,9 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
+import androidx.compose.foundation.border
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -41,6 +44,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -51,8 +55,10 @@ import id.ac.unimal.unimalone.database.DiagnosticEventEntity
 import id.ac.unimal.unimalone.design.LocalSemanticColors
 import id.ac.unimal.unimalone.design.MinimalFilterPill
 import id.ac.unimal.unimalone.design.TabularNumericStyle
+import id.ac.unimal.unimalone.design.paletteSwatchColor
 import id.ac.unimal.unimalone.domain.AppLanguage
 import id.ac.unimal.unimalone.domain.AppSettings
+import id.ac.unimal.unimalone.domain.ColorPalette
 import id.ac.unimal.unimalone.domain.ThemeMode
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -65,6 +71,7 @@ fun SettingsScreen(
     diagnostics: List<DiagnosticEventEntity>,
     onOpenAccounts: () -> Unit,
     onThemeChange: (ThemeMode) -> Unit,
+    onColorPaletteChange: (ColorPalette) -> Unit,
     onDynamicColorChange: (Boolean) -> Unit,
     onLanguageChange: (AppLanguage) -> Unit,
     onAppLockChange: (Boolean) -> Unit,
@@ -141,6 +148,64 @@ fun SettingsScreen(
                         }
                     }
                     GroupDivider(semantic.hairline)
+                    Column(
+                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        Text(
+                            text = if (isEnglish) "Color palette" else "Palet warna",
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            ColorPalette.entries.forEach { palette ->
+                                val selected = settings.colorPalette == palette && !settings.dynamicColorEnabled
+                                val swatch = paletteSwatchColor(palette)
+                                Column(
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(10.dp))
+                                        .clickable {
+                                            if (settings.dynamicColorEnabled) onDynamicColorChange(false)
+                                            onColorPaletteChange(palette)
+                                        }
+                                        .padding(horizontal = 4.dp, vertical = 4.dp)
+                                        .testTag("palette_${palette.name.lowercase()}")
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .size(40.dp)
+                                            .clip(CircleShape)
+                                            .background(swatch)
+                                            .border(
+                                                width = if (selected) 2.5.dp else 1.dp,
+                                                color = if (selected) MaterialTheme.colorScheme.onSurface else Color.Transparent,
+                                                shape = CircleShape
+                                            ),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        if (selected) {
+                                            Icon(
+                                                imageVector = Icons.Rounded.Check,
+                                                contentDescription = if (isEnglish) palette.labelEn else palette.labelId,
+                                                tint = Color.White,
+                                                modifier = Modifier.size(18.dp)
+                                            )
+                                        }
+                                    }
+                                    Text(
+                                        text = if (isEnglish) palette.labelEn else palette.labelId,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                            }
+                        }
+                    }
+                    GroupDivider(semantic.hairline)
                     SettingsToggleRow(
                         label = stringResource(R.string.settings_dynamic_color),
                         checked = settings.dynamicColorEnabled,
@@ -172,9 +237,11 @@ fun SettingsScreen(
                 SettingsGroup(
                     title = stringResource(R.string.settings_security),
                     footnote = if (isKeystoreAvailable) {
-                        "Brankas lokal AES-256-GCM aktif · $accountCount akun Portal/RAMA."
+                        if (isEnglish) "Stored locally in encrypted form on this device."
+                        else "Tersimpan terenkripsi di perangkat ini."
                     } else {
-                        "Android Keystore tidak tersedia; penyimpanan kredensial dinonaktifkan."
+                        if (isEnglish) "Android Keystore is unavailable on this device."
+                        else "Android Keystore tidak tersedia di perangkat ini."
                     }
                 ) {
                     SettingsChevronRow(
@@ -309,7 +376,8 @@ fun SettingsScreen(
             item(key = "diagnostics") {
                 SettingsGroup(
                     title = stringResource(R.string.settings_diagnostics),
-                    footnote = "Ring buffer lokal: ${diagnostics.size} event tersimpan (disanitasi otomatis)."
+                    footnote = if (isEnglish) "${diagnostics.size} local log entries."
+                    else "${diagnostics.size} catatan lokal tersimpan."
                 ) {
                     SettingsChevronRow(
                         label = stringResource(R.string.settings_export_diagnostics),

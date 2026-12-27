@@ -34,7 +34,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
@@ -144,12 +143,16 @@ fun PdfViewerDialog(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(Color(0xFF1E2220))
+                    .background(MaterialTheme.colorScheme.surfaceContainerHighest)
                     .padding(padding),
                 contentAlignment = Alignment.Center
             ) {
                 when {
-                    errorMsg != null -> Text(errorMsg.orEmpty(), color = Color.White)
+                    errorMsg != null -> Text(
+                        text = errorMsg.orEmpty(),
+                        color = MaterialTheme.colorScheme.onSurface,
+                        style = MaterialTheme.typography.bodyMedium
+                    )
                     renderedBitmap != null -> {
                         Image(
                             bitmap = renderedBitmap!!.asImageBitmap(),
@@ -159,7 +162,7 @@ fun PdfViewerDialog(
                         )
                     }
                     else -> Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        CircularProgressIndicator(color = Color.White)
+                        CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
                     }
                 }
             }
