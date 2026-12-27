@@ -22,11 +22,11 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withTimeout
 import java.util.UUID
 
-enum class AiMode(val modelLabel: String) {
-    GENERAL("Standar"),
-    SEARCH_GROUNDING("Web"),
-    DEEP_THINKING("Mendalam"),
-    FAST_LITE("Cepat")
+enum class AiMode(val modelLabel: String, val helperText: String) {
+    GENERAL("Standar", "Jawaban seimbang untuk diskusi akademik & ringkasan"),
+    SEARCH_GROUNDING("Web", "Mencari informasi terbaru dari web disertai sumber"),
+    DEEP_THINKING("Mendalam", "Analisis mendalam & kritis disertai kutipan sumber di akhir"),
+    FAST_LITE("Cepat", "Respons ringkas dan langsung ke inti pertanyaan")
 }
 
 enum class AiChatRole {
@@ -89,36 +89,67 @@ class ResearchAiService {
         private const val TAG = "ResearchAiService"
         private const val PRIMARY_TIMEOUT_MS = 25_000L
         private const val FALLBACK_TIMEOUT_MS = 35_000L
-        private const val DEEP_THINKING_TIMEOUT_MS = 90_000L
+        private const val DEEP_PRIMARY_TIMEOUT_MS = 55_000L
+        private const val DEEP_FALLBACK_TIMEOUT_MS = 45_000L
 
-        private val TRANSIENT_HTTP_STATUS_REGEX = Regex("\\b(?:429|503|504)\\b")
-        private val NON_TRANSIENT_HTTP_STATUS_REGEX = Regex("\\b(?:400|401|403)\\b")
+        private val TRANSIENT_HTTP_STATUS_REGEX = Regex("\\b(?:404|429|500|503|504)\\b")
+        private val NON_TRANSIENT_HTTP_STATUS_REGEX = Regex("\\b(?:401|403)\\b")
         private val TRANSIENT_PHRASES = listOf(
             "unavailable", "overloaded", "high demand", "resource exhausted",
-            "resource_exhausted", "quota", "rate limit", "too many requests", "deadline exceeded"
+            "resource_exhausted", "quota", "rate limit", "too many requests",
+            "deadline exceeded", "not found", "unsupported", "invalid argument"
         )
 
+        private const val BASE_SYSTEM_RULES =
+            "Anda adalah asisten riset akademik di aplikasi Unimal One yang membantu mahasiswa Universitas Malikussaleh membaca karya ilmiah, memahami isi dokumen, dan mendiskusikan pertanyaan lanjutan. " +
+                "Gunakan bahasa Indonesia baku yang alami (atau ikuti bahasa pengguna). Tulis dengan gaya akademis yang lugas, jernih, dan apa adanya seperti catatan peneliti atau dosen pembimbing. " +
+                "Jangan terdengar robotik, dramatis, retoris, atau metaforis.\n\n" +
+                "LARANGAN KATA & UNGKAPAN KLISE:\n" +
+                "Hindari kata dan frasa berikut: \"konteks\", \"krusial\", \"holistik\", \"komprehensif\", \"tercermin\", \"mencerminkan\", " +
+                "\"dinamika\", \"fundamental\", \"esensial\", \"vital\", \"paradigma\", \"nuansa\", \"ekosistem\", \"menggarisbawahi\", " +
+                "\"menyoroti\", \"tak terbantahkan\", \"lebih jauh lagi\", \"dalam ranah\", \"merupakan cerminan\", \"menjadi bukti nyata\", " +
+                "\"perlu dicatat bahwa\", \"penting untuk diingat\", atau pembuka berulang seperti \"Di era modern ini\". " +
+                "Gunakan padanan konkret dan sederhana sesuai data yang benar-benar ada di sumber.\n\n" +
+                "ATURAN PERCAKAPAN LANJUTAN:\n" +
+                "Jika sudah ada giliran percakapan atau ringkasan sebelumnya, langsung berikan jawaban sejak kalimat pertama. " +
+                "Jangan gunakan pengantar atau basa-basi seperti \"Tentu\", \"Baik\", \"Pertanyaan yang bagus\", atau \"Berdasarkan ringkasan sebelumnya\".\n\n" +
+                "ATURAN FORMAT & PENYAJIAN:\n" +
+                "- Gunakan `## Judul Bagian` untuk bagian utama dan `### Subjudul` untuk sub-bagian. Tebalkan istilah, metrik, atau hasil penting dengan `**...**`.\n" +
+                "- Jangan menyebutkan cara Anda memformat teks (jangan menulis kalimat seperti \"berikut ringkasan dengan struktur ilmiah yang rapi\").\n" +
+                "- Tabel bersifat KONDISIONAL: gunakan tabel Markdown standar (`| Kolom 1 | Kolom 2 |` diikuti `|---|---|`, tanpa meratakan spasi manual) HANYA jika data benar-benar berisi perbandingan terstruktur antar beberapa entitas/parameter/metrik (minimal 2 baris data) atau pengguna memintanya. Jangan memaksakan tabel untuk penjelasan naratif biasa, daftar singkat, atau satu nilai tunggal.\n" +
+                "- Rumus/LaTeX bersifat KONDISIONAL: tulis LaTeX (`\$\$...\$\$` untuk persamaan berdiri sendiri, `\$...\$` untuk notasi dalam kalimat) HANYA ketika sumber atau pertanyaan memang membahas rumus matematika, persamaan statistik, turunan, atau ekspresi simbolik. Untuk angka biasa seperti tahun, persentase, jumlah sampel, atau nilai uji sederhana (mis. 94,5%, 2024, n = 30, p < 0,05), tulis sebagai teks biasa tanpa LaTeX.\n" +
+                "- Jangan pernah meminta NIM, password, cookie, KRS, KHS, atau data pribadi.\n" +
+                "- Untuk klaim kebijakan atau jadwal resmi kampus, arahkan pengguna memeriksa situs resmi *.unimal.ac.id."
+
         private val systemPrompt = content {
+            text(BASE_SYSTEM_RULES)
+        }
+
+        private val searchSystemPrompt = content {
             text(
-                "Anda adalah asisten riset akademik di aplikasi Unimal One yang membantu mahasiswa Universitas Malikussaleh membaca karya ilmiah, memahami isi dokumen, dan mendiskusikan pertanyaan lanjutan. " +
-                    "Gunakan bahasa Indonesia baku yang alami (atau ikuti bahasa pengguna). Tulis dengan gaya akademis yang lugas, jernih, dan apa adanya seperti catatan peneliti atau dosen pembimbing. " +
-                    "Jangan terdengar robotik, dramatis, retoris, atau metaforis.\n\n" +
-                    "LARANGAN KATA & UNGKAPAN KLISE:\n" +
-                    "Hindari kata dan frasa berikut: \"konteks\", \"krusial\", \"holistik\", \"komprehensif\", \"tercermin\", \"mencerminkan\", " +
-                    "\"dinamika\", \"fundamental\", \"esensial\", \"vital\", \"paradigma\", \"nuansa\", \"ekosistem\", \"menggarisbawahi\", " +
-                    "\"menyoroti\", \"tak terbantahkan\", \"lebih jauh lagi\", \"dalam ranah\", \"merupakan cerminan\", \"menjadi bukti nyata\", " +
-                    "\"perlu dicatat bahwa\", \"penting untuk diingat\", atau pembuka berulang seperti \"Di era modern ini\". " +
-                    "Gunakan padanan konkret dan sederhana sesuai data yang benar-benar ada di sumber.\n\n" +
-                    "ATURAN PERCAKAPAN LANJUTAN:\n" +
-                    "Jika sudah ada giliran percakapan atau ringkasan sebelumnya, langsung berikan jawaban sejak kalimat pertama. " +
-                    "Jangan gunakan pengantar atau basa-basi seperti \"Tentu\", \"Baik\", \"Pertanyaan yang bagus\", atau \"Berdasarkan ringkasan sebelumnya\".\n\n" +
-                    "ATURAN FORMAT & PENYAJIAN:\n" +
-                    "- Gunakan `## Judul Bagian` untuk bagian utama dan `### Subjudul` untuk sub-bagian. Tebalkan istilah, metrik, atau hasil penting dengan `**...**`.\n" +
-                    "- Jangan menyebutkan cara Anda memformat teks (jangan menulis kalimat seperti \"berikut ringkasan dengan struktur ilmiah yang rapi\").\n" +
-                    "- Tabel bersifat KONDISIONAL: gunakan tabel Markdown standar (`| Kolom 1 | Kolom 2 |` diikuti `|---|---|`, tanpa meratakan spasi manual) HANYA jika data benar-benar berisi perbandingan terstruktur antar beberapa entitas/parameter/metrik (minimal 2 baris data) atau pengguna memintanya. Jangan memaksakan tabel untuk penjelasan naratif biasa, daftar singkat, atau satu nilai tunggal.\n" +
-                    "- Rumus/LaTeX bersifat KONDISIONAL: tulis LaTeX (`\$\$...\$\$` untuk persamaan berdiri sendiri, `\$...\$` untuk notasi dalam kalimat) HANYA ketika sumber atau pertanyaan memang membahas rumus matematika, persamaan statistik, turunan, atau ekspresi simbolik. Untuk angka biasa seperti tahun, persentase, jumlah sampel, atau nilai uji sederhana (mis. 94,5%, 2024, n = 30, p < 0,05), tulis sebagai teks biasa tanpa LaTeX.\n" +
-                    "- Jangan pernah meminta NIM, password, cookie, KRS, KHS, atau data pribadi.\n" +
-                    "- Untuk klaim kebijakan atau jadwal resmi kampus, arahkan pengguna memeriksa situs resmi *.unimal.ac.id."
+                BASE_SYSTEM_RULES + "\n\n" +
+                    "MODE PENCARIAN WEB:\n" +
+                    "- Gunakan hasil pencarian web terbaru untuk memverifikasi fakta, angka, jurnal, atau regulasi terkini.\n" +
+                    "- Cantumkan sumber relevan secara ringkas pada akhir jawaban dengan judul dan tautan/penerbit yang jelas."
+            )
+        }
+
+        private val deepSystemPrompt = content {
+            text(
+                BASE_SYSTEM_RULES + "\n\n" +
+                    "MODE ANALISIS MENDALAM:\n" +
+                    "- Lakukan telaah mendalam dari berbagai sudut pandang: metode, kekuatan bukti, keterbatasan, implikasi praktis, dan perbandingan dengan temuan/literatur terkait.\n" +
+                    "- Gunakan pencarian web untuk memperkaya dan memverifikasi referensi ilmiah yang relevan.\n" +
+                    "- Jangan mengarang kutipan, DOI, nama jurnal, atau URL. Sebutkan hanya sumber yang benar-benar berasal dari dokumen terlampir atau hasil pencarian web.\n" +
+                    "- WAJIB tutup jawaban dengan bagian `## Sumber & Kutipan` berisi daftar bernomor sumber yang dirujuk (penulis/institusi, judul, tahun jika tersedia, dan tautan/bagian dokumen). Jika hanya berasal dari dokumen terlampir, sebutkan nama dokumen/bagian yang dikutip."
+            )
+        }
+
+        private val fastSystemPrompt = content {
+            text(
+                BASE_SYSTEM_RULES + "\n\n" +
+                    "MODE CEPAT:\n" +
+                    "- Jawab secara padat, ringkas, dan langsung ke inti dalam beberapa poin singkat atau 1–2 paragraf."
             )
         }
     }
@@ -140,17 +171,40 @@ class ResearchAiService {
             generationConfig = generationConfig {
                 thinkingConfig = thinkingConfig { thinkingLevel = ThinkingLevel.LOW }
             },
-            systemInstruction = systemPrompt
+            systemInstruction = searchSystemPrompt
+        )
+    }
+
+    private val searchFallbackModel: GenerativeModel by lazy {
+        Firebase.ai.generativeModel(
+            modelName = "gemini-4-hydrogen",
+            tools = listOf(Tool.googleSearch()),
+            generationConfig = generationConfig {
+                thinkingConfig = thinkingConfig { thinkingLevel = ThinkingLevel.LOW }
+            },
+            systemInstruction = searchSystemPrompt
         )
     }
 
     private val deepThinkingModel: GenerativeModel by lazy {
         Firebase.ai.generativeModel(
             modelName = "gemini-4-carbon",
+            tools = listOf(Tool.googleSearch()),
             generationConfig = generationConfig {
                 thinkingConfig = thinkingConfig { thinkingLevel = ThinkingLevel.HIGH }
             },
-            systemInstruction = systemPrompt
+            systemInstruction = deepSystemPrompt
+        )
+    }
+
+    private val deepThinkingFallbackModel: GenerativeModel by lazy {
+        Firebase.ai.generativeModel(
+            modelName = "gemini-helium",
+            tools = listOf(Tool.googleSearch()),
+            generationConfig = generationConfig {
+                thinkingConfig = thinkingConfig { thinkingLevel = ThinkingLevel.HIGH }
+            },
+            systemInstruction = deepSystemPrompt
         )
     }
 
@@ -160,7 +214,7 @@ class ResearchAiService {
             generationConfig = generationConfig {
                 thinkingConfig = thinkingConfig { thinkingLevel = ThinkingLevel.MINIMAL }
             },
-            systemInstruction = systemPrompt
+            systemInstruction = fastSystemPrompt
         )
     }
 
@@ -173,11 +227,18 @@ class ResearchAiService {
         mode: AiMode,
         onUpdate: (AiStreamUpdate) -> Unit
     ): AiStreamUpdate {
-        val userContent = buildUserContent(userPrompt, attachment)
+        val modePrompt = buildModeAugmentedPrompt(userPrompt, mode, attachment != null)
+        val userContent = buildUserContent(modePrompt, attachment)
         return when (mode) {
             AiMode.DEEP_THINKING -> {
-                withTimeout(DEEP_THINKING_TIMEOUT_MS) {
-                    streamChatFromModel(deepThinkingModel, history, userContent, onUpdate)
+                runWithChain(
+                    models = listOf(
+                        deepThinkingModel to DEEP_PRIMARY_TIMEOUT_MS,
+                        deepThinkingFallbackModel to DEEP_FALLBACK_TIMEOUT_MS,
+                        searchFallbackModel to FALLBACK_TIMEOUT_MS
+                    )
+                ) { model ->
+                    streamChatFromModel(model, history, userContent, onUpdate)
                 }
             }
             AiMode.FAST_LITE -> {
@@ -186,15 +247,46 @@ class ResearchAiService {
                 }
             }
             AiMode.SEARCH_GROUNDING -> {
-                runWithFallback(primary = searchModel, fallback = fastLiteModel) { model ->
+                runWithChain(
+                    models = listOf(
+                        searchModel to PRIMARY_TIMEOUT_MS,
+                        searchFallbackModel to FALLBACK_TIMEOUT_MS,
+                        fastLiteModel to PRIMARY_TIMEOUT_MS
+                    )
+                ) { model ->
                     streamChatFromModel(model, history, userContent, onUpdate)
                 }
             }
             AiMode.GENERAL -> {
-                runWithFallback(primary = generalModel, fallback = fastLiteModel) { model ->
+                runWithChain(
+                    models = listOf(
+                        generalModel to PRIMARY_TIMEOUT_MS,
+                        fastLiteModel to FALLBACK_TIMEOUT_MS
+                    )
+                ) { model ->
                     streamChatFromModel(model, history, userContent, onUpdate)
                 }
             }
+        }
+    }
+
+    private fun buildModeAugmentedPrompt(userPrompt: String, mode: AiMode, hasAttachment: Boolean): String {
+        return when (mode) {
+            AiMode.DEEP_THINKING -> {
+                val scopeHint = if (hasAttachment) {
+                    "Analisis isi dokumen terlampir secara mendalam serta verifikasi atau bandingkan dengan literatur relevan melalui pencarian web."
+                } else {
+                    "Lakukan analisis mendalam dengan memanfaatkan pencarian web untuk memverifikasi klaim dan referensi ilmiah."
+                }
+                "$userPrompt\n\n[Mode Mendalam: $scopeHint Tutup jawaban dengan bagian ## Sumber & Kutipan yang mencantumkan sumber yang benar-benar dirujuk.]"
+            }
+            AiMode.SEARCH_GROUNDING -> {
+                "$userPrompt\n\n[Mode Pencarian Web: Verifikasi fakta terbaru lewat pencarian web dan cantumkan sumber relevan.]"
+            }
+            AiMode.FAST_LITE -> {
+                "$userPrompt\n\n[Mode Cepat: Jawab ringkas, padat, langsung ke inti.]"
+            }
+            AiMode.GENERAL -> userPrompt
         }
     }
 
@@ -255,6 +347,8 @@ class ResearchAiService {
                 )
             }
         }
+
+        // If grounding chunks were emitted on the final metadata-only chunk without text, push one final update
         return AiStreamUpdate(
             text = textBuffer.toString(),
             sources = sources.values.toList(),
@@ -264,12 +358,21 @@ class ResearchAiService {
 
     private fun extractGroundingSources(response: GenerateContentResponse): List<GroundingSource> {
         return try {
-            val metadata = response.candidates.firstOrNull()?.groundingMetadata ?: return emptyList()
-            metadata.groundingChunks.mapNotNull { chunk ->
-                val web = chunk.web ?: return@mapNotNull null
-                val uri = web.uri?.takeIf { it.startsWith("https://", ignoreCase = true) } ?: return@mapNotNull null
-                GroundingSource(title = web.title?.ifBlank { uri } ?: uri, url = uri)
+            val results = mutableListOf<GroundingSource>()
+            response.candidates.forEach { candidate ->
+                val metadata = candidate.groundingMetadata ?: return@forEach
+                metadata.groundingChunks.forEach { chunk ->
+                    val web = chunk.web ?: return@forEach
+                    val uri = web.uri?.takeIf {
+                        it.startsWith("https://", ignoreCase = true) || it.startsWith("http://", ignoreCase = true)
+                    } ?: return@forEach
+                    val cleanTitle = web.title?.trim().orEmpty().ifBlank {
+                        runCatching { android.net.Uri.parse(uri).host }.getOrNull().orEmpty().ifBlank { uri }
+                    }
+                    results.add(GroundingSource(title = cleanTitle, url = uri))
+                }
             }
+            results
         } catch (_: Exception) {
             emptyList()
         }
@@ -282,25 +385,33 @@ class ResearchAiService {
             if ("app check" in msg || NON_TRANSIENT_HTTP_STATUS_REGEX.containsMatchIn(msg)) return false
             return TRANSIENT_HTTP_STATUS_REGEX.containsMatchIn(msg) || TRANSIENT_PHRASES.any { it in msg }
         }
-        return false
+        val genericMsg = e.message.orEmpty().lowercase()
+        if ("app check" in genericMsg) return false
+        return TRANSIENT_HTTP_STATUS_REGEX.containsMatchIn(genericMsg) || TRANSIENT_PHRASES.any { it in genericMsg }
     }
 
-    private suspend fun <T> runWithFallback(
-        primary: GenerativeModel,
-        fallback: GenerativeModel,
+    private suspend fun <T> runWithChain(
+        models: List<Pair<GenerativeModel, Long>>,
         block: suspend (GenerativeModel) -> T
     ): T {
-        try {
-            return withTimeout(PRIMARY_TIMEOUT_MS) { block(primary) }
-        } catch (e: TimeoutCancellationException) {
-            currentCoroutineContext().ensureActive()
-            Log.w(TAG, "Primary model timed out; failing over to gemini-3.5-flash-lite", e)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            if (!isTransientAiFailure(e)) throw e
-            Log.w(TAG, "Primary model hit transient error; failing over", e)
+        var lastError: Exception? = null
+        models.forEachIndexed { index, (model, timeoutMs) ->
+            val isLast = index == models.lastIndex
+            try {
+                return withTimeout(timeoutMs) { block(model) }
+            } catch (e: TimeoutCancellationException) {
+                currentCoroutineContext().ensureActive()
+                lastError = e
+                if (isLast) throw e
+                Log.w(TAG, "AI model attempt #$index timed out; trying fallback", e)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                lastError = e
+                if (isLast || !isTransientAiFailure(e)) throw e
+                Log.w(TAG, "AI model attempt #$index failed; trying fallback", e)
+            }
         }
-        return withTimeout(FALLBACK_TIMEOUT_MS) { block(fallback) }
+        throw lastError ?: IllegalStateException("Tidak ada model AI yang tersedia.")
     }
 }

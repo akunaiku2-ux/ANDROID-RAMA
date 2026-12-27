@@ -27,6 +27,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -74,7 +76,6 @@ import id.ac.unimal.unimalone.design.ConfirmationDialog
 import id.ac.unimal.unimalone.design.LocalSemanticColors
 import id.ac.unimal.unimalone.design.MinimalFilterPill
 import id.ac.unimal.unimalone.design.SectionHeader
-import id.ac.unimal.unimalone.design.SwissSegmentedControl
 import id.ac.unimal.unimalone.design.TabularNumericStyle
 import id.ac.unimal.unimalone.design.UnimalMotion
 import id.ac.unimal.unimalone.domain.AppLanguage
@@ -107,7 +108,8 @@ fun AcademicToolsScreen(
     onDeleteScenario: (Long) -> Unit,
     onCalculateTarget: (currentGpa: Double, completedSks: Int, remainingSks: Int, targetGpa: Double) -> Unit,
     onClearDownloads: () -> Unit,
-    onClearDiagnostics: () -> Unit
+    onClearDiagnostics: () -> Unit,
+    onShowMessage: (String) -> Unit = {}
 ) {
     val context = LocalContext.current
     val semantic = LocalSemanticColors.current
@@ -133,8 +135,13 @@ fun AcademicToolsScreen(
         label = "gpa_bar"
     )
     val tabs = listOf(
-        stringResource(R.string.tools_tab_gpa),
-        stringResource(R.string.tools_tab_target),
+        if (settings.language == AppLanguage.ENGLISH) "GPA" else "IPK",
+        if (settings.language == AppLanguage.ENGLISH) "Target" else "Target",
+        if (settings.language == AppLanguage.ENGLISH) "Journals" else "Jurnal",
+        if (settings.language == AppLanguage.ENGLISH) "Open Data" else "Data",
+        if (settings.language == AppLanguage.ENGLISH) "Citations" else "Sitasi",
+        if (settings.language == AppLanguage.ENGLISH) "Focus" else "Fokus",
+        if (settings.language == AppLanguage.ENGLISH) "Stats" else "Statistik",
         stringResource(R.string.tools_tab_directory),
         stringResource(R.string.tools_tab_cache)
     )
@@ -160,13 +167,22 @@ fun AcademicToolsScreen(
                 modifier = Modifier.padding(top = 20.dp, bottom = 14.dp)
             )
 
-            SwissSegmentedControl(
-                options = tabs,
-                selectedIndex = selectedTab,
-                onSelect = { selectedTab = it }
-            )
+            LazyRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .testTag("tools_tab_row")
+            ) {
+                itemsIndexed(tabs) { idx, label ->
+                    MinimalFilterPill(
+                        label = label,
+                        selected = selectedTab == idx,
+                        onClick = { selectedTab = idx }
+                    )
+                }
+            }
 
-            Spacer(Modifier.height(16.dp))
+            Spacer(Modifier.height(14.dp))
 
             AnimatedContent(
                 targetState = selectedTab,
@@ -177,13 +193,19 @@ fun AcademicToolsScreen(
                 label = "tools_tab_transition",
                 modifier = Modifier.weight(1f)
             ) { tab ->
-                LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(bottom = 28.dp),
-                    verticalArrangement = Arrangement.spacedBy(14.dp)
-                ) {
-                    when (tab) {
-                        0 -> {
+                when (tab) {
+                    2 -> JournalSearchToolView(fieldColors = fieldColors, onShowMessage = onShowMessage)
+                    3 -> OpenDataSearchToolView(fieldColors = fieldColors, onShowMessage = onShowMessage)
+                    4 -> CitationGeneratorToolView(fieldColors = fieldColors, onShowMessage = onShowMessage)
+                    5 -> PomodoroTimerToolView()
+                    6 -> DescriptiveStatsToolView(fieldColors = fieldColors, onShowMessage = onShowMessage)
+                    else -> LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(bottom = 28.dp),
+                        verticalArrangement = Arrangement.spacedBy(14.dp)
+                    ) {
+                        when (tab) {
+                            0 -> {
                             // Honest big tabular GPA figure + thin linear bar (no cheesy radial circle)
                             item(key = "gpa_hero") {
                                 Column(
@@ -601,7 +623,7 @@ fun AcademicToolsScreen(
                             }
                         }
 
-                        2 -> {
+                        7 -> {
                             item(key = "directory_list") {
                                 Column(
                                     modifier = Modifier
@@ -655,7 +677,7 @@ fun AcademicToolsScreen(
                             }
                         }
 
-                        3 -> {
+                        8 -> {
                             item(key = "cache_summary") {
                                 Column(
                                     modifier = Modifier
@@ -719,6 +741,7 @@ fun AcademicToolsScreen(
                                     }
                                 }
                             }
+                        }
                         }
                     }
                 }

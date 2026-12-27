@@ -290,6 +290,84 @@ private val PaletteMap: Map<ColorPalette, PaletteAccentTokens> = mapOf(
         darkHairline = Color(0xFF30281D),
         swatch = Color(0xFFB45309)
     ),
+    ColorPalette.SAGE to PaletteAccentTokens(
+        lightPrimary = Color(0xFF344E41),
+        lightOnPrimary = Color(0xFFFFFFFF),
+        lightPrimaryContainer = Color(0xFFDDE8DF),
+        lightOnPrimaryContainer = Color(0xFF17271F),
+        lightSecondary = Color(0xFF588157),
+        lightOnSecondary = Color(0xFFFFFFFF),
+        lightSecondaryContainer = Color(0xFFE9F0E6),
+        lightOnSecondaryContainer = Color(0xFF263B27),
+        lightTertiary = Color(0xFF9C6644),
+        lightOnTertiary = Color(0xFFFFFFFF),
+        lightTertiaryContainer = Color(0xFFF6EBE3),
+        lightOnTertiaryContainer = Color(0xFF472B19),
+        darkPrimary = Color(0xFFA3C9A8),
+        darkOnPrimary = Color(0xFF15261B),
+        darkPrimaryContainer = Color(0xFF243B2C),
+        darkOnPrimaryContainer = Color(0xFFDDEEE0),
+        darkSecondary = Color(0xFF84A98C),
+        darkOnSecondary = Color(0xFF15241A),
+        darkSecondaryContainer = Color(0xFF1F3025),
+        darkOnSecondaryContainer = Color(0xFFCDE2D2),
+        darkTertiary = Color(0xFFDDB892),
+        darkOnTertiary = Color(0xFF3B2311),
+        darkTertiaryContainer = Color(0xFF3A291C),
+        darkOnTertiaryContainer = Color(0xFFF5DFC8),
+        lightBgTint = Color(0xFFF9FAF7),
+        lightSurfaceLow = Color(0xFFF1F4EE),
+        lightSurface = Color(0xFFE9EEE5),
+        lightSurfaceHigh = Color(0xFFDFE6DB),
+        lightSurfaceHighest = Color(0xFFD5DDD0),
+        lightHairline = Color(0xFFDCE2D8),
+        darkBgTint = Color(0xFF0D110E),
+        darkSurfaceLow = Color(0xFF141A15),
+        darkSurface = Color(0xFF1B231C),
+        darkSurfaceHigh = Color(0xFF242E25),
+        darkSurfaceHighest = Color(0xFF2E3A2F),
+        darkHairline = Color(0xFF273228),
+        swatch = Color(0xFF588157)
+    ),
+    ColorPalette.PLUM to PaletteAccentTokens(
+        lightPrimary = Color(0xFF6B21A8),
+        lightOnPrimary = Color(0xFFFFFFFF),
+        lightPrimaryContainer = Color(0xFFF3E8FF),
+        lightOnPrimaryContainer = Color(0xFF3B0764),
+        lightSecondary = Color(0xFF9333EA),
+        lightOnSecondary = Color(0xFFFFFFFF),
+        lightSecondaryContainer = Color(0xFFF5ECFE),
+        lightOnSecondaryContainer = Color(0xFF581C87),
+        lightTertiary = Color(0xFFBE185D),
+        lightOnTertiary = Color(0xFFFFFFFF),
+        lightTertiaryContainer = Color(0xFFFCE7F3),
+        lightOnTertiaryContainer = Color(0xFF701A3B),
+        darkPrimary = Color(0xFFD8B4FE),
+        darkOnPrimary = Color(0xFF3B0764),
+        darkPrimaryContainer = Color(0xFF431863),
+        darkOnPrimaryContainer = Color(0xFFF3E8FF),
+        darkSecondary = Color(0xFFC084FC),
+        darkOnSecondary = Color(0xFF330A57),
+        darkSecondaryContainer = Color(0xFF361452),
+        darkOnSecondaryContainer = Color(0xFFE9D5FF),
+        darkTertiary = Color(0xFFF472B6),
+        darkOnTertiary = Color(0xFF4A0D27),
+        darkTertiaryContainer = Color(0xFF43152C),
+        darkOnTertiaryContainer = Color(0xFFFCE7F3),
+        lightBgTint = Color(0xFFFBFAFD),
+        lightSurfaceLow = Color(0xFFF5F1FA),
+        lightSurface = Color(0xFFEEE8F6),
+        lightSurfaceHigh = Color(0xFFE5DDF0),
+        lightSurfaceHighest = Color(0xFFDBD0EA),
+        lightHairline = Color(0xFFE4DCEE),
+        darkBgTint = Color(0xFF100B14),
+        darkSurfaceLow = Color(0xFF17111D),
+        darkSurface = Color(0xFF1F1727),
+        darkSurfaceHigh = Color(0xFF281F32),
+        darkSurfaceHighest = Color(0xFF32273E),
+        darkHairline = Color(0xFF2B2136),
+        swatch = Color(0xFF7E22CE)
+    ),
     ColorPalette.SLATE to PaletteAccentTokens(
         lightPrimary = Color(0xFF111113),
         lightOnPrimary = Color(0xFFFFFFFF),
@@ -333,6 +411,10 @@ private val PaletteMap: Map<ColorPalette, PaletteAccentTokens> = mapOf(
 
 fun paletteSwatchColor(palette: ColorPalette): Color {
     return PaletteMap[palette]?.swatch ?: Color(0xFF0B6E4F)
+}
+
+fun paletteSecondarySwatchColor(palette: ColorPalette): Color {
+    return PaletteMap[palette]?.lightTertiary ?: Color(0xFF9A6518)
 }
 
 private fun buildLightScheme(tokens: PaletteAccentTokens): ColorScheme = lightColorScheme(
@@ -640,25 +722,26 @@ fun UnimalOneTheme(
         PaletteMap[colorPalette] ?: PaletteMap.getValue(ColorPalette.EMERALD)
     }
 
-    val colorScheme: ColorScheme = remember(themeMode, colorPalette, dynamicColor, useDark, context) {
+    val colorScheme: ColorScheme = remember(themeMode, colorPalette, dynamicColor, useDark, useAmoled, context) {
+        val dynamicBase = if (dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            runCatching {
+                if (useDark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+            }.getOrNull()
+        } else {
+            null
+        }
         when {
-            dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-                val base = if (useDark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
-                if (useAmoled) {
-                    base.copy(
-                        background = Color(0xFF000000),
-                        surface = Color(0xFF000000),
-                        surfaceContainerLowest = Color(0xFF000000),
-                        surfaceContainerLow = Color(0xFF0A0A0D),
-                        surfaceContainer = Color(0xFF121216),
-                        surfaceContainerHigh = Color(0xFF1A1A20),
-                        surfaceContainerHighest = Color(0xFF23232A),
-                        outlineVariant = Color(0xFF1F1F26)
-                    )
-                } else {
-                    base
-                }
-            }
+            dynamicBase != null && useAmoled -> dynamicBase.copy(
+                background = Color(0xFF000000),
+                surface = Color(0xFF000000),
+                surfaceContainerLowest = Color(0xFF000000),
+                surfaceContainerLow = Color(0xFF0A0A0D),
+                surfaceContainer = Color(0xFF121216),
+                surfaceContainerHigh = Color(0xFF1A1A20),
+                surfaceContainerHighest = Color(0xFF23232A),
+                outlineVariant = Color(0xFF1F1F26)
+            )
+            dynamicBase != null -> dynamicBase
             useDark -> buildDarkScheme(paletteTokens, amoled = useAmoled)
             else -> buildLightScheme(paletteTokens)
         }

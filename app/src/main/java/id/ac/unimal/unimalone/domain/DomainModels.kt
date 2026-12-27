@@ -290,6 +290,8 @@ enum class ColorPalette(val labelId: String, val labelEn: String) {
     INDIGO("Nila", "Indigo"),
     CRIMSON("Marun", "Crimson"),
     AMBER("Emas", "Amber"),
+    SAGE("Sage", "Sage"),
+    PLUM("Ametis", "Plum"),
     SLATE("Monokrom", "Slate")
 }
 

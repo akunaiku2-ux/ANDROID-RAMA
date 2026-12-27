@@ -483,6 +483,7 @@ fun RamaDetailScreen(
     downloadingAttachmentUrl: String?,
     allowPortalHttp: Boolean,
     ramaSessionState: RamaSessionState = RamaSessionState(),
+    hasSavedRamaAccount: Boolean = false,
     onBack: () -> Unit,
     onToggleBookmark: () -> Unit,
     onAdvisorClick: (String) -> Unit,
@@ -490,7 +491,8 @@ fun RamaDetailScreen(
     onDownloadOrOpen: (RamaAttachment) -> Unit,
     onExportCitation: (String) -> Unit,
     onSummarizeWithAi: (RamaRecord, RamaAttachment?) -> Unit,
-    onOpenRamaAccounts: () -> Unit = {}
+    onOpenRamaAccounts: () -> Unit = {},
+    onReconnectRama: () -> Unit = {}
 ) {
     val context = LocalContext.current
     val semantic = LocalSemanticColors.current
@@ -694,10 +696,21 @@ fun RamaDetailScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     SectionHeader(title = stringResource(R.string.rama_detail_attachments))
                     val hasLocked = record.attachments.any { it.accessRights != AccessRights.PUBLIC }
-                    if (hasLocked && !ramaSessionState.isSignedIn) {
+                    if (hasLocked) {
+                        val isSignedIn = ramaSessionState.isSignedIn
+                        val bannerColor = if (isSignedIn) semantic.successContainer else MaterialTheme.colorScheme.surfaceContainerLow
+                        val bannerTint = if (isSignedIn) semantic.success else MaterialTheme.colorScheme.primary
+                        val bannerText = when {
+                            isSignedIn -> "Sesi RAMA aktif (${ramaSessionState.accountLabel ?: "tersimpan"}) · siap membuka & meringkas file penuh"
+                            hasSavedRamaAccount -> "Akun RAMA tersimpan · sesi otomatis terhubung saat membuka file (ketuk untuk hubungkan sekarang)"
+                            else -> "Masuk akun RAMA untuk membuka & meringkas lampiran terkunci"
+                        }
                         Surface(
-                            onClick = onOpenRamaAccounts,
-                            color = MaterialTheme.colorScheme.surfaceContainerLow,
+                            onClick = {
+                                if (hasSavedRamaAccount && !isSignedIn) onReconnectRama()
+                                else onOpenRamaAccounts()
+                            },
+                            color = bannerColor,
                             shape = RoundedCornerShape(12.dp),
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -712,13 +725,13 @@ fun RamaDetailScreen(
                                 Icon(
                                     imageVector = Icons.Outlined.LockOpen,
                                     contentDescription = null,
-                                    tint = MaterialTheme.colorScheme.primary,
+                                    tint = bannerTint,
                                     modifier = Modifier.size(18.dp)
                                 )
                                 Text(
-                                    text = "Masuk akun RAMA untuk membuka & meringkas lampiran terkunci",
+                                    text = bannerText,
                                     style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurface,
+                                    color = if (isSignedIn) semantic.onSuccessContainer else MaterialTheme.colorScheme.onSurface,
                                     modifier = Modifier.weight(1f)
                                 )
                             }
@@ -738,6 +751,7 @@ fun RamaDetailScreen(
                                 attachment = att,
                                 isDownloading = downloadingAttachmentUrl == att.url,
                                 isRamaSignedIn = ramaSessionState.isSignedIn,
+                                hasSavedRamaAccount = hasSavedRamaAccount,
                                 onDownloadOrOpen = { onDownloadOrOpen(att) },
                                 onSummarizeAttachment = { onSummarizeWithAi(record, att) }
                             )

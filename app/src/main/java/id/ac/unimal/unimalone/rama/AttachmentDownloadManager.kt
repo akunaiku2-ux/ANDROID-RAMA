@@ -36,9 +36,10 @@ class AttachmentDownloadManager(
         oaiIdentifier: String,
         attachment: RamaAttachment,
         allowRestrictedWithSession: Boolean = false,
-        maxBytes: Long = AppConstants.MAX_ATTACHMENT_BYTES
+        maxBytes: Long = AppConstants.MAX_ATTACHMENT_BYTES,
+        onReauthenticate: (suspend () -> Boolean)? = null
     ): AppResult<File> = withContext(Dispatchers.IO) {
-        if (attachment.accessRights != AccessRights.PUBLIC && !allowRestrictedWithSession) {
+        if (attachment.accessRights != AccessRights.PUBLIC && !allowRestrictedWithSession && onReauthenticate == null) {
             return@withContext AppResult.Failure(
                 AppError.AttachmentRestricted("Lampiran ini terkunci. Masuk ke akun RAMA untuk membukanya.")
             )
@@ -56,7 +57,13 @@ class AttachmentDownloadManager(
         if (existing != null) {
             val file = File(existing.localPath)
             if (file.exists() && UrlSecurityValidator.isSafeChildPath(downloadsDir.path, file.path)) {
-                return@withContext AppResult.Success(file)
+                if (verifyFileSignature(file, attachment.extension)) {
+                    return@withContext AppResult.Success(file)
+                } else {
+                    // Remove stale/corrupt HTML login capture saved from an earlier failed attempt
+                    file.delete()
+                    database.ramaDao().updateAttachmentLocalPath(attachment.url, null, null)
+                }
             }
         }
 
@@ -64,34 +71,100 @@ class AttachmentDownloadManager(
             attachment.fileName,
             fallback = "rama_document.${attachment.extension.ifBlank { "pdf" }}"
         )
-        val finalFile = File(downloadsDir, "${System.currentTimeMillis()}_$safeName")
-        val tempFile = File(downloadsDir, "${finalFile.name}.part")
 
-        if (!UrlSecurityValidator.isSafeChildPath(downloadsDir.path, finalFile.path)) {
-            return@withContext AppResult.Failure(AppError.RecordValidationFailure("Nama file tidak aman."))
+        var activeSession = allowRestrictedWithSession
+        var attemptedReauth = false
+
+        // If restricted and not currently signed in, try authenticating right away before hitting server
+        if (attachment.accessRights != AccessRights.PUBLIC && !activeSession && onReauthenticate != null) {
+            attemptedReauth = true
+            activeSession = onReauthenticate()
+            if (!activeSession) {
+                return@withContext AppResult.Failure(
+                    AppError.AttachmentRestricted("Gagal menghubungkan sesi akun RAMA. Periksa username/password di menu Akun.")
+                )
+            }
         }
 
-        return@withContext try {
-            val req = Request.Builder().url(attachment.url).get().build()
+        while (true) {
+            val finalFile = File(downloadsDir, "${System.currentTimeMillis()}_$safeName")
+            val tempFile = File(downloadsDir, "${finalFile.name}.part")
+            if (!UrlSecurityValidator.isSafeChildPath(downloadsDir.path, finalFile.path)) {
+                return@withContext AppResult.Failure(AppError.RecordValidationFailure("Nama file tidak aman."))
+            }
+
+            val attemptResult = executeDownloadAttempt(
+                oaiIdentifier = oaiIdentifier,
+                attachment = attachment,
+                safeName = safeName,
+                finalFile = finalFile,
+                tempFile = tempFile,
+                maxBytes = maxBytes
+            )
+
+            when (attemptResult) {
+                is AttemptOutcome.Success -> return@withContext AppResult.Success(attemptResult.file)
+                is AttemptOutcome.NeedsAuth -> {
+                    if (!attemptedReauth && onReauthenticate != null) {
+                        attemptedReauth = true
+                        val reauthed = onReauthenticate()
+                        if (reauthed) {
+                            activeSession = true
+                            continue
+                        }
+                    }
+                    val message = if (activeSession) {
+                        "File ini tetap dibatasi oleh server RAMA untuk akun saat ini (mis. embargo/khusus admin)."
+                    } else {
+                        "Sesi RAMA diperlukan atau telah berakhir. Silakan masuk ulang di menu Akun."
+                    }
+                    return@withContext AppResult.Failure(AppError.AttachmentRestricted(message))
+                }
+                is AttemptOutcome.Error -> return@withContext AppResult.Failure(attemptResult.error)
+            }
+        }
+        @Suppress("UNREACHABLE_CODE")
+        return@withContext AppResult.Failure(AppError.AttachmentUnavailable())
+    }
+
+    private sealed interface AttemptOutcome {
+        data class Success(val file: File) : AttemptOutcome
+        data object NeedsAuth : AttemptOutcome
+        data class Error(val error: AppError) : AttemptOutcome
+    }
+
+    private suspend fun executeDownloadAttempt(
+        oaiIdentifier: String,
+        attachment: RamaAttachment,
+        safeName: String,
+        finalFile: File,
+        tempFile: File,
+        maxBytes: Long
+    ): AttemptOutcome {
+        return try {
+            val req = Request.Builder()
+                .url(attachment.url)
+                .header("Referer", AppConstants.RAMA_BASE_URL)
+                .header("Accept", "application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/octet-stream,*/*;q=0.8")
+                .get()
+                .build()
+
             httpFactory.client.newCall(req).execute().use { response ->
-                if (response.code == 401 || response.code == 403) {
-                    return@withContext AppResult.Failure(
-                        AppError.AttachmentRestricted("Sesi RAMA diperlukan atau telah berakhir. Silakan masuk ulang.")
-                    )
+                val finalUrl = response.request.url.toString().lowercase()
+                if (response.code == 401 || response.code == 403 || finalUrl.contains("/cgi/users/login")) {
+                    return AttemptOutcome.NeedsAuth
                 }
                 if (!response.isSuccessful) {
-                    return@withContext AppResult.Failure(AppError.HttpFailure(response.code))
+                    return AttemptOutcome.Error(AppError.HttpFailure(response.code))
                 }
-                val body = response.body ?: return@withContext AppResult.Failure(AppError.AttachmentUnavailable())
+                val body = response.body ?: return AttemptOutcome.Error(AppError.AttachmentUnavailable())
                 val contentType = response.header("Content-Type").orEmpty().lowercase()
                 val extLower = attachment.extension.lowercase()
                 if (contentType.contains("text/html") && (extLower == "pdf" || extLower == "docx")) {
-                    return@withContext AppResult.Failure(
-                        AppError.AttachmentRestricted("Sesi RAMA diperlukan atau telah berakhir. Silakan masuk ulang.")
-                    )
+                    return AttemptOutcome.NeedsAuth
                 }
                 if (body.contentLength() > maxBytes) {
-                    return@withContext AppResult.Failure(AppError.ResponseTooLarge(maxBytes))
+                    return AttemptOutcome.Error(AppError.ResponseTooLarge(maxBytes))
                 }
 
                 val digest = MessageDigest.getInstance("SHA-256")
@@ -105,7 +178,7 @@ class AttachmentDownloadManager(
                             total += read
                             if (total > maxBytes) {
                                 tempFile.delete()
-                                return@withContext AppResult.Failure(AppError.ResponseTooLarge(maxBytes))
+                                return AttemptOutcome.Error(AppError.ResponseTooLarge(maxBytes))
                             }
                             digest.update(buffer, 0, read)
                             output.write(buffer, 0, read)
@@ -113,16 +186,15 @@ class AttachmentDownloadManager(
                     }
                 }
 
-                // Basic file signature check for PDF and DOCX (ZIP magic bytes)
                 val magicValid = verifyFileSignature(tempFile, attachment.extension)
                 if (!magicValid) {
+                    val looksHtml = looksLikeHtmlFile(tempFile)
                     tempFile.delete()
-                    if (attachment.accessRights != AccessRights.PUBLIC) {
-                        return@withContext AppResult.Failure(
-                            AppError.AttachmentRestricted("Sesi RAMA diperlukan atau telah berakhir. Silakan masuk ulang.")
-                        )
+                    return if (looksHtml || attachment.accessRights != AccessRights.PUBLIC) {
+                        AttemptOutcome.NeedsAuth
+                    } else {
+                        AttemptOutcome.Error(AppError.InvalidContentType(attachment.extension))
                     }
-                    return@withContext AppResult.Failure(AppError.InvalidContentType(attachment.extension))
                 }
 
                 if (!tempFile.renameTo(finalFile)) {
@@ -146,14 +218,14 @@ class AttachmentDownloadManager(
                 )
                 database.ramaDao().updateAttachmentLocalPath(attachment.url, finalFile.absolutePath, total)
                 diagnosticLogger.log("INFO", "DOWNLOAD", "Saved attachment size=$total ext=${attachment.extension}")
-                AppResult.Success(finalFile)
+                AttemptOutcome.Success(finalFile)
             }
         } catch (e: SecurityPolicyException) {
             tempFile.delete()
-            AppResult.Failure(e.appError)
+            AttemptOutcome.Error(e.appError)
         } catch (_: Exception) {
             tempFile.delete()
-            AppResult.Failure(AppError.AttachmentUnavailable())
+            AttemptOutcome.Error(AppError.AttachmentUnavailable())
         }
     }
 
@@ -171,6 +243,14 @@ class AttachmentDownloadManager(
 
     fun calculateDownloadsBytes(): Long {
         return downloadsDir.listFiles()?.sumOf { it.length() } ?: 0L
+    }
+
+    private fun looksLikeHtmlFile(file: File): Boolean {
+        if (!file.exists() || file.length() < 5) return false
+        val bytes = ByteArray(minOf(256L, file.length()).toInt())
+        file.inputStream().use { it.read(bytes) }
+        val snippet = String(bytes, Charsets.UTF_8).trimStart().lowercase()
+        return snippet.startsWith("<!doctype") || snippet.startsWith("<html") || snippet.contains("<form")
     }
 
     private fun verifyFileSignature(file: File, extension: String): Boolean {

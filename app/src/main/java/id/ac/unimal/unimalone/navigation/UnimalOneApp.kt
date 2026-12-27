@@ -553,6 +553,7 @@ fun UnimalOneApp(
                                             downloadingAttachmentUrl = downloadingUrl,
                                             allowPortalHttp = settings.allowPortalHttp,
                                             ramaSessionState = ramaSessionState,
+                                            hasSavedRamaAccount = accounts.any { it.service == AccountService.RAMA },
                                             onBack = { navController.popBackStack() },
                                             onToggleBookmark = { viewModel.toggleBookmark(record.oaiIdentifier) },
                                             onAdvisorClick = { viewModel.loadAdvisorProfile(it) },
@@ -568,7 +569,8 @@ fun UnimalOneApp(
                                             onOpenRamaAccounts = {
                                                 accountsInitialService = AccountService.RAMA
                                                 showAccountsSheet = true
-                                            }
+                                            },
+                                            onReconnectRama = { viewModel.signInRama() }
                                         )
                                     } else {
                                         LaunchedEffect(Unit) {
@@ -626,7 +628,8 @@ fun UnimalOneApp(
                                             viewModel.calculateTargetGpa(c, done, rem, tgt)
                                         },
                                         onClearDownloads = { viewModel.clearDownloadedCache() },
-                                        onClearDiagnostics = { viewModel.clearDiagnostics() }
+                                        onClearDiagnostics = { viewModel.clearDiagnostics() },
+                                        onShowMessage = { viewModel.showMessage(it) }
                                     )
                                 }
 

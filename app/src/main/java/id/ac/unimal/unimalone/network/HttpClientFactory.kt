@@ -20,17 +20,22 @@ import java.util.concurrent.TimeUnit
 class IsolatedSessionCookieJar : CookieJar {
     private val store = ConcurrentHashMap<String, MutableList<Cookie>>()
 
+    private fun domainMatchesHost(cookieDomain: String, host: String): Boolean {
+        val d = cookieDomain.lowercase().trimStart('.')
+        val h = host.lowercase()
+        return h == d || h.endsWith(".$d")
+    }
+
     override fun saveFromResponse(url: HttpUrl, cookies: List<Cookie>) {
-        val host = url.host.lowercase()
         val now = System.currentTimeMillis()
-        val hostList = store.getOrPut(host) { mutableListOf() }
-        synchronized(hostList) {
-            cookies.forEach { newCookie ->
-                if (newCookie.matches(url)) {
-                    hostList.removeAll { it.name == newCookie.name && it.path == newCookie.path }
-                    if (newCookie.expiresAt > now) {
-                        hostList.add(newCookie)
-                    }
+        cookies.forEach { newCookie ->
+            if (!newCookie.matches(url)) return@forEach
+            val domainKey = newCookie.domain.lowercase().trimStart('.').ifBlank { url.host.lowercase() }
+            val domainList = store.getOrPut(domainKey) { mutableListOf() }
+            synchronized(domainList) {
+                domainList.removeAll { it.name == newCookie.name && it.path == newCookie.path && it.domain == newCookie.domain }
+                if (newCookie.expiresAt > now) {
+                    domainList.add(newCookie)
                 }
             }
         }
@@ -39,23 +44,45 @@ class IsolatedSessionCookieJar : CookieJar {
     override fun loadForRequest(url: HttpUrl): List<Cookie> {
         val host = url.host.lowercase()
         val now = System.currentTimeMillis()
-        val hostList = store[host] ?: return emptyList()
-        synchronized(hostList) {
-            hostList.removeAll { it.expiresAt <= now }
-            return hostList.filter { it.matches(url) && (!it.secure || url.isHttps) }
+        val result = mutableListOf<Cookie>()
+        store.entries.forEach { (domainKey, list) ->
+            if (domainMatchesHost(domainKey, host)) {
+                synchronized(list) {
+                    list.removeAll { it.expiresAt <= now }
+                    list.forEach { cookie ->
+                        if (cookie.matches(url) && (!cookie.secure || url.isHttps)) {
+                            result.add(cookie)
+                        }
+                    }
+                }
+            }
         }
+        return result
     }
 
     fun clearHost(host: String) {
-        store.remove(host.lowercase())
+        val target = host.lowercase()
+        val keysToRemove = store.keys.filter { domainKey ->
+            domainKey == target || target.endsWith(".$domainKey") || domainKey.endsWith(".$target")
+        }
+        keysToRemove.forEach { key ->
+            val list = store[key] ?: return@forEach
+            synchronized(list) {
+                list.removeAll { domainMatchesHost(it.domain, target) || it.domain.equals(target, ignoreCase = true) }
+                if (list.isEmpty()) store.remove(key)
+            }
+        }
     }
 
     fun hasCookiesForHost(host: String): Boolean {
+        val target = host.lowercase()
         val now = System.currentTimeMillis()
-        val list = store[host.lowercase()] ?: return false
-        synchronized(list) {
-            list.removeAll { it.expiresAt <= now }
-            return list.isNotEmpty()
+        return store.entries.any { (domainKey, list) ->
+            if (!domainMatchesHost(domainKey, target)) return@any false
+            synchronized(list) {
+                list.removeAll { it.expiresAt <= now }
+                list.isNotEmpty()
+            }
         }
     }
 
@@ -125,6 +152,7 @@ private class SecurityPolicyInterceptor(
             val response = chain.proceed(request)
             if (response.code in listOf(301, 302, 303, 307, 308)) {
                 val location = response.header("Location")
+                val statusCode = response.code
                 response.close()
                 if (location.isNullOrBlank()) {
                     throw SecurityPolicyException(AppError.RedirectNotAllowed())
@@ -147,7 +175,19 @@ private class SecurityPolicyInterceptor(
                 if (request.url.isHttps && !resolved.isHttps) {
                     throw SecurityPolicyException(AppError.InsecureTransportRequiresConsent())
                 }
-                request = request.newBuilder().url(resolved).build()
+                val previousMethod = request.method
+                val shouldSwitchToGet = (statusCode == 303 && previousMethod != "HEAD") ||
+                    ((statusCode == 301 || statusCode == 302) && previousMethod == "POST")
+                val nextBuilder = request.newBuilder().url(resolved)
+                if (shouldSwitchToGet) {
+                    nextBuilder
+                        .method("GET", null)
+                        .removeHeader("Content-Type")
+                        .removeHeader("Content-Length")
+                        .removeHeader("Content-Encoding")
+                        .removeHeader("Transfer-Encoding")
+                }
+                request = nextBuilder.build()
                 continue
             }
 

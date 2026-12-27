@@ -67,7 +67,10 @@ class SettingsRepository(private val context: Context) {
     }
 
     suspend fun setColorPalette(palette: ColorPalette) {
-        context.settingsDataStore.edit { it[Keys.COLOR_PALETTE] = palette.name }
+        context.settingsDataStore.edit {
+            it[Keys.COLOR_PALETTE] = palette.name
+            it[Keys.DYNAMIC_COLOR] = false
+        }
     }
 
     suspend fun setDynamicColor(enabled: Boolean) {

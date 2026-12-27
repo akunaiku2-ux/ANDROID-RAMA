@@ -55,6 +55,11 @@ import id.ac.unimal.unimalone.database.DiagnosticEventEntity
 import id.ac.unimal.unimalone.design.LocalSemanticColors
 import id.ac.unimal.unimalone.design.MinimalFilterPill
 import id.ac.unimal.unimalone.design.TabularNumericStyle
+import androidx.compose.material3.Surface
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.text.font.FontWeight
+import id.ac.unimal.unimalone.design.paletteSecondarySwatchColor
 import id.ac.unimal.unimalone.design.paletteSwatchColor
 import id.ac.unimal.unimalone.domain.AppLanguage
 import id.ac.unimal.unimalone.domain.AppSettings
@@ -122,7 +127,112 @@ fun SettingsScreen(
             }
 
             item(key = "appearance") {
+                val supportsDynamicColor = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
+                val dynamicActive = settings.dynamicColorEnabled && supportsDynamicColor
+
                 SettingsGroup(title = stringResource(R.string.settings_appearance)) {
+                    // Live theme preview strip
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 14.dp, vertical = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        val activeLabel = when {
+                            dynamicActive -> if (isEnglish) "Dynamic (Wallpaper)" else "Dinamis (Wallpaper)"
+                            isEnglish -> settings.colorPalette.labelEn
+                            else -> settings.colorPalette.labelId
+                        }
+                        val themeLabel = when (settings.themeMode) {
+                            ThemeMode.SYSTEM -> if (isEnglish) "System" else "Sistem"
+                            ThemeMode.LIGHT -> if (isEnglish) "Light" else "Terang"
+                            ThemeMode.DARK -> if (isEnglish) "Dark" else "Gelap"
+                            ThemeMode.AMOLED -> "AMOLED"
+                        }
+                        Surface(
+                            color = MaterialTheme.colorScheme.background,
+                            shape = RoundedCornerShape(14.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .border(1.dp, semantic.hairline, RoundedCornerShape(14.dp))
+                        ) {
+                            Column(
+                                modifier = Modifier.padding(12.dp),
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        text = if (isEnglish) "Live preview" else "Pratinjau langsung",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.outline
+                                    )
+                                    Surface(
+                                        color = MaterialTheme.colorScheme.primaryContainer,
+                                        shape = RoundedCornerShape(8.dp)
+                                    ) {
+                                        Text(
+                                            text = "$themeLabel · $activeLabel",
+                                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+                                            color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                        )
+                                    }
+                                }
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Box(
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .clip(RoundedCornerShape(10.dp))
+                                            .background(MaterialTheme.colorScheme.primary)
+                                            .padding(horizontal = 10.dp, vertical = 8.dp)
+                                    ) {
+                                        Text(
+                                            text = if (isEnglish) "Primary" else "Utama",
+                                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+                                            color = MaterialTheme.colorScheme.onPrimary
+                                        )
+                                    }
+                                    Box(
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .clip(RoundedCornerShape(10.dp))
+                                            .background(MaterialTheme.colorScheme.secondary)
+                                            .padding(horizontal = 10.dp, vertical = 8.dp)
+                                    ) {
+                                        Text(
+                                            text = if (isEnglish) "Accent" else "Aksen",
+                                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+                                            color = MaterialTheme.colorScheme.onSecondary
+                                        )
+                                    }
+                                    Box(
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .clip(RoundedCornerShape(10.dp))
+                                            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                                            .padding(horizontal = 10.dp, vertical = 8.dp)
+                                    ) {
+                                        Text(
+                                            text = if (isEnglish) "Surface" else "Latar",
+                                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
+                                            color = MaterialTheme.colorScheme.onSurface
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    GroupDivider(semantic.hairline)
+
                     Column(
                         modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -147,42 +257,123 @@ fun SettingsScreen(
                             }
                         }
                     }
+
                     GroupDivider(semantic.hairline)
+
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 14.dp, vertical = 12.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween
+                        ) {
+                            Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+                                Text(
+                                    text = stringResource(R.string.settings_dynamic_color),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Text(
+                                    text = when {
+                                        !supportsDynamicColor ->
+                                            if (isEnglish) "Requires Android 12 or newer."
+                                            else "Memerlukan Android 12 ke atas."
+                                        dynamicActive ->
+                                            if (isEnglish) "Active: follows device wallpaper. Tap any palette below to switch manually."
+                                            else "Aktif: mengikuti warna wallpaper. Ketuk palet di bawah untuk memakai warna manual."
+                                        else ->
+                                            if (isEnglish) "When enabled, wallpaper colors replace custom palettes."
+                                            else "Jika aktif, warna wallpaper menggantikan pilihan palet manual."
+                                    },
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = if (dynamicActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
+                                )
+                            }
+                            Switch(
+                                checked = dynamicActive,
+                                enabled = supportsDynamicColor,
+                                onCheckedChange = onDynamicColorChange,
+                                modifier = Modifier.testTag("settings_dynamic_color_switch")
+                            )
+                        }
+                    }
+
+                    GroupDivider(semantic.hairline)
+
                     Column(
                         modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        Text(
-                            text = if (isEnglish) "Color palette" else "Palet warna",
-                            style = MaterialTheme.typography.bodyMedium
-                        )
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = if (isEnglish) "Color palette" else "Palet warna",
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+                            if (dynamicActive) {
+                                Surface(
+                                    color = MaterialTheme.colorScheme.secondaryContainer,
+                                    shape = RoundedCornerShape(8.dp)
+                                ) {
+                                    Text(
+                                        text = if (isEnglish) "Wallpaper mode" else "Diambil dari wallpaper",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                    )
+                                }
+                            }
+                        }
                         FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             ColorPalette.entries.forEach { palette ->
-                                val selected = settings.colorPalette == palette && !settings.dynamicColorEnabled
-                                val swatch = paletteSwatchColor(palette)
+                                val selected = settings.colorPalette == palette && !dynamicActive
+                                val primarySwatch = paletteSwatchColor(palette)
+                                val accentSwatch = paletteSecondarySwatchColor(palette)
                                 Column(
                                     horizontalAlignment = Alignment.CenterHorizontally,
                                     verticalArrangement = Arrangement.spacedBy(4.dp),
                                     modifier = Modifier
-                                        .clip(RoundedCornerShape(10.dp))
+                                        .alpha(if (dynamicActive) 0.72f else 1f)
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .background(
+                                            if (selected) MaterialTheme.colorScheme.surfaceContainerHigh
+                                            else Color.Transparent
+                                        )
                                         .clickable {
-                                            if (settings.dynamicColorEnabled) onDynamicColorChange(false)
                                             onColorPaletteChange(palette)
+                                            if (dynamicActive) {
+                                                onShowMessage(
+                                                    if (isEnglish) "Dynamic Color turned off · switched to ${palette.labelEn}"
+                                                    else "Dynamic Color dimatikan · beralih ke ${palette.labelId}"
+                                                )
+                                            }
                                         }
-                                        .padding(horizontal = 4.dp, vertical = 4.dp)
+                                        .padding(horizontal = 8.dp, vertical = 8.dp)
                                         .testTag("palette_${palette.name.lowercase()}")
                                 ) {
                                     Box(
                                         modifier = Modifier
-                                            .size(40.dp)
+                                            .size(44.dp)
                                             .clip(CircleShape)
-                                            .background(swatch)
+                                            .background(
+                                                Brush.linearGradient(
+                                                    colors = listOf(primarySwatch, primarySwatch, accentSwatch)
+                                                )
+                                            )
                                             .border(
                                                 width = if (selected) 2.5.dp else 1.dp,
-                                                color = if (selected) MaterialTheme.colorScheme.onSurface else Color.Transparent,
+                                                color = if (selected) MaterialTheme.colorScheme.onSurface
+                                                else Color.Black.copy(alpha = 0.08f),
                                                 shape = CircleShape
                                             ),
                                         contentAlignment = Alignment.Center
@@ -198,20 +389,18 @@ fun SettingsScreen(
                                     }
                                     Text(
                                         text = if (isEnglish) palette.labelEn else palette.labelId,
-                                        style = MaterialTheme.typography.labelSmall,
+                                        style = MaterialTheme.typography.labelSmall.copy(
+                                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal
+                                        ),
                                         color = if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
                             }
                         }
                     }
+
                     GroupDivider(semantic.hairline)
-                    SettingsToggleRow(
-                        label = stringResource(R.string.settings_dynamic_color),
-                        checked = settings.dynamicColorEnabled,
-                        onCheckedChange = onDynamicColorChange
-                    )
-                    GroupDivider(semantic.hairline)
+
                     Column(
                         modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)

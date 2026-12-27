@@ -276,16 +276,25 @@ class UnimalViewModel(application: Application) : AndroidViewModel(application) 
             makeActive = makeActive
         )
         if (saved != null) {
+            refreshAccountsState()
             if (service == AccountService.PORTAL && makeActive) {
                 container.httpClientFactory.clearPortalSession()
             } else if (service == AccountService.RAMA && makeActive) {
                 container.ramaAuthManager.signOut()
+                signInRama()
             }
-            refreshAccountsState()
             _statusMessage.value = if (id == null) {
-                "Akun ${service.displayName} disimpan."
+                if (service == AccountService.RAMA && makeActive) {
+                    "Akun RAMA disimpan. Menghubungkan sesi…"
+                } else {
+                    "Akun ${service.displayName} disimpan."
+                }
             } else {
-                "Akun ${service.displayName} diperbarui."
+                if (service == AccountService.RAMA && makeActive) {
+                    "Akun RAMA diperbarui. Menghubungkan ulang sesi…"
+                } else {
+                    "Akun ${service.displayName} diperbarui."
+                }
             }
         } else {
             _statusMessage.value = if (!isKeystoreAvailable) {
@@ -298,13 +307,14 @@ class UnimalViewModel(application: Application) : AndroidViewModel(application) 
 
     fun switchActiveAccount(service: AccountService, accountId: String) {
         if (container.credentialStore.setActiveAccount(service, accountId)) {
+            refreshAccountsState()
+            val active = _accounts.value.firstOrNull { it.id == accountId }
             if (service == AccountService.PORTAL) {
                 container.httpClientFactory.clearPortalSession()
             } else if (service == AccountService.RAMA) {
                 container.ramaAuthManager.signOut()
+                signInRama()
             }
-            refreshAccountsState()
-            val active = _accounts.value.firstOrNull { it.id == accountId }
             _statusMessage.value = "Akun aktif ${service.displayName}: ${active?.label ?: "terpilih"}."
         }
     }
@@ -646,11 +656,22 @@ class UnimalViewModel(application: Application) : AndroidViewModel(application) 
 
         viewModelScope.launch {
             _downloadingAttachmentUrl.value = attachment.url
-            val allowRestricted = container.ramaAuthManager.isSignedIn
+            val needsAuth = attachment.accessRights != AccessRights.PUBLIC
+            val allowRestricted = if (needsAuth) {
+                container.ramaAuthManager.ensureSignedIn()
+            } else {
+                container.ramaAuthManager.isSignedIn
+            }
+            val reauthCallback: (suspend () -> Boolean)? = if (container.ramaAuthManager.hasSavedAccount()) {
+                { container.ramaAuthManager.forceReauthenticate() }
+            } else {
+                null
+            }
             val res = container.downloadManager.downloadSingleAttachment(
                 oaiIdentifier = oaiId,
                 attachment = attachment,
-                allowRestrictedWithSession = allowRestricted
+                allowRestrictedWithSession = allowRestricted,
+                onReauthenticate = reauthCallback
             )
             _downloadingAttachmentUrl.value = null
             when (res) {
@@ -931,9 +952,10 @@ class UnimalViewModel(application: Application) : AndroidViewModel(application) 
         _aiMessages.value = emptyList()
 
         val academicTitle = RamaNormalizer.toAcademicTitleCase(record.titleClean)
-        val isSignedIn = container.ramaAuthManager.isSignedIn
+        val hasSavedRama = container.ramaAuthManager.hasSavedAccount()
+        val initialSignedIn = container.ramaAuthManager.isSignedIn || hasSavedRama
 
-        val candidateAttachment = requestedAttachment ?: pickBestAttachmentForAi(record, isSignedIn)
+        val candidateAttachment = requestedAttachment ?: pickBestAttachmentForAi(record, initialSignedIn)
         val attachmentLabel = candidateAttachment?.fileName
 
         val convId = UUID.randomUUID().toString()
@@ -968,16 +990,28 @@ class UnimalViewModel(application: Application) : AndroidViewModel(application) 
             var payload: AiAttachmentPayload? = null
             var lockedNotice: String? = null
 
+            val isSignedIn = if (candidateAttachment != null && candidateAttachment.accessRights != AccessRights.PUBLIC) {
+                container.ramaAuthManager.ensureSignedIn()
+            } else {
+                container.ramaAuthManager.isSignedIn
+            }
+
             if (candidateAttachment != null) {
-                val canAttemptDownload = candidateAttachment.accessRights == AccessRights.PUBLIC || isSignedIn
+                val canAttemptDownload = candidateAttachment.accessRights == AccessRights.PUBLIC || isSignedIn || hasSavedRama
                 val localFile = candidateAttachment.localPath?.let { File(it) }?.takeIf { it.exists() }
                 val fileToRead = if (localFile != null) {
                     localFile
                 } else if (canAttemptDownload) {
+                    val reauthCallback: (suspend () -> Boolean)? = if (hasSavedRama) {
+                        { container.ramaAuthManager.forceReauthenticate() }
+                    } else {
+                        null
+                    }
                     when (val dl = container.downloadManager.downloadSingleAttachment(
                         oaiIdentifier = record.oaiIdentifier,
                         attachment = candidateAttachment,
-                        allowRestrictedWithSession = isSignedIn
+                        allowRestrictedWithSession = isSignedIn,
+                        onReauthenticate = reauthCallback
                     )) {
                         is AppResult.Success -> {
                             _selectedRecord.value = container.ramaRepository.getRecordByOaiId(record.oaiIdentifier)

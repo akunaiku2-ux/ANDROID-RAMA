@@ -744,6 +744,7 @@ fun AttachmentRow(
     attachment: RamaAttachment,
     isDownloading: Boolean,
     isRamaSignedIn: Boolean = false,
+    hasSavedRamaAccount: Boolean = false,
     onDownloadOrOpen: () -> Unit,
     onSummarizeAttachment: (() -> Unit)? = null,
     modifier: Modifier = Modifier
@@ -751,9 +752,10 @@ fun AttachmentRow(
     val semantic = LocalSemanticColors.current
     val isPublic = attachment.accessRights == AccessRights.PUBLIC
     val isUnlockedViaSession = !isPublic && isRamaSignedIn
+    val canAutoUnlock = !isPublic && (isRamaSignedIn || hasSavedRamaAccount)
     val isDownloaded = attachment.localPath?.let { java.io.File(it).exists() } == true
     val canSummarize = onSummarizeAttachment != null &&
-        (isPublic || isUnlockedViaSession || isDownloaded) &&
+        (isPublic || canAutoUnlock || isDownloaded) &&
         (attachment.extension.equals("pdf", true) || attachment.extension.equals("docx", true))
 
     Column(modifier = modifier.fillMaxWidth()) {
@@ -768,13 +770,13 @@ fun AttachmentRow(
             Icon(
                 imageVector = when {
                     isPublic -> Icons.Outlined.Description
-                    isUnlockedViaSession -> Icons.Outlined.LockOpen
+                    canAutoUnlock -> Icons.Outlined.LockOpen
                     else -> Icons.Outlined.Lock
                 },
                 contentDescription = null,
                 tint = when {
                     isPublic -> MaterialTheme.colorScheme.secondary
-                    isUnlockedViaSession -> semantic.success
+                    canAutoUnlock -> semantic.success
                     else -> semantic.warning
                 },
                 modifier = Modifier.size(19.dp)
@@ -791,12 +793,13 @@ fun AttachmentRow(
                         isDownloaded -> "Tersimpan di perangkat"
                         isPublic -> "Publik · siap diunduh"
                         isUnlockedViaSession -> "Terbuka via akun RAMA"
+                        hasSavedRamaAccount -> "Siap dibuka via akun RAMA tersimpan"
                         attachment.accessRights == AccessRights.RESTRICTED -> "Terkunci · perlu login RAMA"
                         else -> "Akses terbatas"
                     },
                     style = MaterialTheme.typography.bodySmall,
                     color = when {
-                        isDownloaded || isUnlockedViaSession -> semantic.success
+                        isDownloaded || canAutoUnlock -> semantic.success
                         isPublic -> MaterialTheme.colorScheme.onSurfaceVariant
                         else -> semantic.warning
                     }
