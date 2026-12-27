@@ -1,0 +1,6 @@
+{
+  "name": "Unimal One",
+  "description": "Aplikasi pendamping akademik tidak resmi Universitas Malikussaleh: repositori RAMA OAI-PMH offline, Portal Akademik HTTPS-first, kalkulator IPS/IPK, pengingat jadwal, direktori layanan, serta asisten riset AI berbasis data publik.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

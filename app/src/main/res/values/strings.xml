@@ -1,0 +1,222 @@
+<resources>
+    <string name="app_name">Unimal One</string>
+    <string name="app_subtitle">Pendamping Akademik Tidak Resmi</string>
+    <string name="disclaimer_text">Unimal One — Aplikasi Tidak Resmi Pendamping Mahasiswa Universitas Malikussaleh. Aplikasi ini dikembangkan secara independen dan tidak berafiliasi, tidak dikelola, serta tidak mewakili Universitas Malikussaleh atau unit pengelola sistem akademik kampus.</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Beranda</string>
+    <string name="nav_rama">RAMA</string>
+    <string name="nav_portal">Portal</string>
+    <string name="nav_tools">Alat</string>
+    <string name="nav_settings">Pengaturan</string>
+
+    <!-- Common Actions & States -->
+    <string name="action_back">Kembali</string>
+    <string name="action_close">Tutup</string>
+    <string name="action_save">Simpan</string>
+    <string name="action_cancel">Batal</string>
+    <string name="action_delete">Hapus</string>
+    <string name="action_edit">Ubah</string>
+    <string name="action_reset">Reset</string>
+    <string name="action_retry">Coba Lagi</string>
+    <string name="action_open_browser">Buka di Browser</string>
+    <string name="action_sync">Sinkronkan</string>
+    <string name="action_pause">Jeda</string>
+    <string name="action_resume">Lanjutkan</string>
+    <string name="action_skip">Lewati</string>
+    <string name="action_next">Lanjut</string>
+    <string name="action_start">Mulai Gunakan</string>
+    <string name="action_export">Ekspor</string>
+    <string name="action_clear">Bersihkan</string>
+    <string name="action_share">Bagikan</string>
+    <string name="action_confirm">Konfirmasi</string>
+    <string name="action_understand_continue">Saya Paham, Lanjutkan</string>
+    <string name="action_send">Kirim</string>
+    <string name="state_loading">Memuat data…</string>
+    <string name="state_offline">Mode Offline</string>
+    <string name="state_empty_title">Belum ada data</string>
+
+    <!-- ABI Compatibility Gate -->
+    <string name="abi_unsupported_title">Arsitektur Tidak Didukung</string>
+    <string name="abi_unsupported_desc">Unimal One rilis ARM64 dirancang untuk perangkat Android arm64-v8a. Perangkat ini tidak melaporkan dukungan arm64-v8a.</string>
+    <string name="abi_debug_banner">Pratinjau non-ARM64 terdeteksi (%1$s). Paket rilis dikemas khusus untuk arm64-v8a.</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_step1_title">Selamat Datang di Unimal One</string>
+    <string name="onboarding_step1_body">Satukan pencarian karya ilmiah RAMA Universitas Malikussaleh secara offline, akses Portal Akademik HTTPS-first, kalkulator IPS/IPK, pengingat jadwal, dan direktori layanan resmi kampus.</string>
+    <string name="onboarding_step2_title">Privasi &amp; Keamanan Koneksi</string>
+    <string name="onboarding_step2_body">Seluruh data tersimpan lokal di perangkat Anda. Portal Akademik mungkin menggunakan koneksi HTTP yang tidak terenkripsi. Hindari masuk melalui Wi-Fi publik. Jangan gunakan password yang sama dengan email, mobile banking, atau layanan penting lainnya.</string>
+    <string name="onboarding_step3_title">Sinkronisasi Awal RAMA</string>
+    <string name="onboarding_step3_body">Pilih cara mengambil metadata karya ilmiah dari repositori publik RAMA Unimal (OAI-PMH 2.0, format uketd_dc). Anda juga dapat menundanya dan mengatur nanti.</string>
+    <string name="onboarding_sync_quick">Quick Sync (90 hari terakhir)</string>
+    <string name="onboarding_sync_full">Full Sync (Seluruh arsip publik)</string>
+    <string name="onboarding_sync_later">Nanti saja</string>
+    <string name="onboarding_published_only">Hanya status Published (default)</string>
+
+    <!-- Home -->
+    <string name="home_greeting">Ringkasan Akademik</string>
+    <string name="home_rama_local_label">Arsip RAMA Lokal</string>
+    <string name="home_last_sync_never">Belum pernah disinkronkan</string>
+    <string name="home_last_sync_prefix">Sinkron terakhir: %1$s</string>
+    <string name="home_next_class_title">Jadwal Kelas Berikutnya</string>
+    <string name="home_next_class_empty">Belum ada jadwal kelas tersimpan. Tambahkan secara manual atau gunakan Portal setelah parser terverifikasi.</string>
+    <string name="home_gpa_sim_label">Simulasi IPK</string>
+    <string name="home_gpa_empty">Belum ada skenario kalkulator IPS/IPK.</string>
+    <string name="home_portal_status_title">Status Portal Akademik</string>
+    <string name="home_portal_unverified">Parser Belum Terverifikasi (Mode Browser Tersedia)</string>
+    <string name="home_grade_changes_title">Perubahan Nilai</string>
+    <string name="home_grade_changes_empty">Belum ada perbandingan snapshot KHS yang valid.</string>
+    <string name="home_shortcuts_title">Pintasan Layanan Resmi</string>
+    <string name="home_ai_card_title">Asisten Riset AI (Data Publik)</string>
+    <string name="home_ai_card_desc">Ringkas abstrak RAMA, cari informasi publik kampus dengan Google Search, atau susun topik skripsi dengan mode Deep Thinking.</string>
+    <string name="home_ai_open">Buka Asisten</string>
+
+    <!-- RAMA -->
+    <string name="rama_title">Repositori RAMA</string>
+    <string name="rama_search_hint">Cari judul, abstrak, penulis, pembimbing, prodi…</string>
+    <string name="rama_filter_published">Published</string>
+    <string name="rama_filter_all_status">Semua Status</string>
+    <string name="rama_filter_bookmark">Bookmark</string>
+    <string name="rama_filter_full_pdf">Full PDF</string>
+    <string name="rama_filter_partial">Partial</string>
+    <string name="rama_filter_metadata">Metadata Only</string>
+    <string name="rama_results_count">%1$d karya ditemukan</string>
+    <string name="rama_empty_title">Belum Ada Arsip RAMA Lokal</string>
+    <string name="rama_empty_desc">Mulai Quick Sync 90 hari atau Full Sync untuk mengunduh metadata karya ilmiah dari rama.unimal.ac.id ke database offline perangkat.</string>
+    <string name="rama_sync_sheet_title">Sinkronisasi RAMA OAI-PMH</string>
+    <string name="rama_sync_quick">Quick Sync (90 hari)</string>
+    <string name="rama_sync_incremental">Incremental Sync</string>
+    <string name="rama_sync_full">Full Sync</string>
+    <string name="rama_sync_status_running">Menyinkronkan halaman %1$d…</string>
+    <string name="rama_sync_status_paused">Sinkronisasi dijeda di halaman %1$d</string>
+    <string name="rama_sync_counts">Baru: %1$d • Ubah: %2$d • Hapus: %3$d</string>
+    <string name="rama_detail_title">Detail Karya Ilmiah</string>
+    <string name="rama_detail_ocr_warning">Judul mengandung indikasi gangguan OCR — judul asli dipertahankan untuk audit.</string>
+    <string name="rama_detail_authors">Penulis</string>
+    <string name="rama_detail_advisors">Pembimbing</string>
+    <string name="rama_detail_subjects">Subjek</string>
+    <string name="rama_detail_abstract">Abstrak</string>
+    <string name="rama_detail_attachments">Lampiran</string>
+    <string name="rama_detail_source">Buka Sumber Asli</string>
+    <string name="rama_detail_export_ris">RIS</string>
+    <string name="rama_detail_export_bibtex">BibTeX</string>
+    <string name="rama_detail_export_csv">CSV</string>
+    <string name="rama_detail_ai_summary">Ringkas dengan AI</string>
+    <string name="rama_access_public">Publik</string>
+    <string name="rama_access_restricted">Terbatas</string>
+    <string name="rama_access_unknown">Tidak Jelas (Dibatasi)</string>
+    <string name="rama_advisor_title">Profil Pembimbing</string>
+    <string name="rama_advisor_note">Ringkasan topik disusun dari agregasi kata kunci metadata lokal (bukan analisis AI).</string>
+    <string name="rama_pdf_viewer_title">Pembaca PDF</string>
+    <string name="rama_pdf_page">Halaman %1$d dari %2$d</string>
+    <string name="rama_download">Unduh</string>
+    <string name="rama_open">Buka</string>
+    <string name="rama_restricted_download_msg">Lampiran ini berstatus terbatas atau belum pasti publik, sehingga unduhan diblokir.</string>
+
+    <!-- Portal -->
+    <string name="portal_title">Portal Akademik</string>
+    <string name="portal_tab_schedule">Jadwal</string>
+    <string name="portal_tab_krs">KRS</string>
+    <string name="portal_tab_khs">KHS</string>
+    <string name="portal_tab_transcript">Transkrip</string>
+    <string name="portal_tab_web">Mode Web</string>
+    <string name="portal_unverified_banner">Parser data Portal belum terverifikasi karena struktur halaman setelah login belum tersedia sebagai sampel yang aman. Anda tetap dapat membuka Portal melalui browser dan menggunakan fitur aplikasi lainnya.</string>
+    <string name="portal_http_warning_title">Peringatan Koneksi Tidak Terenkripsi (HTTP)</string>
+    <string name="portal_http_warning_body">Portal Akademik mungkin menggunakan koneksi HTTP yang tidak terenkripsi. Hindari masuk melalui Wi-Fi publik. Jangan gunakan password yang sama dengan email, mobile banking, atau layanan penting lainnya. Lanjutkan hanya jika Anda memahami risikonya.</string>
+    <string name="portal_http_insecure_badge">HTTP Tidak Terenkripsi Aktif (Atas Persetujuan)</string>
+    <string name="portal_https_check_btn">Periksa Koneksi HTTPS</string>
+    <string name="portal_open_external_btn">Buka Portal di Browser</string>
+    <string name="portal_import_selector_btn">Impor Profil Selector (TOML)</string>
+    <string name="portal_selector_status_label">Status Parser: %1$s</string>
+    <string name="portal_schedule_conflict_warning">Terdeteksi %1$d potensi bentrok jadwal!</string>
+    <string name="portal_schedule_incomplete">Data waktu belum lengkap — tidak dapat dipastikan bebas bentrok.</string>
+    <string name="portal_add_schedule">Tambah Jadwal Manual</string>
+    <string name="portal_services_note">Pengajuan cuti dan bimbingan akademik hanya diarahkan ke Portal resmi kampus (tanpa automasi).</string>
+
+    <!-- Academic Tools -->
+    <string name="tools_title">Alat Akademik</string>
+    <string name="tools_tab_gpa">Kalkulator IPS/IPK</string>
+    <string name="tools_tab_target">Target IPK</string>
+    <string name="tools_tab_directory">Direktori</string>
+    <string name="tools_tab_cache">Cache</string>
+    <string name="gpa_disclaimer">Hasil simulasi ini terpisah dari data resmi Portal Akademik dan bukan IPK resmi institusi.</string>
+    <string name="gpa_add_course">Tambah Mata Kuliah</string>
+    <string name="gpa_course_name">Nama Mata Kuliah</string>
+    <string name="gpa_sks">SKS</string>
+    <string name="gpa_grade">Nilai</string>
+    <string name="gpa_retake_policy">Aturan Retake</string>
+    <string name="gpa_retake_latest">Nilai Terakhir</string>
+    <string name="gpa_retake_highest">Nilai Tertinggi</string>
+    <string name="gpa_target_label">Target IPK</string>
+    <string name="gpa_current_gpa">IPK Saat Ini</string>
+    <string name="gpa_completed_sks">SKS Selesai</string>
+    <string name="gpa_remaining_sks">SKS Tersisa</string>
+    <string name="gpa_calculate_target">Hitung Rata-rata Minimum</string>
+    <string name="cache_summary_title">Penggunaan Penyimpanan Lokal</string>
+    <string name="cache_clear_downloads">Hapus Unduhan Lampiran</string>
+    <string name="cache_clear_diagnostics">Bersihkan Log Diagnostik</string>
+    <string name="cache_bookmark_protected">Bookmark dan skenario IPK tetap terlindungi saat membersihkan cache.</string>
+
+    <!-- AI Assistant (Public Data Only) -->
+    <string name="ai_title">Asisten Riset AI</string>
+    <string name="ai_privacy_banner">Privasi Terjaga: Jangan pernah memasukkan NIM, password, KRS, KHS, transkrip, atau data pribadi. Gunakan hanya untuk data akademik publik.</string>
+    <string name="ai_mode_general">Cepat &amp; Umum</string>
+    <string name="ai_mode_search">Google Search</string>
+    <string name="ai_mode_deep">Deep Thinking</string>
+    <string name="ai_mode_fast">Ringkas Kilat</string>
+    <string name="ai_prompt_hint">Tanyakan topik skripsi, info publik Unimal, atau tempel abstrak RAMA publik…</string>
+    <string name="ai_pii_warning">Terdeteksi pola yang mirip NIM atau kata kunci sensitif. Hapus data pribadi sebelum mengirim.</string>
+    <string name="ai_sources_title">Sumber Pencarian Google</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Pengaturan</string>
+    <string name="settings_appearance">Tampilan &amp; Bahasa</string>
+    <string name="settings_theme">Tema</string>
+    <string name="settings_dynamic_color">Dynamic Color (Android 12+)</string>
+    <string name="settings_language">Bahasa</string>
+    <string name="settings_security">Keamanan &amp; Privasi</string>
+    <string name="settings_app_lock">Kunci Aplikasi Biometrik</string>
+    <string name="settings_flag_secure">Blokir Screenshot (FLAG_SECURE)</string>
+    <string name="settings_allow_portal_http">Izinkan HTTP Portal (Berisiko)</string>
+    <string name="settings_clear_credentials">Hapus Kredensial Tersimpan</string>
+    <string name="settings_sync">Sinkronisasi RAMA</string>
+    <string name="settings_rate_limit">Jeda Antarhalaman (min 1000 ms)</string>
+    <string name="settings_published_only">Default Filter Published Only</string>
+    <string name="settings_wifi_only">Sinkronisasi Khusus Wi-Fi</string>
+    <string name="settings_reminders">Pengingat Kelas</string>
+    <string name="settings_reminder_interval">Interval Pengingat (menit sebelum kelas)</string>
+    <string name="settings_cache_limit">Batas Cache LRU</string>
+    <string name="settings_diagnostics">Diagnostik Lokal (Redacted)</string>
+    <string name="settings_export_diagnostics">Ekspor Bundle Diagnostik</string>
+    <string name="settings_about">Tentang &amp; Lisensi</string>
+    <string name="settings_version">Versi %1$s (%2$s)</string>
+    <string name="settings_licenses_title">Lisensi &amp; Atribusi Open Source</string>
+    <string name="settings_lock_title">Unimal One Terkunci</string>
+    <string name="settings_lock_unlock">Buka dengan Biometrik</string>
+
+    <!-- Multi-Account Login Vault (Portal & RAMA) -->
+    <string name="accounts_title">Akun Portal &amp; RAMA</string>
+    <string name="accounts_subtitle">Kelola username &amp; password lokal terenkripsi untuk berganti akun dengan cepat.</string>
+    <string name="accounts_security_note">Disimpan terenkripsi di perangkat ini (Android Keystore AES-256-GCM, tanpa backup/cloud). Tidak melakukan login otomatis karena parser HTML Portal/RAMA belum terverifikasi.</string>
+    <string name="accounts_add_button">Tambah Akun</string>
+    <string name="accounts_edit_title">Ubah Akun</string>
+    <string name="accounts_add_title">Simpan Akun Baru</string>
+    <string name="accounts_service_portal">Portal Akademik</string>
+    <string name="accounts_service_rama">Repositori RAMA</string>
+    <string name="accounts_label_hint">Label akun (mis. Utama, S1, Dosen)</string>
+    <string name="accounts_username_hint">Username / NIM / Email</string>
+    <string name="accounts_password_hint">Password</string>
+    <string name="accounts_password_keep_hint">Kosongkan untuk mempertahankan password lama</string>
+    <string name="accounts_active_badge">AKTIF</string>
+    <string name="accounts_switch_action">Pakai Akun</string>
+    <string name="accounts_copy_user">Salin User</string>
+    <string name="accounts_copy_pass">Salin Sandi</string>
+    <string name="accounts_open_login">Buka Login</string>
+    <string name="accounts_empty_portal">Belum ada akun Portal tersimpan.</string>
+    <string name="accounts_empty_rama">Belum ada akun RAMA tersimpan.</string>
+    <string name="accounts_manage_short">Kelola Akun</string>
+    <string name="accounts_none_active">Belum ada akun aktif</string>
+    <string name="quick_accounts">Akun</string>
+    <string name="quick_bookmarks">Bookmark</string>
+    <string name="quick_ai">Riset AI</string>
+</resources>

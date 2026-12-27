@@ -1,0 +1,12 @@
+Unimal One — Third-Party Notices
+
+Dependencies:
+- Kotlin Standard Library & kotlinx.coroutines (Apache-2.0)
+- AndroidX Core, Lifecycle, Activity Compose, Compose Material 3, Navigation Compose, Room, DataStore, WorkManager, Browser, Biometric (Apache-2.0)
+- OkHttp & Logging Interceptor (Apache-2.0)
+- Moshi (Apache-2.0)
+- Firebase AI Logic & App Check (Apache-2.0)
+- Fonts: Lora, Plus Jakarta Sans, JetBrains Mono (SIL Open Font License 1.1)
+
+Data Attribution:
+- Public metadata fetched directly by the user device from RAMA Repository Universitas Malikussaleh (https://rama.unimal.ac.id/cgi/oai2). All intellectual property remains with the respective authors and institution.

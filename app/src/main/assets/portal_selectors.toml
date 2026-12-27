@@ -1,0 +1,58 @@
+# Unimal One — Portal Akademik Selector Profile
+# Status: UNVERIFIED_DEFAULT
+# Struktur HTML setelah login Portal Akademik Universitas Malikussaleh
+# belum tersedia sebagai sampel tersensor yang sah.
+# JANGAN mengubah status menjadi VERIFIED tanpa fixture HTML anonim
+# dan hasil unit test mapping yang lulus.
+
+[meta]
+profile_version = "1.0.0"
+status = "UNVERIFIED_DEFAULT"
+verified_date = ""
+allowed_host = "portal.unimal.ac.id"
+allowed_url_pattern = "^https?://portal\\.unimal\\.ac\\.id(/.*)?$"
+notes = "Default safe profile. Native parsing disabled until verified HTML fixtures are imported."
+
+[pages.schedule]
+page_name = "Jadwal Perkuliahan"
+table_selector = ""
+header_selector = ""
+row_selector = ""
+expected_column_count = 0
+date_format = ""
+number_format = ""
+grade_scale = ""
+verified = false
+
+[pages.krs]
+page_name = "Kartu Rencana Studi (KRS)"
+table_selector = ""
+header_selector = ""
+row_selector = ""
+expected_column_count = 0
+date_format = ""
+number_format = ""
+grade_scale = ""
+verified = false
+
+[pages.khs]
+page_name = "Kartu Hasil Studi (KHS)"
+table_selector = ""
+header_selector = ""
+row_selector = ""
+expected_column_count = 0
+date_format = ""
+number_format = ""
+grade_scale = ""
+verified = false
+
+[pages.transcript]
+page_name = "Transkrip Nilai"
+table_selector = ""
+header_selector = ""
+row_selector = ""
+expected_column_count = 0
+date_format = ""
+number_format = ""
+grade_scale = ""
+verified = false

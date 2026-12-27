@@ -1,11 +1,23 @@
-<div align="center">
+# Unimal One
 
-<img width="1200" height="475" alt="GHBanner" src="https://github.com/user-attachments/assets/0aa67016-6eaf-458a-adb2-6e31a0763ed6" />
+> **Disclaimer Tidak Resmi:** Unimal One — Aplikasi Tidak Resmi Pendamping Mahasiswa Universitas Malikussaleh. Aplikasi ini dikembangkan secara independen dan tidak berafiliasi, tidak dikelola, serta tidak mewakili Universitas Malikussaleh atau unit pengelola sistem akademik kampus.
 
-  <h1>Built with AI Studio</h2>
+## Fitur Utama
+- **Repositori RAMA Offline (OAI-PMH 2.0):** Sinkronisasi `uketd_dc` (fallback satu kali ke `oai_dc`, prefix `rdf` diblokir), decoder `setSpec` hex/literal, deteksi gangguan OCR, pencarian lokal SQLite/FTS5 (dengan fallback FTS4/LIKE), filter jenjang/prodi/tahun/tier lampiran, bookmark, profil pembimbing berbasis agregasi kata kunci lokal, pembaca PDF `PdfRenderer`, pembukaan DOCX via `FileProvider`, dan ekspor sitasi RIS/BibTeX/CSV.
+- **Portal Akademik (HTTPS-First):** Selalu menguji HTTPS terlebih dahulu, peringatan eksplisit dan persetujuan sebelum HTTP polos diizinkan, profil selector TOML berstatus `UNVERIFIED_DEFAULT` (tidak mengarang data akademik), mode browser eksternal via Custom Tabs, serta jadwal manual dengan deteksi bentrok WIB dan pengingat kelas `WorkManager`.
+- **Alat Akademik:** Kalkulator IPS/IPK mandiri dengan kebijakan retake (`HIGHEST`/`LATEST`), penyimpanan skenario, estimator target IPK matematis, direktori layanan resmi Universitas Malikussaleh, dan cache manager yang melindungi bookmark.
+- **Asisten Riset AI (Data Publik):** Didukung Firebase AI Logic (tanpa API key di klien) dengan `gemini-helium`, Google Search Grounding, `gemini-4-carbon` (`ThinkingLevel.HIGH`), dan `gemini-3.5-flash-lite` — dilindungi guardrail anti-NIM/PII agar data pribadi tidak pernah terkirim.
+- **Keamanan & Privasi:** `allowBackup="false"`, data extraction rules mengecualikan database/preferensi, network security config cleartext global `false`, validasi host/redirect/SSRF, Android Keystore AES-256-GCM opsional, `FLAG_SECURE` opsional, App Lock biometrik, dan log diagnostik redacted.
 
-  <p>The fastest path from prompt to production with Gemini.</p>
+## Arsitektur
+- **Bahasa:** 100% Kotlin (tanpa Rust, tanpa NDK/JNI kustom)
+- **UI:** Jetpack Compose Material 3 (Academic Deep Forest Green, Light/Dark/AMOLED, adaptive `NavigationBar`/`NavigationRail`)
+- **Database:** Room SQLite + FTS5 (fallback FTS4/LIKE), WAL, `PRAGMA foreign_keys = ON`
+- **Network:** OkHttp tunggal dengan TLS ketat, host allowlist, redirect validation, dan batas ukuran respons
+- **Target ABI Rilis:** Android ARM64 (`arm64-v8a`)
 
-  <a href="https://aistudio.google.com/apps">Start building</a>
-
-</div>
+## Build Lokal
+```bash
+./gradlew :app:testDebugUnitTest
+./gradlew :app:assembleRelease
+```

@@ -1,0 +1,875 @@
+package id.ac.unimal.unimalone.feature
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.OpenInNew
+import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.AutoStories
+import androidx.compose.material.icons.outlined.CloudSync
+import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Sync
+import androidx.compose.material3.BottomSheetDefaults
+import androidx.compose.material3.Button
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.example.R
+import id.ac.unimal.unimalone.app.ExternalIntentHelper
+import id.ac.unimal.unimalone.design.AccountMonogram
+import id.ac.unimal.unimalone.design.AnimatedBookmarkIconButton
+import id.ac.unimal.unimalone.design.AttachmentRow
+import id.ac.unimal.unimalone.design.EmptyStateCard
+import id.ac.unimal.unimalone.design.ExpressiveBackButton
+import id.ac.unimal.unimalone.design.LoadingStateCard
+import id.ac.unimal.unimalone.design.LocalSemanticColors
+import id.ac.unimal.unimalone.design.LoraFontFamily
+import id.ac.unimal.unimalone.design.MinimalFilterPill
+import id.ac.unimal.unimalone.design.RamaRecordCard
+import id.ac.unimal.unimalone.design.ScrollToTopFab
+import id.ac.unimal.unimalone.design.SectionHeader
+import id.ac.unimal.unimalone.design.SecureWarningBanner
+import id.ac.unimal.unimalone.design.SyncProgressCard
+import id.ac.unimal.unimalone.domain.AttachmentTier
+import id.ac.unimal.unimalone.domain.QualificationLevel
+import id.ac.unimal.unimalone.domain.RamaAttachment
+import id.ac.unimal.unimalone.domain.RamaRecord
+import id.ac.unimal.unimalone.domain.RamaSearchQuery
+import id.ac.unimal.unimalone.domain.RamaSearchResult
+import id.ac.unimal.unimalone.domain.RamaSortOption
+import id.ac.unimal.unimalone.domain.RamaSyncProgress
+import id.ac.unimal.unimalone.domain.SyncMode
+import id.ac.unimal.unimalone.rama.RamaNormalizer
+import id.ac.unimal.unimalone.security.AccountService
+import id.ac.unimal.unimalone.security.AccountSummary
+import kotlinx.coroutines.launch
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun RamaListScreen(
+    query: RamaSearchQuery,
+    result: RamaSearchResult,
+    isSearching: Boolean,
+    syncProgress: RamaSyncProgress,
+    accounts: List<AccountSummary>,
+    onQueryChange: ((RamaSearchQuery) -> RamaSearchQuery) -> Unit,
+    onLoadMore: () -> Unit,
+    onRecordClick: (RamaRecord) -> Unit,
+    onToggleBookmark: (String) -> Unit,
+    onStartSync: (SyncMode) -> Unit,
+    onPauseSync: () -> Unit,
+    onResumeSync: () -> Unit,
+    onCancelSync: () -> Unit,
+    onOpenAccounts: () -> Unit
+) {
+    val semantic = LocalSemanticColors.current
+    var showSyncSheet by remember { mutableStateOf(false) }
+    val listState = rememberLazyListState()
+    val scope = rememberCoroutineScope()
+    val activeRama = remember(accounts) {
+        accounts.firstOrNull { it.service == AccountService.RAMA && it.isActive }
+    }
+    val showScrollTop by remember {
+        derivedStateOf { listState.firstVisibleItemIndex > 3 }
+    }
+
+    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+        LazyColumn(
+            state = listState,
+            modifier = Modifier
+                .widthIn(max = 640.dp)
+                .fillMaxSize(),
+            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 36.dp)
+        ) {
+            // Flat clean Readwise/Linear header
+            item(key = "header") {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 4.dp, bottom = 14.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                        Text(
+                            text = stringResource(R.string.rama_title),
+                            style = MaterialTheme.typography.headlineMedium,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = "${stringResource(R.string.rama_results_count, result.totalCount)} · ${result.ftsEngine}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.outline
+                        )
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        IconButton(
+                            onClick = { showSyncSheet = true },
+                            modifier = Modifier
+                                .size(48.dp)
+                                .testTag("rama_sync_fab")
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Sync,
+                                contentDescription = stringResource(R.string.action_sync),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(21.dp)
+                            )
+                        }
+                        AccountMonogram(
+                            initial = activeRama?.label ?: activeRama?.username,
+                            isActive = activeRama != null,
+                            onClick = onOpenAccounts,
+                            contentDescription = stringResource(R.string.accounts_title),
+                            modifier = Modifier.testTag("rama_accounts_button")
+                        )
+                    }
+                }
+            }
+
+            // Borderless soft search field
+            item(key = "search_bar") {
+                TextField(
+                    value = query.text,
+                    onValueChange = { text -> onQueryChange { it.copy(text = text, offset = 0) } },
+                    placeholder = {
+                        Text(
+                            text = stringResource(R.string.rama_search_hint),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.outline,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    },
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Icons.Outlined.Search,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.outline,
+                            modifier = Modifier.size(19.dp)
+                        )
+                    },
+                    trailingIcon = {
+                        if (query.text.isNotEmpty()) {
+                            IconButton(onClick = { onQueryChange { it.copy(text = "", offset = 0) } }) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Close,
+                                    contentDescription = "Hapus pencarian",
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            }
+                        }
+                    },
+                    singleLine = true,
+                    shape = RoundedCornerShape(12.dp),
+                    colors = TextFieldDefaults.colors(
+                        focusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
+                        focusedIndicatorColor = Color.Transparent,
+                        unfocusedIndicatorColor = Color.Transparent,
+                        disabledIndicatorColor = Color.Transparent
+                    ),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("rama_search_input")
+                )
+                Spacer(Modifier.height(12.dp))
+            }
+
+            // Minimal borderless filter pills
+            item(key = "filter_pills") {
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    item {
+                        MinimalFilterPill(
+                            label = if (query.publishedOnly) "Published" else "Semua status",
+                            selected = query.publishedOnly,
+                            onClick = { onQueryChange { it.copy(publishedOnly = !it.publishedOnly) } }
+                        )
+                    }
+                    item {
+                        MinimalFilterPill(
+                            label = stringResource(R.string.rama_filter_bookmark),
+                            selected = query.bookmarkedOnly,
+                            onClick = { onQueryChange { it.copy(bookmarkedOnly = !it.bookmarkedOnly) } }
+                        )
+                    }
+                    item {
+                        MinimalFilterPill(
+                            label = stringResource(R.string.rama_filter_full_pdf),
+                            selected = query.tier == AttachmentTier.FULL_PDF,
+                            onClick = {
+                                onQueryChange {
+                                    it.copy(tier = if (it.tier == AttachmentTier.FULL_PDF) null else AttachmentTier.FULL_PDF)
+                                }
+                            }
+                        )
+                    }
+                    items(listOf(QualificationLevel.D3, QualificationLevel.S1, QualificationLevel.S2, QualificationLevel.S3)) { lvl ->
+                        MinimalFilterPill(
+                            label = lvl.name,
+                            selected = query.level == lvl,
+                            onClick = { onQueryChange { it.copy(level = if (it.level == lvl) null else lvl) } }
+                        )
+                    }
+                    item {
+                        val nextSort = when (query.sort) {
+                            RamaSortOption.NEWEST_YEAR -> RamaSortOption.OLDEST_YEAR
+                            RamaSortOption.OLDEST_YEAR -> RamaSortOption.TITLE_ASC
+                            RamaSortOption.TITLE_ASC -> RamaSortOption.RECENTLY_UPDATED
+                            RamaSortOption.RECENTLY_UPDATED -> RamaSortOption.NEWEST_YEAR
+                        }
+                        val sortLabel = when (query.sort) {
+                            RamaSortOption.NEWEST_YEAR -> "Terbaru"
+                            RamaSortOption.OLDEST_YEAR -> "Terlama"
+                            RamaSortOption.TITLE_ASC -> "Judul A–Z"
+                            RamaSortOption.RECENTLY_UPDATED -> "Diubah"
+                        }
+                        MinimalFilterPill(
+                            label = sortLabel,
+                            selected = query.sort != RamaSortOption.NEWEST_YEAR,
+                            onClick = { onQueryChange { it.copy(sort = nextSort) } }
+                        )
+                    }
+                }
+            }
+
+            if (result.availableProdi.isNotEmpty()) {
+                item(key = "prodi_pills") {
+                    Spacer(Modifier.height(6.dp))
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        items(result.availableProdi.take(12)) { prodi ->
+                            MinimalFilterPill(
+                                label = prodi,
+                                selected = query.prodiName == prodi,
+                                onClick = {
+                                    onQueryChange { it.copy(prodiName = if (it.prodiName == prodi) null else prodi) }
+                                }
+                            )
+                        }
+                    }
+                }
+            }
+
+            item(key = "sync_progress") {
+                SyncProgressCard(
+                    progress = syncProgress,
+                    onPause = onPauseSync,
+                    onResume = onResumeSync,
+                    onCancel = onCancelSync,
+                    modifier = Modifier.padding(top = 12.dp)
+                )
+            }
+
+            item(key = "divider_top") {
+                Spacer(Modifier.height(12.dp))
+                HorizontalDivider(thickness = 0.5.dp, color = semantic.hairline)
+            }
+
+            if (isSearching && result.records.isEmpty()) {
+                item(key = "loading") { LoadingStateCard(stringResource(R.string.state_loading)) }
+            } else if (result.records.isEmpty()) {
+                item(key = "empty") {
+                    EmptyStateCard(
+                        icon = Icons.Outlined.AutoStories,
+                        title = stringResource(R.string.rama_empty_title),
+                        description = stringResource(R.string.rama_empty_desc),
+                        actionLabel = stringResource(R.string.rama_sync_quick),
+                        onAction = { onStartSync(SyncMode.QUICK_90_DAYS) },
+                        actionTestTag = "rama_empty_sync_button"
+                    )
+                }
+            } else {
+                items(result.records, key = { it.oaiIdentifier }) { record ->
+                    RamaRecordCard(
+                        record = record,
+                        onClick = { onRecordClick(record) },
+                        onToggleBookmark = { onToggleBookmark(record.oaiIdentifier) },
+                        modifier = Modifier.animateItem()
+                    )
+                }
+                if (result.records.size < result.totalCount) {
+                    item(key = "load_more") {
+                        Spacer(Modifier.height(16.dp))
+                        Surface(
+                            onClick = onLoadMore,
+                            enabled = !isSearching,
+                            color = MaterialTheme.colorScheme.surfaceContainer,
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 48.dp)
+                                .testTag("rama_load_more_button")
+                        ) {
+                            Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(vertical = 12.dp)) {
+                                Text(
+                                    text = if (isSearching) stringResource(R.string.state_loading)
+                                    else "Muat lebih banyak (${result.records.size}/${result.totalCount})",
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        ScrollToTopFab(
+            visible = showScrollTop,
+            contentDescription = "Kembali ke atas",
+            onClick = { scope.launch { listState.animateScrollToItem(0) } },
+            modifier = Modifier
+                .align(Alignment.BottomEnd)
+                .padding(16.dp)
+        )
+    }
+
+    if (showSyncSheet) {
+        ModalBottomSheet(
+            onDismissRequest = { showSyncSheet = false },
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+            shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
+            dragHandle = { BottomSheetDefaults.DragHandle() }
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp, vertical = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Text(stringResource(R.string.rama_sync_sheet_title), style = MaterialTheme.typography.headlineSmall)
+                Text(
+                    text = "OAI-PMH 2.0 · rama.unimal.ac.id/cgi/oai2 · uketd_dc dengan jeda sopan aktif.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Spacer(Modifier.height(4.dp))
+                Button(
+                    onClick = {
+                        showSyncSheet = false
+                        onStartSync(SyncMode.QUICK_90_DAYS)
+                    },
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp)
+                        .testTag("sync_quick_button")
+                ) {
+                    Icon(Icons.Outlined.CloudSync, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.rama_sync_quick))
+                }
+                Surface(
+                    onClick = {
+                        showSyncSheet = false
+                        onStartSync(SyncMode.INCREMENTAL)
+                    },
+                    color = MaterialTheme.colorScheme.surfaceContainer,
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp)
+                        .testTag("sync_incremental_button")
+                ) {
+                    Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(vertical = 12.dp)) {
+                        Text(
+                            text = stringResource(R.string.rama_sync_incremental),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+                }
+                Surface(
+                    onClick = {
+                        showSyncSheet = false
+                        onStartSync(SyncMode.FULL)
+                    },
+                    color = MaterialTheme.colorScheme.surfaceContainer,
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp)
+                        .testTag("sync_full_button")
+                ) {
+                    Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(vertical = 12.dp)) {
+                        Text(
+                            text = stringResource(R.string.rama_sync_full),
+                            style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                    }
+                }
+                Spacer(Modifier.height(18.dp))
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
+@Composable
+fun RamaDetailScreen(
+    record: RamaRecord,
+    advisorRecords: List<RamaRecord>,
+    downloadingAttachmentUrl: String?,
+    allowPortalHttp: Boolean,
+    onBack: () -> Unit,
+    onToggleBookmark: () -> Unit,
+    onAdvisorClick: (String) -> Unit,
+    onAdvisorRecordClick: (RamaRecord) -> Unit,
+    onDownloadOrOpen: (RamaAttachment) -> Unit,
+    onExportCitation: (String) -> Unit,
+    onSummarizeWithAi: (String) -> Unit
+) {
+    val context = LocalContext.current
+    val semantic = LocalSemanticColors.current
+    var activeAdvisorSheet by remember { mutableStateOf<String?>(null) }
+
+    Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        // Quiet minimal top bar
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 8.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            ExpressiveBackButton(
+                contentDescription = stringResource(R.string.action_back),
+                onClick = onBack,
+                modifier = Modifier.testTag("detail_back_button")
+            )
+            Text(
+                text = stringResource(R.string.rama_detail_title),
+                style = MaterialTheme.typography.titleMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f).padding(horizontal = 8.dp)
+            )
+            AnimatedBookmarkIconButton(
+                isBookmarked = record.isBookmarked,
+                contentDescription = "Bookmark",
+                onClick = onToggleBookmark,
+                inactiveTint = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.testTag("detail_bookmark_button")
+            )
+        }
+        HorizontalDivider(thickness = 0.5.dp, color = semantic.hairline)
+
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.TopCenter
+        ) {
+            Column(
+                modifier = Modifier
+                    .widthIn(max = 640.dp)
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 20.dp, vertical = 18.dp),
+                verticalArrangement = Arrangement.spacedBy(18.dp)
+            ) {
+                // Quiet single-line publication metadata
+                val metaLine = buildList {
+                    record.qualificationLevel?.let { add(it.name) }
+                    add(record.status.name.lowercase().replaceFirstChar { it.uppercase() })
+                    record.publicationYear?.let { add(it.toString()) }
+                    add(record.source.name)
+                }.joinToString(" · ")
+                Text(
+                    text = metaLine,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.secondary
+                )
+
+                // Authentic academic serif reserved specifically for thesis/paper title
+                Text(
+                    text = record.titleClean,
+                    style = MaterialTheme.typography.headlineMedium.copy(
+                        fontFamily = LoraFontFamily,
+                        fontWeight = FontWeight.SemiBold,
+                        lineHeight = 32.sp
+                    ),
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+
+                if (record.titleIsOcrNoisy) {
+                    SecureWarningBanner(
+                        title = "Indikasi gangguan OCR",
+                        body = stringResource(R.string.rama_detail_ocr_warning)
+                    )
+                }
+
+                // Author & Prodi metadata
+                Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text(
+                        text = record.authors.joinToString(", ") { it.display }.ifBlank { "Penulis tidak tersedia" },
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    if (!record.prodiName.isNullOrBlank()) {
+                        Text(
+                            text = "${record.prodiName}${record.prodiCode?.let { " ($it)" } ?: ""}",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Text(
+                        text = record.oaiIdentifier,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.outline
+                    )
+                }
+
+                // Clean AI CTA + borderless citation pills
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Button(
+                        onClick = {
+                            val authorText = record.authors.joinToString(", ") { it.display }.ifBlank { "Tidak tercantum" }
+                            val yearText = record.publicationYear?.toString() ?: "Tidak tercantum"
+                            val abstractText = record.abstractClean?.trim().orEmpty().take(3000)
+                            val prompt = if (abstractText.isNotBlank()) {
+                                """
+                                Buat ringkasan akademik yang rapi, jelas, dan mudah dibaca dari karya ilmiah publik RAMA Unimal berikut.
+                                Tulis dengan kalimat mengalir dalam bahasa Indonesia tanpa simbol Markdown (#, **, *, _, `, ---).
+                                Bagi menjadi beberapa paragraf singkat dengan judul bagian polos berikut bila informasinya tersedia:
+                                Inti Penelitian
+                                Metode dan Pendekatan
+                                Temuan atau Tujuan
+                                Potensi Pengembangan
+
+                                Judul: ${record.titleClean}
+                                Penulis: $authorText ($yearText)
+                                Abstrak: $abstractText
+                                """.trimIndent()
+                            } else {
+                                """
+                                Abstrak tidak tersedia pada metadata ini. Berdasarkan judul saja, jelaskan secara singkat dan jujur kemungkinan fokus topik serta kata kunci riset yang relevan, tanpa mengarang metode atau hasil penelitian.
+                                Tulis dalam paragraf rapi bahasa Indonesia tanpa simbol Markdown (#, **, *, _, `, ---).
+
+                                Judul: ${record.titleClean}
+                                Penulis: $authorText ($yearText)
+                                """.trimIndent()
+                            }
+                            onSummarizeWithAi(prompt)
+                        },
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .testTag("detail_ai_summary_button")
+                    ) {
+                        Icon(Icons.Outlined.AutoAwesome, contentDescription = null, modifier = Modifier.size(17.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(R.string.rama_detail_ai_summary))
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        CitationPill(
+                            label = stringResource(R.string.rama_detail_export_ris),
+                            onClick = { onExportCitation("RIS") },
+                            modifier = Modifier.weight(1f).testTag("export_ris_button")
+                        )
+                        CitationPill(
+                            label = stringResource(R.string.rama_detail_export_bibtex),
+                            onClick = { onExportCitation("BIBTEX") },
+                            modifier = Modifier.weight(1f).testTag("export_bibtex_button")
+                        )
+                        CitationPill(
+                            label = stringResource(R.string.rama_detail_export_csv),
+                            onClick = { onExportCitation("CSV") },
+                            modifier = Modifier.weight(1f).testTag("export_csv_button")
+                        )
+                    }
+                }
+
+                HorizontalDivider(thickness = 0.5.dp, color = semantic.hairline)
+
+                // Calm reading measure abstract
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    SectionHeader(title = stringResource(R.string.rama_detail_abstract))
+                    Text(
+                        text = record.abstractClean?.ifBlank { null } ?: "Abstrak tidak tersedia pada metadata ini.",
+                        style = MaterialTheme.typography.bodyLarge.copy(
+                            fontSize = 15.5.sp,
+                            lineHeight = 25.sp
+                        ),
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                }
+
+                if (record.advisors.isNotEmpty()) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        SectionHeader(title = stringResource(R.string.rama_detail_advisors))
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            record.advisors.forEach { adv ->
+                                MinimalFilterPill(
+                                    label = adv.display,
+                                    selected = false,
+                                    onClick = {
+                                        onAdvisorClick(adv.display)
+                                        activeAdvisorSheet = adv.display
+                                    }
+                                )
+                            }
+                        }
+                    }
+                }
+
+                if (record.subjects.isNotEmpty()) {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        SectionHeader(title = stringResource(R.string.rama_detail_subjects))
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            record.subjects.forEach { subj ->
+                                Surface(
+                                    color = MaterialTheme.colorScheme.surfaceContainer,
+                                    shape = RoundedCornerShape(8.dp)
+                                ) {
+                                    Text(
+                                        text = subj.label,
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp)
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    SectionHeader(title = stringResource(R.string.rama_detail_attachments))
+                    if (record.attachments.isEmpty()) {
+                        Text(
+                            text = "Tidak ada lampiran terdaftar (metadata saja).",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    } else {
+                        Spacer(Modifier.height(4.dp))
+                        HorizontalDivider(thickness = 0.5.dp, color = semantic.hairline)
+                        record.attachments.forEach { att ->
+                            AttachmentRow(
+                                attachment = att,
+                                isDownloading = downloadingAttachmentUrl == att.url,
+                                onDownloadOrOpen = { onDownloadOrOpen(att) }
+                            )
+                        }
+                    }
+                }
+
+                record.eprintUrl?.let { sourceUrl ->
+                    Surface(
+                        onClick = { ExternalIntentHelper.openCampusUrl(context, sourceUrl, allowPortalHttp) },
+                        color = MaterialTheme.colorScheme.surfaceContainer,
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = 48.dp)
+                            .testTag("detail_open_source_button")
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+                            horizontalArrangement = Arrangement.Center,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Outlined.OpenInNew,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.size(17.dp)
+                            )
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                text = stringResource(R.string.rama_detail_source),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                        }
+                    }
+                }
+
+                Text(
+                    text = "Sumber metadata: RAMA Universitas Malikussaleh (OAI-PMH 2.0). Hak cipta tetap milik penulis dan institusi.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.outline
+                )
+                Spacer(Modifier.height(16.dp))
+            }
+        }
+    }
+
+    if (activeAdvisorSheet != null) {
+        val advisorName = activeAdvisorSheet.orEmpty()
+        val topics = remember(advisorRecords) { RamaNormalizer.aggregateAdvisorTopics(advisorRecords, 10) }
+        ModalBottomSheet(
+            onDismissRequest = { activeAdvisorSheet = null },
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+            shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
+            dragHandle = { BottomSheetDefaults.DragHandle() }
+        ) {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 20.dp, vertical = 10.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Text(
+                    text = stringResource(R.string.rama_advisor_title),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.secondary
+                )
+                Text(advisorName, style = MaterialTheme.typography.headlineSmall)
+                Text(
+                    text = stringResource(R.string.rama_advisor_note),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                if (topics.isNotEmpty()) {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        topics.forEach { (kw, count) ->
+                            Surface(
+                                color = MaterialTheme.colorScheme.surfaceContainer,
+                                shape = RoundedCornerShape(8.dp)
+                            ) {
+                                Text(
+                                    text = "$kw ($count)",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    modifier = Modifier.padding(horizontal = 9.dp, vertical = 5.dp)
+                                )
+                            }
+                        }
+                    }
+                }
+                Text("Karya lokal terkait: ${advisorRecords.size}", style = MaterialTheme.typography.titleSmall)
+                HorizontalDivider(thickness = 0.5.dp, color = semantic.hairline)
+                advisorRecords.take(8).forEach { rec ->
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable {
+                                activeAdvisorSheet = null
+                                onAdvisorRecordClick(rec)
+                            }
+                            .padding(vertical = 10.dp),
+                        verticalArrangement = Arrangement.spacedBy(3.dp)
+                    ) {
+                        Text(
+                            text = rec.titleClean,
+                            style = MaterialTheme.typography.bodyMedium.copy(
+                                fontFamily = LoraFontFamily,
+                                fontWeight = FontWeight.SemiBold
+                            ),
+                            maxLines = 2
+                        )
+                        Text(
+                            text = "${rec.publicationYear ?: "—"} · ${rec.prodiName.orEmpty()}",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.outline
+                        )
+                    }
+                    HorizontalDivider(thickness = 0.5.dp, color = semantic.hairline)
+                }
+                Spacer(Modifier.height(18.dp))
+            }
+        }
+    }
+}
+
+@Composable
+private fun CitationPill(
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        onClick = onClick,
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        shape = RoundedCornerShape(10.dp),
+        modifier = modifier.heightIn(min = 42.dp)
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 10.dp),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.Share,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(14.dp)
+            )
+            Spacer(Modifier.width(5.dp))
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurface,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}

@@ -1,0 +1,835 @@
+package id.ac.unimal.unimalone.design
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.OpenInNew
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.outlined.BookmarkBorder
+import androidx.compose.material.icons.outlined.Description
+import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.ErrorOutline
+import androidx.compose.material.icons.outlined.Lock
+import androidx.compose.material.icons.outlined.WarningAmber
+import androidx.compose.material.icons.rounded.Bookmark
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.KeyboardArrowUp
+import androidx.compose.material.icons.rounded.Pause
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Stop
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.SmallFloatingActionButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import id.ac.unimal.unimalone.domain.AccessRights
+import id.ac.unimal.unimalone.domain.AttachmentTier
+import id.ac.unimal.unimalone.domain.RamaAttachment
+import id.ac.unimal.unimalone.domain.RamaRecord
+import id.ac.unimal.unimalone.domain.RamaSyncProgress
+import id.ac.unimal.unimalone.domain.SyncStatus
+import kotlinx.coroutines.delay
+
+/**
+ * Tactile iOS-style Segmented Control (replaces dated M3 ScrollableTabRow underlines).
+ */
+@Composable
+fun SwissSegmentedControl(
+    options: List<String>,
+    selectedIndex: Int,
+    onSelect: (Int) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(10.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainer)
+            .padding(3.dp),
+        horizontalArrangement = Arrangement.spacedBy(2.dp)
+    ) {
+        options.forEachIndexed { idx, label ->
+            val selected = idx == selectedIndex
+            val bg by animateColorAsState(
+                targetValue = if (selected) MaterialTheme.colorScheme.surfaceContainerLowest else Color.Transparent,
+                animationSpec = tween(160),
+                label = "seg_bg_$idx"
+            )
+            Box(
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(min = 38.dp)
+                    .clip(RoundedCornerShape(8.dp))
+                    .background(bg)
+                    .clickable { onSelect(idx) }
+                    .padding(horizontal = 4.dp, vertical = 8.dp),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = label,
+                    style = MaterialTheme.typography.labelLarge.copy(
+                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium
+                    ),
+                    color = if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Clean minimal borderless filter pill (Linear / App Store / GitHub Mobile style).
+ */
+@Composable
+fun MinimalFilterPill(
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val bg = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainer
+    val fg = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
+    Surface(
+        onClick = onClick,
+        color = bg,
+        contentColor = fg,
+        shape = RoundedCornerShape(9.dp),
+        modifier = modifier.heightIn(min = 36.dp)
+    ) {
+        Box(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelMedium.copy(
+                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium
+                ),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+
+/**
+ * Monogram account avatar circle (human, tactile account trigger).
+ */
+@Composable
+fun AccountMonogram(
+    initial: String?,
+    isActive: Boolean = false,
+    onClick: (() -> Unit)? = null,
+    contentDescription: String = "Akun",
+    modifier: Modifier = Modifier
+) {
+    val bg = if (isActive) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.surfaceContainerHigh
+    val fg = if (isActive) MaterialTheme.colorScheme.onSecondary else MaterialTheme.colorScheme.onSurface
+    val content: @Composable () -> Unit = {
+        Box(
+            modifier = Modifier
+                .size(32.dp)
+                .clip(CircleShape)
+                .background(bg),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(
+                text = (initial?.trim()?.firstOrNull()?.uppercaseChar()?.toString() ?: "A"),
+                style = MaterialTheme.typography.labelLarge,
+                color = fg
+            )
+        }
+    }
+    if (onClick != null) {
+        IconButton(onClick = onClick, modifier = modifier.size(48.dp)) {
+            content()
+        }
+    } else {
+        Box(modifier = modifier, contentAlignment = Alignment.Center) {
+            content()
+        }
+    }
+}
+
+/**
+ * Quiet calm entrance choreography.
+ */
+@Composable
+fun StaggeredEntrance(
+    index: Int,
+    modifier: Modifier = Modifier,
+    content: @Composable () -> Unit
+) {
+    var visible by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        if (index > 0) delay((index.coerceAtMost(4) * 20L))
+        visible = true
+    }
+    AnimatedVisibility(
+        visible = visible,
+        modifier = modifier,
+        enter = fadeIn(animationSpec = spring(stiffness = Spring.StiffnessMedium))
+    ) {
+        content()
+    }
+}
+
+@Composable
+fun ExpressiveBackButton(
+    contentDescription: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    IconButton(
+        onClick = onClick,
+        modifier = modifier.size(48.dp)
+    ) {
+        Icon(
+            imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+            contentDescription = contentDescription,
+            tint = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.size(22.dp)
+        )
+    }
+}
+
+@Composable
+fun ScrollToTopFab(
+    visible: Boolean,
+    contentDescription: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    AnimatedVisibility(
+        visible = visible,
+        enter = scaleIn(
+            animationSpec = spring(
+                dampingRatio = UnimalMotion.SpatialFastDamping,
+                stiffness = UnimalMotion.SpatialFastStiffness
+            )
+        ) + fadeIn(),
+        exit = scaleOut(animationSpec = spring(stiffness = Spring.StiffnessMedium)) + fadeOut(),
+        modifier = modifier
+    ) {
+        SmallFloatingActionButton(
+            onClick = onClick,
+            shape = CircleShape,
+            containerColor = MaterialTheme.colorScheme.primary,
+            contentColor = MaterialTheme.colorScheme.onPrimary,
+            modifier = Modifier.testTag("scroll_to_top_fab")
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.KeyboardArrowUp,
+                contentDescription = contentDescription,
+                modifier = Modifier.size(20.dp)
+            )
+        }
+    }
+}
+
+@Composable
+fun AnimatedBookmarkIconButton(
+    isBookmarked: Boolean,
+    contentDescription: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    inactiveTint: Color = MaterialTheme.colorScheme.outline
+) {
+    val semantic = LocalSemanticColors.current
+    val scale by animateFloatAsState(
+        targetValue = if (isBookmarked) 1.12f else 1f,
+        animationSpec = spring(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessMedium
+        ),
+        label = "bookmark_scale"
+    )
+    IconButton(onClick = onClick, modifier = modifier) {
+        Icon(
+            imageVector = if (isBookmarked) Icons.Rounded.Bookmark else Icons.Outlined.BookmarkBorder,
+            contentDescription = contentDescription,
+            tint = if (isBookmarked) semantic.warning else inactiveTint,
+            modifier = Modifier
+                .size(20.dp)
+                .graphicsLayer {
+                    scaleX = scale
+                    scaleY = scale
+                }
+        )
+    }
+}
+
+@Composable
+fun StatusBadge(
+    label: String,
+    containerColor: Color,
+    contentColor: Color,
+    icon: ImageVector? = null,
+    modifier: Modifier = Modifier
+) {
+    Surface(
+        color = containerColor,
+        contentColor = contentColor,
+        shape = RoundedCornerShape(6.dp),
+        modifier = modifier
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+            modifier = Modifier.padding(horizontal = 7.dp, vertical = 3.dp)
+        ) {
+            if (icon != null) {
+                Icon(imageVector = icon, contentDescription = null, modifier = Modifier.size(12.dp))
+            }
+            Text(
+                text = label,
+                style = MaterialTheme.typography.labelMedium,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+        }
+    }
+}
+
+/**
+ * Quiet human sentence-case section heading (no ALL-CAPS mono spam).
+ */
+@Composable
+fun SectionHeader(
+    title: String,
+    subtitle: String? = null,
+    actionLabel: String? = null,
+    onAction: (() -> Unit)? = null,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            if (!subtitle.isNullOrBlank()) {
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.outline
+                )
+            }
+        }
+        if (actionLabel != null && onAction != null) {
+            TextButton(onClick = onAction, shape = MaterialTheme.shapes.small) {
+                Text(
+                    text = actionLabel,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.secondary
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Quiet inline footnote / notice (replaces loud colored warning boxes everywhere).
+ */
+@Composable
+fun SecureWarningBanner(
+    title: String,
+    body: String,
+    isError: Boolean = false,
+    icon: ImageVector = Icons.Outlined.WarningAmber,
+    modifier: Modifier = Modifier
+) {
+    val semantic = LocalSemanticColors.current
+    val tint = if (isError) MaterialTheme.colorScheme.error else semantic.warning
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .background(
+                if (isError) MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.55f)
+                else MaterialTheme.colorScheme.surfaceContainerLow
+            )
+            .padding(horizontal = 12.dp, vertical = 10.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalAlignment = Alignment.Top
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = tint,
+            modifier = Modifier
+                .padding(top = 2.dp)
+                .size(15.dp)
+        )
+        Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.labelLarge,
+                color = if (isError) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSurface
+            )
+            Text(
+                text = body,
+                style = MaterialTheme.typography.bodySmall,
+                color = if (isError) MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.9f) else MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+}
+
+@Composable
+fun EmptyStateCard(
+    icon: ImageVector,
+    title: String,
+    description: String,
+    actionLabel: String? = null,
+    onAction: (() -> Unit)? = null,
+    actionTestTag: String? = null,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 24.dp, vertical = 32.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.outline,
+            modifier = Modifier.size(28.dp)
+        )
+        Spacer(Modifier.height(2.dp))
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.onSurface,
+            textAlign = TextAlign.Center
+        )
+        Text(
+            text = description,
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center
+        )
+        if (actionLabel != null && onAction != null) {
+            Spacer(Modifier.height(8.dp))
+            Button(
+                onClick = onAction,
+                shape = MaterialTheme.shapes.medium,
+                modifier = (if (actionTestTag != null) Modifier.testTag(actionTestTag) else Modifier).heightIn(min = 48.dp)
+            ) {
+                Text(actionLabel, maxLines = 1)
+            }
+        }
+    }
+}
+
+@Composable
+fun LoadingStateCard(
+    message: String,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(vertical = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        CircularProgressIndicator(
+            modifier = Modifier.size(18.dp),
+            strokeWidth = 2.dp,
+            color = MaterialTheme.colorScheme.secondary,
+            strokeCap = StrokeCap.Round
+        )
+        Text(text = message, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable
+fun ErrorStateCard(
+    message: String,
+    retryLabel: String? = null,
+    onRetry: (() -> Unit)? = null,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .background(MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.6f))
+            .padding(14.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(
+                Icons.Outlined.ErrorOutline,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.error,
+                modifier = Modifier.size(17.dp)
+            )
+            Text(text = message, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onErrorContainer)
+        }
+        if (retryLabel != null && onRetry != null) {
+            OutlinedButton(onClick = onRetry, shape = MaterialTheme.shapes.small) { Text(retryLabel) }
+        }
+    }
+}
+
+@Composable
+fun SyncProgressCard(
+    progress: RamaSyncProgress,
+    onPause: () -> Unit,
+    onResume: () -> Unit,
+    onCancel: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    AnimatedVisibility(
+        visible = progress.status != SyncStatus.IDLE,
+        enter = expandVertically(spring(dampingRatio = UnimalMotion.SpatialDefaultDamping)) + fadeIn(),
+        exit = shrinkVertically() + fadeOut(),
+        modifier = modifier
+    ) {
+        val semantic = LocalSemanticColors.current
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(14.dp))
+                .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                .padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = when (progress.status) {
+                            SyncStatus.RUNNING -> "Menyinkronkan RAMA · hal. ${progress.pagesProcessed}"
+                            SyncStatus.PAUSED -> "Sinkronisasi dijeda · hal. ${progress.pagesProcessed}"
+                            SyncStatus.COMPLETED -> "Sinkronisasi selesai · ${progress.pagesProcessed} hal."
+                            SyncStatus.CANCELLED -> "Sinkronisasi dibatalkan"
+                            SyncStatus.ERROR -> "Sinkronisasi bermasalah"
+                            SyncStatus.IDLE -> ""
+                        },
+                        style = MaterialTheme.typography.titleSmall
+                    )
+                    Text(
+                        text = "+${progress.recordsAdded} baru, ${progress.recordsUpdated} ubah, ${progress.recordsDeleted} hapus",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                if (progress.status == SyncStatus.COMPLETED) {
+                    Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = semantic.success, modifier = Modifier.size(18.dp))
+                }
+            }
+
+            if (progress.status == SyncStatus.RUNNING) {
+                LinearProgressIndicator(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(3.dp)
+                        .clip(CircleShape),
+                    color = MaterialTheme.colorScheme.secondary,
+                    trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                    strokeCap = StrokeCap.Round
+                )
+            }
+
+            if (!progress.lastErrorMessage.isNullOrBlank()) {
+                Text(
+                    text = progress.lastErrorMessage,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error
+                )
+            }
+
+            if (progress.status == SyncStatus.RUNNING || progress.status == SyncStatus.PAUSED) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (progress.status == SyncStatus.RUNNING) {
+                        OutlinedButton(
+                            onClick = onPause,
+                            shape = MaterialTheme.shapes.small,
+                            modifier = Modifier.testTag("sync_pause_button")
+                        ) {
+                            Icon(Icons.Rounded.Pause, contentDescription = null, modifier = Modifier.size(15.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text("Jeda")
+                        }
+                    } else {
+                        Button(
+                            onClick = onResume,
+                            shape = MaterialTheme.shapes.small,
+                            modifier = Modifier.testTag("sync_resume_button")
+                        ) {
+                            Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(15.dp))
+                            Spacer(Modifier.width(4.dp))
+                            Text("Lanjut")
+                        }
+                    }
+                    TextButton(
+                        onClick = onCancel,
+                        shape = MaterialTheme.shapes.small,
+                        modifier = Modifier.testTag("sync_cancel_button")
+                    ) {
+                        Icon(Icons.Rounded.Stop, contentDescription = null, modifier = Modifier.size(15.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text("Batal")
+                    }
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Clean Readwise/Scholar-inspired open-canvas publication row.
+ */
+@Composable
+fun RamaRecordCard(
+    record: RamaRecord,
+    onClick: () -> Unit,
+    onToggleBookmark: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val semantic = LocalSemanticColors.current
+    val interactionSource = remember { MutableInteractionSource() }
+    val isPressed by interactionSource.collectIsPressedAsState()
+    val alpha by animateFloatAsState(
+        targetValue = if (isPressed) 0.65f else 1f,
+        animationSpec = spring(stiffness = UnimalMotion.SpatialFastStiffness),
+        label = "rec_alpha"
+    )
+
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .graphicsLayer { this.alpha = alpha }
+            .clickable(interactionSource = interactionSource, indication = null, onClick = onClick)
+            .testTag("rama_record_card")
+    ) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 14.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.Top
+        ) {
+            Column(
+                modifier = Modifier.weight(1f),
+                verticalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Text(
+                    text = record.titleClean,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis
+                )
+
+                val metaParts = buildList {
+                    if (record.authors.isNotEmpty()) {
+                        add(record.authors.first().display)
+                    }
+                    record.publicationYear?.let { add(it.toString()) }
+                    record.qualificationLevel?.let { add(it.name) }
+                    if (!record.prodiName.isNullOrBlank()) {
+                        add(record.prodiName)
+                    }
+                }.joinToString(" · ")
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    if (record.tier == AttachmentTier.FULL_PDF) {
+                        Box(
+                            modifier = Modifier
+                                .size(6.dp)
+                                .clip(CircleShape)
+                                .background(semantic.success)
+                        )
+                    }
+                    Text(
+                        text = metaParts.ifBlank { "Repositori RAMA" },
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
+
+            AnimatedBookmarkIconButton(
+                isBookmarked = record.isBookmarked,
+                contentDescription = if (record.isBookmarked) "Hapus bookmark" else "Bookmark karya",
+                onClick = onToggleBookmark,
+                modifier = Modifier.testTag("bookmark_button")
+            )
+        }
+        HorizontalDivider(thickness = 0.5.dp, color = semantic.hairline)
+    }
+}
+
+@Composable
+fun AttachmentRow(
+    attachment: RamaAttachment,
+    isDownloading: Boolean,
+    onDownloadOrOpen: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val semantic = LocalSemanticColors.current
+    val isPublic = attachment.accessRights == AccessRights.PUBLIC
+    val isDownloaded = attachment.localPath?.let { java.io.File(it).exists() } == true
+    Column(modifier = modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(onClick = onDownloadOrOpen)
+                .padding(vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Icon(
+                imageVector = if (isPublic) Icons.Outlined.Description else Icons.Outlined.Lock,
+                contentDescription = null,
+                tint = if (isPublic) MaterialTheme.colorScheme.secondary else semantic.warning,
+                modifier = Modifier.size(19.dp)
+            )
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+                Text(
+                    text = attachment.fileName,
+                    style = MaterialTheme.typography.bodyMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = when (attachment.accessRights) {
+                        AccessRights.PUBLIC -> "Publik · siap diunduh"
+                        AccessRights.RESTRICTED -> "Terbatas"
+                        AccessRights.UNKNOWN -> "Akses tidak jelas"
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (isPublic) MaterialTheme.colorScheme.onSurfaceVariant else semantic.warning
+                )
+            }
+            if (isDownloading) {
+                CircularProgressIndicator(
+                    modifier = Modifier.size(18.dp),
+                    strokeWidth = 2.dp,
+                    color = MaterialTheme.colorScheme.secondary,
+                    strokeCap = StrokeCap.Round
+                )
+            } else {
+                Icon(
+                    imageVector = if (isDownloaded) Icons.AutoMirrored.Outlined.OpenInNew else Icons.Outlined.Download,
+                    contentDescription = if (isDownloaded) "Buka lampiran" else "Unduh lampiran",
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(19.dp)
+                )
+            }
+        }
+        HorizontalDivider(thickness = 0.5.dp, color = semantic.hairline)
+    }
+}
+
+@Composable
+fun ConfirmationDialog(
+    title: String,
+    body: String,
+    confirmLabel: String,
+    dismissLabel: String,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+    isDestructive: Boolean = false
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        shape = RoundedCornerShape(20.dp),
+        title = { Text(title, style = MaterialTheme.typography.titleLarge) },
+        text = { Text(body, style = MaterialTheme.typography.bodyMedium) },
+        confirmButton = {
+            Button(
+                onClick = onConfirm,
+                shape = MaterialTheme.shapes.small,
+                modifier = Modifier.testTag("dialog_confirm_button")
+            ) {
+                Text(confirmLabel)
+            }
+        },
+        dismissButton = {
+            TextButton(
+                onClick = onDismiss,
+                shape = MaterialTheme.shapes.small,
+                modifier = Modifier.testTag("dialog_cancel_button")
+            ) {
+                Text(dismissLabel)
+            }
+        }
+    )
+}
