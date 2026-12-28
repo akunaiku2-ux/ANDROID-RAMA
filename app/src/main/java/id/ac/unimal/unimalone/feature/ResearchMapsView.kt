@@ -1,0 +1,554 @@
+package id.ac.unimal.unimalone.feature
+
+import android.net.Uri
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.detectTransformGestures
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.FolderOpen
+import androidx.compose.material.icons.outlined.FormatQuote
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldColors
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import id.ac.unimal.unimalone.design.LocalSemanticColors
+import id.ac.unimal.unimalone.design.MinimalFilterPill
+import id.ac.unimal.unimalone.design.TabularNumericStyle
+import id.ac.unimal.unimalone.tools.BibEdge
+import id.ac.unimal.unimalone.tools.BibWorkNode
+import id.ac.unimal.unimalone.tools.BibliometricsEngine
+import id.ac.unimal.unimalone.tools.CitationDraft
+import id.ac.unimal.unimalone.tools.ExportFigureScene
+import id.ac.unimal.unimalone.tools.ImpactMetricsResult
+import id.ac.unimal.unimalone.tools.SeedPaperMapResult
+import id.ac.unimal.unimalone.tools.TopicBubbleItem
+import id.ac.unimal.unimalone.tools.VosNetwork
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.util.Locale
+import kotlin.math.ln
+import kotlin.math.max
+import kotlin.math.sqrt
+
+private enum class ResearchMapTab(val label: String) {
+    SEED_MAP("Seed Paper"),
+    TOPIC_BUBBLES("Peta Topik"),
+    IMPACT_METRICS("Metrik Dampak"),
+    VOS_VIEWER("VOSviewer JSON")
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun ResearchMapsView(
+    fieldColors: TextFieldColors,
+    onSendToCitation: (CitationDraft) -> Unit,
+    onShowMessage: (String) -> Unit
+) {
+    val context = LocalContext.current
+    val semantic = LocalSemanticColors.current
+    val scope = rememberCoroutineScope()
+
+    var activeTab by remember { mutableStateOf(ResearchMapTab.SEED_MAP) }
+    var query by remember { mutableStateOf("") }
+    var isLoading by remember { mutableStateOf(false) }
+    var errorMsg by remember { mutableStateOf<String?>(null) }
+
+    var seedMap by remember { mutableStateOf<SeedPaperMapResult?>(null) }
+    var topicBubbles by remember { mutableStateOf<List<TopicBubbleItem>>(emptyList()) }
+    var impactResult by remember { mutableStateOf<Pair<ImpactMetricsResult, List<BibWorkNode>>?>(null) }
+    var vosNetwork by remember { mutableStateOf<VosNetwork?>(null) }
+    var exportScene by remember { mutableStateOf<ExportFigureScene?>(null) }
+
+    val vosPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            isLoading = true
+            errorMsg = null
+            val res = withContext(Dispatchers.IO) {
+                runCatching {
+                    val txt = context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
+                        ?: error("Tidak dapat membaca file JSON.")
+                    BibliometricsEngine.parseVosViewerJson(txt).getOrThrow()
+                }
+            }
+            res.onSuccess { vosNetwork = it }
+                .onFailure { errorMsg = it.message ?: "File VOSviewer tidak valid." }
+            isLoading = false
+        }
+    }
+
+    LazyColumn(
+        modifier = Modifier.fillMaxSize().testTag("research_maps_view"),
+        contentPadding = PaddingValues(bottom = 28.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        item(key = "rm_tabs") {
+            Row(
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                ResearchMapTab.entries.forEach { tab ->
+                    MinimalFilterPill(
+                        label = tab.label,
+                        selected = activeTab == tab,
+                        onClick = { activeTab = tab; errorMsg = null }
+                    )
+                }
+            }
+        }
+
+        if (activeTab != ResearchMapTab.VOS_VIEWER) {
+            item(key = "rm_search") {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    val hint = when (activeTab) {
+                        ResearchMapTab.SEED_MAP -> "DOI (10.xxxx/...) atau judul makalah acuan"
+                        ResearchMapTab.TOPIC_BUBBLES -> "Kata kunci topik (mis. stunting aceh, machine learning)"
+                        ResearchMapTab.IMPACT_METRICS -> "Nama penulis atau topik untuk metrik h/g/m/e/AWCR"
+                        ResearchMapTab.VOS_VIEWER -> ""
+                    }
+                    TextField(
+                        value = query,
+                        onValueChange = { query = it },
+                        label = { Text(hint) },
+                        singleLine = true,
+                        shape = RoundedCornerShape(12.dp),
+                        colors = fieldColors,
+                        modifier = Modifier.fillMaxWidth().testTag("rm_query_input")
+                    )
+                    Button(
+                        enabled = !isLoading && query.isNotBlank(),
+                        shape = RoundedCornerShape(12.dp),
+                        onClick = {
+                            scope.launch {
+                                isLoading = true
+                                errorMsg = null
+                                when (activeTab) {
+                                    ResearchMapTab.SEED_MAP -> {
+                                        BibliometricsEngine.fetchSeedPaperMap(query)
+                                            .onSuccess { seedMap = it }
+                                            .onFailure { errorMsg = it.message }
+                                    }
+                                    ResearchMapTab.TOPIC_BUBBLES -> {
+                                        BibliometricsEngine.fetchTopicBubbles(query)
+                                            .onSuccess { topicBubbles = it }
+                                            .onFailure { errorMsg = it.message }
+                                    }
+                                    ResearchMapTab.IMPACT_METRICS -> {
+                                        BibliometricsEngine.fetchImpactMetricsForQuery(query)
+                                            .onSuccess { impactResult = it }
+                                            .onFailure { errorMsg = it.message }
+                                    }
+                                    ResearchMapTab.VOS_VIEWER -> Unit
+                                }
+                                isLoading = false
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("rm_search_button")
+                    ) {
+                        if (isLoading) {
+                            CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
+                        } else {
+                            Icon(Icons.Outlined.Search, contentDescription = null, modifier = Modifier.size(18.dp))
+                        }
+                        Spacer(Modifier.width(8.dp))
+                        Text(if (isLoading) "Mengambil data OpenAlex..." else "Bangun Peta dari OpenAlex")
+                    }
+                }
+            }
+        } else {
+            item(key = "rm_vos_picker") {
+                OutlinedButton(
+                    onClick = { vosPicker.launch(arrayOf("application/json", "text/plain", "*/*")) },
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("rm_vos_pick_button")
+                ) {
+                    Icon(Icons.Outlined.FolderOpen, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Spacer(Modifier.width(8.dp))
+                    Text("Pilih File Jaringan VOSviewer (.json)")
+                }
+            }
+        }
+
+        if (errorMsg != null) {
+            item(key = "rm_error") {
+                Surface(
+                    color = MaterialTheme.colorScheme.errorContainer,
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(
+                        text = errorMsg.orEmpty(),
+                        color = MaterialTheme.colorScheme.onErrorContainer,
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(12.dp)
+                    )
+                }
+            }
+        }
+
+        when (activeTab) {
+            ResearchMapTab.SEED_MAP -> {
+                val map = seedMap
+                if (map != null) {
+                    item(key = "seed_canvas") {
+                        InteractiveNetworkCanvas(
+                            title = "Peta Seed-Paper (Prior → Seed → Derivative)",
+                            nodes = map.nodes,
+                            edges = map.edges,
+                            onExport = {
+                                exportScene = BibliometricsEngine.buildNetworkScene(
+                                    title = "Seed-Paper Map: ${map.seed.title.take(32)}",
+                                    subtitle = "${map.nodes.size} karya · OpenAlex API",
+                                    nodes = map.nodes,
+                                    edges = map.edges,
+                                    sourceFootnote = "Sumber: OpenAlex Graph API (https://api.openalex.org)."
+                                )
+                            }
+                        )
+                    }
+                    items(map.nodes, key = { "sn_${it.id}" }) { node ->
+                        Surface(
+                            color = MaterialTheme.colorScheme.surfaceContainerLow,
+                            shape = RoundedCornerShape(12.dp),
+                            border = androidx.compose.foundation.BorderStroke(0.5.dp, semantic.hairline),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(12.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text(
+                                        text = "${node.role} · ${if (node.year > 0) node.year else "t.t."} · ${node.citations} sitasi",
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.primary
+                                    )
+                                    Text(node.title, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                    Text(node.primaryAuthor, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                                }
+                                OutlinedButton(
+                                    onClick = {
+                                        onSendToCitation(
+                                            CitationDraft(
+                                                title = node.title,
+                                                authors = node.primaryAuthor,
+                                                year = node.year.takeIf { it > 0 }?.toString().orEmpty(),
+                                                container = node.journal.orEmpty(),
+                                                doi = node.doi.orEmpty()
+                                            )
+                                        )
+                                        onShowMessage("Dikirim ke Generator Sitasi.")
+                                    },
+                                    modifier = Modifier.heightIn(min = 48.dp)
+                                ) {
+                                    Icon(Icons.Outlined.FormatQuote, contentDescription = "Kirim ke sitasi", modifier = Modifier.size(16.dp))
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            ResearchMapTab.TOPIC_BUBBLES -> {
+                if (topicBubbles.isNotEmpty()) {
+                    item(key = "topic_canvas") {
+                        val bibNodes = remember(topicBubbles) {
+                            topicBubbles.map {
+                                BibWorkNode(it.id, it.label, 0, it.worksCount, 1, "${it.worksCount} karya", role = "Topik", x = it.x, y = it.y, cluster = it.cluster)
+                            }
+                        }
+                        InteractiveNetworkCanvas(
+                            title = "Distribusi Klaster Topik OpenAlex",
+                            nodes = bibNodes,
+                            edges = emptyList(),
+                            onExport = {
+                                exportScene = BibliometricsEngine.buildNetworkScene(
+                                    title = "Peta Topik: ${query.take(28)}",
+                                    subtitle = "${bibNodes.size} topik utama OpenAlex",
+                                    nodes = bibNodes,
+                                    edges = emptyList(),
+                                    sourceFootnote = "Sumber: OpenAlex group_by=primary_topic.id."
+                                )
+                            }
+                        )
+                    }
+                    items(topicBubbles, key = { "tb_${it.id}" }) { t ->
+                        Surface(
+                            color = MaterialTheme.colorScheme.surfaceContainerLow,
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                                horizontalArrangement = Arrangement.SpaceBetween,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Text(t.label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f), maxLines = 2)
+                                Text(
+                                    "${t.worksCount} karya",
+                                    style = MaterialTheme.typography.labelLarge.merge(TabularNumericStyle),
+                                    color = MaterialTheme.colorScheme.primary
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            ResearchMapTab.IMPACT_METRICS -> {
+                val res = impactResult
+                if (res != null) {
+                    val m = res.first
+                    item(key = "impact_grid") {
+                        Surface(
+                            color = MaterialTheme.colorScheme.surfaceContainerLow,
+                            shape = RoundedCornerShape(16.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                Text("Metrik Dampak (gaya Publish or Perish)", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
+                                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    MetricChip("Karya", "${m.papersCount}")
+                                    MetricChip("Total Sitasi", "${m.totalCitations}")
+                                    MetricChip("h-index", "${m.hIndex}")
+                                    MetricChip("g-index", "${m.gIndex}")
+                                    MetricChip("m-quotient", BibliometricsEngine.formatDecimal(m.mQuotient))
+                                    MetricChip("e-index", BibliometricsEngine.formatDecimal(m.eIndex))
+                                    MetricChip("hI,norm", "${m.hINorm}")
+                                    MetricChip("AWCR", BibliometricsEngine.formatDecimal(m.awcr))
+                                }
+                                Text(
+                                    "Rentang aktif: ${m.spanYears} tahun · Rata-rata: ${BibliometricsEngine.formatDecimal(m.meanCitations)} sitasi/karya.",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                    }
+                    items(res.second.take(20), key = { "imp_${it.id}" }) { n ->
+                        Surface(
+                            color = MaterialTheme.colorScheme.surfaceContainerLow,
+                            shape = RoundedCornerShape(10.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(12.dp),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Text(n.title, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                    Text("${n.primaryAuthor} · ${n.year}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                                Text("${n.citations}", style = MaterialTheme.typography.titleSmall.merge(TabularNumericStyle), color = MaterialTheme.colorScheme.primary)
+                            }
+                        }
+                    }
+                }
+            }
+
+            ResearchMapTab.VOS_VIEWER -> {
+                val vn = vosNetwork
+                if (vn != null) {
+                    item(key = "vos_canvas") {
+                        InteractiveNetworkCanvas(
+                            title = "VOSviewer (${vn.nodes.size} simpul · ${vn.clusterCount} klaster · ${vn.edges.size} relasi)",
+                            nodes = vn.nodes,
+                            edges = vn.edges,
+                            onExport = {
+                                exportScene = BibliometricsEngine.buildNetworkScene(
+                                    title = "VOSviewer Network",
+                                    subtitle = "${vn.nodes.size} simpul · ${vn.clusterCount} klaster",
+                                    nodes = vn.nodes,
+                                    edges = vn.edges,
+                                    sourceFootnote = "Sumber: Impor file jaringan VOSviewer JSON."
+                                )
+                            }
+                        )
+                    }
+                } else {
+                    item(key = "vos_hint") {
+                        Text(
+                            "Pilih file jaringan resmi VOSviewer (.json) untuk menampilkan peta simpul interaktif yang bisa di-zoom dan diekspor ke SVG/PDF/PNG.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
+        }
+    }
+
+    exportScene?.let { scene ->
+        PublicationExportDialog(
+            scene = scene,
+            defaultFileBase = "peta_riset",
+            onDismiss = { exportScene = null },
+            onShowMessage = onShowMessage
+        )
+    }
+}
+
+@Composable
+private fun MetricChip(label: String, value: String) {
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        shape = RoundedCornerShape(10.dp)
+    ) {
+        Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
+            Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(value, style = MaterialTheme.typography.titleMedium.merge(TabularNumericStyle).copy(fontWeight = FontWeight.Bold))
+        }
+    }
+}
+
+@Composable
+private fun InteractiveNetworkCanvas(
+    title: String,
+    nodes: List<BibWorkNode>,
+    edges: List<BibEdge>,
+    onExport: () -> Unit
+) {
+    val semantic = LocalSemanticColors.current
+    var scale by remember { mutableFloatStateOf(1f) }
+    var offset by remember { mutableStateOf(Offset.Zero) }
+    val palette = listOf(
+        Color(0xFF0072B2),
+        Color(0xFFE69F00),
+        Color(0xFF009E73),
+        Color(0xFFD55E00),
+        Color(0xFFCC79A7)
+    )
+
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            OutlinedButton(
+                onClick = onExport,
+                modifier = Modifier.heightIn(min = 48.dp).testTag("rm_export_button")
+            ) {
+                Icon(Icons.Outlined.Download, contentDescription = null, modifier = Modifier.size(16.dp))
+                Spacer(Modifier.width(4.dp))
+                Text("Ekspor")
+            }
+        }
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(260.dp)
+                .clip(RoundedCornerShape(14.dp))
+                .background(Color.White)
+                .border(0.75.dp, semantic.hairline, RoundedCornerShape(14.dp))
+                .pointerInput(Unit) {
+                    detectTransformGestures { _, pan, zoom, _ ->
+                        scale = (scale * zoom).coerceIn(0.8f, 4.0f)
+                        offset += pan
+                    }
+                }
+        ) {
+            Canvas(modifier = Modifier.fillMaxSize()) {
+                val byId = nodes.associateBy { it.id }
+                val pad = 28f
+                val w = size.width - pad * 2
+                val h = size.height - pad * 2
+
+                fun mapPt(nx: Double, ny: Double): Offset {
+                    val bx = (pad + nx.toFloat() * w) - size.width / 2f
+                    val by = (pad + ny.toFloat() * h) - size.height / 2f
+                    return Offset(size.width / 2f + bx * scale + offset.x, size.height / 2f + by * scale + offset.y)
+                }
+
+                edges.forEach { e ->
+                    val a = byId[e.fromId] ?: return@forEach
+                    val b = byId[e.toId] ?: return@forEach
+                    drawLine(
+                        color = Color(0xFFB0B7C3),
+                        start = mapPt(a.x, a.y),
+                        end = mapPt(b.x, b.y),
+                        strokeWidth = (1.2f * scale).coerceAtMost(3.5f)
+                    )
+                }
+
+                val maxC = max(1, nodes.maxOfOrNull { it.citations } ?: 1)
+                val paint = android.graphics.Paint().apply {
+                    isAntiAlias = true
+                    color = android.graphics.Color.parseColor("#1A1C1E")
+                    textSize = 22f
+                    textAlign = android.graphics.Paint.Align.CENTER
+                }
+                nodes.forEach { n ->
+                    val p = mapPt(n.x, n.y)
+                    val r = ((9f + 16f * sqrt(ln(n.citations + 1.0) / ln(maxC + 2.0)).toFloat()) * scale.coerceAtMost(1.8f))
+                    drawCircle(
+                        color = palette[n.cluster % palette.size].copy(alpha = 0.88f),
+                        radius = r,
+                        center = p
+                    )
+                    val shortLbl = if (n.title.length > 18) n.title.take(17) + "…" else n.title
+                    drawContext.canvas.nativeCanvas.drawText(shortLbl, p.x, p.y + r + 20f, paint)
+                }
+            }
+            Text(
+                "Cubit untuk zoom · Geser untuk pan",
+                style = MaterialTheme.typography.labelSmall,
+                color = Color(0xFF5A6068),
+                modifier = Modifier.align(Alignment.BottomEnd).padding(8.dp)
+            )
+        }
+    }
+}

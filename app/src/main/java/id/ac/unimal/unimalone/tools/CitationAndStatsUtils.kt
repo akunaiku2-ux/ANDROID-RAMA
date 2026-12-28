@@ -8,9 +8,30 @@ import kotlin.math.sqrt
 enum class CitationStyle(val label: String) {
     APA7("APA 7"),
     IEEE("IEEE"),
+    CHICAGO("Chicago"),
+    HARVARD("Harvard"),
+    MLA9("MLA 9"),
     VANCOUVER("Vancouver"),
     BIBTEX("BibTeX"),
     RIS("RIS")
+}
+
+enum class CitationDocType(val label: String, val risCode: String, val bibType: String) {
+    JOURNAL("Jurnal", "JOUR", "article"),
+    BOOK("Buku", "BOOK", "book"),
+    THESIS("Skripsi/Tesis", "THES", "mastersthesis"),
+    PROCEEDINGS("Prosiding", "CONF", "inproceedings"),
+    WEBSITE("Website", "ELEC", "misc"),
+    REGULATION("Peraturan/UU RI", "STAT", "misc"),
+    REPORT("Laporan BPS/Bank Dunia", "RPRT", "techreport"),
+    INTERVIEW("Wawancara", "GEN", "misc")
+}
+
+enum class CitationOutputMode(val label: String) {
+    BIBLIOGRAPHY("Daftar Pustaka"),
+    PARAPHRASE("Parafrase"),
+    SHORT_QUOTE("Kutipan Pendek (<40 kata)"),
+    BLOCK_QUOTE("Kutipan Blok (≥40 kata)")
 }
 
 data class DescriptiveStatsResult(
@@ -39,8 +60,24 @@ object CitationAndStatsUtils {
             .filter { it.isNotEmpty() }
     }
 
+    private fun isCorporateAuthor(name: String): Boolean {
+        val lower = name.lowercase(Locale.ROOT)
+        return lower.contains("bps") || lower.contains("badan ") || lower.contains("kementerian") ||
+            lower.contains("world bank") || lower.contains("bank dunia") || lower.contains("who") ||
+            lower.contains("pemerintah") || lower.contains("universitas") || lower.contains("undang-undang") ||
+            lower.contains("peraturan") || lower.contains("lembaga") || lower.contains("unesco")
+    }
+
+    private fun surname(name: String): String {
+        val clean = name.trim()
+        if (isCorporateAuthor(clean)) return clean
+        return clean.split(Regex("\\s+")).lastOrNull().orEmpty()
+    }
+
     private fun toLastInitials(name: String, withDots: Boolean = true): String {
-        val parts = name.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
+        val clean = name.trim()
+        if (isCorporateAuthor(clean)) return clean
+        val parts = clean.split(Regex("\\s+")).filter { it.isNotEmpty() }
         if (parts.isEmpty()) return ""
         if (parts.size == 1) return parts[0]
         val last = parts.last()
@@ -50,8 +87,18 @@ object CitationAndStatsUtils {
         return if (withDots) "$last, $initials" else "$last $initials"
     }
 
+    private fun toLastFirst(name: String): String {
+        val clean = name.trim()
+        if (isCorporateAuthor(clean)) return clean
+        val parts = clean.split(Regex("\\s+")).filter { it.isNotEmpty() }
+        if (parts.size <= 1) return clean
+        return "${parts.last()}, ${parts.dropLast(1).joinToString(" ")}"
+    }
+
     private fun toInitialsLast(name: String): String {
-        val parts = name.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
+        val clean = name.trim()
+        if (isCorporateAuthor(clean)) return clean
+        val parts = clean.split(Regex("\\s+")).filter { it.isNotEmpty() }
         if (parts.isEmpty()) return ""
         if (parts.size == 1) return parts[0]
         val last = parts.last()
@@ -59,11 +106,67 @@ object CitationAndStatsUtils {
         return "$initials $last"
     }
 
-    fun formatCitation(draft: CitationDraft, style: CitationStyle): String {
+    fun formatInTextCitation(
+        draft: CitationDraft,
+        mode: CitationOutputMode,
+        quoteText: String = "",
+        pageNumber: String = "",
+        indonesian: Boolean = true
+    ): Pair<String, String> {
+        val authors = splitAuthors(draft.authors)
+        val yr = draft.year.trim().ifBlank { if (indonesian) "t.t." else "n.d." }
+        val etAl = if (indonesian) "dkk." else "et al."
+        val andWord = if (indonesian) "dan" else "and"
+        val amp = "&"
+        val pg = pageNumber.trim()
+        val pgLabel = if (pg.isNotEmpty()) (if (indonesian) ", hlm. $pg" else ", p. $pg") else ""
+
+        val narrativeAuthor = when {
+            authors.isEmpty() -> draft.title.trim().take(24).ifBlank { "Anonim" }
+            authors.size == 1 -> surname(authors[0])
+            authors.size == 2 -> "${surname(authors[0])} $andWord ${surname(authors[1])}"
+            else -> "${surname(authors[0])} $etAl"
+        }
+        val parentheticalAuthor = when {
+            authors.isEmpty() -> draft.title.trim().take(24).ifBlank { "Anonim" }
+            authors.size == 1 -> surname(authors[0])
+            authors.size == 2 -> "${surname(authors[0])} $amp ${surname(authors[1])}"
+            else -> "${surname(authors[0])} $etAl"
+        }
+        val cleanQuote = quoteText.trim().ifBlank {
+            if (indonesian) "Tulis kutipan asli dari sumber di sini." else "Insert verbatim quote from source here."
+        }
+
+        return when (mode) {
+            CitationOutputMode.BIBLIOGRAPHY -> formatCitation(draft, CitationStyle.APA7) to ""
+            CitationOutputMode.PARAPHRASE -> {
+                "$narrativeAuthor ($yr) menyatakan bahwa ..." to "($parentheticalAuthor, $yr)."
+            }
+            CitationOutputMode.SHORT_QUOTE -> {
+                "Menurut $narrativeAuthor ($yr), \"$cleanQuote\" (${if (pg.isNotEmpty()) (if (indonesian) "hlm. $pg" else "p. $pg") else if (indonesian) "hlm. ?" else "p. ?"})." to
+                    "\"$cleanQuote\" ($parentheticalAuthor, $yr$pgLabel)."
+            }
+            CitationOutputMode.BLOCK_QUOTE -> {
+                val block = "    $cleanQuote ($parentheticalAuthor, $yr$pgLabel)."
+                val note = if (indonesian) "Format blok (≥ 40 kata): indentasi 1,27 cm, tanpa tanda kutip." else "Block quote (≥ 40 words): indent 0.5 in, no quotation marks."
+                block to note
+            }
+        }
+    }
+
+    /**
+     * Formats bibliography with optional *italic* markers so Compose AnnotatedString can render italics cleanly.
+     */
+    fun formatCitation(
+        draft: CitationDraft,
+        style: CitationStyle,
+        docType: CitationDocType = if (draft.container.isNotBlank()) CitationDocType.JOURNAL else CitationDocType.BOOK,
+        indonesian: Boolean = false
+    ): String {
         val authors = splitAuthors(draft.authors)
         val rawTitle = draft.title.trim()
         val cleanTitle = if (rawTitle.isNotEmpty()) RamaNormalizer.toAcademicTitleCase(rawTitle) else "Tanpa Judul"
-        val year = draft.year.trim().ifBlank { "n.d." }
+        val year = draft.year.trim().ifBlank { if (indonesian) "t.t." else "n.d." }
         val container = draft.container.trim()
         val volume = draft.volume.trim()
         val issue = draft.issue.trim()
@@ -126,6 +229,75 @@ object CitationAndStatsUtils {
                 "$authorStr\"$cleanTitle,\"$venuePart $year$doiPart".trim()
             }
 
+            CitationStyle.CHICAGO -> {
+                val authorStr = when {
+                    authors.isEmpty() -> ""
+                    authors.size == 1 -> "${toLastFirst(authors[0])}. "
+                    authors.size == 2 -> "${toLastFirst(authors[0])}, and ${authors[1]}. "
+                    else -> "${toLastFirst(authors[0])}, et al. "
+                }
+                val venuePart = buildString {
+                    if (container.isNotEmpty()) {
+                        append(" $container")
+                        if (volume.isNotEmpty()) append(" $volume")
+                        if (issue.isNotEmpty()) append(", no. $issue")
+                        if (pages.isNotEmpty()) append(": $pages")
+                        append(".")
+                    } else if (publisher.isNotEmpty()) {
+                        append(" $publisher.")
+                    }
+                }
+                val linkPart = if (link.isNotEmpty()) " $link." else ""
+                "$authorStr$year. \"$cleanTitle.\"$venuePart$linkPart".trim()
+            }
+
+            CitationStyle.HARVARD -> {
+                val authorStr = when {
+                    authors.isEmpty() -> ""
+                    authors.size == 1 -> "${toLastInitials(authors[0])} "
+                    authors.size == 2 -> "${toLastInitials(authors[0])} and ${toLastInitials(authors[1])} "
+                    else -> "${toLastInitials(authors[0])} et al. "
+                }
+                val venuePart = buildString {
+                    if (container.isNotEmpty()) {
+                        append(" $container,")
+                        if (volume.isNotEmpty()) {
+                            append(" $volume")
+                            if (issue.isNotEmpty()) append("($issue)")
+                            append(",")
+                        }
+                        if (pages.isNotEmpty()) append(" pp. $pages.")
+                    } else if (publisher.isNotEmpty()) {
+                        append(" $publisher.")
+                    }
+                }
+                val linkPart = if (link.isNotEmpty()) " Available at: $link." else ""
+                "$authorStr($year) '$cleanTitle',$venuePart$linkPart".trim()
+            }
+
+            CitationStyle.MLA9 -> {
+                val authorStr = when {
+                    authors.isEmpty() -> ""
+                    authors.size == 1 -> "${toLastFirst(authors[0])}. "
+                    authors.size == 2 -> "${toLastFirst(authors[0])}, and ${authors[1]}. "
+                    else -> "${toLastFirst(authors[0])}, et al. "
+                }
+                val venuePart = buildString {
+                    if (container.isNotEmpty()) {
+                        append(" $container,")
+                        if (volume.isNotEmpty()) append(" vol. $volume,")
+                        if (issue.isNotEmpty()) append(" no. $issue,")
+                    } else if (publisher.isNotEmpty()) {
+                        append(" $publisher,")
+                    }
+                    append(" $year")
+                    if (pages.isNotEmpty()) append(", pp. $pages")
+                    append(".")
+                }
+                val linkPart = if (link.isNotEmpty()) " $link." else ""
+                "$authorStr\"$cleanTitle.\"$venuePart$linkPart".trim()
+            }
+
             CitationStyle.VANCOUVER -> {
                 val authorStr = if (authors.isEmpty()) "" else {
                     val shown = if (authors.size > 6) {
@@ -153,11 +325,11 @@ object CitationAndStatsUtils {
             }
 
             CitationStyle.BIBTEX -> {
-                val firstLast = authors.firstOrNull()?.trim()?.split(Regex("\\s+"))?.lastOrNull()
+                val firstLast = authors.firstOrNull()?.let(::surname)
                     ?.lowercase(Locale.US)?.replace(Regex("[^a-z0-9]"), "")?.ifBlank { "ref" } ?: "ref"
                 val keyYear = year.filter(Char::isDigit).ifBlank { "nd" }
                 val key = "${firstLast}$keyYear"
-                val entryType = if (container.isNotEmpty()) "article" else "misc"
+                val entryType = if (container.isNotEmpty()) "article" else docType.bibType
                 buildString {
                     appendLine("@$entryType{$key,")
                     if (authors.isNotEmpty()) appendLine("  author = {${authors.joinToString(" and ")}},")
@@ -175,7 +347,7 @@ object CitationAndStatsUtils {
             }
 
             CitationStyle.RIS -> {
-                val typeCode = if (container.isNotEmpty()) "JOUR" else "GEN"
+                val typeCode = if (container.isNotEmpty()) "JOUR" else docType.risCode
                 buildString {
                     appendLine("TY  - $typeCode")
                     authors.forEach { appendLine("AU  - $it") }
@@ -196,6 +368,16 @@ object CitationAndStatsUtils {
                 }
             }
         }
+    }
+
+    fun exportBatch(drafts: List<CitationDraft>, style: CitationStyle): String {
+        val sorted = if (style == CitationStyle.APA7 || style == CitationStyle.HARVARD || style == CitationStyle.CHICAGO || style == CitationStyle.MLA9) {
+            drafts.sortedBy { d ->
+                splitAuthors(d.authors).firstOrNull()?.let(::surname)?.lowercase(Locale.ROOT)
+                    ?: d.title.lowercase(Locale.ROOT)
+            }
+        } else drafts
+        return sorted.joinToString("\n\n") { formatCitation(it, style) }
     }
 
     fun parseNumericInput(raw: String): List<Double> {

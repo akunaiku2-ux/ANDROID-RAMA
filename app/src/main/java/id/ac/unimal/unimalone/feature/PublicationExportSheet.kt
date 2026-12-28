@@ -1,0 +1,298 @@
+package id.ac.unimal.unimalone.feature
+
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.WarningAmber
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import id.ac.unimal.unimalone.design.LocalSemanticColors
+import id.ac.unimal.unimalone.design.MinimalFilterPill
+import id.ac.unimal.unimalone.tools.ColorblindSimulation
+import id.ac.unimal.unimalone.tools.ExportFigureScene
+import id.ac.unimal.unimalone.tools.FigureColumnPreset
+import id.ac.unimal.unimalone.tools.FigureExportFormat
+import id.ac.unimal.unimalone.tools.PublicationExportEngine
+import id.ac.unimal.unimalone.tools.ScientificPalette
+import java.util.Locale
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun PublicationExportDialog(
+    scene: ExportFigureScene,
+    defaultFileBase: String,
+    onDismiss: () -> Unit,
+    onShowMessage: (String) -> Unit
+) {
+    val context = LocalContext.current
+    val semantic = LocalSemanticColors.current
+
+    var preset by remember { mutableStateOf(FigureColumnPreset.DOUBLE_174MM) }
+    var palette by remember { mutableStateOf(ScientificPalette.OKABE_ITO) }
+    var simulation by remember { mutableStateOf(ColorblindSimulation.NORMAL) }
+    var includeFootnote by remember { mutableStateOf(true) }
+    var selectedFormat by remember { mutableStateOf(FigureExportFormat.SVG) }
+
+    val targetDpi = if (selectedFormat == FigureExportFormat.PNG_600) 600 else 300
+    val preflight = remember(scene, preset, targetDpi) {
+        PublicationExportEngine.runPreflight(scene, preset, targetDpi)
+    }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+        shape = RoundedCornerShape(22.dp),
+        title = {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text("Ekspor Grafik Publikasi", style = MaterialTheme.typography.titleLarge)
+                Text(
+                    text = "SVG vektor, Vector PDF, PNG 300–600 DPI & simulasi buta warna",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        },
+        text = {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                // Live preview with real-time Viénot colorblind transformation
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .aspectRatio(
+                            (scene.designWidthPt / (scene.designHeightPt + if (includeFootnote) 18.0 else 0.0))
+                                .toFloat()
+                                .coerceIn(1.1f, 2.0f)
+                        )
+                        .clip(RoundedCornerShape(12.dp))
+                        .border(0.75.dp, semantic.hairline, RoundedCornerShape(12.dp))
+                ) {
+                    Canvas(modifier = Modifier.matchParentSize()) {
+                        PublicationExportEngine.drawToCanvas(
+                            canvas = drawContext.canvas.nativeCanvas,
+                            widthPx = size.width,
+                            heightPx = size.height,
+                            scene = scene,
+                            palette = palette,
+                            simulation = simulation,
+                            includeFootnote = includeFootnote
+                        )
+                    }
+                }
+
+                // Palette selector
+                Text("Palet Ilmiah", style = MaterialTheme.typography.labelLarge)
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    ScientificPalette.entries.forEach { pal ->
+                        MinimalFilterPill(
+                            label = pal.label,
+                            selected = palette == pal,
+                            onClick = { palette = pal }
+                        )
+                    }
+                }
+
+                // Colorblind simulator
+                Text("Simulasi Buta Warna (Viénot)", style = MaterialTheme.typography.labelLarge)
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    ColorblindSimulation.entries.forEach { sim ->
+                        MinimalFilterPill(
+                            label = sim.label,
+                            selected = simulation == sim,
+                            onClick = { simulation = sim }
+                        )
+                    }
+                }
+
+                // Physical journal column preset
+                Text("Preset Lebar Kolom Jurnal", style = MaterialTheme.typography.labelLarge)
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    FigureColumnPreset.entries.filter { it != FigureColumnPreset.CUSTOM }.forEach { pr ->
+                        MinimalFilterPill(
+                            label = pr.label,
+                            selected = preset == pr,
+                            onClick = { preset = pr }
+                        )
+                    }
+                }
+
+                // Format selector
+                Text("Format Ekspor", style = MaterialTheme.typography.labelLarge)
+                FlowRow(
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    FigureExportFormat.entries.forEach { fmt ->
+                        MinimalFilterPill(
+                            label = fmt.label,
+                            selected = selectedFormat == fmt,
+                            onClick = { selectedFormat = fmt }
+                        )
+                    }
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text("Sertakan catatan sumber", style = MaterialTheme.typography.bodySmall)
+                    Switch(
+                        checked = includeFootnote,
+                        onCheckedChange = { includeFootnote = it }
+                    )
+                }
+
+                // Preflight check card
+                Surface(
+                    color = if (preflight.isReady) semantic.successContainer else semantic.warningContainer,
+                    contentColor = if (preflight.isReady) semantic.onSuccessContainer else semantic.onWarningContainer,
+                    shape = RoundedCornerShape(10.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(
+                        modifier = Modifier.padding(10.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Icon(
+                                imageVector = if (preflight.isReady) Icons.Outlined.CheckCircle else Icons.Outlined.WarningAmber,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Text(
+                                text = if (preflight.isReady) {
+                                    String.format(
+                                        Locale.US,
+                                        "Preflight lulus · teks min %.1f pt · %d×%d px",
+                                        preflight.effectiveMinFontPt,
+                                        preflight.targetWidthPx,
+                                        preflight.targetHeightPx
+                                    )
+                                } else {
+                                    "Peringatan Preflight"
+                                },
+                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold)
+                            )
+                        }
+                        preflight.warnings.forEach { w ->
+                            Text("• $w", style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
+                }
+
+                // Copy caption button
+                OutlinedButton(
+                    onClick = {
+                        val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                        val text = "${scene.caption}\n${scene.sourceFootnote}".trim()
+                        cm.setPrimaryClip(ClipData.newPlainText("Caption Grafik", text))
+                        onShowMessage("Caption & sumber grafik disalin.")
+                    },
+                    shape = RoundedCornerShape(10.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .heightIn(min = 48.dp)
+                ) {
+                    Icon(Icons.Outlined.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text("Salin Caption & Sumber")
+                }
+            }
+        },
+        confirmButton = {
+            Button(
+                onClick = {
+                    val result = PublicationExportEngine.exportAndShare(
+                        context = context,
+                        scene = scene,
+                        fileBaseName = defaultFileBase,
+                        format = selectedFormat,
+                        preset = preset,
+                        palette = palette,
+                        simulation = simulation,
+                        includeFootnote = includeFootnote
+                    )
+                    result.onSuccess {
+                        onShowMessage("Diekspor sebagai ${selectedFormat.label}: ${it.name}")
+                        onDismiss()
+                    }.onFailure { err ->
+                        onShowMessage("Gagal mengekspor: ${err.message ?: "kesalahan tidak diketahui"}")
+                    }
+                },
+                shape = RoundedCornerShape(10.dp),
+                modifier = Modifier
+                    .heightIn(min = 48.dp)
+                    .testTag("export_publication_confirm_button")
+            ) {
+                Icon(Icons.Outlined.Download, contentDescription = null, modifier = Modifier.size(17.dp))
+                Spacer(Modifier.width(6.dp))
+                Text("Ekspor ${selectedFormat.extension.uppercase(Locale.US)}")
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text("Tutup") }
+        }
+    )
+}

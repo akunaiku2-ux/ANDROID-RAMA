@@ -1,0 +1,797 @@
+package id.ac.unimal.unimalone.feature
+
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.OpenInNew
+import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.BookmarkAdd
+import androidx.compose.material.icons.outlined.BookmarkAdded
+import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.FormatQuote
+import androidx.compose.material.icons.outlined.Key
+import androidx.compose.material.icons.outlined.LockOpen
+import androidx.compose.material.icons.outlined.PictureAsPdf
+import androidx.compose.material.icons.outlined.Public
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.VerifiedUser
+import androidx.compose.material.icons.outlined.WarningAmber
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldColors
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import id.ac.unimal.unimalone.ai.AiMode
+import id.ac.unimal.unimalone.ai.GroundingSource
+import id.ac.unimal.unimalone.ai.ResearchAiService
+import id.ac.unimal.unimalone.app.ExternalIntentHelper
+import id.ac.unimal.unimalone.core.AppResult
+import id.ac.unimal.unimalone.design.LocalSemanticColors
+import id.ac.unimal.unimalone.design.MinimalFilterPill
+import id.ac.unimal.unimalone.design.TabularNumericStyle
+import id.ac.unimal.unimalone.security.ApiKeyVault
+import id.ac.unimal.unimalone.security.ExternalApiKey
+import id.ac.unimal.unimalone.tools.AccessStatus
+import id.ac.unimal.unimalone.tools.CitationAndStatsUtils
+import id.ac.unimal.unimalone.tools.CitationDraft
+import id.ac.unimal.unimalone.tools.CitationStyle
+import id.ac.unimal.unimalone.tools.JournalSource
+import id.ac.unimal.unimalone.tools.MultiSourceArticle
+import id.ac.unimal.unimalone.tools.MultiSourceJournalClient
+import id.ac.unimal.unimalone.tools.MultiSourceSearchReport
+import id.ac.unimal.unimalone.tools.PublisherFilter
+import kotlinx.coroutines.launch
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun JournalMultiSourceView(
+    apiKeyVault: ApiKeyVault,
+    fieldColors: TextFieldColors,
+    onOpenApiKeys: () -> Unit,
+    onSendToCitation: (CitationDraft) -> Unit,
+    onSendToSlr: (MultiSourceArticle) -> Unit,
+    onShowMessage: (String) -> Unit
+) {
+    val context = LocalContext.current
+    val semantic = LocalSemanticColors.current
+    val scope = rememberCoroutineScope()
+    val aiService = remember { ResearchAiService() }
+
+    var query by remember { mutableStateOf("") }
+    var yearFromText by remember { mutableStateOf("") }
+    var oaOnly by remember { mutableStateOf(false) }
+    var selectedPublisher by remember { mutableStateOf(PublisherFilter.ALL) }
+    var selectedSources by remember {
+        mutableStateOf(setOf(JournalSource.OPENALEX, JournalSource.CROSSREF, JournalSource.DOAJ))
+    }
+
+    var isLoading by remember { mutableStateOf(false) }
+    var report by remember { mutableStateOf<MultiSourceSearchReport?>(null) }
+    var errorText by remember { mutableStateOf<String?>(null) }
+
+    // AI Web Grounding state
+    var showAiWebGrounding by remember { mutableStateOf(false) }
+    var aiWebLoading by remember { mutableStateOf(false) }
+    var aiWebAnswer by remember { mutableStateOf("") }
+    var aiWebSources by remember { mutableStateOf<List<GroundingSource>>(emptyList()) }
+    var aiWebError by remember { mutableStateOf<String?>(null) }
+
+    // Abstract AI summary dialog state
+    var summaryTitle by remember { mutableStateOf<String?>(null) }
+    var summaryContent by remember { mutableStateOf("") }
+    var summaryLoading by remember { mutableStateOf(false) }
+
+    // ORCID Lookup dialog state
+    var showOrcidDialog by remember { mutableStateOf(false) }
+    var orcidInput by remember { mutableStateOf("") }
+
+    // Saved offline bookmarks (session-local prefs backed)
+    val prefs = remember { context.getSharedPreferences("unimal_journal_bookmarks", Context.MODE_PRIVATE) }
+    val savedIds = remember { mutableStateListOf<String>().apply { addAll(prefs.getStringSet("ids", emptySet()).orEmpty()) } }
+
+    fun copyText(label: String, text: String) {
+        val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        cm.setPrimaryClip(ClipData.newPlainText(label, text))
+        onShowMessage("$label disalin.")
+    }
+
+    fun runSearch() {
+        val q = query.trim()
+        if (q.isEmpty()) {
+            onShowMessage("Masukkan kata kunci pencarian terlebih dahulu.")
+            return
+        }
+        if (selectedSources.isEmpty()) {
+            onShowMessage("Pilih minimal satu sumber API.")
+            return
+        }
+        scope.launch {
+            isLoading = true
+            errorText = null
+            val res = MultiSourceJournalClient.searchMultiSource(
+                query = q,
+                sources = selectedSources,
+                publisher = selectedPublisher,
+                yearFrom = yearFromText.trim().toIntOrNull(),
+                openAccessOnly = oaOnly,
+                openAlexKey = apiKeyVault.getKey(ExternalApiKey.OPENALEX_KEY),
+                ncbiKey = apiKeyVault.getKey(ExternalApiKey.NCBI_KEY),
+                semanticScholarKey = apiKeyVault.getKey(ExternalApiKey.SEMANTIC_SCHOLAR_KEY),
+                springerKey = apiKeyVault.getKey(ExternalApiKey.SPRINGER_KEY),
+                elsevierKey = apiKeyVault.getKey(ExternalApiKey.ELSEVIER_KEY),
+                elsevierInstToken = apiKeyVault.getKey(ExternalApiKey.ELSEVIER_INSTTOKEN)
+            )
+            report = res
+            if (res.articles.isEmpty() && res.sourceErrors.isNotEmpty()) {
+                errorText = res.sourceErrors.entries.joinToString("\n") { "• ${it.key.label}: ${it.value}" }
+            }
+            isLoading = false
+        }
+    }
+
+    fun runAiWebSearch() {
+        val q = query.trim()
+        if (q.isEmpty()) {
+            onShowMessage("Masukkan topik untuk pencarian web AI.")
+            return
+        }
+        showAiWebGrounding = true
+        scope.launch {
+            aiWebLoading = true
+            aiWebAnswer = ""
+            aiWebSources = emptyList()
+            aiWebError = null
+            try {
+                aiService.generateStream(
+                    prompt = "Cari literatur ilmiah dan artikel jurnal terbaru yang relevan tentang: \"$q\". " +
+                        "Sebutkan judul, penulis, tahun, dan DOI jika memang tersedia di hasil pencarian web. Jangan mengarang DOI atau judul.",
+                    mode = AiMode.SEARCH_GROUNDING
+                ) { upd ->
+                    aiWebAnswer = upd.text
+                    aiWebSources = upd.sources
+                }
+            } catch (e: Exception) {
+                aiWebError = e.message ?: "Gagal menjalankan pencarian web AI."
+            } finally {
+                aiWebLoading = false
+            }
+        }
+    }
+
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(bottom = 32.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        item(key = "search_controls") {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(MaterialTheme.colorScheme.surfaceContainerLow)
+                    .padding(14.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    TextField(
+                        value = query,
+                        onValueChange = { query = it },
+                        placeholder = { Text("Topik, judul, atau kata kunci") },
+                        singleLine = true,
+                        shape = RoundedCornerShape(10.dp),
+                        colors = fieldColors,
+                        modifier = Modifier
+                            .weight(1f)
+                            .testTag("multisource_journal_query")
+                    )
+                    IconButton(
+                        onClick = onOpenApiKeys,
+                        modifier = Modifier.size(48.dp)
+                    ) {
+                        Icon(Icons.Outlined.Key, contentDescription = "Kelola kunci API")
+                    }
+                }
+
+                Text("Sumber API (multi-sumber & dedup DOI):", style = MaterialTheme.typography.labelMedium)
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    JournalSource.entries.forEach { src ->
+                        val active = src in selectedSources
+                        MinimalFilterPill(
+                            label = if (src.requiresKey) "${src.label} *" else src.label,
+                            selected = active,
+                            onClick = {
+                                selectedSources = if (active && selectedSources.size > 1) {
+                                    selectedSources - src
+                                } else {
+                                    selectedSources + src
+                                }
+                            }
+                        )
+                    }
+                }
+
+                Text("Filter Penerbit Besar (Crossref Prefix):", style = MaterialTheme.typography.labelMedium)
+                Row(
+                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    PublisherFilter.entries.forEach { pub ->
+                        MinimalFilterPill(
+                            label = pub.label,
+                            selected = selectedPublisher == pub,
+                            onClick = { selectedPublisher = pub }
+                        )
+                    }
+                }
+
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    TextField(
+                        value = yearFromText,
+                        onValueChange = { if (it.length <= 4) yearFromText = it.filter(Char::isDigit) },
+                        placeholder = { Text("Dari tahun") },
+                        singleLine = true,
+                        shape = RoundedCornerShape(10.dp),
+                        colors = fieldColors,
+                        modifier = Modifier.weight(0.9f)
+                    )
+                    MinimalFilterPill(
+                        label = "Open Access",
+                        selected = oaOnly,
+                        onClick = { oaOnly = !oaOnly }
+                    )
+                    Surface(
+                        onClick = { showOrcidDialog = true },
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        shape = RoundedCornerShape(10.dp),
+                        modifier = Modifier.heightIn(min = 48.dp)
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text("ORCID", style = MaterialTheme.typography.labelMedium)
+                        }
+                    }
+                }
+
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(
+                        onClick = { runSearch() },
+                        enabled = !isLoading,
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = 48.dp)
+                            .testTag("multisource_search_button")
+                    ) {
+                        if (isLoading) {
+                            CircularProgressIndicator(modifier = Modifier.size(18.dp), strokeWidth = 2.dp)
+                        } else {
+                            Icon(Icons.Outlined.Search, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text("Cari Jurnal")
+                        }
+                    }
+                    OutlinedButton(
+                        onClick = { runAiWebSearch() },
+                        enabled = !aiWebLoading,
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier.heightIn(min = 48.dp)
+                    ) {
+                        Icon(Icons.Outlined.Public, contentDescription = null, modifier = Modifier.size(17.dp))
+                        Spacer(Modifier.width(5.dp))
+                        Text("AI Web")
+                    }
+                }
+
+                if (query.isNotBlank()) {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
+                        MultiSourceJournalClient.buildExternalDeepLinks(query).forEach { portal ->
+                            Surface(
+                                onClick = {
+                                    ExternalIntentHelper.openCampusUrl(context, portal.url, false, allowAnyPublicWebSource = true)
+                                },
+                                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                shape = RoundedCornerShape(8.dp),
+                                modifier = Modifier.heightIn(min = 36.dp)
+                            ) {
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                ) {
+                                    Text("Cari di ${portal.label}", style = MaterialTheme.typography.labelSmall)
+                                    Icon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = null, modifier = Modifier.size(12.dp))
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        if (showAiWebGrounding) {
+            item(key = "ai_web_grounding_card") {
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f))
+                        .padding(14.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = "Hasil Web Grounding — verifikasi DOI sebelum disitir",
+                            style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
+                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                            modifier = Modifier.weight(1f)
+                        )
+                        TextButton(onClick = { showAiWebGrounding = false }) { Text("Tutup") }
+                    }
+                    if (aiWebLoading && aiWebAnswer.isBlank()) {
+                        CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                    } else if (aiWebError != null) {
+                        Text(aiWebError!!, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
+                    } else {
+                        Text(aiWebAnswer, style = MaterialTheme.typography.bodySmall)
+                    }
+                    if (aiWebSources.isNotEmpty()) {
+                        HorizontalDivider(thickness = 0.5.dp, color = semantic.hairline)
+                        Text("Tautan Sumber Asli (groundingMetadata):", style = MaterialTheme.typography.labelSmall)
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            aiWebSources.forEach { src ->
+                                Surface(
+                                    onClick = {
+                                        ExternalIntentHelper.openCampusUrl(context, src.url, false, allowAnyPublicWebSource = true)
+                                    },
+                                    color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                                    shape = RoundedCornerShape(8.dp)
+                                ) {
+                                    Text(
+                                        text = src.title,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 5.dp)
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        report?.let { rep ->
+            if (rep.notices.isNotEmpty()) {
+                item(key = "notices") {
+                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                        rep.notices.forEach { note ->
+                            Text(
+                                text = "ℹ $note",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                }
+            }
+            if (rep.sourceErrors.isNotEmpty()) {
+                item(key = "source_errors") {
+                    Surface(
+                        color = semantic.warningContainer,
+                        contentColor = semantic.onWarningContainer,
+                        shape = RoundedCornerShape(10.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                            rep.sourceErrors.forEach { (src, msg) ->
+                                Text("• ${src.label}: $msg", style = MaterialTheme.typography.bodySmall)
+                            }
+                        }
+                    }
+                }
+            }
+            item(key = "count_summary") {
+                Text(
+                    text = "${rep.articles.size} artikel unik (dari ${rep.rawCountBeforeDedup} hasil sebelum deduplikasi DOI/judul)",
+                    style = MaterialTheme.typography.labelMedium.merge(TabularNumericStyle),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            items(rep.articles, key = { it.id }) { art ->
+                val isSaved = art.id in savedIds
+                ArticleMultiCard(
+                    article = art,
+                    isSaved = isSaved,
+                    onToggleSave = {
+                        if (isSaved) savedIds.remove(art.id) else savedIds.add(art.id)
+                        prefs.edit().putStringSet("ids", savedIds.toSet()).apply()
+                        onShowMessage(if (isSaved) "Bookmark dihapus." else "Artikel disimpan ke bookmark.")
+                    },
+                    onSummarizeAi = {
+                        summaryTitle = art.title
+                        if (art.abstractText.isNullOrBlank()) {
+                            summaryContent = "Abstrak tidak tersedia dari sumber."
+                            summaryLoading = false
+                        } else {
+                            summaryContent = ""
+                            summaryLoading = true
+                            scope.launch {
+                                try {
+                                    aiService.generateStream(
+                                        prompt = "Ringkas secara jujur dan padat hanya berdasarkan abstrak nyata berikut (jangan menambahkan informasi di luar abstrak):\n\nJudul: ${art.title}\nAbstrak: ${art.abstractText}",
+                                        mode = AiMode.FAST_LITE
+                                    ) { upd ->
+                                        summaryContent = upd.text
+                                    }
+                                } catch (e: Exception) {
+                                    summaryContent = "Gagal meringkas: ${e.message ?: "kesalahan jaringan"}"
+                                } finally {
+                                    summaryLoading = false
+                                }
+                            }
+                        }
+                    },
+                    onUnpaywall = {
+                        val doi = art.doi ?: return@ArticleMultiCard onShowMessage("DOI tidak tersedia.")
+                        val email = apiKeyVault.getKey(ExternalApiKey.UNPAYWALL_EMAIL)
+                        if (email.isNullOrBlank()) {
+                            onShowMessage("Isi Email Unpaywall dulu di ikon kunci API.")
+                            onOpenApiKeys()
+                            return@ArticleMultiCard
+                        }
+                        scope.launch {
+                            when (val res = MultiSourceJournalClient.lookupUnpaywallPdf(doi, email)) {
+                                is AppResult.Success -> {
+                                    val url = res.data
+                                    if (url != null) {
+                                        ExternalIntentHelper.openCampusUrl(context, url, false, allowAnyPublicWebSource = true)
+                                    } else {
+                                        onShowMessage("Tidak ditemukan versi Open Access legal di Unpaywall.")
+                                    }
+                                }
+                                is AppResult.Failure -> onShowMessage(res.error.userMessage)
+                            }
+                        }
+                    },
+                    onCheckRetraction = {
+                        val doi = art.doi ?: return@ArticleMultiCard onShowMessage("DOI tidak tersedia.")
+                        scope.launch {
+                            when (val res = MultiSourceJournalClient.checkRetractionStatus(doi)) {
+                                is AppResult.Success -> onShowMessage(
+                                    if (res.data) "PERINGATAN: Artikel ini terindikasi RETRACTED di Crossref!"
+                                    else "Aman: Tidak ada catatan retraction di Crossref."
+                                )
+                                is AppResult.Failure -> onShowMessage(res.error.userMessage)
+                            }
+                        }
+                    },
+                    onSendCitation = {
+                        onSendToCitation(
+                            CitationDraft(
+                                title = art.title,
+                                authors = art.authors.joinToString("; "),
+                                year = art.year?.toString().orEmpty(),
+                                container = art.venue.orEmpty(),
+                                publisher = art.publisherName.orEmpty(),
+                                doi = art.doi.orEmpty(),
+                                url = art.landingUrl.orEmpty()
+                            )
+                        )
+                    },
+                    onSendSlr = { onSendToSlr(art) },
+                    onCopyBib = {
+                        val draft = CitationDraft(
+                            title = art.title,
+                            authors = art.authors.joinToString("; "),
+                            year = art.year?.toString().orEmpty(),
+                            container = art.venue.orEmpty(),
+                            publisher = art.publisherName.orEmpty(),
+                            doi = art.doi.orEmpty(),
+                            url = art.landingUrl.orEmpty()
+                        )
+                        copyText("BibTeX", CitationAndStatsUtils.formatCitation(draft, CitationStyle.BIBTEX))
+                    },
+                    onCopyRis = {
+                        val draft = CitationDraft(
+                            title = art.title,
+                            authors = art.authors.joinToString("; "),
+                            year = art.year?.toString().orEmpty(),
+                            container = art.venue.orEmpty(),
+                            publisher = art.publisherName.orEmpty(),
+                            doi = art.doi.orEmpty(),
+                            url = art.landingUrl.orEmpty()
+                        )
+                        copyText("RIS", CitationAndStatsUtils.formatCitation(draft, CitationStyle.RIS))
+                    },
+                    onOpenSource = {
+                        val url = art.openAccessPdfUrl ?: art.landingUrl
+                        if (!url.isNullOrBlank()) {
+                            ExternalIntentHelper.openCampusUrl(context, url, false, allowAnyPublicWebSource = true)
+                        } else {
+                            onShowMessage("Tautan sumber tidak tersedia.")
+                        }
+                    }
+                )
+            }
+        }
+
+        if (errorText != null && report?.articles.isNullOrEmpty()) {
+            item(key = "error_box") {
+                Surface(
+                    color = MaterialTheme.colorScheme.errorContainer,
+                    contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Text(errorText!!, style = MaterialTheme.typography.bodySmall)
+                        Button(onClick = { runSearch() }, shape = RoundedCornerShape(10.dp)) {
+                            Text("Coba Ulang")
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    summaryTitle?.let { title ->
+        AlertDialog(
+            onDismissRequest = { summaryTitle = null },
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+            shape = RoundedCornerShape(20.dp),
+            title = { Text("Ringkasan Abstrak Asli", style = MaterialTheme.typography.titleMedium) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(title, style = MaterialTheme.typography.labelLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    if (summaryLoading && summaryContent.isBlank()) {
+                        CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                    } else {
+                        Text(summaryContent, style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { summaryTitle = null }) { Text("Tutup") } }
+        )
+    }
+
+    if (showOrcidDialog) {
+        AlertDialog(
+            onDismissRequest = { showOrcidDialog = false },
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+            shape = RoundedCornerShape(20.dp),
+            title = { Text("Tarik Karya ORCID Publik", style = MaterialTheme.typography.titleMedium) },
+            text = {
+                TextField(
+                    value = orcidInput,
+                    onValueChange = { orcidInput = it },
+                    placeholder = { Text("0000-0002-1825-0097") },
+                    singleLine = true,
+                    shape = RoundedCornerShape(10.dp),
+                    colors = fieldColors,
+                    modifier = Modifier.fillMaxWidth()
+                )
+            },
+            confirmButton = {
+                Button(onClick = {
+                    val id = orcidInput.trim()
+                    showOrcidDialog = false
+                    scope.launch {
+                        isLoading = true
+                        when (val res = MultiSourceJournalClient.fetchOrcidWorks(id)) {
+                            is AppResult.Success -> {
+                                report = MultiSourceSearchReport(res.data, emptyMap(), listOf("Daftar karya publik ORCID $id"), res.data.size)
+                            }
+                            is AppResult.Failure -> onShowMessage(res.error.userMessage)
+                        }
+                        isLoading = false
+                    }
+                }) { Text("Ambil") }
+            },
+            dismissButton = { TextButton(onClick = { showOrcidDialog = false }) { Text("Batal") } }
+        )
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ArticleMultiCard(
+    article: MultiSourceArticle,
+    isSaved: Boolean,
+    onToggleSave: () -> Unit,
+    onSummarizeAi: () -> Unit,
+    onUnpaywall: () -> Unit,
+    onCheckRetraction: () -> Unit,
+    onSendCitation: () -> Unit,
+    onSendSlr: () -> Unit,
+    onCopyBib: () -> Unit,
+    onCopyRis: () -> Unit,
+    onOpenSource: () -> Unit
+) {
+    val semantic = LocalSemanticColors.current
+    Surface(
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        border = BorderStroke(0.75.dp, if (article.isRetracted) MaterialTheme.colorScheme.error else semantic.hairline),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.Top) {
+                Text(
+                    text = article.title,
+                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                    modifier = Modifier.weight(1f)
+                )
+                IconButton(onClick = onToggleSave, modifier = Modifier.size(48.dp)) {
+                    Icon(
+                        imageVector = if (isSaved) Icons.Outlined.BookmarkAdded else Icons.Outlined.BookmarkAdd,
+                        contentDescription = "Bookmark artikel",
+                        tint = if (isSaved) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
+                    )
+                }
+            }
+
+            if (article.isRetracted) {
+                Surface(color = MaterialTheme.colorScheme.errorContainer, shape = RoundedCornerShape(6.dp)) {
+                    Row(modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Outlined.WarningAmber, contentDescription = null, modifier = Modifier.size(14.dp), tint = MaterialTheme.colorScheme.error)
+                        Spacer(Modifier.width(4.dp))
+                        Text("RETRACTED", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.error)
+                    }
+                }
+            }
+
+            val meta = buildList {
+                if (article.authors.isNotEmpty()) add(article.authors.take(3).joinToString(", ") + if (article.authors.size > 3) " dkk." else "")
+                article.year?.let { add(it.toString()) }
+                article.venue?.let { add(it) }
+                if (article.citedByCount > 0) add("${article.citedByCount} sitasi")
+            }.joinToString(" · ")
+            if (meta.isNotEmpty()) {
+                Text(meta, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Surface(
+                    color = when (article.accessStatus) {
+                        AccessStatus.OPEN_ACCESS, AccessStatus.GREEN_OA -> semantic.successContainer
+                        AccessStatus.SUBSCRIPTION -> MaterialTheme.colorScheme.surfaceContainerHigh
+                        AccessStatus.UNKNOWN -> MaterialTheme.colorScheme.surfaceContainerHighest
+                    },
+                    shape = RoundedCornerShape(6.dp)
+                ) {
+                    Text(
+                        text = article.accessStatus.badgeLabel,
+                        style = MaterialTheme.typography.labelSmall,
+                        modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                    )
+                }
+                article.sourcesFoundIn.forEach { src ->
+                    Surface(color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f), shape = RoundedCornerShape(6.dp)) {
+                        Text(src.label, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp))
+                    }
+                }
+                if (article.isApcFree == true) {
+                    Surface(color = semantic.successContainer, shape = RoundedCornerShape(6.dp)) {
+                        Text("APC-Free", style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp))
+                    }
+                }
+            }
+
+            if (!article.abstractText.isNullOrBlank()) {
+                Text(
+                    text = article.abstractText,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 3,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                SmallActionChip(Icons.Outlined.AutoAwesome, "Ringkas AI", onSummarizeAi)
+                SmallActionChip(Icons.Outlined.FormatQuote, "Sitasi", onSendCitation)
+                SmallActionChip(Icons.Outlined.ContentCopy, ".bib", onCopyBib)
+                SmallActionChip(Icons.Outlined.ContentCopy, ".ris", onCopyRis)
+                if (article.doi != null) {
+                    SmallActionChip(Icons.Outlined.LockOpen, "Unpaywall", onUnpaywall)
+                    SmallActionChip(Icons.Outlined.VerifiedUser, "Cek Retract", onCheckRetraction)
+                }
+                SmallActionChip(Icons.Outlined.BookmarkAdd, "+ SLR", onSendSlr)
+                SmallActionChip(
+                    if (article.openAccessPdfUrl != null) Icons.Outlined.PictureAsPdf else Icons.AutoMirrored.Outlined.OpenInNew,
+                    if (article.openAccessPdfUrl != null) "PDF OA" else "Buka",
+                    onOpenSource
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SmallActionChip(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    label: String,
+    onClick: () -> Unit
+) {
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(8.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        modifier = Modifier.heightIn(min = 36.dp)
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp)
+        ) {
+            Icon(icon, contentDescription = null, modifier = Modifier.size(14.dp))
+            Text(label, style = MaterialTheme.typography.labelSmall)
+        }
+    }
+}

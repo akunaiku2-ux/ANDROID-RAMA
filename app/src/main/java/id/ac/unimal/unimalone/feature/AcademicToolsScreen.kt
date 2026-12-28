@@ -1,5 +1,6 @@
 package id.ac.unimal.unimalone.feature
 
+import android.content.Context
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateFloatAsState
@@ -12,10 +13,9 @@ import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -32,31 +31,38 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.FactCheck
 import androidx.compose.material.icons.automirrored.outlined.MenuBook
-import androidx.compose.material.icons.automirrored.outlined.OpenInNew
-import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.Analytics
 import androidx.compose.material.icons.outlined.Assessment
-import androidx.compose.material.icons.outlined.DeleteOutline
-import androidx.compose.material.icons.outlined.DeleteSweep
+import androidx.compose.material.icons.outlined.Checklist
+import androidx.compose.material.icons.outlined.ChevronRight
+import androidx.compose.material.icons.automirrored.outlined.CompareArrows
+import androidx.compose.material.icons.outlined.EditNote
+import androidx.compose.material.icons.outlined.FilterAlt
 import androidx.compose.material.icons.outlined.FormatQuote
 import androidx.compose.material.icons.outlined.Groups
+import androidx.compose.material.icons.outlined.Hub
+import androidx.compose.material.icons.outlined.Key
 import androidx.compose.material.icons.outlined.Language
-import androidx.compose.material.icons.outlined.Save
+import androidx.compose.material.icons.outlined.MedicalServices
+import androidx.compose.material.icons.outlined.Newspaper
+import androidx.compose.material.icons.outlined.Psychology
+import androidx.compose.material.icons.outlined.QueryStats
+import androidx.compose.material.icons.outlined.RecordVoiceOver
 import androidx.compose.material.icons.outlined.School
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Speed
+import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material.icons.outlined.Storage
 import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material.icons.outlined.TrackChanges
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -65,6 +71,7 @@ import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -72,9 +79,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -83,122 +91,202 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
 import id.ac.unimal.unimalone.academic.AcademicEngine
+import id.ac.unimal.unimalone.ai.AiContextPayload
 import id.ac.unimal.unimalone.app.ExternalIntentHelper
 import id.ac.unimal.unimalone.design.ConfirmationDialog
-import id.ac.unimal.unimalone.design.ExpressiveBackButton
 import id.ac.unimal.unimalone.design.LocalSemanticColors
 import id.ac.unimal.unimalone.design.MinimalFilterPill
-import id.ac.unimal.unimalone.design.SectionHeader
-import id.ac.unimal.unimalone.design.TabularNumericStyle
+import id.ac.unimal.unimalone.design.SwissSectionLabel
+import id.ac.unimal.unimalone.design.ToolAccentDomain
+import id.ac.unimal.unimalone.design.ToolBadgeKind
+import id.ac.unimal.unimalone.design.ToolScaffold
 import id.ac.unimal.unimalone.design.UnimalMotion
+import id.ac.unimal.unimalone.design.groupedCardShape
 import id.ac.unimal.unimalone.domain.AppLanguage
 import id.ac.unimal.unimalone.domain.AppSettings
 import id.ac.unimal.unimalone.domain.CampusLink
 import id.ac.unimal.unimalone.domain.GpaCourseItem
-import id.ac.unimal.unimalone.domain.GpaResult
 import id.ac.unimal.unimalone.domain.GpaScenario
 import id.ac.unimal.unimalone.domain.RetakePolicy
 import id.ac.unimal.unimalone.domain.TargetGpaEstimate
+import id.ac.unimal.unimalone.security.ApiKeyVault
+import id.ac.unimal.unimalone.tools.CitationDraft
+import id.ac.unimal.unimalone.tools.SlrRecord
 import java.util.Locale
 
-private enum class ToolCategory(val titleId: String, val titleEn: String) {
-    RESEARCH("Riset & Publikasi", "Research & Publication"),
-    ANALYSIS("Analisis & Akademik", "Analysis & Academic"),
-    PRODUCTIVITY("Produktivitas & Kampus", "Productivity & Campus")
-}
-
 private enum class StudentTool(
-    val category: ToolCategory,
+    val domain: ToolAccentDomain,
+    val badge: ToolBadgeKind,
     val titleId: String,
-    val titleEn: String,
     val subtitleId: String,
-    val subtitleEn: String,
     val icon: ImageVector,
-    val tag: String? = null
+    val guideText: String,
+    val aiSuggestions: List<String>
 ) {
+    // 1. Literatur, Jurnal & Penulisan
     JOURNALS(
-        category = ToolCategory.RESEARCH,
-        titleId = "Artikel Jurnal",
-        titleEn = "Journal Articles",
-        subtitleId = "Cari referensi OpenAlex, filter Open Access & sitasi",
-        subtitleEn = "Search OpenAlex papers, OA filter & citations",
-        icon = Icons.AutoMirrored.Outlined.MenuBook,
-        tag = "OpenAlex"
-    ),
-    OPEN_DATA(
-        category = ToolCategory.RESEARCH,
-        titleId = "Data Terbuka",
-        titleEn = "Open Data",
-        subtitleId = "Katalog World Bank realtime, banding negara & grafik APA",
-        subtitleEn = "Live World Bank catalog, comparison & APA charts",
-        icon = Icons.Outlined.Assessment,
-        tag = "World Bank"
+        ToolAccentDomain.LITERATURE, ToolBadgeKind.API,
+        "Artikel Jurnal", "OpenAlex, Crossref, DOAJ, arXiv, PubMed & AI Web",
+        Icons.AutoMirrored.Outlined.MenuBook,
+        "Cari artikel ilmiah lintas sumber terbuka (tanpa scraping). Gunakan filter penerbit besar, cek status retraksi Crossref, dan kirim langsung ke Sitasi atau SLR.",
+        listOf("Ringkas temuan utama", "Temukan celah riset", "Bandingkan metode", "Saran kata kunci lanjutan")
     ),
     CITATION(
-        category = ToolCategory.RESEARCH,
-        titleId = "Generator Sitasi",
-        titleEn = "Citation Builder",
-        subtitleId = "Tarik metadata DOI Crossref ke APA, IEEE, BibTeX & RIS",
-        subtitleEn = "Fetch Crossref DOI to APA, IEEE, BibTeX & RIS",
-        icon = Icons.Outlined.FormatQuote,
-        tag = "Crossref"
+        ToolAccentDomain.LITERATURE, ToolBadgeKind.VERIFIED,
+        "Generator Sitasi", "8 gaya akademik, 4 mode kutipan & ekspor batch",
+        Icons.Outlined.FormatQuote,
+        "Mendukung APA 7, IEEE, Chicago, Harvard, MLA 9, Vancouver, BibTeX, dan RIS. Penulis institusi & tahun kosong (t.t./n.d.) ditangani otomatis.",
+        listOf("Bantu parafrase akademik", "Cek nada ilmiah", "Contoh kalimat sitasi")
     ),
+    BOOLEAN(
+        ToolAccentDomain.LITERATURE, ToolBadgeKind.OFFLINE,
+        "Boolean Translator", "Konversi AST ke 7 database jurnal utama",
+        Icons.Outlined.FilterAlt,
+        "Tulis satu kueri Boolean (AND, OR, NOT, tanda kutip, wildcard *) lalu salin versi Scopus, WoS, PubMed, Dimensions, OpenAlex OQL, DOAJ, dan arXiv.",
+        listOf("Optimalkan kueri ini", "Tambahkan sinonim istilah", "Cek risiko hasil terlalu sempit")
+    ),
+    WRITING(
+        ToolAccentDomain.LITERATURE, ToolBadgeKind.OFFLINE,
+        "Penulisan Akademik", "Cek gaya, KWIC, kamus ID↔EN & auto-caption",
+        Icons.Outlined.EditNote,
+        "Deteksi kalimat pasif/klise, konkordansi KWIC lokal (±N kata), kamus istilah metodologi ID↔EN, dan generator caption & paragraf metode deterministik.",
+        listOf("Perhalus gaya akademik", "Cek kejelasan paragraf", "Saran transisi kalimat")
+    ),
+
+    // 2. Kuantitatif & Statistik
     SAMPLE_SIZE(
-        category = ToolCategory.RESEARCH,
-        titleId = "Ukuran Sampel",
-        titleEn = "Sample Size",
-        subtitleId = "Slovin, Cochran, Krejcie–Morgan, Lemeshow & G*Power",
-        subtitleEn = "Slovin, Cochran, Krejcie–Morgan & G*Power",
-        icon = Icons.Outlined.Groups,
-        tag = "G*Power"
+        ToolAccentDomain.QUANTITATIVE, ToolBadgeKind.VERIFIED,
+        "Ukuran Sampel", "Slovin, Yamane, Cochran, G*Power & LaTeX",
+        Icons.Outlined.Groups,
+        "Hitung ukuran sampel dengan rumus LaTeX ter-render asli, substitusi angka, alokasi stratified proporsional, ensiklopedia 11 teknik, dan random picker deterministik.",
+        listOf("Alasan memilih rumus ini", "Draf justifikasi Bab III", "Cek kecocokan populasi")
     ),
-    STATS(
-        category = ToolCategory.ANALYSIS,
-        titleId = "Statistik Deskriptif",
-        titleEn = "Descriptive Stats",
-        subtitleId = "Mean, median, SD, kuartil, IQR & histogram publikasi",
-        subtitleEn = "Mean, median, SD, quartiles & histogram",
-        icon = Icons.Outlined.Analytics
+    POWER_META(
+        ToolAccentDomain.QUANTITATIVE, ToolBadgeKind.VERIFIED,
+        "Power, Effect & Meta", "A priori/MDE, d↔r↔OR, FDR, Fisher & Forest Plot",
+        Icons.Outlined.Speed,
+        "Analisis daya statistik (a priori, post-hoc, sensitivity MDE), konverter effect size, koreksi Bonferroni/Holm/BH FDR, Wilson/Clopper-Pearson CI, Fisher/McNemar/Mann-Kendall, dan Meta-Analisis DerSimonian-Laird.",
+        listOf("Interpretasi power & MDE", "Jelaskan heterogenitas I²", "Draf pelaporan efek")
+    ),
+    STATS_STUDIO(
+        ToolAccentDomain.QUANTITATIVE, ToolBadgeKind.VERIFIED,
+        "Studio Statistik", "CSV/XLSX, Asumsi, Uji t/ANOVA/OLS, α & 12 grafik",
+        Icons.Outlined.QueryStats,
+        "Uji parametrik & non-parametrik teruji (beta tidak lengkap eksak untuk p-value t/F), OLS + VIF/DW/Glejser, reliabilitas Likert α, serta 12 grafik publikasi vektor.",
+        listOf("Interpretasi hasil untuk Bab IV", "Jelaskan pelanggaran asumsi", "Saran uji alternatif", "Bantu draf caption akademik")
+    ),
+    STATS_QUICK(
+        ToolAccentDomain.QUANTITATIVE, ToolBadgeKind.OFFLINE,
+        "Statistik Deskriptif", "Mean, median, SD, kuartil, IQR & histogram",
+        Icons.Outlined.Analytics,
+        "Kalkulator statistik deskriptif cepat & stabil untuk satu kolom angka tanpa perlu impor berkas.",
+        listOf("Ringkas sebaran data", "Apakah perlu uji non-parametrik?")
+    ),
+
+    // 3. Kualitatif & SLR
+    QUALITATIVE(
+        ToolAccentDomain.QUALITATIVE, ToolBadgeKind.OFFLINE,
+        "Wawancara & Koding", "Informan, panduan, Voice-to-Memo & matriks",
+        Icons.Outlined.RecordVoiceOver,
+        "Kelola daftar informan, panduan wawancara semi-terstruktur, perekam Voice-to-Memo (izin mikrofon eksplisit), serta matriks kode kualitatif.",
+        listOf("Cek kualitas pertanyaan wawancara", "Rapikan definisi codebook")
+    ),
+    QUAL_L1_L8(
+        ToolAccentDomain.QUALITATIVE, ToolBadgeKind.VERIFIED,
+        "Saturasi & Reliabilitas", "Guest 2020 (L1), Fleiss/Krippendorff (L2) & L3–L8",
+        Icons.Outlined.Psychology,
+        "Hitung kurva saturasi tema (Guest et al., 2020) dengan ekspor vektor, reliabilitas multi-koder (Fleiss' κ & Krippendorff's α tahan missing), checklist Lincoln-Guba, 6 fase Braun-Clarke, dan validator codebook.",
+        listOf("Cek kesiapan saturasi", "Interpretasi Krippendorff's α", "Saran audit trail Bab III")
+    ),
+    SLR_PRISMA(
+        ToolAccentDomain.QUALITATIVE, ToolBadgeKind.VERIFIED,
+        "SLR & PRISMA 2020", "Screening RIS, PRISMA SVG/PDF, κ & RoB Plot",
+        Icons.AutoMirrored.Outlined.FactCheck,
+        "Saring catatan hasil pencarian (Include/Maybe/Exclude), impor RIS, validasi keseimbangan PRISMA 2020, hitung Cohen's κ, dan buat Traffic-Light RoB Plot vektor.",
+        listOf("Jelaskan keseimbangan PRISMA", "Bantu narasi alur seleksi", "Interpretasi Cohen's κ")
+    ),
+
+    // 4. Mixed Methods
+    MIXED_METHODS(
+        ToolAccentDomain.MIXED_METHODS, ToolBadgeKind.VERIFIED,
+        "Mixed Methods Suite", "Desain M1 SVG, Joint Display, M3–M5 MMAT",
+        Icons.AutoMirrored.Outlined.CompareArrows,
+        "Wizard desain Creswell & Plano Clark (diagram prosedural SVG), Joint Display Matrix, quantitizing (M3), selector kasus ekstrem (M4), dan appraisal MMAT 2018 (M5).",
+        listOf("Sintesis meta-inference", "Tangani temuan divergen", "Justifikasi desain campuran")
+    ),
+
+    // 5. Data Terbuka, Berita & Peta Riset
+    OPEN_DATA(
+        ToolAccentDomain.OPEN_DATA_MAPS, ToolBadgeKind.API,
+        "Data Terbuka", "World Bank, BPS BYOK, WHO, data.go.id & Meteo",
+        Icons.Outlined.Assessment,
+        "Tarik indikator makro ekonomi, kesehatan, dataset CKAN nasional, serta iklim historis ERA5 Open-Meteo secara langsung dengan kartu transparansi sumber.",
+        listOf("Usulkan kode indikator BPS/WB", "Ringkas tren data aktual", "Saran narasi latar belakang")
+    ),
+    NEWS_RSS(
+        ToolAccentDomain.OPEN_DATA_MAPS, ToolBadgeKind.API,
+        "Berita & RSS Riset", "Feed RSS/Atom resmi kampus & kebijakan",
+        Icons.Outlined.Newspaper,
+        "Pantau judul, waktu terbit, dan cuplikan dari feed RSS/Atom resmi. Gunakan Chrome Custom Tabs untuk membaca penuh tanpa scraping.",
+        listOf("Ringkas cuplikan berita", "Kaitan topik dengan riset")
+    ),
+    RESEARCH_MAPS(
+        ToolAccentDomain.OPEN_DATA_MAPS, ToolBadgeKind.API,
+        "Peta Riset & Metrik", "Seed-Paper, Topik, h/g/m/e/AWCR & VOSviewer",
+        Icons.Outlined.Hub,
+        "Visualisasi interaktif pinch-zoom karya acuan (Prior/Seed/Derivative), peta topik OpenAlex, metrik dampak gaya Publish or Perish, dan viewer VOSviewer JSON.",
+        listOf("Interpretasi metrik dampak", "Saran strategi baca literatur")
+    ),
+
+    // 6. Utilitas Skripsi & Perkuliahan
+    DATA_DOCTOR(
+        ToolAccentDomain.MOBILE_THESIS, ToolBadgeKind.OFFLINE,
+        "Data Doctor & Konverter", "Audit .ris/.bib/.csv & konversi format",
+        Icons.Outlined.MedicalServices,
+        "Periksa skor kesehatan berkas bibliografi (duplikat, DOI/abstrak kosong, tahun janggal, mojibake) dan konversi antar RIS, BibTeX, CSV, dan APA 7.",
+        listOf("Prioritas perbaikan data", "Dampak duplikat pada SLR")
+    ),
+    SKRIPSI_HELPER(
+        ToolAccentDomain.MOBILE_THESIS, ToolBadgeKind.OFFLINE,
+        "Skripsi, Checklist & ISBN", "Bab I–V, format kata/tabel & Open Library ISBN",
+        Icons.Outlined.Checklist,
+        "Pantau checklist skripsi Bab I–V (tersimpan lokal), audit jumlah kata/halaman & urutan Tabel/Gambar, serta tarik metadata buku resmi dari ISBN Open Library.",
+        listOf("Cek kekuatan rumusan masalah", "Saran rencana minggu ini")
     ),
     GPA(
-        category = ToolCategory.ANALYSIS,
-        titleId = "Kalkulator IPK",
-        titleEn = "GPA Calculator",
-        subtitleId = "Simulasi mata kuliah, kebijakan ulang & skenario",
-        subtitleEn = "Course simulation, retake policy & scenarios",
-        icon = Icons.Outlined.School
+        ToolAccentDomain.MOBILE_THESIS, ToolBadgeKind.OFFLINE,
+        "Kalkulator IPK", "Simulasi SKS, nilai ulang & skenario",
+        Icons.Outlined.School,
+        "Simulasi IPK/IPS lokal tanpa mengubah data portal resmi.",
+        listOf("Strategi menaikkan IPK")
     ),
     TARGET_GPA(
-        category = ToolCategory.ANALYSIS,
-        titleId = "Target IPK",
-        titleEn = "Target GPA",
-        subtitleId = "Hitung IPS minimum dari sisa SKS yang ditempuh",
-        subtitleEn = "Estimate minimum IPS for remaining credits",
-        icon = Icons.Outlined.TrackChanges
+        ToolAccentDomain.MOBILE_THESIS, ToolBadgeKind.OFFLINE,
+        "Target IPK", "Hitung IPS minimum dari sisa SKS",
+        Icons.Outlined.TrackChanges,
+        "Estimasi rata-rata nilai minimum untuk mencapai target IPK kelulusan.",
+        listOf("Apakah target ini realistis?")
     ),
     POMODORO(
-        category = ToolCategory.PRODUCTIVITY,
-        titleId = "Fokus Pomodoro",
-        titleEn = "Pomodoro Focus",
-        subtitleId = "Timer sesi belajar 25/5/15 menit untuk fokus skripsi",
-        subtitleEn = "25/5/15 min study timer for deep focus",
-        icon = Icons.Outlined.Timer
+        ToolAccentDomain.MOBILE_THESIS, ToolBadgeKind.OFFLINE,
+        "Fokus Pomodoro", "Timer 25/5/15 menit untuk sesi skripsi",
+        Icons.Outlined.Timer,
+        "Timer fokus terstruktur untuk menulis bab, mengolah data, atau membaca jurnal.",
+        listOf("Saran target 1 sesi 25 menit")
     ),
     DIRECTORY(
-        category = ToolCategory.PRODUCTIVITY,
-        titleId = "Direktori Kampus",
-        titleEn = "Campus Directory",
-        subtitleId = "Tautan resmi portal akademik Universitas Malikussaleh",
-        subtitleEn = "Official Universitas Malikussaleh portals",
-        icon = Icons.Outlined.Language
+        ToolAccentDomain.MOBILE_THESIS, ToolBadgeKind.OFFLINE,
+        "Direktori Kampus", "Tautan resmi portal Universitas Malikussaleh",
+        Icons.Outlined.Language,
+        "Akses cepat seluruh portal akademik resmi Universitas Malikussaleh.",
+        listOf("Panduan alur portal akademik")
     ),
     CACHE(
-        category = ToolCategory.PRODUCTIVITY,
-        titleId = "Cache & Log",
-        titleEn = "Cache & Logs",
-        subtitleId = "Kelola lampiran PDF terunduh & bersihkan log lokal",
-        subtitleEn = "Manage downloaded PDFs & local diagnostics",
-        icon = Icons.Outlined.Storage
+        ToolAccentDomain.MOBILE_THESIS, ToolBadgeKind.OFFLINE,
+        "Cache & Log", "Kelola unduhan lokal & log diagnostik",
+        Icons.Outlined.Storage,
+        "Lihat pemakaian memori lokal lampiran PDF tanpa menghapus bookmark tersimpan.",
+        listOf("Tips hemat ruang penyimpanan")
     )
 }
 
@@ -227,28 +315,52 @@ fun AcademicToolsScreen(
     onShowMessage: (String) -> Unit = {}
 ) {
     val context = LocalContext.current
-    val semantic = LocalSemanticColors.current
+    val haptics = LocalHapticFeedback.current
     val isEnglish = settings.language == AppLanguage.ENGLISH
+    val apiKeyVault = remember(context) { ApiKeyVault(context) }
+    val prefs = remember(context) { context.getSharedPreferences("unimal_tool_hub_v2", Context.MODE_PRIVATE) }
 
     var activeTool by remember { mutableStateOf<StudentTool?>(null) }
+    var searchQuery by remember { mutableStateOf("") }
+    var selectedDomainFilter by remember { mutableStateOf<ToolAccentDomain?>(null) }
+    var showOnlyFavorites by remember { mutableStateOf(false) }
+    var favoriteIds by remember { mutableStateOf(prefs.getStringSet("fav_ids", emptySet()).orEmpty().toSet()) }
+    var recentToolNames by remember {
+        mutableStateOf(prefs.getString("recent_csv", "").orEmpty().split(',').filter { it.isNotBlank() })
+    }
+    var showApiKeysDialog by remember { mutableStateOf(false) }
+    var aiPayloadForSheet by remember { mutableStateOf<AiContextPayload?>(null) }
+
+    // Cross-tool data handoff state
+    var pendingCitationDraft by remember { mutableStateOf<CitationDraft?>(null) }
+    val pendingSlrRecords = remember { mutableStateListOf<SlrRecord>() }
+    var pendingStatsText by remember { mutableStateOf<String?>(null) }
+
     var showAddCourseDialog by remember { mutableStateOf(false) }
     var showSaveScenarioDialog by remember { mutableStateOf(false) }
     var showResetConfirm by remember { mutableStateOf(false) }
     var showClearCacheConfirm by remember { mutableStateOf(false) }
 
-    BackHandler(enabled = activeTool != null) {
-        activeTool = null
+    BackHandler(enabled = activeTool != null) { activeTool = null }
+
+    fun openTool(tool: StudentTool) {
+        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+        val nextRecent = (listOf(tool.name) + recentToolNames.filter { it != tool.name }).take(5)
+        recentToolNames = nextRecent
+        prefs.edit().putString("recent_csv", nextRecent.joinToString(",")).apply()
+        activeTool = tool
     }
 
-    val gpaResult = remember(activeCourses, retakePolicy) {
-        AcademicEngine.calculateGpa(activeCourses, retakePolicy)
+    fun toggleFavorite(tool: StudentTool) {
+        val next = if (favoriteIds.contains(tool.name)) favoriteIds - tool.name else favoriteIds + tool.name
+        favoriteIds = next
+        prefs.edit().putStringSet("fav_ids", next).apply()
     }
+
+    val gpaResult = remember(activeCourses, retakePolicy) { AcademicEngine.calculateGpa(activeCourses, retakePolicy) }
     val animatedGpaFraction by animateFloatAsState(
         targetValue = (gpaResult.gpa / 4.0).toFloat().coerceIn(0f, 1f),
-        animationSpec = spring(
-            dampingRatio = UnimalMotion.SpatialDefaultDamping,
-            stiffness = 280f
-        ),
+        animationSpec = spring(dampingRatio = UnimalMotion.SpatialDefaultDamping, stiffness = 280f),
         label = "gpa_bar"
     )
     val fieldColors = TextFieldDefaults.colors(
@@ -264,148 +376,111 @@ fun AcademicToolsScreen(
             targetState = activeTool,
             transitionSpec = {
                 if (targetState != null && initialState == null) {
-                    (fadeIn(tween(UnimalMotion.EnterDurationMs)) + slideInHorizontally { it / 8 }) togetherWith
-                        fadeOut(tween(UnimalMotion.ExitDurationMs))
+                    (fadeIn(tween(UnimalMotion.EnterDurationMs)) + slideInHorizontally { it / 8 }) togetherWith fadeOut(tween(UnimalMotion.ExitDurationMs))
                 } else {
-                    fadeIn(tween(UnimalMotion.EnterDurationMs)) togetherWith
-                        (fadeOut(tween(UnimalMotion.ExitDurationMs)) + slideOutHorizontally { it / 8 })
+                    fadeIn(tween(UnimalMotion.EnterDurationMs)) togetherWith (fadeOut(tween(UnimalMotion.ExitDurationMs)) + slideOutHorizontally { it / 8 })
                 }
             },
             label = "tools_navigation",
-            modifier = Modifier
-                .widthIn(max = 720.dp)
-                .fillMaxSize()
+            modifier = Modifier.widthIn(max = 760.dp).fillMaxSize()
         ) { currentTool ->
             if (currentTool == null) {
-                ToolsHubGrid(
-                    isEnglish = isEnglish,
-                    gpaSummary = if (gpaResult.totalCredits > 0) {
-                        String.format(Locale.US, "IPK %.2f", gpaResult.gpa)
-                    } else null,
-                    cacheSummary = if (downloadedFileCount > 0) {
-                        String.format(Locale.US, "%.1f MiB", totalDownloadBytes / (1024.0 * 1024.0))
-                    } else null,
-                    onSelectTool = { activeTool = it }
+                ToolsHubExpressiveView(
+                    searchQuery = searchQuery,
+                    onSearchChange = { searchQuery = it },
+                    selectedDomain = selectedDomainFilter,
+                    onSelectDomain = { selectedDomainFilter = it },
+                    showOnlyFavorites = showOnlyFavorites,
+                    onToggleOnlyFavorites = { showOnlyFavorites = !showOnlyFavorites },
+                    favoriteIds = favoriteIds,
+                    recentTools = recentToolNames.mapNotNull { n -> StudentTool.entries.find { it.name == n } },
+                    onOpenApiKeys = { showApiKeysDialog = true },
+                    gpaSummary = if (gpaResult.totalCredits > 0) String.format(Locale.US, "IPK %.2f", gpaResult.gpa) else null,
+                    cacheSummary = if (downloadedFileCount > 0) String.format(Locale.US, "%.1f MiB", totalDownloadBytes / (1024.0 * 1024.0)) else null,
+                    fieldColors = fieldColors,
+                    onSelectTool = ::openTool
                 )
             } else {
-                Column(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(horizontal = 20.dp)
-                ) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = 12.dp, bottom = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp)
-                    ) {
-                        ExpressiveBackButton(
-                            contentDescription = if (isEnglish) "Back to tools" else "Kembali ke daftar alat",
-                            onClick = { activeTool = null },
-                            modifier = Modifier.testTag("tool_back_button")
+                ToolScaffold(
+                    title = currentTool.titleId,
+                    subtitle = currentTool.subtitleId,
+                    domain = currentTool.domain,
+                    badge = currentTool.badge,
+                    guideText = currentTool.guideText,
+                    isFavorite = favoriteIds.contains(currentTool.name),
+                    onBack = { activeTool = null },
+                    onToggleFavorite = { toggleFavorite(currentTool) },
+                    onAskAi = {
+                        aiPayloadForSheet = AiContextPayload(
+                            toolId = currentTool.name,
+                            toolTitle = currentTool.titleId,
+                            category = currentTool.domain.titleId,
+                            structuredInputs = when (currentTool) {
+                                StudentTool.GPA -> "Jumlah MK aktif: ${activeCourses.size}, Kebijakan: $retakePolicy"
+                                StudentTool.CACHE -> "File unduhan: $downloadedFileCount, Bookmark: $bookmarkCount"
+                                StudentTool.SLR_PRISMA -> "Antrean SLR aktif: ${pendingSlrRecords.size} catatan"
+                                else -> "Pengguna sedang membuka alat ${currentTool.titleId}."
+                            },
+                            computedOutputs = when (currentTool) {
+                                StudentTool.GPA -> "IPK Simulasi = ${String.format(Locale.US, "%.2f", gpaResult.gpa)}, Total SKS = ${gpaResult.totalCredits}"
+                                StudentTool.TARGET_GPA -> targetEstimate?.let { "Target tercapai=${it.isAchievable}, rata-rata min=${String.format(Locale.US, "%.2f", it.requiredAverage)}" }.orEmpty()
+                                else -> ""
+                            },
+                            suggestedActions = currentTool.aiSuggestions
                         )
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = if (isEnglish) currentTool.titleEn else currentTool.titleId,
-                                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold),
-                                color = MaterialTheme.colorScheme.onSurface,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                            Text(
-                                text = if (isEnglish) currentTool.subtitleEn else currentTool.subtitleId,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                        if (currentTool.tag != null) {
-                            Surface(
-                                color = MaterialTheme.colorScheme.primaryContainer,
-                                contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                                shape = RoundedCornerShape(8.dp)
-                            ) {
-                                Text(
-                                    text = currentTool.tag,
-                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                                )
-                            }
-                        }
                     }
-
-                    HorizontalDivider(
-                        thickness = 0.5.dp,
-                        color = semantic.hairline,
-                        modifier = Modifier.padding(bottom = 12.dp)
-                    )
-
-                    Box(modifier = Modifier.weight(1f)) {
-                        when (currentTool) {
-                            StudentTool.JOURNALS -> JournalSearchToolView(
-                                fieldColors = fieldColors,
-                                onShowMessage = onShowMessage
-                            )
-                            StudentTool.OPEN_DATA -> OpenDataSearchToolView(
-                                fieldColors = fieldColors,
-                                onShowMessage = onShowMessage
-                            )
-                            StudentTool.CITATION -> CitationGeneratorToolView(
-                                fieldColors = fieldColors,
-                                onShowMessage = onShowMessage
-                            )
-                            StudentTool.SAMPLE_SIZE -> SampleSizeToolView(
-                                fieldColors = fieldColors,
-                                onShowMessage = onShowMessage
-                            )
-                            StudentTool.STATS -> DescriptiveStatsToolView(
-                                fieldColors = fieldColors,
-                                onShowMessage = onShowMessage
-                            )
-                            StudentTool.POMODORO -> PomodoroTimerToolView()
-                            StudentTool.GPA -> GpaCalculatorSubView(
-                                isEnglish = isEnglish,
-                                gpaResult = gpaResult,
-                                animatedGpaFraction = animatedGpaFraction,
-                                activeCourses = activeCourses,
-                                retakePolicy = retakePolicy,
-                                savedScenarios = savedScenarios,
-                                onSetRetakePolicy = onSetRetakePolicy,
-                                onOpenAddCourse = { showAddCourseDialog = true },
-                                onOpenSaveScenario = { if (activeCourses.isNotEmpty()) showSaveScenarioDialog = true },
-                                onOpenResetConfirm = { if (activeCourses.isNotEmpty()) showResetConfirm = true },
-                                onRemoveCourse = onRemoveCourse,
-                                onLoadScenario = onLoadScenario,
-                                onDeleteScenario = onDeleteScenario
-                            )
-                            StudentTool.TARGET_GPA -> TargetGpaSubView(
-                                gpaResult = gpaResult,
-                                targetEstimate = targetEstimate,
-                                fieldColors = fieldColors,
-                                onCalculateTarget = onCalculateTarget
-                            )
-                            StudentTool.DIRECTORY -> CampusDirectorySubView(
-                                isEnglish = isEnglish,
-                                campusDirectory = campusDirectory,
-                                onOpenLink = { link ->
-                                    ExternalIntentHelper.openCampusUrl(context, link.url, settings.allowPortalHttp)
+                ) {
+                    when (currentTool) {
+                        StudentTool.JOURNALS -> JournalMultiSourceView(
+                            apiKeyVault = apiKeyVault,
+                            fieldColors = fieldColors,
+                            onOpenApiKeys = { showApiKeysDialog = true },
+                            onSendToCitation = { draft -> pendingCitationDraft = draft; openTool(StudentTool.CITATION) },
+                            onSendToSlr = { art ->
+                                if (pendingSlrRecords.none { it.id == art.id }) {
+                                    pendingSlrRecords.add(SlrRecord(art.id, art.title, art.authors.joinToString("; "), art.year?.toString().orEmpty(), art.abstractText.orEmpty(), art.doi.orEmpty()))
                                 }
-                            )
-                            StudentTool.CACHE -> CacheManagementSubView(
-                                settings = settings,
-                                totalDownloadBytes = totalDownloadBytes,
-                                downloadedFileCount = downloadedFileCount,
-                                bookmarkCount = bookmarkCount,
-                                onRequestClearDownloads = { showClearCacheConfirm = true },
-                                onClearDiagnostics = onClearDiagnostics
-                            )
-                        }
+                                onShowMessage("Ditambahkan ke antrean SLR (${pendingSlrRecords.size}).")
+                            },
+                            onShowMessage = onShowMessage
+                        )
+                        StudentTool.CITATION -> CitationBuilderEnhancedView(pendingCitationDraft, fieldColors, { openTool(StudentTool.SKRIPSI_HELPER) }, onShowMessage)
+                        StudentTool.BOOLEAN -> BooleanTranslatorView(fieldColors, onShowMessage)
+                        StudentTool.WRITING -> AcademicWritingToolView(fieldColors, onShowMessage)
+                        StudentTool.SAMPLE_SIZE -> SamplingEnhancedSuiteView(fieldColors, onShowMessage)
+                        StudentTool.POWER_META -> PowerAndMetaSuiteView(fieldColors, onShowMessage = onShowMessage)
+                        StudentTool.STATS_STUDIO -> StatisticsStudioView(pendingStatsText, fieldColors, onShowMessage)
+                        StudentTool.STATS_QUICK -> DescriptiveStatsToolView(fieldColors, onShowMessage)
+                        StudentTool.QUALITATIVE -> QualitativeToolsContent(fieldColors, onShowMessage)
+                        StudentTool.QUAL_L1_L8 -> QualitativeL1ToL8View(fieldColors, onShowMessage)
+                        StudentTool.SLR_PRISMA -> SlrScreeningToolView(pendingSlrRecords.toList(), fieldColors, onShowMessage)
+                        StudentTool.MIXED_METHODS -> MixedMethodsSuiteView(fieldColors, onShowMessage)
+                        StudentTool.OPEN_DATA -> OpenDataExtendedHubView(apiKeyVault, fieldColors, { showApiKeysDialog = true }, onShowMessage)
+                        StudentTool.NEWS_RSS -> ResearchNewsRssView(fieldColors, onShowMessage)
+                        StudentTool.RESEARCH_MAPS -> ResearchMapsView(fieldColors, { draft -> pendingCitationDraft = draft; openTool(StudentTool.CITATION) }, onShowMessage)
+                        StudentTool.DATA_DOCTOR -> MobileThesisUtilsView(ThesisUtilTab.DATA_DOCTOR, fieldColors, { draft -> pendingCitationDraft = draft; openTool(StudentTool.CITATION) }, onShowMessage)
+                        StudentTool.SKRIPSI_HELPER -> MobileThesisUtilsView(ThesisUtilTab.CHECKLIST, fieldColors, { draft -> pendingCitationDraft = draft; openTool(StudentTool.CITATION) }, onShowMessage)
+                        StudentTool.GPA -> GpaCalculatorSubView(isEnglish, gpaResult, animatedGpaFraction, activeCourses, retakePolicy, savedScenarios, onSetRetakePolicy, { showAddCourseDialog = true }, { if (activeCourses.isNotEmpty()) showSaveScenarioDialog = true }, { if (activeCourses.isNotEmpty()) showResetConfirm = true }, onRemoveCourse, onLoadScenario, onDeleteScenario)
+                        StudentTool.TARGET_GPA -> TargetGpaSubView(gpaResult, targetEstimate, fieldColors, onCalculateTarget)
+                        StudentTool.POMODORO -> PomodoroTimerToolView()
+                        StudentTool.DIRECTORY -> CampusDirectorySubView(isEnglish, campusDirectory) { link -> ExternalIntentHelper.openCampusUrl(context, link.url, settings.allowPortalHttp) }
+                        StudentTool.CACHE -> CacheManagementSubView(settings, totalDownloadBytes, downloadedFileCount, bookmarkCount, { showClearCacheConfirm = true }, onClearDiagnostics)
                     }
                 }
             }
         }
+    }
+
+    aiPayloadForSheet?.let { payload ->
+        AiAssistantBottomSheet(
+            payload = payload,
+            onDismiss = { aiPayloadForSheet = null },
+            onShowMessage = onShowMessage
+        )
+    }
+
+    if (showApiKeysDialog) {
+        ApiKeysSettingsDialog(apiKeyVault, fieldColors, { showApiKeysDialog = false }, onShowMessage)
     }
 
     if (showAddCourseDialog) {
@@ -415,96 +490,29 @@ fun AcademicToolsScreen(
         var semester by remember { mutableStateOf("Semester 1") }
         var selectedGrade by remember { mutableStateOf("A") }
         val parsedSks = sksText.trim().toIntOrNull()
-        val nameInvalid = name.isBlank()
-        val sksInvalid = parsedSks == null || parsedSks !in 1..24
-        val canSaveCourse = !nameInvalid && !sksInvalid
-
+        val canSave = name.isNotBlank() && parsedSks != null && parsedSks in 1..24
         AlertDialog(
             onDismissRequest = { showAddCourseDialog = false },
             containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-            shape = RoundedCornerShape(20.dp),
-            title = { Text(stringResource(R.string.gpa_add_course), style = MaterialTheme.typography.titleLarge) },
+            shape = RoundedCornerShape(24.dp),
+            title = { Text(stringResource(R.string.gpa_add_course)) },
             text = {
-                Column(
-                    modifier = Modifier.verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    TextField(
-                        value = name,
-                        onValueChange = { name = it },
-                        label = { Text(stringResource(R.string.gpa_course_name)) },
-                        isError = nameInvalid,
-                        singleLine = true,
-                        shape = RoundedCornerShape(10.dp),
-                        colors = fieldColors,
-                        modifier = Modifier.fillMaxWidth()
-                    )
+                Column(modifier = Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TextField(value = name, onValueChange = { name = it }, label = { Text(stringResource(R.string.gpa_course_name)) }, singleLine = true, colors = fieldColors, modifier = Modifier.fillMaxWidth())
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TextField(
-                            value = sksText,
-                            onValueChange = { sksText = it },
-                            label = { Text(stringResource(R.string.gpa_sks)) },
-                            isError = sksInvalid,
-                            singleLine = true,
-                            shape = RoundedCornerShape(10.dp),
-                            colors = fieldColors,
-                            modifier = Modifier.weight(1f)
-                        )
-                        TextField(
-                            value = semester,
-                            onValueChange = { semester = it },
-                            label = { Text("Semester") },
-                            singleLine = true,
-                            shape = RoundedCornerShape(10.dp),
-                            colors = fieldColors,
-                            modifier = Modifier.weight(1.4f)
-                        )
+                        TextField(value = sksText, onValueChange = { sksText = it }, label = { Text(stringResource(R.string.gpa_sks)) }, singleLine = true, colors = fieldColors, modifier = Modifier.weight(1f))
+                        TextField(value = semester, onValueChange = { semester = it }, label = { Text("Semester") }, singleLine = true, colors = fieldColors, modifier = Modifier.weight(1.4f))
                     }
-                    TextField(
-                        value = code,
-                        onValueChange = { code = it },
-                        label = { Text("Kode MK (opsional)") },
-                        singleLine = true,
-                        shape = RoundedCornerShape(10.dp),
-                        colors = fieldColors,
-                        modifier = Modifier.fillMaxWidth()
-                    )
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(5.dp),
-                        verticalArrangement = Arrangement.spacedBy(5.dp)
-                    ) {
-                        AcademicEngine.defaultGradeScale.keys.forEach { g ->
-                            MinimalFilterPill(
-                                label = g,
-                                selected = selectedGrade == g,
-                                onClick = { selectedGrade = g }
-                            )
-                        }
+                    TextField(value = code, onValueChange = { code = it }, label = { Text("Kode MK (opsional)") }, singleLine = true, colors = fieldColors, modifier = Modifier.fillMaxWidth())
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                        AcademicEngine.defaultGradeScale.keys.forEach { g -> MinimalFilterPill(g, selectedGrade == g, { selectedGrade = g }) }
                     }
                 }
             },
             confirmButton = {
-                Button(
-                    enabled = canSaveCourse,
-                    shape = RoundedCornerShape(10.dp),
-                    onClick = {
-                        onAddCourse(
-                            name.trim(),
-                            parsedSks ?: 3,
-                            selectedGrade,
-                            semester.trim().ifBlank { "Semester 1" },
-                            code.trim()
-                        )
-                        showAddCourseDialog = false
-                    },
-                    modifier = Modifier.testTag("gpa_save_course_button")
-                ) { Text(stringResource(R.string.action_save)) }
+                Button(enabled = canSave, onClick = { onAddCourse(name.trim(), parsedSks ?: 3, selectedGrade, semester.trim().ifBlank { "Semester 1" }, code.trim()); showAddCourseDialog = false }) { Text(stringResource(R.string.action_save)) }
             },
-            dismissButton = {
-                TextButton(onClick = { showAddCourseDialog = false }) {
-                    Text(stringResource(R.string.action_cancel))
-                }
-            }
+            dismissButton = { TextButton(onClick = { showAddCourseDialog = false }) { Text(stringResource(R.string.action_cancel)) } }
         )
     }
 
@@ -513,143 +521,176 @@ fun AcademicToolsScreen(
         AlertDialog(
             onDismissRequest = { showSaveScenarioDialog = false },
             containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-            shape = RoundedCornerShape(20.dp),
-            title = { Text("Simpan skenario IPK", style = MaterialTheme.typography.titleLarge) },
-            text = {
-                TextField(
-                    value = scenarioName,
-                    onValueChange = { scenarioName = it },
-                    label = { Text("Nama skenario") },
-                    isError = scenarioName.isBlank(),
-                    singleLine = true,
-                    shape = RoundedCornerShape(10.dp),
-                    colors = fieldColors,
-                    modifier = Modifier.fillMaxWidth()
-                )
-            },
-            confirmButton = {
-                Button(
-                    enabled = scenarioName.isNotBlank(),
-                    shape = RoundedCornerShape(10.dp),
-                    onClick = {
-                        onSaveScenario(scenarioName.trim())
-                        showSaveScenarioDialog = false
-                    },
-                    modifier = Modifier.testTag("gpa_confirm_save_scenario_button")
-                ) { Text(stringResource(R.string.action_save)) }
-            },
-            dismissButton = {
-                TextButton(onClick = { showSaveScenarioDialog = false }) {
-                    Text(stringResource(R.string.action_cancel))
-                }
-            }
+            shape = RoundedCornerShape(24.dp),
+            title = { Text("Simpan skenario IPK") },
+            text = { TextField(value = scenarioName, onValueChange = { scenarioName = it }, label = { Text("Nama skenario") }, singleLine = true, colors = fieldColors, modifier = Modifier.fillMaxWidth()) },
+            confirmButton = { Button(enabled = scenarioName.isNotBlank(), onClick = { onSaveScenario(scenarioName.trim()); showSaveScenarioDialog = false }) { Text(stringResource(R.string.action_save)) } },
+            dismissButton = { TextButton(onClick = { showSaveScenarioDialog = false }) { Text(stringResource(R.string.action_cancel)) } }
         )
     }
 
     if (showResetConfirm) {
-        ConfirmationDialog(
-            title = "Reset kalkulator?",
-            body = "Daftar mata kuliah pada simulasi aktif akan dikosongkan. Skenario yang sudah disimpan tidak terhapus.",
-            confirmLabel = stringResource(R.string.action_reset),
-            dismissLabel = stringResource(R.string.action_cancel),
-            onConfirm = {
-                showResetConfirm = false
-                onResetGpa()
-            },
-            onDismiss = { showResetConfirm = false },
-            isDestructive = true
-        )
+        ConfirmationDialog("Reset kalkulator?", "Daftar mata kuliah aktif akan dikosongkan. Skenario tersimpan aman.", stringResource(R.string.action_reset), stringResource(R.string.action_cancel), { showResetConfirm = false; onResetGpa() }, { showResetConfirm = false }, isDestructive = true)
     }
 
     if (showClearCacheConfirm) {
-        ConfirmationDialog(
-            title = "Bersihkan unduhan?",
-            body = "Seluruh $downloadedFileCount lampiran lokal (${String.format(Locale.US, "%.2f", totalDownloadBytes / (1024.0 * 1024.0))} MiB) akan dihapus. Bookmark ($bookmarkCount karya) dan skenario IPK tetap aman.",
-            confirmLabel = stringResource(R.string.action_clear),
-            dismissLabel = stringResource(R.string.action_cancel),
-            onConfirm = {
-                showClearCacheConfirm = false
-                onClearDownloads()
-            },
-            onDismiss = { showClearCacheConfirm = false },
-            isDestructive = true
-        )
+        ConfirmationDialog("Bersihkan unduhan?", "Hapus $downloadedFileCount lampiran lokal (${String.format(Locale.US, "%.2f", totalDownloadBytes / (1024.0 * 1024.0))} MiB)? Bookmark aman.", stringResource(R.string.action_clear), stringResource(R.string.action_cancel), { showClearCacheConfirm = false; onClearDownloads() }, { showClearCacheConfirm = false }, isDestructive = true)
     }
 }
 
 @Composable
-private fun ToolsHubGrid(
-    isEnglish: Boolean,
+private fun ToolsHubExpressiveView(
+    searchQuery: String,
+    onSearchChange: (String) -> Unit,
+    selectedDomain: ToolAccentDomain?,
+    onSelectDomain: (ToolAccentDomain?) -> Unit,
+    showOnlyFavorites: Boolean,
+    onToggleOnlyFavorites: () -> Unit,
+    favoriteIds: Set<String>,
+    recentTools: List<StudentTool>,
+    onOpenApiKeys: () -> Unit,
     gpaSummary: String?,
     cacheSummary: String?,
+    fieldColors: androidx.compose.material3.TextFieldColors,
     onSelectTool: (StudentTool) -> Unit
 ) {
-    val grouped = remember { StudentTool.entries.groupBy { it.category } }
+    val semantic = LocalSemanticColors.current
+    val q = searchQuery.trim().lowercase(Locale.ROOT)
+    val filtered = remember(q, selectedDomain, showOnlyFavorites, favoriteIds) {
+        StudentTool.entries.filter { t ->
+            val matchQ = q.isBlank() || t.titleId.lowercase(Locale.ROOT).contains(q) || t.subtitleId.lowercase(Locale.ROOT).contains(q) || t.domain.shortLabel.lowercase(Locale.ROOT).contains(q)
+            val matchDomain = selectedDomain == null || t.domain == selectedDomain
+            val matchFav = !showOnlyFavorites || favoriteIds.contains(t.name)
+            matchQ && matchDomain && matchFav
+        }
+    }
+    val grouped = remember(filtered) { filtered.groupBy { it.domain } }
 
-    BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-        val columns = if (maxWidth >= 560.dp) 3 else 2
+    LazyColumn(
+        modifier = Modifier.fillMaxSize().padding(horizontal = 20.dp).testTag("tools_hub_grid"),
+        contentPadding = PaddingValues(top = 18.dp, bottom = 36.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        item(key = "hub_hdr") {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = "Alat Riset",
+                            style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold, letterSpacing = (-0.02).sp)
+                        )
+                        Text(
+                            text = "${StudentTool.entries.size} alat aktif · 6 kategori · AI terhubung",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Surface(
+                            onClick = onToggleOnlyFavorites,
+                            shape = RoundedCornerShape(12.dp),
+                            color = if (showOnlyFavorites) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLowest,
+                            border = BorderStroke(1.dp, semantic.hairline),
+                            modifier = Modifier.size(48.dp).testTag("tools_fav_filter_button")
+                        ) {
+                            Box(contentAlignment = Alignment.Center) {
+                                Icon(Icons.Outlined.Star, contentDescription = "Filter favorit", modifier = Modifier.size(20.dp))
+                            }
+                        }
+                        Surface(
+                            onClick = onOpenApiKeys,
+                            shape = RoundedCornerShape(12.dp),
+                            color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                            border = BorderStroke(1.dp, semantic.hairline),
+                            modifier = Modifier.heightIn(min = 48.dp).testTag("tools_api_keys_button")
+                        ) {
+                            Row(modifier = Modifier.padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                Icon(Icons.Outlined.Key, contentDescription = "API Key", modifier = Modifier.size(18.dp))
+                                Text("Key", style = MaterialTheme.typography.labelLarge)
+                            }
+                        }
+                    }
+                }
 
-        LazyColumn(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(horizontal = 20.dp)
-                .testTag("tools_hub_grid"),
-            contentPadding = PaddingValues(top = 20.dp, bottom = 32.dp),
-            verticalArrangement = Arrangement.spacedBy(20.dp)
-        ) {
-            item(key = "hub_header") {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(
-                        text = stringResource(R.string.tools_title),
-                        style = MaterialTheme.typography.headlineMedium,
-                        color = MaterialTheme.colorScheme.onSurface
+                TextField(
+                    value = searchQuery,
+                    onValueChange = onSearchChange,
+                    placeholder = { Text("Cari alat, uji statistik, rumus, atau sumber...") },
+                    leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
+                    singleLine = true,
+                    shape = RoundedCornerShape(16.dp),
+                    colors = fieldColors,
+                    modifier = Modifier.fillMaxWidth().testTag("tools_search_input")
+                )
+
+                Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    MinimalFilterPill("Semua", selectedDomain == null, { onSelectDomain(null) })
+                    ToolAccentDomain.entries.forEach { d ->
+                        MinimalFilterPill(d.shortLabel, selectedDomain == d, { onSelectDomain(if (selectedDomain == d) null else d) })
+                    }
+                }
+
+                if (recentTools.isNotEmpty() && q.isBlank() && selectedDomain == null) {
+                    Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        recentTools.forEach { rt ->
+                            Surface(
+                                onClick = { onSelectTool(rt) },
+                                shape = RoundedCornerShape(10.dp),
+                                color = MaterialTheme.colorScheme.surfaceContainerLow,
+                                border = BorderStroke(1.dp, semantic.hairline),
+                                modifier = Modifier.heightIn(min = 48.dp)
+                            ) {
+                                Row(modifier = Modifier.padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    Icon(rt.icon, contentDescription = null, modifier = Modifier.size(15.dp), tint = rt.domain.accentColor())
+                                    Text(rt.titleId, style = MaterialTheme.typography.labelMedium)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        // 2 Bento Hero Featured Cards (when showing unfiltered hub)
+        if (q.isBlank() && selectedDomain == null && !showOnlyFavorites) {
+            item(key = "bento_featured") {
+                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    BentoHeroToolCard(
+                        tool = StudentTool.JOURNALS,
+                        eyebrow = "UNGGULAN",
+                        onClick = { onSelectTool(StudentTool.JOURNALS) },
+                        modifier = Modifier.weight(1f)
                     )
-                    Text(
-                        text = if (isEnglish) {
-                            "Choose a tool for research, statistics, and daily coursework."
-                        } else {
-                            "Pilih alat riset, statistik, dan utilitas akademik yang siap pakai."
-                        },
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    BentoHeroToolCard(
+                        tool = StudentTool.STATS_STUDIO,
+                        eyebrow = "ANALISIS",
+                        onClick = { onSelectTool(StudentTool.STATS_STUDIO) },
+                        modifier = Modifier.weight(1f)
                     )
                 }
             }
+        }
 
-            ToolCategory.entries.forEach { category ->
-                val items = grouped[category].orEmpty()
-                if (items.isNotEmpty()) {
-                    item(key = "cat_${category.name}") {
-                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                            SectionHeader(
-                                title = if (isEnglish) category.titleEn else category.titleId
-                            )
-                            val rows = items.chunked(columns)
-                            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                                rows.forEach { rowItems ->
-                                    Row(
-                                        modifier = Modifier.fillMaxWidth(),
-                                        horizontalArrangement = Arrangement.spacedBy(10.dp)
-                                    ) {
-                                        rowItems.forEach { tool ->
-                                            val dynamicBadge = when (tool) {
-                                                StudentTool.GPA -> gpaSummary
-                                                StudentTool.CACHE -> cacheSummary
-                                                else -> tool.tag
-                                            }
-                                            ToolMenuCard(
-                                                tool = tool,
-                                                isEnglish = isEnglish,
-                                                badgeText = dynamicBadge,
-                                                onClick = { onSelectTool(tool) },
-                                                modifier = Modifier.weight(1f)
-                                            )
-                                        }
-                                        repeat(columns - rowItems.size) {
-                                            Spacer(Modifier.weight(1f))
-                                        }
-                                    }
+        ToolAccentDomain.entries.forEach { domain ->
+            val items = grouped[domain].orEmpty()
+            if (items.isNotEmpty()) {
+                item(key = "group_${domain.name}") {
+                    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        SwissSectionLabel(text = domain.titleId, accent = domain.accentColor())
+                        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                            items.forEachIndexed { idx, tool ->
+                                val extraBadge = when (tool) {
+                                    StudentTool.GPA -> gpaSummary
+                                    StudentTool.CACHE -> cacheSummary
+                                    else -> null
                                 }
+                                GroupedToolRow(
+                                    tool = tool,
+                                    shape = groupedCardShape(idx, items.size),
+                                    isFavorite = favoriteIds.contains(tool.name),
+                                    extraBadge = extraBadge,
+                                    onClick = { onSelectTool(tool) }
+                                )
                             }
                         }
                     }
@@ -660,689 +701,87 @@ private fun ToolsHubGrid(
 }
 
 @Composable
-private fun ToolMenuCard(
+private fun BentoHeroToolCard(
     tool: StudentTool,
-    isEnglish: Boolean,
-    badgeText: String?,
+    eyebrow: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val accent = tool.domain.accentColor()
     val semantic = LocalSemanticColors.current
-    val (iconBg, iconTint) = when (tool.category) {
-        ToolCategory.RESEARCH -> MaterialTheme.colorScheme.primaryContainer to MaterialTheme.colorScheme.onPrimaryContainer
-        ToolCategory.ANALYSIS -> MaterialTheme.colorScheme.secondaryContainer to MaterialTheme.colorScheme.onSecondaryContainer
-        ToolCategory.PRODUCTIVITY -> MaterialTheme.colorScheme.tertiaryContainer to MaterialTheme.colorScheme.onTertiaryContainer
-    }
-
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(18.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        border = BorderStroke(0.75.dp, semantic.hairline),
-        modifier = modifier
-            .heightIn(min = 132.dp)
-            .testTag("tool_card_${tool.name.lowercase(Locale.ROOT)}")
+        shape = RoundedCornerShape(20.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLowest,
+        border = BorderStroke(1.dp, semantic.hairline),
+        modifier = modifier.heightIn(min = 126.dp).testTag("bento_${tool.name.lowercase(Locale.ROOT)}")
     ) {
         Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(14.dp),
+            modifier = Modifier.padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.Top
-            ) {
+            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                 Box(
-                    modifier = Modifier
-                        .size(40.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .background(iconBg),
+                    modifier = Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(tool.domain.containerColor()),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(
-                        imageVector = tool.icon,
-                        contentDescription = null,
-                        tint = iconTint,
-                        modifier = Modifier.size(21.dp)
-                    )
+                    Icon(tool.icon, contentDescription = null, tint = accent, modifier = Modifier.size(20.dp))
                 }
-                if (!badgeText.isNullOrBlank()) {
-                    Surface(
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        shape = RoundedCornerShape(6.dp)
-                    ) {
-                        Text(
-                            text = badgeText,
-                            style = MaterialTheme.typography.labelSmall.merge(TabularNumericStyle),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
-                        )
-                    }
-                }
-            }
-
-            Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                 Text(
-                    text = if (isEnglish) tool.titleEn else tool.titleId,
-                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
-                    color = MaterialTheme.colorScheme.onSurface,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
-                Text(
-                    text = if (isEnglish) tool.subtitleEn else tool.subtitleId,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
+                    text = eyebrow,
+                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, letterSpacing = 0.08.sp, fontWeight = FontWeight.SemiBold),
+                    color = accent
                 )
             }
-        }
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun GpaCalculatorSubView(
-    isEnglish: Boolean,
-    gpaResult: GpaResult,
-    animatedGpaFraction: Float,
-    activeCourses: List<GpaCourseItem>,
-    retakePolicy: RetakePolicy,
-    savedScenarios: List<GpaScenario>,
-    onSetRetakePolicy: (RetakePolicy) -> Unit,
-    onOpenAddCourse: () -> Unit,
-    onOpenSaveScenario: () -> Unit,
-    onOpenResetConfirm: () -> Unit,
-    onRemoveCourse: (String) -> Unit,
-    onLoadScenario: (GpaScenario) -> Unit,
-    onDeleteScenario: (Long) -> Unit
-) {
-    val semantic = LocalSemanticColors.current
-
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(bottom = 28.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
-    ) {
-        item(key = "gpa_hero") {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(MaterialTheme.colorScheme.surfaceContainerLow)
-                    .padding(18.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                Text(
-                    text = if (isEnglish) "Simulated GPA (local only)" else "IPK simulasi (lokal)",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Row(
-                    verticalAlignment = Alignment.Bottom,
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Text(
-                        text = String.format(Locale.US, "%.2f", gpaResult.gpa),
-                        style = MaterialTheme.typography.displaySmall.merge(TabularNumericStyle).copy(
-                            fontSize = 44.sp,
-                            lineHeight = 46.sp,
-                            fontWeight = FontWeight.Bold
-                        ),
-                        color = MaterialTheme.colorScheme.onSurface
-                    )
-                    Text(
-                        text = "/ 4.00",
-                        style = MaterialTheme.typography.titleMedium.merge(TabularNumericStyle),
-                        color = MaterialTheme.colorScheme.outline,
-                        modifier = Modifier.padding(bottom = 6.dp)
-                    )
-                }
-                LinearProgressIndicator(
-                    progress = { animatedGpaFraction },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(4.dp)
-                        .clip(CircleShape),
-                    color = MaterialTheme.colorScheme.secondary,
-                    trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
-                    strokeCap = StrokeCap.Round
-                )
-                Text(
-                    text = "${gpaResult.totalCredits} SKS · ${String.format(Locale.US, "%.2f", gpaResult.totalQualityPoints)} mutu",
-                    style = MaterialTheme.typography.bodySmall.merge(TabularNumericStyle),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                if (gpaResult.semesterBreakdown.isNotEmpty()) {
-                    FlowRow(
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        gpaResult.semesterBreakdown.forEach { (sem, ips) ->
-                            Surface(
-                                color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                shape = RoundedCornerShape(7.dp)
-                            ) {
-                                Text(
-                                    text = "$sem: ${String.format(Locale.US, "%.2f", ips)}",
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurface,
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        item(key = "retake_and_actions") {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = stringResource(R.string.gpa_retake_policy),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(end = 4.dp)
-                    )
-                    MinimalFilterPill(
-                        label = stringResource(R.string.gpa_retake_highest),
-                        selected = retakePolicy == RetakePolicy.HIGHEST,
-                        onClick = { onSetRetakePolicy(RetakePolicy.HIGHEST) }
-                    )
-                    MinimalFilterPill(
-                        label = stringResource(R.string.gpa_retake_latest),
-                        selected = retakePolicy == RetakePolicy.LATEST,
-                        onClick = { onSetRetakePolicy(RetakePolicy.LATEST) }
-                    )
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(
-                        onClick = onOpenAddCourse,
-                        shape = RoundedCornerShape(12.dp),
-                        modifier = Modifier
-                            .weight(1f)
-                            .heightIn(min = 48.dp)
-                            .testTag("gpa_add_course_button")
-                    ) {
-                        Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.size(18.dp))
-                        Spacer(Modifier.width(5.dp))
-                        Text(stringResource(R.string.gpa_add_course), maxLines = 1)
-                    }
-                    Surface(
-                        onClick = onOpenSaveScenario,
-                        enabled = activeCourses.isNotEmpty(),
-                        color = MaterialTheme.colorScheme.surfaceContainer,
-                        shape = RoundedCornerShape(12.dp),
-                        modifier = Modifier
-                            .size(48.dp)
-                            .testTag("gpa_save_scenario_button")
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                imageVector = Icons.Outlined.Save,
-                                contentDescription = "Simpan skenario",
-                                tint = if (activeCourses.isNotEmpty()) MaterialTheme.colorScheme.onSurface
-                                else MaterialTheme.colorScheme.outline.copy(alpha = 0.45f),
-                                modifier = Modifier.size(19.dp)
-                            )
-                        }
-                    }
-                    Surface(
-                        onClick = onOpenResetConfirm,
-                        enabled = activeCourses.isNotEmpty(),
-                        color = MaterialTheme.colorScheme.surfaceContainer,
-                        shape = RoundedCornerShape(12.dp),
-                        modifier = Modifier
-                            .heightIn(min = 48.dp)
-                            .testTag("gpa_reset_button")
-                    ) {
-                        Box(
-                            contentAlignment = Alignment.Center,
-                            modifier = Modifier.padding(horizontal = 14.dp)
-                        ) {
-                            Text(
-                                text = stringResource(R.string.action_reset),
-                                style = MaterialTheme.typography.labelLarge,
-                                color = if (activeCourses.isNotEmpty()) MaterialTheme.colorScheme.onSurface
-                                else MaterialTheme.colorScheme.outline.copy(alpha = 0.45f)
-                            )
-                        }
-                    }
-                }
-            }
-        }
-
-        if (activeCourses.isNotEmpty()) {
-            item(key = "course_group") {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SectionHeader(title = "Daftar mata kuliah (${activeCourses.size})")
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(MaterialTheme.colorScheme.surfaceContainerLow)
-                    ) {
-                        activeCourses.forEachIndexed { idx, course ->
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(start = 14.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(10.dp)
-                            ) {
-                                Column(
-                                    modifier = Modifier.weight(1f),
-                                    verticalArrangement = Arrangement.spacedBy(1.dp)
-                                ) {
-                                    Text(
-                                        text = course.courseName,
-                                        style = MaterialTheme.typography.titleSmall,
-                                        maxLines = 1,
-                                        overflow = TextOverflow.Ellipsis
-                                    )
-                                    Text(
-                                        text = buildList {
-                                            add(course.semester)
-                                            add("${course.credits} SKS")
-                                            course.courseCode.takeIf { it.isNotBlank() }?.let { add(it) }
-                                        }.joinToString(" · "),
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                                Surface(
-                                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                    shape = RoundedCornerShape(7.dp)
-                                ) {
-                                    Text(
-                                        text = course.letterGrade,
-                                        style = MaterialTheme.typography.labelLarge,
-                                        color = MaterialTheme.colorScheme.onSurface,
-                                        modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)
-                                    )
-                                }
-                                IconButton(
-                                    onClick = { onRemoveCourse(course.id) },
-                                    modifier = Modifier.size(48.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Outlined.DeleteOutline,
-                                        contentDescription = "Hapus mata kuliah",
-                                        tint = MaterialTheme.colorScheme.outline,
-                                        modifier = Modifier.size(19.dp)
-                                    )
-                                }
-                            }
-                            if (idx < activeCourses.lastIndex) {
-                                HorizontalDivider(
-                                    thickness = 0.5.dp,
-                                    color = semantic.hairline,
-                                    modifier = Modifier.padding(start = 14.dp)
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        if (savedScenarios.isNotEmpty()) {
-            item(key = "scenarios_group") {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SectionHeader(title = "Skenario tersimpan (${savedScenarios.size})")
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(MaterialTheme.colorScheme.surfaceContainerLow)
-                    ) {
-                        savedScenarios.forEachIndexed { idx, scenario ->
-                            val scGpa = AcademicEngine.calculateGpa(scenario.courses, scenario.retakePolicy)
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .clickable { onLoadScenario(scenario) }
-                                    .padding(start = 14.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.SpaceBetween
-                            ) {
-                                Column(modifier = Modifier.weight(1f)) {
-                                    Text(scenario.name, style = MaterialTheme.typography.titleSmall)
-                                    Text(
-                                        text = "IPK ${String.format(Locale.US, "%.2f", scGpa.gpa)} · ${scGpa.totalCredits} SKS",
-                                        style = MaterialTheme.typography.bodySmall.merge(TabularNumericStyle),
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                                    )
-                                }
-                                IconButton(
-                                    onClick = { onDeleteScenario(scenario.id) },
-                                    modifier = Modifier.size(48.dp)
-                                ) {
-                                    Icon(
-                                        imageVector = Icons.Outlined.DeleteOutline,
-                                        contentDescription = "Hapus skenario",
-                                        tint = MaterialTheme.colorScheme.outline,
-                                        modifier = Modifier.size(19.dp)
-                                    )
-                                }
-                            }
-                            if (idx < savedScenarios.lastIndex) {
-                                HorizontalDivider(
-                                    thickness = 0.5.dp,
-                                    color = semantic.hairline,
-                                    modifier = Modifier.padding(start = 14.dp)
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        item(key = "gpa_footnote") {
-            Text(
-                text = stringResource(R.string.gpa_disclaimer),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.outline,
-                modifier = Modifier.padding(horizontal = 2.dp)
-            )
-        }
-    }
-}
-
-@Composable
-private fun TargetGpaSubView(
-    gpaResult: GpaResult,
-    targetEstimate: TargetGpaEstimate?,
-    fieldColors: androidx.compose.material3.TextFieldColors,
-    onCalculateTarget: (currentGpa: Double, completedSks: Int, remainingSks: Int, targetGpa: Double) -> Unit
-) {
-    val semantic = LocalSemanticColors.current
-    var currentText by remember {
-        mutableStateOf(if (gpaResult.totalCredits > 0) String.format(Locale.US, "%.2f", gpaResult.gpa) else "3.20")
-    }
-    var doneSksText by remember {
-        mutableStateOf(if (gpaResult.totalCredits > 0) gpaResult.totalCredits.toString() else "80")
-    }
-    var remSksText by remember { mutableStateOf("24") }
-    var targetText by remember { mutableStateOf("3.50") }
-
-    val parsedCurrent = currentText.replace(',', '.').toDoubleOrNull()
-    val parsedDone = doneSksText.trim().toIntOrNull()
-    val parsedRem = remSksText.trim().toIntOrNull()
-    val parsedTarget = targetText.replace(',', '.').toDoubleOrNull()
-    val currentInvalid = parsedCurrent == null || parsedCurrent !in 0.0..4.0
-    val doneInvalid = parsedDone == null || parsedDone < 0
-    val remInvalid = parsedRem == null || parsedRem <= 0
-    val targetInvalid = parsedTarget == null || parsedTarget !in 0.0..4.0
-    val targetInputValid = !currentInvalid && !doneInvalid && !remInvalid && !targetInvalid
-
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(bottom = 28.dp),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
-    ) {
-        item(key = "target_estimator") {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(MaterialTheme.colorScheme.surfaceContainerLow)
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Text(
-                    text = stringResource(R.string.tools_tab_target),
-                    style = MaterialTheme.typography.titleMedium
-                )
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    TextField(
-                        value = currentText,
-                        onValueChange = { currentText = it },
-                        isError = currentInvalid,
-                        shape = RoundedCornerShape(10.dp),
-                        colors = fieldColors,
-                        label = { Text(stringResource(R.string.gpa_current_gpa)) },
-                        singleLine = true,
-                        modifier = Modifier.weight(1f)
-                    )
-                    TextField(
-                        value = doneSksText,
-                        onValueChange = { doneSksText = it },
-                        isError = doneInvalid,
-                        shape = RoundedCornerShape(10.dp),
-                        colors = fieldColors,
-                        label = { Text(stringResource(R.string.gpa_completed_sks)) },
-                        singleLine = true,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    TextField(
-                        value = remSksText,
-                        onValueChange = { remSksText = it },
-                        isError = remInvalid,
-                        shape = RoundedCornerShape(10.dp),
-                        colors = fieldColors,
-                        label = { Text(stringResource(R.string.gpa_remaining_sks)) },
-                        singleLine = true,
-                        modifier = Modifier.weight(1f)
-                    )
-                    TextField(
-                        value = targetText,
-                        onValueChange = { targetText = it },
-                        isError = targetInvalid,
-                        shape = RoundedCornerShape(10.dp),
-                        colors = fieldColors,
-                        label = { Text(stringResource(R.string.gpa_target_label)) },
-                        singleLine = true,
-                        modifier = Modifier.weight(1f)
-                    )
-                }
-                if (!targetInputValid) {
-                    Text(
-                        text = "Isi nilai valid: IPK/Target 0.00–4.00, SKS selesai ≥ 0, dan SKS tersisa > 0.",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.error
-                    )
-                }
-                Button(
-                    enabled = targetInputValid,
-                    shape = RoundedCornerShape(12.dp),
-                    onClick = {
-                        onCalculateTarget(
-                            parsedCurrent ?: 0.0,
-                            parsedDone ?: 0,
-                            parsedRem ?: 0,
-                            parsedTarget ?: 0.0
-                        )
-                    },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 48.dp)
-                        .testTag("calculate_target_gpa_button")
-                ) {
-                    Text(stringResource(R.string.gpa_calculate_target))
-                }
-
-                if (targetEstimate != null) {
-                    Surface(
-                        color = if (targetEstimate.isAchievable) semantic.successContainer else semantic.warningContainer,
-                        contentColor = if (targetEstimate.isAchievable) semantic.onSuccessContainer else semantic.onWarningContainer,
-                        shape = RoundedCornerShape(12.dp),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        Column(
-                            modifier = Modifier.padding(14.dp),
-                            verticalArrangement = Arrangement.spacedBy(3.dp)
-                        ) {
-                            Text(
-                                text = if (targetEstimate.isAchievable) "Rata-rata minimum: ${String.format(Locale.US, "%.2f", targetEstimate.requiredAverage)}"
-                                else "Di luar batas skala 4.00",
-                                style = MaterialTheme.typography.titleSmall.merge(TabularNumericStyle)
-                            )
-                            Text(targetEstimate.explanation, style = MaterialTheme.typography.bodySmall)
-                        }
-                    }
-                }
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(tool.titleId, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(tool.subtitleId, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         }
     }
 }
 
 @Composable
-private fun CampusDirectorySubView(
-    isEnglish: Boolean,
-    campusDirectory: List<CampusLink>,
-    onOpenLink: (CampusLink) -> Unit
+private fun GroupedToolRow(
+    tool: StudentTool,
+    shape: RoundedCornerShape,
+    isFavorite: Boolean,
+    extraBadge: String?,
+    onClick: () -> Unit
 ) {
+    val accent = tool.domain.accentColor()
     val semantic = LocalSemanticColors.current
-
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(bottom = 28.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+    Surface(
+        onClick = onClick,
+        shape = shape,
+        color = MaterialTheme.colorScheme.surfaceContainerLowest,
+        border = BorderStroke(1.dp, semantic.hairline),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 68.dp).testTag("tool_card_${tool.name.lowercase(Locale.ROOT)}")
     ) {
-        item(key = "directory_list") {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(14.dp))
-                    .background(MaterialTheme.colorScheme.surfaceContainerLow)
+        Row(
+            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            Box(
+                modifier = Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(tool.domain.containerColor()),
+                contentAlignment = Alignment.Center
             ) {
-                campusDirectory.forEachIndexed { idx, link ->
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clickable { onOpenLink(link) }
-                            .padding(horizontal = 14.dp, vertical = 13.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        Column(
-                            modifier = Modifier.weight(1f),
-                            verticalArrangement = Arrangement.spacedBy(1.dp)
-                        ) {
-                            Text(link.title, style = MaterialTheme.typography.titleSmall)
-                            Text(
-                                text = if (isEnglish) link.subtitleEn else link.subtitleId,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                            Text(
-                                text = link.url,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.secondary,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Outlined.OpenInNew,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.outline,
-                            modifier = Modifier.size(16.dp)
-                        )
-                    }
-                    if (idx < campusDirectory.lastIndex) {
-                        HorizontalDivider(
-                            thickness = 0.5.dp,
-                            color = semantic.hairline,
-                            modifier = Modifier.padding(start = 14.dp)
-                        )
-                    }
+                Icon(tool.icon, contentDescription = null, tint = accent, modifier = Modifier.size(20.dp))
+            }
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(tool.titleId, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    if (isFavorite) Icon(Icons.Outlined.Star, contentDescription = null, tint = accent, modifier = Modifier.size(14.dp))
+                }
+                Text(tool.subtitleId, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+            if (!extraBadge.isNullOrBlank()) {
+                Surface(color = tool.domain.containerColor(), shape = RoundedCornerShape(6.dp)) {
+                    Text(extraBadge, style = MaterialTheme.typography.labelSmall, color = accent, modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp))
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun CacheManagementSubView(
-    settings: AppSettings,
-    totalDownloadBytes: Long,
-    downloadedFileCount: Int,
-    bookmarkCount: Int,
-    onRequestClearDownloads: () -> Unit,
-    onClearDiagnostics: () -> Unit
-) {
-    val semantic = LocalSemanticColors.current
-
-    LazyColumn(
-        modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(bottom = 28.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        item(key = "cache_summary") {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
-                    .background(MaterialTheme.colorScheme.surfaceContainerLow)
-                    .padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
-            ) {
-                Text(
-                    text = stringResource(R.string.cache_summary_title),
-                    style = MaterialTheme.typography.titleMedium
-                )
-                Text(
-                    text = "Lampiran terunduh: $downloadedFileCount file (${String.format(Locale.US, "%.2f", totalDownloadBytes / (1024.0 * 1024.0))} MiB)",
-                    style = MaterialTheme.typography.bodyMedium.merge(TabularNumericStyle)
-                )
-                Text(
-                    text = "Batas cache LRU: ${settings.cacheLimitMb} MiB",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
-                Text(
-                    text = "Bookmark terlindungi: $bookmarkCount karya",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = semantic.success
-                )
-                Text(
-                    text = stringResource(R.string.cache_bookmark_protected),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.outline
-                )
-                Spacer(Modifier.height(2.dp))
-                Button(
-                    onClick = onRequestClearDownloads,
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 48.dp)
-                        .testTag("clear_downloads_button")
-                ) {
-                    Icon(Icons.Outlined.DeleteSweep, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text(stringResource(R.string.cache_clear_downloads))
-                }
-                Surface(
-                    onClick = onClearDiagnostics,
-                    color = MaterialTheme.colorScheme.surfaceContainerLowest,
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 48.dp)
-                ) {
-                    Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(vertical = 12.dp)) {
-                        Text(
-                            text = stringResource(R.string.cache_clear_diagnostics),
-                            style = MaterialTheme.typography.labelLarge,
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                    }
-                }
-            }
+            Icon(Icons.Outlined.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.outline, modifier = Modifier.size(18.dp))
         }
     }
 }

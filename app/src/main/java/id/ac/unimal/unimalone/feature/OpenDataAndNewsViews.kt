@@ -1,0 +1,613 @@
+package id.ac.unimal.unimalone.feature
+
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.outlined.OpenInNew
+import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.AutoAwesome
+import androidx.compose.material.icons.outlined.ContentCopy
+import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.Key
+import androidx.compose.material.icons.outlined.Refresh
+import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TextField
+import androidx.compose.material3.TextFieldColors
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import id.ac.unimal.unimalone.ai.AiMode
+import id.ac.unimal.unimalone.ai.ResearchAiService
+import id.ac.unimal.unimalone.app.ExternalIntentHelper
+import id.ac.unimal.unimalone.core.AppResult
+import id.ac.unimal.unimalone.design.LocalSemanticColors
+import id.ac.unimal.unimalone.design.MinimalFilterPill
+import id.ac.unimal.unimalone.security.ApiKeyVault
+import id.ac.unimal.unimalone.security.ExternalApiKey
+import id.ac.unimal.unimalone.tools.BpsItem
+import id.ac.unimal.unimalone.tools.DataSeriesResult
+import id.ac.unimal.unimalone.tools.DataTransparencyMeta
+import id.ac.unimal.unimalone.tools.ExportFigureScene
+import id.ac.unimal.unimalone.tools.IndicatorPreset
+import id.ac.unimal.unimalone.tools.NewsFeedItem
+import id.ac.unimal.unimalone.tools.NewsFeedSource
+import id.ac.unimal.unimalone.tools.OpenDataExtendedClient
+import id.ac.unimal.unimalone.tools.OpenDatasetEntry
+import id.ac.unimal.unimalone.tools.PublicationExportEngine
+import id.ac.unimal.unimalone.tools.RssFeedClient
+import id.ac.unimal.unimalone.tools.WhoIndicatorEntry
+import kotlinx.coroutines.launch
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun OpenDataExtendedHubView(
+    apiKeyVault: ApiKeyVault,
+    fieldColors: TextFieldColors,
+    onOpenApiKeys: () -> Unit,
+    onShowMessage: (String) -> Unit
+) {
+    val context = LocalContext.current
+    val semantic = LocalSemanticColors.current
+    val scope = rememberCoroutineScope()
+    val aiService = remember { ResearchAiService() }
+
+    var sourceTab by remember { mutableIntStateOf(0) }
+    val sourceTabs = listOf("World Bank", "Cari WB", "BPS WebAPI", "WHO GHO", "data.go.id", "Open-Meteo", "AI Asisten")
+
+    Column(modifier = Modifier.fillMaxSize()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState())
+                .padding(bottom = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            sourceTabs.forEachIndexed { idx, label ->
+                MinimalFilterPill(label = label, selected = sourceTab == idx, onClick = { sourceTab = idx })
+            }
+        }
+
+        when (sourceTab) {
+            0 -> OpenDataSearchToolView(fieldColors = fieldColors, onShowMessage = onShowMessage)
+
+            1 -> {
+                var kw by remember { mutableStateOf("poverty") }
+                var loading by remember { mutableStateOf(false) }
+                var err by remember { mutableStateOf<String?>(null) }
+                var results by remember { mutableStateOf<List<IndicatorPreset>>(emptyList()) }
+
+                LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    item(key = "wb_cat_search") {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            TextField(value = kw, onValueChange = { kw = it }, placeholder = { Text("Cari kode/nama indikator (mis. inflation, rice)") }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(1f))
+                            Button(
+                                enabled = !loading && kw.isNotBlank(),
+                                onClick = {
+                                    scope.launch {
+                                        loading = true; err = null
+                                        when (val r = OpenDataExtendedClient.searchWorldBankIndicatorCatalog(kw)) {
+                                            is AppResult.Success -> results = r.data
+                                            is AppResult.Failure -> err = r.error.userMessage
+                                        }
+                                        loading = false
+                                    }
+                                },
+                                shape = RoundedCornerShape(10.dp),
+                                modifier = Modifier.heightIn(min = 48.dp)
+                            ) {
+                                if (loading) CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+                                else Icon(Icons.Outlined.Search, contentDescription = "Cari katalog WB")
+                            }
+                        }
+                    }
+                    if (err != null) item(key = "wb_cat_err") { Text(err!!, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+                    items(results, key = { it.code }) { ind ->
+                        Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
+                            Row(modifier = Modifier.padding(12.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                                Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                    Text(ind.fullName, style = MaterialTheme.typography.titleSmall)
+                                    Text("Kode: ${ind.code}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                                }
+                                IconButton(onClick = {
+                                    val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                                    cm.setPrimaryClip(ClipData.newPlainText("Kode WB", ind.code))
+                                    onShowMessage("Kode ${ind.code} disalin (tempel di tab World Bank).")
+                                }, modifier = Modifier.size(48.dp)) {
+                                    Icon(Icons.Outlined.ContentCopy, contentDescription = "Salin kode indikator")
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            2 -> {
+                var selectedDomain by remember { mutableStateOf("1100") }
+                var kw by remember { mutableStateOf("kemiskinan") }
+                var modeTable by remember { mutableStateOf(false) }
+                var loading by remember { mutableStateOf(false) }
+                var err by remember { mutableStateOf<String?>(null) }
+                var itemsList by remember { mutableStateOf<List<BpsItem>>(emptyList()) }
+                val hasKey = apiKeyVault.hasKey(ExternalApiKey.BPS_KEY)
+
+                LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    item(key = "bps_card") {
+                        Column(
+                            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                                Text("BPS WebAPI (BYOK)", style = MaterialTheme.typography.titleSmall)
+                                TextButton(onClick = onOpenApiKeys) {
+                                    Icon(Icons.Outlined.Key, contentDescription = null, modifier = Modifier.size(16.dp))
+                                    Spacer(Modifier.width(4.dp))
+                                    Text(if (hasKey) "Key Aktif" else "Atur Key")
+                                }
+                            }
+                            Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                OpenDataExtendedClient.bpsDomains.forEach { (code, name) ->
+                                    MinimalFilterPill(label = "$code $name", selected = selectedDomain == code, onClick = { selectedDomain = code })
+                                }
+                            }
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                MinimalFilterPill(label = "Rilis Berita (BRS)", selected = !modeTable, onClick = { modeTable = false })
+                                MinimalFilterPill(label = "Tabel Statis", selected = modeTable, onClick = { modeTable = true })
+                            }
+                            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                TextField(value = kw, onValueChange = { kw = it }, label = { Text("Kata kunci BPS") }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(1f))
+                                Button(
+                                    enabled = !loading,
+                                    onClick = {
+                                        scope.launch {
+                                            loading = true; err = null
+                                            val key = apiKeyVault.getKey(ExternalApiKey.BPS_KEY)
+                                            val res = if (modeTable) OpenDataExtendedClient.searchBpsStaticTables(selectedDomain, kw, key)
+                                            else OpenDataExtendedClient.searchBpsPressReleases(selectedDomain, kw, key)
+                                            when (res) {
+                                                is AppResult.Success -> itemsList = res.data
+                                                is AppResult.Failure -> err = res.error.userMessage
+                                            }
+                                            loading = false
+                                        }
+                                    },
+                                    shape = RoundedCornerShape(10.dp),
+                                    modifier = Modifier.heightIn(min = 48.dp)
+                                ) {
+                                    if (loading) CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+                                    else Text("Cari")
+                                }
+                            }
+                        }
+                    }
+                    if (err != null) item(key = "bps_err") {
+                        Surface(color = semantic.warningContainer, shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth()) {
+                            Text(err!!, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(12.dp))
+                        }
+                    }
+                    items(itemsList, key = { it.id }) { b ->
+                        Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
+                            Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(b.title, style = MaterialTheme.typography.titleSmall)
+                                if (b.subtitle.isNotBlank()) Text(b.subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                                    Text("Domain $selectedDomain · ${b.updated}", style = MaterialTheme.typography.labelSmall)
+                                    TextButton(onClick = { ExternalIntentHelper.openCampusUrl(context, b.webUrl, false, allowAnyPublicWebSource = true) }) {
+                                        Text("Buka BPS")
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            3 -> {
+                var kw by remember { mutableStateOf("Malaria") }
+                var loading by remember { mutableStateOf(false) }
+                var err by remember { mutableStateOf<String?>(null) }
+                var list by remember { mutableStateOf<List<WhoIndicatorEntry>>(emptyList()) }
+
+                LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    item(key = "who_input") {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            TextField(value = kw, onValueChange = { kw = it }, label = { Text("Indikator WHO GHO") }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(1f))
+                            Button(
+                                enabled = !loading && kw.isNotBlank(),
+                                onClick = {
+                                    scope.launch {
+                                        loading = true; err = null
+                                        when (val r = OpenDataExtendedClient.searchWhoIndicators(kw)) {
+                                            is AppResult.Success -> list = r.data
+                                            is AppResult.Failure -> err = r.error.userMessage
+                                        }
+                                        loading = false
+                                    }
+                                },
+                                shape = RoundedCornerShape(10.dp),
+                                modifier = Modifier.heightIn(min = 48.dp)
+                            ) { Text("Cari") }
+                        }
+                    }
+                    if (err != null) item(key = "who_err") { Text(err!!, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+                    items(list, key = { it.code }) { w ->
+                        Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
+                            Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                                Text(w.name, style = MaterialTheme.typography.titleSmall)
+                                Text("Kode GHO: ${w.code}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                            }
+                        }
+                    }
+                }
+            }
+
+            4 -> {
+                var kw by remember { mutableStateOf("stunting aceh") }
+                var loading by remember { mutableStateOf(false) }
+                var err by remember { mutableStateOf<String?>(null) }
+                var list by remember { mutableStateOf<List<OpenDatasetEntry>>(emptyList()) }
+
+                LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    item(key = "dg_input") {
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            TextField(value = kw, onValueChange = { kw = it }, label = { Text("Cari dataset data.go.id") }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(1f))
+                            Button(
+                                enabled = !loading && kw.isNotBlank(),
+                                onClick = {
+                                    scope.launch {
+                                        loading = true; err = null
+                                        when (val r = OpenDataExtendedClient.searchDataGoId(kw)) {
+                                            is AppResult.Success -> list = r.data
+                                            is AppResult.Failure -> err = r.error.userMessage
+                                        }
+                                        loading = false
+                                    }
+                                },
+                                shape = RoundedCornerShape(10.dp),
+                                modifier = Modifier.heightIn(min = 48.dp)
+                            ) { Text("Cari") }
+                        }
+                    }
+                    if (err != null) item(key = "dg_err") { Text(err!!, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+                    items(list, key = { it.id }) { ds ->
+                        Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
+                            Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                Text(ds.title, style = MaterialTheme.typography.titleSmall)
+                                Text(ds.organization, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                                if (ds.summary.isNotBlank()) Text(ds.summary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                TextButton(onClick = { ExternalIntentHelper.openCampusUrl(context, ds.webUrl, false, allowAnyPublicWebSource = true) }) {
+                                    Text("Buka Halaman Resmi")
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            5 -> {
+                var loc by remember { mutableStateOf(OpenDataExtendedClient.climateLocations.first()) }
+                var rain by remember { mutableStateOf(true) }
+                var loading by remember { mutableStateOf(false) }
+                var series by remember { mutableStateOf<DataSeriesResult?>(null) }
+                var err by remember { mutableStateOf<String?>(null) }
+                var exportScene by remember { mutableStateOf<ExportFigureScene?>(null) }
+
+                LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    item(key = "meteo_ctrl") {
+                        Column(
+                            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Text("Open-Meteo Iklim Historis (2015–2024)", style = MaterialTheme.typography.titleSmall)
+                            Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                OpenDataExtendedClient.climateLocations.forEach { l ->
+                                    MinimalFilterPill(label = l.name, selected = loc == l, onClick = { loc = l })
+                                }
+                            }
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                                MinimalFilterPill(label = "Curah Hujan (mm/thn)", selected = rain, onClick = { rain = true })
+                                MinimalFilterPill(label = "Suhu Rata-rata (°C)", selected = !rain, onClick = { rain = false })
+                            }
+                            Button(
+                                enabled = !loading,
+                                onClick = {
+                                    scope.launch {
+                                        loading = true; err = null
+                                        when (val r = OpenDataExtendedClient.fetchOpenMeteoAnnualSeries(loc, 2015, 2024, rain)) {
+                                            is AppResult.Success -> series = r.data
+                                            is AppResult.Failure -> err = r.error.userMessage
+                                        }
+                                        loading = false
+                                    }
+                                },
+                                shape = RoundedCornerShape(10.dp),
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                            ) {
+                                if (loading) CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+                                else Text("Ambil Data Iklim")
+                            }
+                        }
+                    }
+                    if (err != null) item(key = "meteo_err") { Text(err!!, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+                    series?.let { s ->
+                        item(key = "meteo_chart") {
+                            val meta = DataTransparencyMeta(
+                                sourceName = "Open-Meteo Historical Weather API",
+                                indicatorCode = s.indicatorCode,
+                                yearRange = "${s.points.firstOrNull()?.year ?: ""}–${s.points.lastOrNull()?.year ?: ""}",
+                                accessDate = OpenDataExtendedClient.todayIso(),
+                                webUrl = "https://open-meteo.com/en/docs/historical-weather-api"
+                            )
+                            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                                PublicationTimeSeriesChart(
+                                    title = s.indicatorName,
+                                    subtitle = s.countryName,
+                                    sourceText = meta.citationText(),
+                                    primaryLabel = s.countryName,
+                                    primaryPoints = s.points,
+                                    chartMode = if (rain) PublicationChartMode.BAR else PublicationChartMode.LINE
+                                )
+                                Button(
+                                    onClick = {
+                                        exportScene = PublicationExportEngine.buildTimeSeriesScene(
+                                            title = s.indicatorName,
+                                            subtitle = s.countryName,
+                                            sourceFootnote = meta.citationText(),
+                                            primaryLabel = s.countryName,
+                                            primaryPoints = s.points,
+                                            asBar = rain
+                                        )
+                                    },
+                                    shape = RoundedCornerShape(10.dp),
+                                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                                ) {
+                                    Icon(Icons.Outlined.Download, contentDescription = null, modifier = Modifier.size(17.dp))
+                                    Spacer(Modifier.width(6.dp))
+                                    Text("Ekspor SVG / PDF / 300–600 DPI")
+                                }
+                                TransparencyCard(meta = meta, onShowMessage = onShowMessage)
+                            }
+                        }
+                    }
+                }
+                exportScene?.let { sc ->
+                    PublicationExportDialog(sc, "iklim_${loc.name}", { exportScene = null }, onShowMessage)
+                }
+            }
+
+            else -> {
+                var prompt by remember { mutableStateOf("data kemiskinan Aceh 5 tahun terakhir") }
+                var loading by remember { mutableStateOf(false) }
+                var output by remember { mutableStateOf("") }
+                LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    item(key = "ai_ind") {
+                        Column(
+                            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(14.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            Text("AI Indicator Assistant (Anti-Halusinasi)", style = MaterialTheme.typography.titleSmall)
+                            Text("AI hanya mengusulkan kandidat kata kunci/kode indikator World Bank, BPS, atau WHO — angka aktual wajib diambil ulang dari API resmi.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            TextField(value = prompt, onValueChange = { prompt = it }, label = { Text("Kebutuhan data Anda") }, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.fillMaxWidth())
+                            Button(
+                                enabled = !loading && prompt.isNotBlank(),
+                                onClick = {
+                                    scope.launch {
+                                        loading = true; output = ""
+                                        try {
+                                            aiService.generateStream(
+                                                prompt = "Usulkan kandidat kata kunci pencarian dan kode indikator World Bank/BPS/WHO untuk kebutuhan berikut: \"$prompt\". Jangan pernah mengarang angka statistik; hanya sarankan kata kunci, nama sumber resmi, dan kandidat kode indikator untuk dicek langsung ke API.",
+                                                mode = AiMode.FAST_LITE
+                                            ) { output = it.text }
+                                        } catch (e: Exception) {
+                                            output = "Gagal: ${e.message}"
+                                        } finally {
+                                            loading = false
+                                        }
+                                    }
+                                },
+                                shape = RoundedCornerShape(10.dp),
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                            ) {
+                                Icon(Icons.Outlined.AutoAwesome, contentDescription = null, modifier = Modifier.size(17.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text("Usulkan Kandidat Indikator")
+                            }
+                            if (loading && output.isBlank()) CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                            if (output.isNotBlank()) Text(output, style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TransparencyCard(meta: DataTransparencyMeta, onShowMessage: (String) -> Unit) {
+    val context = LocalContext.current
+    Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
+        Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text("Kartu Transparansi Data", style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold))
+            Text("Sumber: ${meta.sourceName} · Kode: ${meta.indicatorCode}", style = MaterialTheme.typography.bodySmall)
+            Text("Rentang: ${meta.yearRange} · Diakses: ${meta.accessDate}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedButton(onClick = {
+                    val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                    cm.setPrimaryClip(ClipData.newPlainText("Sitasi Data", meta.citationText()))
+                    onShowMessage("Sitasi data disalin.")
+                }) { Text("Salin Sitasi Data") }
+                TextButton(onClick = { ExternalIntentHelper.openCampusUrl(context, meta.webUrl, false, allowAnyPublicWebSource = true) }) {
+                    Text("Sumber Asli")
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun ResearchNewsRssView(
+    fieldColors: TextFieldColors,
+    onShowMessage: (String) -> Unit
+) {
+    val context = LocalContext.current
+    val semantic = LocalSemanticColors.current
+    val scope = rememberCoroutineScope()
+
+    val feeds = remember { mutableStateListOf<NewsFeedSource>().apply { addAll(RssFeedClient.defaultFeeds) } }
+    var selectedFeed by remember { mutableStateOf(feeds.first()) }
+    var items by remember { mutableStateOf<List<NewsFeedItem>>(emptyList()) }
+    var loading by remember { mutableStateOf(false) }
+    var err by remember { mutableStateOf<String?>(null) }
+    var showAddDialog by remember { mutableStateOf(false) }
+
+    fun load(feed: NewsFeedSource) {
+        scope.launch {
+            loading = true; err = null
+            when (val r = RssFeedClient.fetchFeed(feed)) {
+                is AppResult.Success -> items = r.data
+                is AppResult.Failure -> {
+                    items = emptyList()
+                    err = r.error.userMessage
+                }
+            }
+            loading = false
+        }
+    }
+
+    LaunchedEffect(selectedFeed) {
+        load(selectedFeed)
+    }
+
+    Column(modifier = Modifier.fillMaxSize()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState())
+                .padding(bottom = 10.dp),
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            feeds.forEach { f ->
+                MinimalFilterPill(label = f.name, selected = selectedFeed == f, onClick = { selectedFeed = f })
+            }
+            IconButton(onClick = { showAddDialog = true }, modifier = Modifier.size(48.dp)) {
+                Icon(Icons.Outlined.Add, contentDescription = "Tambah feed RSS")
+            }
+            IconButton(onClick = { load(selectedFeed) }, modifier = Modifier.size(48.dp)) {
+                Icon(Icons.Outlined.Refresh, contentDescription = "Muat ulang berita")
+            }
+        }
+
+        if (loading) {
+            Row(modifier = Modifier.fillMaxWidth().padding(24.dp), horizontalArrangement = Arrangement.Center) {
+                CircularProgressIndicator(modifier = Modifier.size(28.dp))
+            }
+        } else if (err != null) {
+            Surface(color = MaterialTheme.colorScheme.errorContainer, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
+                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(err!!, style = MaterialTheme.typography.bodySmall)
+                    Button(onClick = { load(selectedFeed) }) { Text("Coba Ulang") }
+                }
+            }
+        } else {
+            LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                items(items) { article ->
+                    Surface(
+                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                        border = BorderStroke(0.75.dp, semantic.hairline),
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                            Text("${article.sourceName} · ${article.publishedAt}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                            Text(article.title, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
+                            if (article.summary.isNotBlank()) {
+                                Text(article.summary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            TextButton(onClick = { ExternalIntentHelper.openCampusUrl(context, article.link, false, allowAnyPublicWebSource = true) }) {
+                                Text("Baca Artikel Lengkap")
+                                Spacer(Modifier.width(4.dp))
+                                Icon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = null, modifier = Modifier.size(14.dp))
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    if (showAddDialog) {
+        var name by remember { mutableStateOf("") }
+        var url by remember { mutableStateOf("https://") }
+        AlertDialog(
+            onDismissRequest = { showAddDialog = false },
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+            shape = RoundedCornerShape(20.dp),
+            title = { Text("Tambah RSS/Atom Resmi", style = MaterialTheme.typography.titleMedium) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TextField(value = name, onValueChange = { name = it }, label = { Text("Nama media") }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.fillMaxWidth())
+                    TextField(value = url, onValueChange = { url = it }, label = { Text("URL HTTPS feed") }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.fillMaxWidth())
+                }
+            },
+            confirmButton = {
+                Button(onClick = {
+                    if (name.isNotBlank() && url.startsWith("https://")) {
+                        val f = NewsFeedSource("custom-${feeds.size}", name.trim(), url.trim(), "Kustom")
+                        feeds.add(f)
+                        selectedFeed = f
+                        showAddDialog = false
+                        onShowMessage("Feed ${f.name} ditambahkan.")
+                    } else {
+                        onShowMessage("Isi nama dan URL HTTPS valid.")
+                    }
+                }) { Text("Tambah") }
+            },
+            dismissButton = { TextButton(onClick = { showAddDialog = false }) { Text("Batal") } }
+        )
+    }
+}
