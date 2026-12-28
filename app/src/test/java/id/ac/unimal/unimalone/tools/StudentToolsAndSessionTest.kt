@@ -143,4 +143,144 @@ class StudentToolsAndSessionTest {
         assertEquals("2024", draft.year)
         assertEquals("10-20", draft.pages)
     }
+
+    @Test
+    fun worldBankCatalogParserHandlesValidAndBlankEntries() {
+        val catalogJson = """
+            [
+              {"page": 1, "pages": 1},
+              [
+                {"id": "NY.GDP.MKTP.KD.ZG", "name": "GDP growth (annual %)", "sourceNote": "Annual percentage growth rate of GDP"},
+                {"id": "", "name": "Should skip"},
+                {"id": "SE.TER.ENRR", "name": "School enrollment, tertiary (% gross)", "sourceNote": ""}
+              ]
+            ]
+        """.trimIndent()
+        val parsed = PublicResearchClient.parseWorldBankCatalogJson(catalogJson, "Ekonomi")
+        assertEquals(2, parsed.size)
+        assertEquals("NY.GDP.MKTP.KD.ZG", parsed[0].code)
+        assertEquals("Ekonomi", parsed[0].category)
+        assertEquals("SE.TER.ENRR", parsed[1].code)
+    }
+
+    @Test
+    fun sampleSizeGeneralFormulasMatchStandardTables() {
+        val slovin = SampleSizeCalculator.calculateGeneral(
+            method = SampleMethod.SLOVIN,
+            populationN = 1000.0,
+            marginErrorPct = 5.0,
+            confidencePct = 95.0,
+            proportionP = 0.5,
+            dropoutPct = 10.0
+        )!!
+        assertEquals(286, slovin.primarySampleSize)
+        assertEquals(318, slovin.adjustedWithDropout)
+
+        val km = SampleSizeCalculator.calculateGeneral(
+            method = SampleMethod.KREJCIE_MORGAN,
+            populationN = 1000.0,
+            marginErrorPct = 5.0,
+            confidencePct = 95.0,
+            proportionP = 0.5,
+            dropoutPct = 0.0
+        )!!
+        assertTrue("Krejcie-Morgan for N=1000 should be ~278, got ${km.primarySampleSize}", km.primarySampleSize in 277..279)
+
+        val cochran = SampleSizeCalculator.calculateGeneral(
+            method = SampleMethod.COCHRAN,
+            populationN = null,
+            marginErrorPct = 5.0,
+            confidencePct = 95.0,
+            proportionP = 0.5,
+            dropoutPct = 0.0
+        )!!
+        assertEquals(385, cochran.primarySampleSize)
+
+        val lemeshow = SampleSizeCalculator.calculateGeneral(
+            method = SampleMethod.LEMESHOW,
+            populationN = null,
+            marginErrorPct = 5.0,
+            confidencePct = 95.0,
+            proportionP = 0.5,
+            dropoutPct = 0.0
+        )!!
+        assertEquals(385, lemeshow.primarySampleSize)
+    }
+
+    @Test
+    fun sampleSizeInferentialMatchesGPowerAndPowerCurveIsMonotonic() {
+        // Independent t-test: d=0.5, alpha=0.05, power=0.80, two-tailed -> n1=64, N=128
+        val indep = SampleSizeCalculator.calculateInferential(
+            method = SampleMethod.T_TEST_INDEPENDENT,
+            effectSize = 0.5,
+            alpha = 0.05,
+            targetPower = 0.80,
+            twoTailed = true,
+            allocationRatio = 1.0,
+            dropoutPct = 10.0
+        )!!
+        assertTrue("Independent t-test total N should be ~128, got ${indep.primarySampleSize}", indep.primarySampleSize in 126..132)
+        assertTrue(indep.adjustedWithDropout > indep.primarySampleSize)
+        assertTrue(indep.powerCurve.size >= 5)
+        for (i in 1 until indep.powerCurve.size) {
+            assertTrue(
+                "Power curve should be non-decreasing: ${indep.powerCurve[i - 1]} vs ${indep.powerCurve[i]}",
+                indep.powerCurve[i].power >= indep.powerCurve[i - 1].power - 0.01
+            )
+        }
+
+        // Paired t-test: dz=0.5, alpha=0.05, power=0.80, two-tailed -> n~34
+        val paired = SampleSizeCalculator.calculateInferential(
+            method = SampleMethod.T_TEST_PAIRED,
+            effectSize = 0.5,
+            alpha = 0.05,
+            targetPower = 0.80,
+            twoTailed = true
+        )!!
+        assertTrue("Paired t-test N should be ~34, got ${paired.primarySampleSize}", paired.primarySampleSize in 32..36)
+
+        // Pearson r=0.30, alpha=0.05, power=0.80, two-tailed -> n~84-85
+        val corr = SampleSizeCalculator.calculateInferential(
+            method = SampleMethod.PEARSON_CORRELATION,
+            effectSize = 0.30,
+            alpha = 0.05,
+            targetPower = 0.80,
+            twoTailed = true
+        )!!
+        assertTrue("Pearson r=0.30 N should be ~84-85, got ${corr.primarySampleSize}", corr.primarySampleSize in 82..88)
+
+        // One-way ANOVA: f=0.25, k=3, alpha=0.05, power=0.80 -> N~159
+        val anova = SampleSizeCalculator.calculateInferential(
+            method = SampleMethod.ANOVA_ONE_WAY,
+            effectSize = 0.25,
+            alpha = 0.05,
+            targetPower = 0.80,
+            twoTailed = true,
+            groupCountK = 3
+        )!!
+        assertTrue("ANOVA N should be ~159, got ${anova.primarySampleSize}", anova.primarySampleSize in 150..170)
+
+        // Multiple regression: f2=0.15, u=3, alpha=0.05, power=0.80 -> N~77
+        val reg = SampleSizeCalculator.calculateInferential(
+            method = SampleMethod.MULTIPLE_REGRESSION,
+            effectSize = 0.15,
+            alpha = 0.05,
+            targetPower = 0.80,
+            twoTailed = true,
+            predictorCountU = 3
+        )!!
+        assertTrue("Regression N should be ~77, got ${reg.primarySampleSize}", reg.primarySampleSize in 72..84)
+
+        // Two proportions: p1=0.5, p2=0.3, alpha=0.05, power=0.80 -> N~186
+        val twoProp = SampleSizeCalculator.calculateInferential(
+            method = SampleMethod.TWO_PROPORTIONS,
+            effectSize = 0.0,
+            alpha = 0.05,
+            targetPower = 0.80,
+            twoTailed = true,
+            propP1 = 0.5,
+            propP2 = 0.3
+        )!!
+        assertTrue("Two proportions N should be ~186, got ${twoProp.primarySampleSize}", twoProp.primarySampleSize in 180..198)
+    }
 }

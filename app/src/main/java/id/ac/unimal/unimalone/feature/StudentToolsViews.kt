@@ -5,6 +5,7 @@ import android.content.ClipboardManager
 import android.content.Context
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -31,13 +32,19 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Share
+import androidx.compose.material.icons.rounded.ArrowDropDown
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.SkipNext
+import androidx.compose.material.icons.automirrored.rounded.TrendingDown
+import androidx.compose.material.icons.automirrored.rounded.TrendingFlat
+import androidx.compose.material.icons.automirrored.rounded.TrendingUp
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -58,9 +65,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
@@ -81,10 +85,12 @@ import id.ac.unimal.unimalone.design.TabularNumericStyle
 import id.ac.unimal.unimalone.tools.CitationAndStatsUtils
 import id.ac.unimal.unimalone.tools.CitationDraft
 import id.ac.unimal.unimalone.tools.CitationStyle
-import id.ac.unimal.unimalone.tools.DataPoint
 import id.ac.unimal.unimalone.tools.DataSeriesResult
+import id.ac.unimal.unimalone.tools.IndicatorPreset
 import id.ac.unimal.unimalone.tools.JournalArticle
+import id.ac.unimal.unimalone.tools.JournalSort
 import id.ac.unimal.unimalone.tools.PublicResearchClient
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.Locale
@@ -107,6 +113,8 @@ fun JournalSearchToolView(
 
     var query by remember { mutableStateOf("") }
     var fromYear by remember { mutableStateOf<Int?>(null) }
+    var openAccessOnly by remember { mutableStateOf(false) }
+    var sortOption by remember { mutableStateOf(JournalSort.RELEVANCE) }
     var isLoading by remember { mutableStateOf(false) }
     var errorMsg by remember { mutableStateOf<String?>(null) }
     var articles by remember { mutableStateOf<List<JournalArticle>>(emptyList()) }
@@ -119,7 +127,12 @@ fun JournalSearchToolView(
             isLoading = true
             errorMsg = null
             hasSearched = true
-            when (val res = PublicResearchClient.searchOpenAlexArticles(q, fromYear = fromYear)) {
+            when (val res = PublicResearchClient.searchOpenAlexArticles(
+                query = q,
+                fromYear = fromYear,
+                openAccessOnly = openAccessOnly,
+                sort = sortOption
+            )) {
                 is AppResult.Success -> articles = res.data
                 is AppResult.Failure -> {
                     articles = emptyList()
@@ -146,7 +159,7 @@ fun JournalSearchToolView(
             ) {
                 SectionHeader(title = "Pencarian Artikel Jurnal (OpenAlex)")
                 Text(
-                    text = "Cari jurnal ilmiah peer-reviewed secara langsung beserta jumlah sitasi, tautan DOI, dan PDF akses terbuka.",
+                    text = "Akses jurnal ilmiah peer-reviewed secara realtime dengan filter tahun, Open Access, urutan sitasi, dan ekspor APA/BibTeX.",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -157,7 +170,7 @@ fun JournalSearchToolView(
                     TextField(
                         value = query,
                         onValueChange = { query = it },
-                        placeholder = { Text("mis. deep learning agriculture indonesia") },
+                        placeholder = { Text("mis. machine learning rice disease") },
                         singleLine = true,
                         shape = RoundedCornerShape(12.dp),
                         colors = fieldColors,
@@ -208,6 +221,26 @@ fun JournalSearchToolView(
                             }
                         )
                     }
+                    MinimalFilterPill(
+                        label = "Hanya Open Access",
+                        selected = openAccessOnly,
+                        onClick = {
+                            openAccessOnly = !openAccessOnly
+                            if (query.isNotBlank()) runSearch()
+                        }
+                    )
+                }
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    items(JournalSort.entries) { sort ->
+                        MinimalFilterPill(
+                            label = sort.label,
+                            selected = sortOption == sort,
+                            onClick = {
+                                sortOption = sort
+                                if (query.isNotBlank()) runSearch()
+                            }
+                        )
+                    }
                 }
             }
         }
@@ -230,6 +263,17 @@ fun JournalSearchToolView(
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(horizontal = 4.dp, vertical = 12.dp)
+                )
+            }
+        }
+
+        if (articles.isNotEmpty()) {
+            item(key = "journal_count") {
+                Text(
+                    text = "${articles.size} artikel ditemukan · ${sortOption.label}",
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.outline,
+                    modifier = Modifier.padding(horizontal = 4.dp)
                 )
             }
         }
@@ -421,30 +465,69 @@ fun OpenDataSearchToolView(
     val semantic = LocalSemanticColors.current
     val scope = rememberCoroutineScope()
 
+    val categories = remember {
+        listOf("Semua", "Ekonomi", "Sosial", "Pendidikan", "Lingkungan", "Pertanian", "Kesehatan", "Teknologi")
+    }
+    var selectedCategory by remember { mutableStateOf("Ekonomi") }
     var countryCode by remember { mutableStateOf("IDN") }
-    var selectedCode by remember { mutableStateOf(PublicResearchClient.indicatorPresets.first().code) }
+    var compareCountryCode by remember { mutableStateOf<String?>("WLD") }
+    var selectedIndicator by remember { mutableStateOf(PublicResearchClient.indicatorPresets.first()) }
     var customCode by remember { mutableStateOf("") }
-    var isLoading by remember { mutableStateOf(false) }
-    var errorMsg by remember { mutableStateOf<String?>(null) }
-    var series by remember { mutableStateOf<DataSeriesResult?>(null) }
+    var catalogFilter by remember { mutableStateOf("") }
+    var chartMode by remember { mutableStateOf(PublicationChartMode.LINE) }
 
-    fun loadIndicator(code: String, country: String) {
+    var isLoadingSeries by remember { mutableStateOf(false) }
+    var errorMsg by remember { mutableStateOf<String?>(null) }
+    var primarySeries by remember { mutableStateOf<DataSeriesResult?>(null) }
+    var compareSeries by remember { mutableStateOf<DataSeriesResult?>(null) }
+
+    var liveCatalog by remember { mutableStateOf<List<IndicatorPreset>>(emptyList()) }
+    var isLoadingCatalog by remember { mutableStateOf(false) }
+    var activeTopicId by remember { mutableStateOf<String?>(null) }
+
+    fun loadSeries(indicatorCode: String, c1: String, c2: String?) {
         scope.launch {
-            isLoading = true
+            isLoadingSeries = true
             errorMsg = null
-            when (val res = PublicResearchClient.fetchWorldBankIndicator(code, country)) {
-                is AppResult.Success -> series = res.data
+            val d1 = async { PublicResearchClient.fetchWorldBankIndicator(indicatorCode, c1) }
+            val d2 = if (!c2.isNullOrBlank() && c2 != c1) {
+                async { PublicResearchClient.fetchWorldBankIndicator(indicatorCode, c2) }
+            } else null
+
+            when (val r1 = d1.await()) {
+                is AppResult.Success -> primarySeries = r1.data
                 is AppResult.Failure -> {
-                    series = null
-                    errorMsg = res.error.userMessage
+                    primarySeries = null
+                    errorMsg = r1.error.userMessage
                 }
             }
-            isLoading = false
+            compareSeries = when (val r2 = d2?.await()) {
+                is AppResult.Success -> r2.data
+                else -> null
+            }
+            isLoadingSeries = false
         }
     }
 
-    LaunchedEffect(selectedCode, countryCode) {
-        loadIndicator(selectedCode, countryCode)
+    LaunchedEffect(selectedIndicator.code, countryCode, compareCountryCode) {
+        loadSeries(selectedIndicator.code, countryCode, compareCountryCode)
+    }
+
+    val visibleIndicators = remember(selectedCategory, liveCatalog, activeTopicId, catalogFilter) {
+        val base = if (activeTopicId != null && liveCatalog.isNotEmpty()) {
+            liveCatalog
+        } else {
+            PublicResearchClient.indicatorPresets.filter {
+                selectedCategory == "Semua" || it.category == selectedCategory
+            }
+        }
+        val needle = catalogFilter.trim().lowercase()
+        if (needle.isEmpty()) base
+        else base.filter {
+            it.shortLabel.lowercase().contains(needle) ||
+                it.fullName.lowercase().contains(needle) ||
+                it.code.lowercase().contains(needle)
+        }
     }
 
     LazyColumn(
@@ -461,28 +544,110 @@ fun OpenDataSearchToolView(
                     .padding(14.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                SectionHeader(title = "Pencarian Data Terbuka (World Bank)")
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    MinimalFilterPill(
-                        label = "Indonesia",
-                        selected = countryCode == "IDN",
-                        onClick = { countryCode = "IDN" }
+                SectionHeader(title = "Data Terbuka Realtime (World Bank API)")
+
+                // Country + Comparison selector row
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    CompactOptionDropdown(
+                        label = "Negara utama",
+                        selectedValue = PublicResearchClient.countryOptions.firstOrNull { it.code == countryCode }?.label ?: countryCode,
+                        options = PublicResearchClient.countryOptions.map { it.code to it.label },
+                        onSelect = { countryCode = it },
+                        modifier = Modifier.weight(1f)
                     )
-                    MinimalFilterPill(
-                        label = "Dunia",
-                        selected = countryCode == "WLD",
-                        onClick = { countryCode = "WLD" }
+                    CompactOptionDropdown(
+                        label = "Pembanding",
+                        selectedValue = compareCountryCode?.let { cc ->
+                            PublicResearchClient.countryOptions.firstOrNull { it.code == cc }?.label ?: cc
+                        } ?: "Tidak ada",
+                        options = listOf("" to "Tidak ada") + PublicResearchClient.countryOptions
+                            .filter { it.code != countryCode }
+                            .map { it.code to it.label },
+                        onSelect = { compareCountryCode = it.ifBlank { null } },
+                        modifier = Modifier.weight(1f)
                     )
                 }
+
+                // Category chips for 32 curated datasets
+                Text(
+                    text = "Kategori data (${PublicResearchClient.indicatorPresets.size} indikator pilihan):",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.outline
+                )
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    items(PublicResearchClient.indicatorPresets) { preset ->
+                    items(categories) { cat ->
                         MinimalFilterPill(
-                            label = preset.shortLabel,
-                            selected = selectedCode == preset.code,
-                            onClick = { selectedCode = preset.code }
+                            label = cat,
+                            selected = activeTopicId == null && selectedCategory == cat,
+                            onClick = {
+                                activeTopicId = null
+                                selectedCategory = cat
+                            }
                         )
                     }
                 }
+
+                // Live World Bank Topic Catalog Browser (fetches real indicators directly from api.worldbank.org/v2/topic/<id>/indicator)
+                Text(
+                    text = "Jelajahi katalog langsung dari web World Bank:",
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.outline
+                )
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    items(PublicResearchClient.worldBankTopics) { topic ->
+                        MinimalFilterPill(
+                            label = "Web: ${topic.label}",
+                            selected = activeTopicId == topic.id,
+                            onClick = {
+                                scope.launch {
+                                    isLoadingCatalog = true
+                                    activeTopicId = topic.id
+                                    when (val res = PublicResearchClient.fetchWorldBankTopicCatalog(topic.id, topic.label)) {
+                                        is AppResult.Success -> {
+                                            liveCatalog = res.data
+                                            onShowMessage("${res.data.size} indikator dimuat dari World Bank.")
+                                        }
+                                        is AppResult.Failure -> {
+                                            onShowMessage(res.error.userMessage)
+                                        }
+                                    }
+                                    isLoadingCatalog = false
+                                }
+                            }
+                        )
+                    }
+                }
+
+                if (isLoadingCatalog) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+                        Text("Memuat katalog indikator dari api.worldbank.org…", style = MaterialTheme.typography.labelSmall)
+                    }
+                }
+
+                // Filter inside loaded indicators
+                TextField(
+                    value = catalogFilter,
+                    onValueChange = { catalogFilter = it },
+                    placeholder = { Text("Saring nama indikator atau kode…") },
+                    singleLine = true,
+                    shape = RoundedCornerShape(10.dp),
+                    colors = fieldColors,
+                    modifier = Modifier.fillMaxWidth()
+                )
+
+                // Indicator pills
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    items(visibleIndicators.take(35), key = { it.code }) { preset ->
+                        MinimalFilterPill(
+                            label = preset.shortLabel,
+                            selected = selectedIndicator.code == preset.code,
+                            onClick = { selectedIndicator = preset }
+                        )
+                    }
+                }
+
+                // Direct custom World Bank indicator code loader
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -490,9 +655,9 @@ fun OpenDataSearchToolView(
                     TextField(
                         value = customCode,
                         onValueChange = { customCode = it },
-                        placeholder = { Text("Kode indikator (mis. NY.GDP.PCAP.CD)") },
+                        placeholder = { Text("Atau kode indikator manual (mis. SH.STA.MMRT)") },
                         singleLine = true,
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(10.dp),
                         colors = fieldColors,
                         modifier = Modifier
                             .weight(1f)
@@ -500,11 +665,13 @@ fun OpenDataSearchToolView(
                     )
                     Button(
                         onClick = {
-                            val code = customCode.trim()
-                            if (code.isNotEmpty()) selectedCode = code.uppercase()
+                            val code = customCode.trim().uppercase()
+                            if (code.isNotEmpty()) {
+                                selectedIndicator = IndicatorPreset(code, code, code, "", "Kustom")
+                            }
                         },
-                        enabled = customCode.isNotBlank() && !isLoading,
-                        shape = RoundedCornerShape(12.dp),
+                        enabled = customCode.isNotBlank() && !isLoadingSeries,
+                        shape = RoundedCornerShape(10.dp),
                         modifier = Modifier
                             .heightIn(min = 48.dp)
                             .testTag("data_fetch_button")
@@ -515,10 +682,10 @@ fun OpenDataSearchToolView(
             }
         }
 
-        if (isLoading) {
+        if (isLoadingSeries) {
             item(key = "data_loading") {
                 Row(
-                    modifier = Modifier.fillMaxWidth().padding(vertical = 20.dp),
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
                     horizontalArrangement = Arrangement.Center,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
@@ -537,76 +704,153 @@ fun OpenDataSearchToolView(
                 )
             }
         } else {
-            val active = series
+            val active = primarySeries
             if (active != null && active.points.isNotEmpty()) {
-                item(key = "data_chart") {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(16.dp))
-                            .background(MaterialTheme.colorScheme.surfaceContainerLow)
-                            .padding(14.dp),
-                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                item(key = "data_chart_controls") {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            PublicationChartMode.entries.forEach { mode ->
+                                MinimalFilterPill(
+                                    label = mode.label,
+                                    selected = chartMode == mode,
+                                    onClick = { chartMode = mode }
+                                )
+                            }
+                        }
                         Text(
-                            text = active.indicatorName,
-                            style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
-                            color = MaterialTheme.colorScheme.onSurface
-                        )
-                        Text(
-                            text = "${active.countryName} (${active.indicatorCode}) · ${active.points.size} tahun",
-                            style = MaterialTheme.typography.labelSmall,
+                            text = "${active.points.size} titik data",
+                            style = MaterialTheme.typography.labelSmall.merge(TabularNumericStyle),
                             color = MaterialTheme.colorScheme.outline
                         )
-                        val chronological = active.points.take(12).sortedBy { it.year }
-                        MiniBarChart(
-                            points = chronological,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(150.dp)
+                    }
+                }
+
+                item(key = "data_publication_chart") {
+                    val comp = compareSeries
+                    PublicationTimeSeriesChart(
+                        figureNumber = "Gambar 1.",
+                        title = active.indicatorName,
+                        subtitle = if (comp != null) {
+                            "Perbandingan ${active.countryName} vs ${comp.countryName} (${active.indicatorCode})"
+                        } else {
+                            "${active.countryName} (${active.indicatorCode})"
+                        },
+                        primaryLabel = active.countryName,
+                        primaryPoints = active.points,
+                        comparisonLabel = comp?.countryName,
+                        comparisonPoints = comp?.points.orEmpty(),
+                        chartMode = chartMode,
+                        sourceText = "World Bank Open Data API (${active.indicatorCode})"
+                    )
+                }
+
+                item(key = "data_summary_metrics") {
+                    val latest = active.points.first()
+                    val previous = active.points.getOrNull(1)
+                    val delta = if (previous != null) latest.value - previous.value else null
+                    val meanVal = active.points.map { it.value }.average()
+                    val minPt = active.points.minByOrNull { it.value }
+                    val maxPt = active.points.maxByOrNull { it.value }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        StatMiniCard(
+                            label = "Terbaru (${latest.year})",
+                            value = CitationAndStatsUtils.formatCompactNumber(latest.value),
+                            sub = if (delta != null) {
+                                val sign = if (delta > 0) "+" else ""
+                                "$sign${CitationAndStatsUtils.formatCompactNumber(delta)} vs ${previous!!.year}"
+                            } else "—",
+                            trend = when {
+                                delta == null || delta == 0.0 -> 0
+                                delta > 0 -> 1
+                                else -> -1
+                            },
+                            modifier = Modifier.weight(1f)
                         )
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            modifier = Modifier.fillMaxWidth()
+                        StatMiniCard(
+                            label = "Rata-rata",
+                            value = CitationAndStatsUtils.formatCompactNumber(meanVal),
+                            sub = "Rentang ${active.points.last().year}–${latest.year}",
+                            trend = 0,
+                            modifier = Modifier.weight(1f)
+                        )
+                    }
+                    Spacer(Modifier.height(8.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        minPt?.let {
+                            StatMiniCard(
+                                label = "Terendah (${it.year})",
+                                value = CitationAndStatsUtils.formatCompactNumber(it.value),
+                                sub = active.countryName,
+                                trend = -1,
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                        maxPt?.let {
+                            StatMiniCard(
+                                label = "Tertinggi (${it.year})",
+                                value = CitationAndStatsUtils.formatCompactNumber(it.value),
+                                sub = active.countryName,
+                                trend = 1,
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
+                    }
+                }
+
+                item(key = "data_export_actions") {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        OutlinedButton(
+                            onClick = {
+                                val csv = buildCsv(active, compareSeries)
+                                copyToClipboard(context, "Data CSV", csv, onShowMessage)
+                            },
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier
+                                .weight(1f)
+                                .heightIn(min = 48.dp)
                         ) {
-                            OutlinedButton(
-                                onClick = {
-                                    val csv = buildCsv(active)
-                                    copyToClipboard(context, "Data CSV", csv, onShowMessage)
-                                },
-                                shape = RoundedCornerShape(12.dp),
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .heightIn(min = 48.dp)
-                            ) {
-                                Icon(Icons.Outlined.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text("Salin CSV")
-                            }
-                            Button(
-                                onClick = {
-                                    val csv = buildCsv(active)
-                                    ExternalIntentHelper.shareTextFile(
-                                        context,
-                                        "worldbank_${active.countryCode}_${active.indicatorCode}.csv",
-                                        "text/csv",
-                                        csv
-                                    )
-                                },
-                                shape = RoundedCornerShape(12.dp),
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .heightIn(min = 48.dp)
-                            ) {
-                                Icon(Icons.Outlined.Share, contentDescription = null, modifier = Modifier.size(16.dp))
-                                Spacer(Modifier.width(6.dp))
-                                Text("Ekspor CSV")
-                            }
+                            Icon(Icons.Outlined.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text("Salin CSV")
+                        }
+                        Button(
+                            onClick = {
+                                val csv = buildCsv(active, compareSeries)
+                                ExternalIntentHelper.shareTextFile(
+                                    context,
+                                    "worldbank_${active.countryCode}_${active.indicatorCode}.csv",
+                                    "text/csv",
+                                    csv
+                                )
+                            },
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier
+                                .weight(1f)
+                                .heightIn(min = 48.dp)
+                        ) {
+                            Icon(Icons.Outlined.Share, contentDescription = null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text("Ekspor CSV")
                         }
                     }
                 }
 
                 item(key = "data_table") {
+                    val compMap = compareSeries?.points?.associateBy { it.year }.orEmpty()
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -615,19 +859,27 @@ fun OpenDataSearchToolView(
                             .padding(14.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
+                        SectionHeader(title = "Tabel Data Tahunan")
                         Row(modifier = Modifier.fillMaxWidth()) {
                             Text(
                                 text = "Tahun",
                                 style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                                modifier = Modifier.weight(1f)
+                                modifier = Modifier.weight(0.9f)
                             )
                             Text(
-                                text = "Nilai",
-                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold)
+                                text = active.countryCode,
+                                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                                modifier = Modifier.weight(1f)
                             )
+                            if (compareSeries != null) {
+                                Text(
+                                    text = compareSeries!!.countryCode,
+                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold)
+                                )
+                            }
                         }
                         HorizontalDivider(thickness = 0.5.dp, color = semantic.hairline)
-                        active.points.take(15).forEach { pt ->
+                        active.points.take(20).forEach { pt ->
                             Row(
                                 modifier = Modifier
                                     .fillMaxWidth()
@@ -637,15 +889,23 @@ fun OpenDataSearchToolView(
                                 Text(
                                     text = pt.year.toString(),
                                     style = MaterialTheme.typography.bodySmall.merge(TabularNumericStyle),
-                                    modifier = Modifier.weight(1f)
+                                    modifier = Modifier.weight(0.9f)
                                 )
                                 Text(
                                     text = CitationAndStatsUtils.formatCompactNumber(pt.value),
                                     style = MaterialTheme.typography.bodySmall.merge(TabularNumericStyle).copy(
                                         fontWeight = FontWeight.SemiBold
                                     ),
-                                    color = MaterialTheme.colorScheme.primary
+                                    color = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.weight(1f)
                                 )
+                                if (compareSeries != null) {
+                                    Text(
+                                        text = compMap[pt.year]?.let { CitationAndStatsUtils.formatCompactNumber(it.value) } ?: "—",
+                                        style = MaterialTheme.typography.bodySmall.merge(TabularNumericStyle),
+                                        color = MaterialTheme.colorScheme.tertiary
+                                    )
+                                }
                             }
                             HorizontalDivider(thickness = 0.5.dp, color = semantic.hairline)
                         }
@@ -656,71 +916,123 @@ fun OpenDataSearchToolView(
     }
 }
 
-private fun buildCsv(series: DataSeriesResult): String = buildString {
-    appendLine("country,indicator_code,year,value")
-    series.points.forEach { pt ->
-        appendLine("${series.countryCode},${series.indicatorCode},${pt.year},${pt.value}")
+@Composable
+private fun CompactOptionDropdown(
+    label: String,
+    selectedValue: String,
+    options: List<Pair<String, String>>,
+    onSelect: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    var expanded by remember { mutableStateOf(false) }
+    Box(modifier = modifier) {
+        Surface(
+            onClick = { expanded = true },
+            color = MaterialTheme.colorScheme.surfaceContainer,
+            shape = RoundedCornerShape(12.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = 48.dp)
+        ) {
+            Row(
+                modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = label,
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.outline
+                    )
+                    Text(
+                        text = selectedValue,
+                        style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.SemiBold),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+                Icon(Icons.Rounded.ArrowDropDown, contentDescription = null, modifier = Modifier.size(20.dp))
+            }
+        }
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            options.forEach { (code, name) ->
+                DropdownMenuItem(
+                    text = { Text(name, style = MaterialTheme.typography.bodySmall) },
+                    onClick = {
+                        expanded = false
+                        onSelect(code)
+                    }
+                )
+            }
+        }
     }
 }
 
 @Composable
-private fun MiniBarChart(
-    points: List<DataPoint>,
+private fun StatMiniCard(
+    label: String,
+    value: String,
+    sub: String,
+    trend: Int,
     modifier: Modifier = Modifier
 ) {
-    if (points.isEmpty()) return
-    val barColor = MaterialTheme.colorScheme.primary
-    val negativeColor = MaterialTheme.colorScheme.error
-    val trackColor = MaterialTheme.colorScheme.surfaceContainerHighest
-    val minVal = points.minOf { it.value }.coerceAtMost(0.0)
-    val maxVal = points.maxOf { it.value }.coerceAtLeast(0.0)
-    val span = (maxVal - minVal).takeIf { it > 0.0 } ?: 1.0
-
-    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Canvas(
-            modifier = Modifier
-                .fillMaxWidth()
-                .weight(1f)
-        ) {
-            val count = points.size
-            val gap = 6.dp.toPx()
-            val barWidth = ((size.width - gap * (count - 1)) / count).coerceAtLeast(4f)
-            val zeroY = size.height * (maxVal / span).toFloat()
-
-            drawLine(
-                color = trackColor,
-                start = Offset(0f, zeroY),
-                end = Offset(size.width, zeroY),
-                strokeWidth = 1.5f
+    val semantic = LocalSemanticColors.current
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(12.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+            .padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(3.dp)
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.outline,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(
+                text = value,
+                style = MaterialTheme.typography.titleMedium.merge(TabularNumericStyle).copy(fontWeight = FontWeight.Bold),
+                color = MaterialTheme.colorScheme.onSurface
             )
-
-            points.forEachIndexed { idx, pt ->
-                val x = idx * (barWidth + gap)
-                val valY = size.height * ((maxVal - pt.value) / span).toFloat()
-                val top = minOf(zeroY, valY)
-                val barHeight = kotlin.math.abs(zeroY - valY).coerceAtLeast(3f)
-                drawRoundRect(
-                    color = if (pt.value >= 0.0) barColor else negativeColor,
-                    topLeft = Offset(x, top),
-                    size = Size(barWidth, barHeight),
-                    cornerRadius = CornerRadius(6f, 6f)
+            if (trend != 0) {
+                Icon(
+                    imageVector = when {
+                        trend > 0 -> Icons.AutoMirrored.Rounded.TrendingUp
+                        trend < 0 -> Icons.AutoMirrored.Rounded.TrendingDown
+                        else -> Icons.AutoMirrored.Rounded.TrendingFlat
+                    },
+                    contentDescription = null,
+                    tint = if (trend > 0) semantic.success else MaterialTheme.colorScheme.error,
+                    modifier = Modifier.size(16.dp)
                 )
             }
         }
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween
-        ) {
-            Text(
-                text = points.first().year.toString(),
-                style = MaterialTheme.typography.labelSmall.merge(TabularNumericStyle),
-                color = MaterialTheme.colorScheme.outline
-            )
-            Text(
-                text = points.last().year.toString(),
-                style = MaterialTheme.typography.labelSmall.merge(TabularNumericStyle),
-                color = MaterialTheme.colorScheme.outline
-            )
+        Text(
+            text = sub,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+private fun buildCsv(primary: DataSeriesResult, compare: DataSeriesResult?): String = buildString {
+    if (compare != null) {
+        val compMap = compare.points.associateBy { it.year }
+        appendLine("indicator_code,year,${primary.countryCode},${compare.countryCode}")
+        val allYears = (primary.points.map { it.year } + compare.points.map { it.year }).distinct().sortedDescending()
+        val pMap = primary.points.associateBy { it.year }
+        allYears.forEach { yr ->
+            appendLine("${primary.indicatorCode},$yr,${pMap[yr]?.value ?: ""},${compMap[yr]?.value ?: ""}")
+        }
+    } else {
+        appendLine("country,indicator_code,year,value")
+        primary.points.forEach { pt ->
+            appendLine("${primary.countryCode},${primary.indicatorCode},${pt.year},${pt.value}")
         }
     }
 }
@@ -1157,7 +1469,7 @@ fun DescriptiveStatsToolView(
                 TextField(
                     value = inputText,
                     onValueChange = { inputText = it },
-                    placeholder = { Text("mis. 78, 82, 85, 90, 82, 76, 88") },
+                    placeholder = { Text("mis. 78, 82, 85, 90, 82, 76, 88, 91, 79") },
                     minLines = 3,
                     maxLines = 6,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
@@ -1171,6 +1483,16 @@ fun DescriptiveStatsToolView(
         }
 
         if (stats != null) {
+            if (stats.count >= 2) {
+                item(key = "stats_histogram") {
+                    PublicationHistogramChart(
+                        values = stats.sortedValues,
+                        mean = stats.mean,
+                        median = stats.median
+                    )
+                }
+            }
+
             item(key = "stats_result") {
                 val rows = buildList {
                     add("Jumlah data (n)" to stats.count.toString())
@@ -1203,6 +1525,7 @@ fun DescriptiveStatsToolView(
                         .padding(14.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
+                    SectionHeader(title = "Ringkasan Statistik")
                     rows.forEach { (label, value) ->
                         Row(
                             modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp),

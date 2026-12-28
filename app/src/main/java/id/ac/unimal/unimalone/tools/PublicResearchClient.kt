@@ -41,11 +41,22 @@ data class DataSeriesResult(
     val sourceNote: String = "World Bank Open Data"
 )
 
+data class CountryOption(
+    val code: String,
+    val label: String
+)
+
+data class WorldBankTopic(
+    val id: String,
+    val label: String
+)
+
 data class IndicatorPreset(
     val code: String,
     val shortLabel: String,
     val fullName: String,
-    val unitHint: String
+    val unitHint: String,
+    val category: String
 )
 
 data class CitationDraft(
@@ -61,28 +72,98 @@ data class CitationDraft(
     val url: String = ""
 )
 
+enum class JournalSort(val label: String, val apiValue: String) {
+    RELEVANCE("Relevansi", "relevance_score:desc"),
+    MOST_CITED("Sitasi Terbanyak", "cited_by_count:desc"),
+    NEWEST("Terbaru", "publication_date:desc")
+}
+
 object PublicResearchClient {
 
-    private const val MAX_JSON_BYTES = 2L * 1024L * 1024L
-    private const val USER_AGENT = "UnimalOne-StudentResearch/1.1 (mailto:student-tools@unimal-one.invalid)"
+    private const val MAX_JSON_BYTES = 3L * 1024L * 1024L
+    private const val USER_AGENT = "UnimalOne-StudentResearch/1.2 (mailto:student-tools@unimal-one.invalid)"
+
+    val countryOptions: List<CountryOption> = listOf(
+        CountryOption("IDN", "Indonesia"),
+        CountryOption("MYS", "Malaysia"),
+        CountryOption("SGP", "Singapura"),
+        CountryOption("THA", "Thailand"),
+        CountryOption("VNM", "Vietnam"),
+        CountryOption("PHL", "Filipina"),
+        CountryOption("JPN", "Jepang"),
+        CountryOption("KOR", "Korea Selatan"),
+        CountryOption("CHN", "Tiongkok"),
+        CountryOption("IND", "India"),
+        CountryOption("USA", "Amerika Serikat"),
+        CountryOption("EAS", "Asia Timur & Pasifik"),
+        CountryOption("WLD", "Dunia")
+    )
+
+    val worldBankTopics: List<WorldBankTopic> = listOf(
+        WorldBankTopic("3", "Ekonomi & Pertumbuhan"),
+        WorldBankTopic("19", "Perubahan Iklim"),
+        WorldBankTopic("4", "Pendidikan"),
+        WorldBankTopic("5", "Energi & Tambang"),
+        WorldBankTopic("6", "Lingkungan"),
+        WorldBankTopic("8", "Kesehatan"),
+        WorldBankTopic("1", "Pertanian"),
+        WorldBankTopic("14", "Sains & Teknologi"),
+        WorldBankTopic("15", "Perlindungan Sosial"),
+        WorldBankTopic("16", "Perkotaan")
+    )
 
     val indicatorPresets: List<IndicatorPreset> = listOf(
-        IndicatorPreset("NY.GDP.MKTP.KD.ZG", "Pertumbuhan PDB", "Pertumbuhan PDB tahunan (%)", "%"),
-        IndicatorPreset("FP.CPI.TOTL.ZG", "Inflasi", "Inflasi harga konsumen tahunan (%)", "%"),
-        IndicatorPreset("SP.POP.TOTL", "Populasi", "Jumlah penduduk total", "jiwa"),
-        IndicatorPreset("SL.UEM.TOTL.ZS", "Pengangguran", "Tingkat pengangguran (% angkatan kerja)", "%"),
-        IndicatorPreset("SE.TER.ENRR", "Kuliah (APK)", "Angka partisipasi kasar pendidikan tinggi (%)", "%"),
-        IndicatorPreset("IT.NET.USER.ZS", "Pengguna Internet", "Persentase pengguna internet (%)", "%"),
-        IndicatorPreset("EG.FEC.RNEW.ZS", "Energi Terbarukan", "Konsumsi energi terbarukan (% total)", "%"),
-        IndicatorPreset("EN.GHG.CO2.MT.CE.AR5", "Emisi CO₂", "Total emisi CO₂ (Mt CO₂e)", "Mt")
+        // Ekonomi & Keuangan
+        IndicatorPreset("NY.GDP.MKTP.KD.ZG", "Pertumbuhan PDB", "Pertumbuhan PDB tahunan (%)", "%", "Ekonomi"),
+        IndicatorPreset("NY.GDP.PCAP.CD", "PDB per Kapita", "PDB per kapita (USD saat ini)", "USD", "Ekonomi"),
+        IndicatorPreset("FP.CPI.TOTL.ZG", "Inflasi", "Inflasi harga konsumen tahunan (%)", "%", "Ekonomi"),
+        IndicatorPreset("BX.KLT.DINV.WD.GD.ZS", "Investasi Asing (FDI)", "Aliran masuk FDI bersih (% PDB)", "%", "Ekonomi"),
+        IndicatorPreset("NE.EXP.GNFS.ZS", "Ekspor Barang & Jasa", "Ekspor barang dan jasa (% PDB)", "%", "Ekonomi"),
+        IndicatorPreset("GC.DOD.TOTL.GD.ZS", "Utang Pemerintah", "Utang pemerintah pusat (% PDB)", "%", "Ekonomi"),
+        IndicatorPreset("SI.POV.GINI", "Indeks Gini", "Ketimpangan pendapatan (Indeks Gini)", "indeks", "Ekonomi"),
+        IndicatorPreset("SL.UEM.TOTL.ZS", "Pengangguran", "Tingkat pengangguran (% angkatan kerja)", "%", "Ekonomi"),
+
+        // Demografi & Sosial
+        IndicatorPreset("SP.POP.TOTL", "Jumlah Penduduk", "Total populasi penduduk", "jiwa", "Sosial"),
+        IndicatorPreset("SP.POP.GROW", "Pertumbuhan Penduduk", "Laju pertumbuhan penduduk tahunan (%)", "%", "Sosial"),
+        IndicatorPreset("SP.URB.TOTL.IN.ZS", "Urbanisasi", "Penduduk perkotaan (% total)", "%", "Sosial"),
+        IndicatorPreset("SP.DYN.LE00.IN", "Harapan Hidup", "Angka harapan hidup saat lahir (tahun)", "tahun", "Sosial"),
+        IndicatorPreset("SI.POV.DDAY", "Kemiskinan Ekstrem", "Kemiskinan < $2.15/hari (% populasi)", "%", "Sosial"),
+        IndicatorPreset("SL.TLF.CACT.ZS", "Partisipasi Kerja", "Tingkat partisipasi angkatan kerja (%)", "%", "Sosial"),
+
+        // Pendidikan & Riset
+        IndicatorPreset("SE.TER.ENRR", "Kuliah (APK)", "Angka partisipasi kasar pendidikan tinggi (%)", "%", "Pendidikan"),
+        IndicatorPreset("SE.XPD.TOTL.GD.ZS", "Anggaran Pendidikan", "Belanja pendidikan pemerintah (% PDB)", "%", "Pendidikan"),
+        IndicatorPreset("SE.ADT.LITR.ZS", "Melek Huruf", "Tingkat melek huruf dewasa (%)", "%", "Pendidikan"),
+        IndicatorPreset("GB.XPD.RSDV.GD.ZS", "Anggaran R&D", "Pengeluaran riset & pengembangan (% PDB)", "%", "Pendidikan"),
+        IndicatorPreset("IP.PAT.RESD", "Paten Residen", "Permohonan paten oleh penduduk domestik", "paten", "Pendidikan"),
+
+        // Energi & Lingkungan
+        IndicatorPreset("EG.FEC.RNEW.ZS", "Energi Terbarukan", "Konsumsi energi terbarukan (% total)", "%", "Lingkungan"),
+        IndicatorPreset("EN.GHG.CO2.MT.CE.AR5", "Emisi CO₂ Total", "Total emisi CO₂ (Mt CO₂e)", "Mt", "Lingkungan"),
+        IndicatorPreset("AG.LND.FRST.ZS", "Luas Hutan", "Tutupan hutan (% luas daratan)", "%", "Lingkungan"),
+        IndicatorPreset("EG.ELC.ACCS.ZS", "Akses Listrik", "Populasi dengan akses listrik (%)", "%", "Lingkungan"),
+        IndicatorPreset("EG.USE.PCAP.KG.OE", "Konsumsi Energi", "Penggunaan energi per kapita (kg setara minyak)", "kg", "Lingkungan"),
+        IndicatorPreset("EN.ATM.PM25.MC.M3", "Polusi PM2.5", "Paparan rata-rata PM2.5 (µg/m³)", "µg/m³", "Lingkungan"),
+
+        // Pertanian & Kesehatan
+        IndicatorPreset("NV.AGR.TOTL.ZS", "Kontribusi Pertanian", "Nilai tambah pertanian (% PDB)", "%", "Pertanian"),
+        IndicatorPreset("AG.YLD.CREL.KG", "Produktivitas Padi/Serealia", "Hasil serealia per hektar (kg/ha)", "kg/ha", "Pertanian"),
+        IndicatorPreset("SH.XPD.CHEX.GD.ZS", "Belanja Kesehatan", "Total pengeluaran kesehatan (% PDB)", "%", "Kesehatan"),
+        IndicatorPreset("SH.DYN.MORT", "Kematian Balita", "Angka kematian balita per 1.000 kelahiran", "per 1000", "Kesehatan"),
+
+        // Teknologi & Infrastruktur
+        IndicatorPreset("IT.NET.USER.ZS", "Pengguna Internet", "Persentase pengguna internet (%)", "%", "Teknologi"),
+        IndicatorPreset("IT.CEL.SETS.P2", "Langganan Seluler", "Langganan seluler per 100 penduduk", "per 100", "Teknologi"),
+        IndicatorPreset("IT.NET.BBND.P2", "Broadband Tetap", "Langganan broadband tetap per 100 penduduk", "per 100", "Teknologi")
     )
 
     // Strictly cookie-free HTTPS-only client for public zero-key scholarly/open-data APIs
     private val publicClient: OkHttpClient by lazy {
         OkHttpClient.Builder()
             .connectTimeout(15, TimeUnit.SECONDS)
-            .readTimeout(20, TimeUnit.SECONDS)
-            .callTimeout(25, TimeUnit.SECONDS)
+            .readTimeout(25, TimeUnit.SECONDS)
+            .callTimeout(30, TimeUnit.SECONDS)
             .followRedirects(true)
             .build()
     }
@@ -90,7 +171,9 @@ object PublicResearchClient {
     suspend fun searchOpenAlexArticles(
         query: String,
         fromYear: Int? = null,
-        perPage: Int = 15
+        openAccessOnly: Boolean = false,
+        sort: JournalSort = JournalSort.RELEVANCE,
+        perPage: Int = 20
     ): AppResult<List<JournalArticle>> = withContext(Dispatchers.IO) {
         val clean = query.trim()
         if (clean.isEmpty()) {
@@ -99,10 +182,13 @@ object PublicResearchClient {
         val urlBuilder = "https://api.openalex.org/works".toHttpUrlOrNull()?.newBuilder()
             ?: return@withContext AppResult.Failure(AppError.UnexpectedFailure("URL pencarian tidak valid."))
         urlBuilder.addQueryParameter("search", clean)
-        urlBuilder.addQueryParameter("per-page", perPage.coerceIn(5, 25).toString())
-        urlBuilder.addQueryParameter("sort", "relevance_score:desc")
-        if (fromYear != null) {
-            urlBuilder.addQueryParameter("filter", "from_publication_date:$fromYear-01-01")
+        urlBuilder.addQueryParameter("per-page", perPage.coerceIn(5, 30).toString())
+        urlBuilder.addQueryParameter("sort", sort.apiValue)
+        val filters = mutableListOf<String>()
+        if (fromYear != null) filters.add("from_publication_date:$fromYear-01-01")
+        if (openAccessOnly) filters.add("is_oa:true")
+        if (filters.isNotEmpty()) {
+            urlBuilder.addQueryParameter("filter", filters.joinToString(","))
         }
 
         when (val raw = executeHttpsGet(urlBuilder.build().toString())) {
@@ -120,7 +206,7 @@ object PublicResearchClient {
     suspend fun fetchWorldBankIndicator(
         indicatorCode: String,
         countryCode: String = "IDN",
-        perPage: Int = 25
+        perPage: Int = 35
     ): AppResult<DataSeriesResult> = withContext(Dispatchers.IO) {
         val cleanCode = indicatorCode.trim().uppercase().replace(Regex("[^A-Z0-9._-]"), "")
         val cleanCountry = countryCode.trim().uppercase().replace(Regex("[^A-Z0-9;]"), "").ifBlank { "IDN" }
@@ -131,7 +217,7 @@ object PublicResearchClient {
             .toHttpUrlOrNull()
             ?.newBuilder()
             ?.addQueryParameter("format", "json")
-            ?.addQueryParameter("per_page", perPage.coerceIn(5, 60).toString())
+            ?.addQueryParameter("per_page", perPage.coerceIn(5, 65).toString())
             ?.build()
             ?.toString()
             ?: return@withContext AppResult.Failure(AppError.UnexpectedFailure("URL World Bank tidak valid."))
@@ -150,6 +236,36 @@ object PublicResearchClient {
                     }
                 } catch (_: Exception) {
                     AppResult.Failure(AppError.UnexpectedFailure("Gagal membaca dataset dari World Bank."))
+                }
+            }
+        }
+    }
+
+    /**
+     * Fetch live indicator catalog straight from World Bank API for a chosen topic ID.
+     */
+    suspend fun fetchWorldBankTopicCatalog(
+        topicId: String,
+        categoryLabel: String,
+        perPage: Int = 60
+    ): AppResult<List<IndicatorPreset>> = withContext(Dispatchers.IO) {
+        val cleanId = topicId.trim().filter(Char::isDigit).ifBlank { "3" }
+        val url = "https://api.worldbank.org/v2/topic/$cleanId/indicator"
+            .toHttpUrlOrNull()
+            ?.newBuilder()
+            ?.addQueryParameter("format", "json")
+            ?.addQueryParameter("per_page", perPage.coerceIn(10, 100).toString())
+            ?.build()
+            ?.toString()
+            ?: return@withContext AppResult.Failure(AppError.UnexpectedFailure("URL katalog World Bank tidak valid."))
+
+        when (val raw = executeHttpsGet(url)) {
+            is AppResult.Failure -> raw
+            is AppResult.Success -> {
+                try {
+                    AppResult.Success(parseWorldBankCatalogJson(raw.data, categoryLabel))
+                } catch (_: Exception) {
+                    AppResult.Failure(AppError.UnexpectedFailure("Gagal memuat katalog indikator World Bank."))
                 }
             }
         }
@@ -186,6 +302,30 @@ object PublicResearchClient {
                 }
             }
         }
+    }
+
+    internal fun parseWorldBankCatalogJson(jsonStr: String, categoryLabel: String): List<IndicatorPreset> {
+        val arr = JSONArray(jsonStr)
+        if (arr.length() < 2 || arr.isNull(1)) return emptyList()
+        val rows = arr.optJSONArray(1) ?: return emptyList()
+        val list = mutableListOf<IndicatorPreset>()
+        for (i in 0 until rows.length()) {
+            val row = rows.optJSONObject(i) ?: continue
+            val code = row.optString("id").trim()
+            val name = row.optString("name").trim()
+            if (code.isEmpty() || name.isEmpty()) continue
+            val short = if (name.length > 38) name.take(36).trimEnd() + "…" else name
+            list.add(
+                IndicatorPreset(
+                    code = code,
+                    shortLabel = short,
+                    fullName = name,
+                    unitHint = row.optString("unit").trim(),
+                    category = categoryLabel
+                )
+            )
+        }
+        return list
     }
 
     internal fun parseOpenAlexWorksJson(jsonStr: String): List<JournalArticle> {
