@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package com.example
+
+/**
+ * Tes Robolectric mini buat mastiin app_name bisa dibaca dari resource context tanpa perlu nyalain emulator.
+ */
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider

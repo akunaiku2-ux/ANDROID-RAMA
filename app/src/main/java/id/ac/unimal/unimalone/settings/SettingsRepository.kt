@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.settings
+
+/**
+ * Ngatur preferensi UI ringan lewat DataStore (tema, biometrik, pengingat, dll.) supaya pengaturan langsung keingat begitu app dibuka lagi.
+ */
 
 import android.content.Context
 import androidx.datastore.core.DataStore

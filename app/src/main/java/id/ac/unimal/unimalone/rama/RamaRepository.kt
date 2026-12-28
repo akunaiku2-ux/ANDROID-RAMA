@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.rama
+
+/**
+ * Koordinator sinkronisasi OAI-PMH, caching lokal di Room, fallback web index, dan pencarian record RAMA biar tetap ngebut walau sinyal pas-pasan.
+ */
 
 import androidx.room.withTransaction
 import id.ac.unimal.unimalone.core.AppConstants
@@ -287,6 +296,28 @@ class RamaRepository(
         year: Int,
         forceRefresh: Boolean = false
     ): List<RamaRecord> = webIndexClient.fetchLiveRecords(facultyName, prodiName, year, forceRefresh)
+
+    suspend fun fetchRealtimeRecordsPage(
+        facultyName: String?,
+        prodiName: String?,
+        year: Int,
+        page: Int,
+        pageSize: Int = 25,
+        forceRefresh: Boolean = false
+    ): RamaLivePageResult = webIndexClient.fetchLiveRecordsPage(
+        facultyName = facultyName,
+        prodiName = prodiName,
+        year = year,
+        page = page,
+        pageSize = pageSize,
+        forceRefresh = forceRefresh
+    )
+
+    suspend fun cacheLiveRecordsOffline(records: List<RamaRecord>): Int = withContext(Dispatchers.IO) {
+        if (records.isEmpty()) return@withContext 0
+        val (inserted, updated, _) = persistPageTransactional(records)
+        inserted + updated
+    }
 
     suspend fun fetchRecordDetailLive(oaiIdentifier: String): RamaRecord? = withContext(Dispatchers.IO) {
         val prefixes = listOf("uketd_dc" to MetadataSource.UKETD_DC, "oai_dc" to MetadataSource.OAI_DC)

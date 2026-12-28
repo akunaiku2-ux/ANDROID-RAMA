@@ -1,0 +1,39 @@
+[Contoh 01 - ID] Penelitian simulasi ini menganalisis peran literasi digital mahasiswa dalam meningkatkan kualitas penulisan akademik berbasis bukti. Hasil sintetis menunjukkan bahwa pelatihan terstruktur mendorong konsistensi sitasi dan penalaran kritis.
+
+[Sample 02 - EN] This synthetic study evaluates how structured digital literacy modules strengthen academic writing quality among undergraduate learners. Simulated findings indicate higher citation consistency and clearer argumentation.
+
+[Contoh 03 - ID] Evaluasi pembelajaran daring pada 120 responden fiktif menyoroti hubungan antara umpan balik cepat dosen dan motivasi intrinsik mahasiswa. Dukungan diskusi kelompok terbukti memperkecil rasa terisolasi.
+
+[Sample 04 - EN] Online learning evaluation across 120 fictional respondents highlights a positive link between timely instructor feedback and intrinsic student motivation. Peer discussions substantially reduced perceived isolation.
+
+[Contoh 05 - ID] Pendekatan metode campuran sekuensial eksplanatori digunakan dalam skenario contoh ini untuk menguraikan variasi skor kemandirian belajar. Wawancara lanjutan memperkaya makna angka statistik awal.
+
+[Sample 06 - EN] An explanatory sequential mixed methods design frames this demo scenario to unpack variance in self-regulated learning scores. Follow-up interviews added context to the initial quantitative trends.
+
+[Contoh 07 - ID] Dalam konteks ekonomi mikro fiktif, adopsi pembayaran digital mempercepat pencatatan arus kas harian usaha kecil. Kemudahan rekonsiliasi mendorong pemilik usaha mengevaluasi margin keuntungan lebih rutin.
+
+[Sample 08 - EN] In a fictional microenterprise context, digital payment adoption streamlines daily cash-flow recording. Easier reconciliation encourages owners to review profit margins systematically.
+
+[Contoh 09 - ID] Studi simulasi kesehatan masyarakat menekankan pentingnya edukasi gizi keluarga berbasis pos layanan komunitas. Keterlibatan kader lokal meningkatkan keberlanjutan pemantauan tumbuh kembang anak.
+
+[Sample 10 - EN] A simulated public health assessment underscores family nutrition education delivered through community health posts. Local volunteer engagement strengthened continuous growth monitoring.
+
+[Contoh 11 - ID] Kualitas instrumen kuesioner Likert diuji melalui korelasi item-total terkoreksi dan koefisien reliabilitas Cronbach alpha. Dua butir terbalik perlu ditinjau ulang agar konstruk tetap homogen.
+
+[Sample 12 - EN] Likert questionnaire quality was audited using corrected item-total correlations and Cronbach's alpha reliability coefficients. Two reversed items required revision to preserve construct homogeneity.
+
+[Contoh 13 - ID] Analisis tren deret waktu iklim sintetis memanfaatkan uji nonparametrik Mann-Kendall dengan koreksi nilai kembar dan kemiringan Sen. Metode ini tangguh terhadap pencilan ekstrem.
+
+[Sample 14 - EN] Synthetic climate time-series trend analysis applies the nonparametric Mann-Kendall test with tie correction alongside Sen's slope estimator. This approach remains robust against extreme outliers.
+
+[Contoh 15 - ID] Penyaringan literatur sistematis membutuhkan protokol inklusi yang transparan, deduplikasi otomatis, dan pencatatan alasan eksklusi teks lengkap. Audit konflik antarpenilai menjaga akuntabilitas ulasan.
+
+[Sample 16 - EN] Systematic literature screening requires transparent inclusion criteria, automated deduplication, and documented full-text exclusion reasons. Reviewer conflict audits strengthen review accountability.
+
+[Contoh 17 - ID] Integrasi data kuantitatif dan kualitatif dalam matriks joint display memfasilitasi identifikasi konvergensi, ekspansi, maupun divergensi temuan. Meta-inferensi ditulis secara hati-hati berdasarkan bukti.
+
+[Sample 18 - EN] Integrating quantitative and qualitative strands inside a joint display matrix clarifies convergence, expansion, and divergence across findings. Meta-inferences remain anchored to verifiable evidence.
+
+[Contoh 19 - ID] Pemeriksaan normalitas residual, heteroskedastisitas, dan multikolinearitas wajib dilakukan sebelum menarik simpulan regresi linear. Ukuran efek dan interval kepercayaan memberi konteks praktis.
+
+[Sample 20 - EN] Residual normality, heteroscedasticity, and multicollinearity diagnostics should precede causal claims in linear regression. Effect sizes and confidence intervals supply practical magnitude.

@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.design
+
+/**
+ * Kerangka ToolScaffold, banner data contoh sintetis, kartu rumus, dan accordion langkah hitung — biar semua 20+ alat riset punya rasa visual yang seragam.
+ */
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
@@ -26,15 +35,20 @@ import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.ExpandLess
 import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.outlined.MoreVert
+import androidx.compose.material.icons.outlined.Science
 import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -49,11 +63,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.annotation.StringRes
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.R
 import id.ac.unimal.unimalone.ai.MathDisplayBlock
 
 /**
@@ -65,6 +82,8 @@ enum class ToolAccentDomain(
     val shortLabel: String,
     val titleId: String,
     val titleEn: String,
+    @StringRes val shortLabelRes: Int,
+    @StringRes val titleRes: Int,
     private val lightAccent: Color,
     private val darkAccent: Color
 ) {
@@ -72,6 +91,8 @@ enum class ToolAccentDomain(
         shortLabel = "Literatur",
         titleId = "Literatur, Jurnal & Penulisan",
         titleEn = "Literature, Journals & Writing",
+        shortLabelRes = R.string.domain_literature_short,
+        titleRes = R.string.domain_literature_title,
         lightAccent = Color(0xFF2E4775), // Deep Slate Indigo
         darkAccent = Color(0xFF9CB6EC)
     ),
@@ -79,6 +100,8 @@ enum class ToolAccentDomain(
         shortLabel = "Kuantitatif",
         titleId = "Kuantitatif & Statistik",
         titleEn = "Quantitative & Statistics",
+        shortLabelRes = R.string.domain_quantitative_short,
+        titleRes = R.string.domain_quantitative_title,
         lightAccent = Color(0xFF0D5C54), // Forest Petrol Teal
         darkAccent = Color(0xFF7AD4C9)
     ),
@@ -86,6 +109,8 @@ enum class ToolAccentDomain(
         shortLabel = "Kualitatif",
         titleId = "Kualitatif, Wawancara & SLR",
         titleEn = "Qualitative, Interviews & SLR",
+        shortLabelRes = R.string.domain_qualitative_short,
+        titleRes = R.string.domain_qualitative_title,
         lightAccent = Color(0xFF7C4327), // Warm Terracotta Umber
         darkAccent = Color(0xFFE9B396)
     ),
@@ -93,6 +118,8 @@ enum class ToolAccentDomain(
         shortLabel = "Mixed",
         titleId = "Mixed Methods (Integrasi)",
         titleEn = "Mixed Methods",
+        shortLabelRes = R.string.domain_mixed_short,
+        titleRes = R.string.domain_mixed_title,
         lightAccent = Color(0xFF5B3B6B), // Muted Plum
         darkAccent = Color(0xFFD2B2E4)
     ),
@@ -100,6 +127,8 @@ enum class ToolAccentDomain(
         shortLabel = "Data & Peta",
         titleId = "Data Terbuka, Berita & Peta Riset",
         titleEn = "Open Data, News & Maps",
+        shortLabelRes = R.string.domain_open_data_short,
+        titleRes = R.string.domain_open_data_title,
         lightAccent = Color(0xFF1E507B), // Cobalt Steel
         darkAccent = Color(0xFF8FC1EE)
     ),
@@ -107,6 +136,8 @@ enum class ToolAccentDomain(
         shortLabel = "Utilitas",
         titleId = "Utilitas Skripsi & Perkuliahan",
         titleEn = "Thesis & Campus Utilities",
+        shortLabelRes = R.string.domain_thesis_short,
+        titleRes = R.string.domain_thesis_title,
         lightAccent = Color(0xFF5D561F), // Bronze Olive
         darkAccent = Color(0xFFCFC67D)
     );
@@ -145,11 +176,16 @@ fun ToolScaffold(
     onToggleFavorite: () -> Unit,
     onAskAi: () -> Unit,
     modifier: Modifier = Modifier,
+    isSampleActive: Boolean = false,
+    sampleActionLabel: String? = null,
+    onLoadSample: (() -> Unit)? = null,
+    onClearSample: (() -> Unit)? = null,
     content: @Composable () -> Unit
 ) {
     val semantic = LocalSemanticColors.current
     val accent = domain.accentColor()
     var showGuide by remember { mutableStateOf(false) }
+    var showMoreMenu by remember { mutableStateOf(false) }
 
     Column(
         modifier = modifier
@@ -165,7 +201,7 @@ fun ToolScaffold(
             horizontalArrangement = Arrangement.spacedBy(2.dp)
         ) {
             ExpressiveBackButton(
-                contentDescription = "Kembali ke daftar alat",
+                contentDescription = stringResource(R.string.tool_back_to_list),
                 onClick = onBack,
                 modifier = Modifier.testTag("tool_back_button")
             )
@@ -205,7 +241,7 @@ fun ToolScaffold(
             ) {
                 Icon(
                     imageVector = Icons.Outlined.Info,
-                    contentDescription = "Panduan & rumus alat",
+                    contentDescription = stringResource(R.string.tool_info_desc),
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(20.dp)
                 )
@@ -216,18 +252,66 @@ fun ToolScaffold(
             ) {
                 Icon(
                     imageVector = if (isFavorite) Icons.Outlined.Star else Icons.Outlined.StarBorder,
-                    contentDescription = if (isFavorite) "Lepas sematan favorit" else "Sematkan ke favorit",
+                    contentDescription = stringResource(if (isFavorite) R.string.tool_pin_remove else R.string.tool_pin_add),
                     tint = if (isFavorite) accent else MaterialTheme.colorScheme.outline,
                     modifier = Modifier.size(20.dp)
                 )
+            }
+            if (onLoadSample != null || onClearSample != null) {
+                Box {
+                    IconButton(
+                        onClick = { showMoreMenu = true },
+                        modifier = Modifier.size(48.dp).testTag("tool_more_menu_button")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Outlined.MoreVert,
+                            contentDescription = stringResource(R.string.tool_more_menu),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                    DropdownMenu(
+                        expanded = showMoreMenu,
+                        onDismissRequest = { showMoreMenu = false }
+                    ) {
+                        if (onLoadSample != null) {
+                            DropdownMenuItem(
+                                text = { Text(sampleActionLabel ?: stringResource(R.string.sample_try_button)) },
+                                leadingIcon = { Icon(Icons.Outlined.Science, contentDescription = null) },
+                                onClick = {
+                                    showMoreMenu = false
+                                    onLoadSample()
+                                },
+                                modifier = Modifier.testTag("tool_menu_try_sample")
+                            )
+                        }
+                        if (isSampleActive && onClearSample != null) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.sample_clear_button)) },
+                                onClick = {
+                                    showMoreMenu = false
+                                    onClearSample()
+                                },
+                                modifier = Modifier.testTag("tool_menu_clear_sample")
+                            )
+                        }
+                    }
+                }
             }
         }
 
         HorizontalDivider(
             thickness = 1.dp,
             color = semantic.hairline,
-            modifier = Modifier.padding(bottom = 12.dp)
+            modifier = Modifier.padding(bottom = if (isSampleActive) 8.dp else 12.dp)
         )
+
+        if (isSampleActive && onClearSample != null) {
+            SampleDataBanner(
+                onClear = onClearSample,
+                modifier = Modifier.padding(bottom = 10.dp)
+            )
+        }
 
         Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
             content()
@@ -251,7 +335,7 @@ fun ToolScaffold(
             },
             confirmButton = {
                 TextButton(onClick = { showGuide = false }) {
-                    Text("Tutup")
+                    Text(stringResource(R.string.action_close))
                 }
             }
         )
@@ -263,7 +347,7 @@ fun AiToolChip(
     accent: Color,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    label: String = "AI"
+    label: String? = null
 ) {
     Surface(
         onClick = onClick,
@@ -279,12 +363,12 @@ fun AiToolChip(
         ) {
             Icon(
                 imageVector = Icons.Outlined.AutoAwesome,
-                contentDescription = "Tanya AI",
+                contentDescription = stringResource(R.string.tool_ask_ai),
                 tint = accent,
                 modifier = Modifier.size(16.dp)
             )
             Text(
-                text = label,
+                text = label ?: stringResource(R.string.tool_ai_label),
                 style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
                 color = accent
             )
@@ -386,7 +470,7 @@ fun MetricHeroCard(
                 if (assumptionOk != null) {
                     Icon(
                         imageVector = if (assumptionOk) Icons.Outlined.CheckCircle else Icons.Outlined.WarningAmber,
-                        contentDescription = if (assumptionOk) "Asumsi terpenuhi" else "Perlu perhatian",
+                        contentDescription = stringResource(if (assumptionOk) R.string.tool_assumption_ok else R.string.tool_assumption_warn),
                         tint = if (assumptionOk) semantic.success else semantic.warning,
                         modifier = Modifier.size(18.dp)
                     )
@@ -443,7 +527,7 @@ fun FormulaRenderCard(
             )
             if (!reference.isNullOrBlank()) {
                 Text(
-                    text = "Rujukan: $reference",
+                    text = stringResource(R.string.tool_reference_prefix, reference),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.outline
                 )
@@ -482,13 +566,14 @@ fun AssumptionStrip(
 
 @Composable
 fun WorkingsAccordion(
-    title: String = "Langkah Hitung & Rumus",
+    title: String? = null,
     initiallyExpanded: Boolean = false,
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit
 ) {
     val semantic = LocalSemanticColors.current
     var expanded by remember { mutableStateOf(initiallyExpanded) }
+    val resolvedTitle = title ?: stringResource(R.string.tool_workings_title)
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         shape = RoundedCornerShape(16.dp),
@@ -505,10 +590,10 @@ fun WorkingsAccordion(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Text(title, style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold))
+                Text(resolvedTitle, style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold))
                 Icon(
                     imageVector = if (expanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
-                    contentDescription = if (expanded) "Tutup rincian" else "Buka rincian"
+                    contentDescription = stringResource(if (expanded) R.string.tool_collapse else R.string.tool_expand)
                 )
             }
             AnimatedVisibility(visible = expanded) {
@@ -523,10 +608,53 @@ fun WorkingsAccordion(
 }
 
 @Composable
+fun SampleDataBanner(
+    onClear: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val semantic = LocalSemanticColors.current
+    Surface(
+        color = semantic.warningContainer.copy(alpha = 0.85f),
+        contentColor = semantic.onWarningContainer,
+        shape = RoundedCornerShape(12.dp),
+        border = BorderStroke(1.dp, semantic.warning.copy(alpha = 0.35f)),
+        modifier = modifier.fillMaxWidth().testTag("sample_data_banner")
+    ) {
+        Row(
+            modifier = Modifier.padding(start = 12.dp, end = 6.dp, top = 4.dp, bottom = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Icon(
+                imageVector = Icons.Outlined.Science,
+                contentDescription = null,
+                modifier = Modifier.size(16.dp)
+            )
+            Text(
+                text = stringResource(R.string.sample_banner_text),
+                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
+                modifier = Modifier.weight(1f)
+            )
+            TextButton(
+                onClick = onClear,
+                modifier = Modifier.heightIn(min = 48.dp).testTag("sample_banner_clear_button")
+            ) {
+                Text(
+                    text = stringResource(R.string.sample_clear_button),
+                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold)
+                )
+            }
+        }
+    }
+}
+
+@Composable
 fun EmptyToolState(
     title: String,
     subtitle: String,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    sampleActionLabel: String? = null,
+    onLoadSample: (() -> Unit)? = null
 ) {
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -536,10 +664,22 @@ fun EmptyToolState(
         Column(
             modifier = Modifier.padding(24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(6.dp)
+            verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Text(title, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
             Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (onLoadSample != null) {
+                Spacer(Modifier.height(4.dp))
+                OutlinedButton(
+                    onClick = onLoadSample,
+                    shape = RoundedCornerShape(12.dp),
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("empty_try_sample_button")
+                ) {
+                    Icon(Icons.Outlined.Science, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(sampleActionLabel ?: stringResource(R.string.sample_try_button))
+                }
+            }
         }
     }
 }
@@ -569,7 +709,7 @@ fun ErrorRetryState(
                 shape = RoundedCornerShape(10.dp),
                 modifier = Modifier.heightIn(min = 48.dp)
             ) {
-                Text("Coba Lagi")
+                Text(stringResource(R.string.action_retry))
             }
         }
     }

@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.feature
+
+/**
+ * Sheet cepat 'Tanya AI' yang langsung muncul di atas alat riset aktif lengkap sama badge peringatan kalau payload masih pakai data contoh sintetis.
+ */
 
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -46,8 +55,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.R
 import id.ac.unimal.unimalone.ai.AiChatMessage
 import id.ac.unimal.unimalone.ai.AiChatRole
 import id.ac.unimal.unimalone.ai.AiContextPayload
@@ -124,15 +135,22 @@ fun AiAssistantBottomSheet(
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Icon(Icons.Outlined.AutoAwesome, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                     Column {
-                        Text("Asisten AI · ${payload.toolTitle}", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold))
-                        Text("Output AI adalah alat bantu — verifikasi angka & rujukan asli.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(stringResource(R.string.ai_sheet_title, payload.toolTitle), style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold))
+                        Text(stringResource(R.string.ai_sheet_disclaimer), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        if (payload.isSampleData) {
+                            Text(
+                                text = stringResource(R.string.sample_ai_badge),
+                                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+                                color = semantic.warning
+                            )
+                        }
                     }
                 }
                 IconButton(
                     onClick = { messages.clear() },
                     modifier = Modifier.size(48.dp)
                 ) {
-                    Icon(Icons.Outlined.DeleteOutline, contentDescription = "Hapus percakapan")
+                    Icon(Icons.Outlined.DeleteOutline, contentDescription = stringResource(R.string.ai_sheet_clear))
                 }
             }
 
@@ -148,8 +166,8 @@ fun AiAssistantBottomSheet(
                         horizontalArrangement = Arrangement.SpaceBetween
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("Sertakan teks kutipan/data mentah", style = MaterialTheme.typography.labelLarge)
-                            Text("Default mati demi privasi data penelitian.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(stringResource(R.string.ai_sheet_include_raw), style = MaterialTheme.typography.labelLarge)
+                            Text(stringResource(R.string.ai_sheet_include_raw_desc), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         Switch(checked = includeRawText, onCheckedChange = { includeRawText = it })
                     }
@@ -202,7 +220,7 @@ fun AiAssistantBottomSheet(
                 if (messages.isEmpty()) {
                     item(key = "ai_empty") {
                         Text(
-                            "Pilih aksi cepat di atas atau ketik pertanyaan tentang hasil ${payload.toolTitle}.",
+                            stringResource(R.string.ai_sheet_empty, payload.toolTitle),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.padding(vertical = 8.dp)
@@ -223,20 +241,21 @@ fun AiAssistantBottomSheet(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    if (isUser) "Anda" else "Asisten Riset",
+                                    stringResource(if (isUser) R.string.ai_sheet_user else R.string.ai_sheet_assistant),
                                     style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                                 if (!isUser) {
+                                    val copiedMsg = stringResource(R.string.ai_sheet_copied)
                                     IconButton(
                                         onClick = {
                                             val cb = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                                            cb.setPrimaryClip(ClipData.newPlainText("Jawaban AI", msg.displayText))
-                                            onShowMessage("Jawaban AI disalin.")
+                                            cb.setPrimaryClip(ClipData.newPlainText("AI", msg.displayText))
+                                            onShowMessage(copiedMsg)
                                         },
                                         modifier = Modifier.size(48.dp)
                                     ) {
-                                        Icon(Icons.Outlined.ContentCopy, contentDescription = "Salin jawaban", modifier = Modifier.size(16.dp))
+                                        Icon(Icons.Outlined.ContentCopy, contentDescription = stringResource(R.string.ai_sheet_copy), modifier = Modifier.size(16.dp))
                                     }
                                 }
                             }
@@ -263,7 +282,7 @@ fun AiAssistantBottomSheet(
                 OutlinedTextField(
                     value = input,
                     onValueChange = { input = it },
-                    placeholder = { Text("Tanya lanjutan tentang hasil ini...") },
+                    placeholder = { Text(stringResource(R.string.ai_sheet_hint)) },
                     singleLine = true,
                     shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.weight(1f).testTag("ai_sheet_input")
@@ -277,7 +296,7 @@ fun AiAssistantBottomSheet(
                     modifier = Modifier.size(48.dp).testTag("ai_sheet_send_button")
                 ) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-                        Icon(Icons.AutoMirrored.Outlined.Send, contentDescription = "Kirim pertanyaan", modifier = Modifier.size(20.dp))
+                        Icon(Icons.AutoMirrored.Outlined.Send, contentDescription = stringResource(R.string.ai_sheet_send), modifier = Modifier.size(20.dp))
                     }
                 }
                 Spacer(Modifier.width(0.dp))

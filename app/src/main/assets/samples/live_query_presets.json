@@ -1,0 +1,50 @@
+{
+  "isSample": false,
+  "note": "Daftar ini hanya berisi kueri/preset indikator resmi untuk memanggil API eksternal secara langsung (bukan data palsu).",
+  "journals": [
+    "adaptive learning higher education",
+    "stunting nutrition intervention Indonesia",
+    "MSME digital payment adoption"
+  ],
+  "worldBank": [
+    {
+      "code": "NY.GDP.MKTP.KD.ZG",
+      "country": "IDN",
+      "label": "Pertumbuhan PDB Indonesia (% tahunan)"
+    },
+    {
+      "code": "SP.POP.TOTL",
+      "country": "IDN",
+      "label": "Total Penduduk Indonesia"
+    },
+    {
+      "code": "SE.XPD.TOTL.GD.ZS",
+      "country": "IDN",
+      "label": "Belanja Pendidikan (% PDB)"
+    }
+  ],
+  "bps": {
+    "domainGuide": "0000 = Nasional, 1100 = Aceh, 1173 = Kota Lhokseumawe (perlu API key BPS di Pengaturan Kunci API).",
+    "keywords": [
+      "inflasi",
+      "kemiskinan",
+      "pendidikan",
+      "ketenagakerjaan"
+    ]
+  },
+  "whoIndicators": [
+    "MDG_0000000026",
+    "WHS4_100",
+    "NUTRITION_WH_2"
+  ],
+  "dataGoIdQueries": [
+    "pendidikan aceh",
+    "umkm",
+    "kesehatan"
+  ],
+  "rssPresetIds": [
+    "antara-ekonomi",
+    "antara-politik",
+    "antara-tekno"
+  ]
+}

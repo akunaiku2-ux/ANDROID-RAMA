@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.security
+
+/**
+ * Brankas AES-256-GCM berbasis Android Keystore khusus nyimpen API key eksternal user — anti hardcode di source code biar aman sentosa.
+ */
 
 import android.content.Context
 import android.security.keystore.KeyGenParameterSpec

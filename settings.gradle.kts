@@ -1,3 +1,10 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * Ngatur daftar repo dari Google sampai Maven Central sekalian namain proyek biar Android Studio gak bingung nyari dependensi.
+ */
 pluginManagement {
   repositories {
     google {

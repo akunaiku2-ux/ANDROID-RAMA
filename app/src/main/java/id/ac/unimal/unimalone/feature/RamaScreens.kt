@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.feature
+
+/**
+ * Layar jelajah daftar dan detail repositori RAMA Unimal lengkap sama filter bertingkat, badge akses, progres unduhan lampiran, dan ekspor sitasi cepat.
+ */
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -120,7 +129,9 @@ fun RamaListScreen(
     onPauseSync: () -> Unit,
     onResumeSync: () -> Unit,
     onCancelSync: () -> Unit,
-    onOpenAccounts: () -> Unit
+    onOpenAccounts: () -> Unit,
+    onLoadMoreLive: () -> Unit = {},
+    onSyncLiveToOffline: () -> Unit = {}
 ) {
     val semantic = LocalSemanticColors.current
     var showSyncSheet by remember { mutableStateOf(false) }
@@ -214,7 +225,7 @@ fun RamaListScreen(
                             IconButton(onClick = { onQueryChange { it.copy(text = "", offset = 0) } }) {
                                 Icon(
                                     imageVector = Icons.Rounded.Close,
-                                    contentDescription = "Hapus pencarian",
+                                    contentDescription = stringResource(R.string.rama_clear_search),
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                     modifier = Modifier.size(18.dp)
                                 )
@@ -242,7 +253,7 @@ fun RamaListScreen(
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     item {
                         MinimalFilterPill(
-                            label = if (query.publishedOnly) "Published" else "Semua status",
+                            label = stringResource(if (query.publishedOnly) R.string.rama_filter_published else R.string.rama_filter_all_status),
                             selected = query.publishedOnly,
                             onClick = { onQueryChange { it.copy(publishedOnly = !it.publishedOnly) } }
                         )
@@ -279,12 +290,14 @@ fun RamaListScreen(
                             RamaSortOption.TITLE_ASC -> RamaSortOption.RECENTLY_UPDATED
                             RamaSortOption.RECENTLY_UPDATED -> RamaSortOption.NEWEST_YEAR
                         }
-                        val sortLabel = when (query.sort) {
-                            RamaSortOption.NEWEST_YEAR -> "Terbaru"
-                            RamaSortOption.OLDEST_YEAR -> "Terlama"
-                            RamaSortOption.TITLE_ASC -> "Judul A–Z"
-                            RamaSortOption.RECENTLY_UPDATED -> "Diubah"
-                        }
+                        val sortLabel = stringResource(
+                            when (query.sort) {
+                                RamaSortOption.NEWEST_YEAR -> R.string.rama_sort_newest
+                                RamaSortOption.OLDEST_YEAR -> R.string.rama_sort_oldest
+                                RamaSortOption.TITLE_ASC -> R.string.rama_sort_title_asc
+                                RamaSortOption.RECENTLY_UPDATED -> R.string.rama_sort_updated
+                            }
+                        )
                         MinimalFilterPill(
                             label = sortLabel,
                             selected = query.sort != RamaSortOption.NEWEST_YEAR,
@@ -330,6 +343,76 @@ fun RamaListScreen(
                 )
             }
 
+            item(key = "live_diagnostic_and_cache") {
+                if (!result.liveDiagnostic.isNullOrBlank()) {
+                    Spacer(Modifier.height(10.dp))
+                    SecureWarningBanner(
+                        title = stringResource(R.string.rama_live_diagnostic_title),
+                        body = result.liveDiagnostic,
+                        isError = false
+                    )
+                }
+                if (result.liveTotalCount > 0 && result.records.isNotEmpty()) {
+                    Spacer(Modifier.height(8.dp))
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Surface(
+                            onClick = onSyncLiveToOffline,
+                            color = MaterialTheme.colorScheme.secondaryContainer,
+                            shape = RoundedCornerShape(10.dp),
+                            modifier = Modifier
+                                .weight(1f)
+                                .heightIn(min = 48.dp)
+                                .testTag("rama_cache_live_button")
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+                                horizontalArrangement = Arrangement.Center,
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.CloudSync,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Spacer(Modifier.width(6.dp))
+                                Text(
+                                    text = stringResource(R.string.rama_save_offline),
+                                    style = MaterialTheme.typography.labelLarge,
+                                    color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                    maxLines = 1
+                                )
+                            }
+                        }
+                        if (result.liveHasMore) {
+                            Surface(
+                                onClick = onLoadMoreLive,
+                                enabled = !result.isLoadingLiveRecords,
+                                color = MaterialTheme.colorScheme.surfaceContainer,
+                                shape = RoundedCornerShape(10.dp),
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .heightIn(min = 48.dp)
+                                    .testTag("rama_load_more_live_button")
+                            ) {
+                                Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 12.dp)) {
+                                    Text(
+                                        text = stringResource(if (result.isLoadingLiveRecords) R.string.rama_loading_short else R.string.rama_load_more_live),
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis
+                                    )
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
             item(key = "divider_top") {
                 Spacer(Modifier.height(12.dp))
                 HorizontalDivider(thickness = 0.5.dp, color = semantic.hairline)
@@ -373,7 +456,7 @@ fun RamaListScreen(
                             Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(vertical = 12.dp)) {
                                 Text(
                                     text = if (isSearching) stringResource(R.string.state_loading)
-                                    else "Muat lebih banyak (${result.records.size}/${result.totalCount})",
+                                    else stringResource(R.string.rama_load_more_fmt, result.records.size, result.totalCount),
                                     style = MaterialTheme.typography.labelLarge,
                                     color = MaterialTheme.colorScheme.onSurface
                                 )
@@ -386,7 +469,7 @@ fun RamaListScreen(
 
         ScrollToTopFab(
             visible = showScrollTop,
-            contentDescription = "Kembali ke atas",
+            contentDescription = stringResource(R.string.rama_scroll_top),
             onClick = { scope.launch { listState.animateScrollToItem(0) } },
             modifier = Modifier
                 .align(Alignment.BottomEnd)
@@ -409,7 +492,7 @@ fun RamaListScreen(
             ) {
                 Text(stringResource(R.string.rama_sync_sheet_title), style = MaterialTheme.typography.headlineSmall)
                 Text(
-                    text = "Pilih mode pembaruan katalog dari rama.unimal.ac.id.",
+                    text = stringResource(R.string.rama_sync_sheet_desc),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -481,6 +564,8 @@ fun RamaDetailScreen(
     record: RamaRecord,
     advisorRecords: List<RamaRecord>,
     downloadingAttachmentUrl: String?,
+    downloadProgressMap: Map<String, id.ac.unimal.unimalone.rama.DownloadProgress> = emptyMap(),
+    downloadErrorsMap: Map<String, id.ac.unimal.unimalone.core.AppError> = emptyMap(),
     allowPortalHttp: Boolean,
     ramaSessionState: RamaSessionState = RamaSessionState(),
     hasSavedRamaAccount: Boolean = false,
@@ -489,6 +574,7 @@ fun RamaDetailScreen(
     onAdvisorClick: (String) -> Unit,
     onAdvisorRecordClick: (RamaRecord) -> Unit,
     onDownloadOrOpen: (RamaAttachment) -> Unit,
+    onCancelDownload: (String) -> Unit = {},
     onExportCitation: (String) -> Unit,
     onSummarizeWithAi: (RamaRecord, RamaAttachment?) -> Unit,
     onOpenRamaAccounts: () -> Unit = {},
@@ -571,7 +657,7 @@ fun RamaDetailScreen(
 
                 if (record.titleIsOcrNoisy) {
                     SecureWarningBanner(
-                        title = "Indikasi gangguan OCR",
+                        title = stringResource(R.string.rama_ocr_noise_title),
                         body = stringResource(R.string.rama_detail_ocr_warning)
                     )
                 }
@@ -579,7 +665,7 @@ fun RamaDetailScreen(
                 // Author & Prodi metadata
                 Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     Text(
-                        text = record.authors.joinToString(", ") { it.display }.ifBlank { "Penulis tidak tersedia" },
+                        text = record.authors.joinToString(", ") { it.display }.ifBlank { stringResource(R.string.rama_no_author) },
                         style = MaterialTheme.typography.titleSmall,
                         color = MaterialTheme.colorScheme.onSurface
                     )
@@ -639,7 +725,7 @@ fun RamaDetailScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     SectionHeader(title = stringResource(R.string.rama_detail_abstract))
                     Text(
-                        text = record.abstractClean?.ifBlank { null } ?: "Abstrak tidak tersedia pada metadata ini.",
+                        text = record.abstractClean?.ifBlank { null } ?: stringResource(R.string.rama_no_abstract),
                         style = MaterialTheme.typography.bodyLarge.copy(
                             fontSize = 15.5.sp,
                             lineHeight = 25.sp
@@ -701,9 +787,9 @@ fun RamaDetailScreen(
                         val bannerColor = if (isSignedIn) semantic.successContainer else MaterialTheme.colorScheme.surfaceContainerLow
                         val bannerTint = if (isSignedIn) semantic.success else MaterialTheme.colorScheme.primary
                         val bannerText = when {
-                            isSignedIn -> "Sesi RAMA aktif (${ramaSessionState.accountLabel ?: "tersimpan"}) · siap membuka & meringkas file penuh"
-                            hasSavedRamaAccount -> "Akun RAMA tersimpan · sesi otomatis terhubung saat membuka file (ketuk untuk hubungkan sekarang)"
-                            else -> "Masuk akun RAMA untuk membuka & meringkas lampiran terkunci"
+                            isSignedIn -> stringResource(R.string.rama_session_active, ramaSessionState.accountLabel ?: "saved")
+                            hasSavedRamaAccount -> stringResource(R.string.rama_session_saved)
+                            else -> stringResource(R.string.rama_session_prompt)
                         }
                         Surface(
                             onClick = {
@@ -739,7 +825,7 @@ fun RamaDetailScreen(
                     }
                     if (record.attachments.isEmpty()) {
                         Text(
-                            text = "Tidak ada lampiran terdaftar (metadata saja).",
+                            text = stringResource(R.string.rama_no_attachments),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -747,12 +833,17 @@ fun RamaDetailScreen(
                         Spacer(Modifier.height(2.dp))
                         HorizontalDivider(thickness = 0.5.dp, color = semantic.hairline)
                         record.attachments.forEach { att ->
+                            val isActiveDl = downloadingAttachmentUrl == att.url || downloadProgressMap.containsKey(att.url)
                             AttachmentRow(
                                 attachment = att,
-                                isDownloading = downloadingAttachmentUrl == att.url,
+                                isDownloading = isActiveDl,
+                                downloadProgress = downloadProgressMap[att.url],
+                                downloadError = downloadErrorsMap[att.url]?.userMessage,
                                 isRamaSignedIn = ramaSessionState.isSignedIn,
                                 hasSavedRamaAccount = hasSavedRamaAccount,
                                 onDownloadOrOpen = { onDownloadOrOpen(att) },
+                                onCancelDownload = { onCancelDownload(att.url) },
+                                onRetryDownload = { onDownloadOrOpen(att) },
                                 onSummarizeAttachment = { onSummarizeWithAi(record, att) }
                             )
                         }
@@ -791,7 +882,7 @@ fun RamaDetailScreen(
                 }
 
                 Text(
-                    text = "Sumber: RAMA Universitas Malikussaleh.",
+                    text = stringResource(R.string.rama_source_footer),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.outline
                 )
@@ -847,7 +938,7 @@ fun RamaDetailScreen(
                         }
                     }
                 }
-                Text("Karya lokal terkait: ${advisorRecords.size}", style = MaterialTheme.typography.titleSmall)
+                Text(stringResource(R.string.rama_advisor_local_count, advisorRecords.size), style = MaterialTheme.typography.titleSmall)
                 HorizontalDivider(thickness = 0.5.dp, color = semantic.hairline)
                 advisorRecords.take(8).forEach { rec ->
                     Column(
@@ -892,7 +983,7 @@ private fun CitationPill(
         onClick = onClick,
         color = MaterialTheme.colorScheme.surfaceContainer,
         shape = RoundedCornerShape(10.dp),
-        modifier = modifier.heightIn(min = 42.dp)
+        modifier = modifier.heightIn(min = 48.dp)
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 10.dp, vertical = 10.dp),
@@ -935,16 +1026,20 @@ private fun CascadingRamaFilters(
     onReset: () -> Unit
 ) {
     val hasActive = selectedFaculty != null || selectedProdi != null || selectedYear != null
+    val allFaculties = stringResource(R.string.rama_filter_all_faculty)
+    val allProdi = stringResource(R.string.rama_filter_all_prodi)
+    val allYears = stringResource(R.string.rama_filter_all_years)
+    val allShort = stringResource(R.string.rama_filter_all_short)
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         FilterDropdownBox(
-            label = "Fakultas",
-            value = selectedFaculty ?: "Semua Fakultas",
+            label = stringResource(R.string.rama_filter_faculty),
+            value = selectedFaculty ?: allFaculties,
             isSelected = selectedFaculty != null,
             options = listOf<String?>(null) + availableFaculties,
-            optionLabel = { it ?: "Semua Fakultas" },
+            optionLabel = { it ?: allFaculties },
             onSelect = onSelectFaculty,
             modifier = Modifier
                 .fillMaxWidth()
@@ -955,22 +1050,22 @@ private fun CascadingRamaFilters(
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             FilterDropdownBox(
-                label = "Jurusan / Prodi",
-                value = selectedProdi ?: "Semua Jurusan",
+                label = stringResource(R.string.rama_filter_prodi),
+                value = selectedProdi ?: allProdi,
                 isSelected = selectedProdi != null,
                 options = listOf<String?>(null) + availableProdi,
-                optionLabel = { it ?: "Semua Jurusan" },
+                optionLabel = { it ?: allProdi },
                 onSelect = onSelectProdi,
                 modifier = Modifier
                     .weight(1.6f)
                     .testTag("rama_filter_prodi")
             )
             FilterDropdownBox(
-                label = if (isLoadingLiveYears) "Tahun…" else "Tahun",
-                value = selectedYear?.toString() ?: "Semua",
+                label = stringResource(if (isLoadingLiveYears) R.string.rama_filter_year_loading else R.string.rama_filter_year),
+                value = selectedYear?.toString() ?: allShort,
                 isSelected = selectedYear != null,
                 options = listOf<Int?>(null) + availableYears,
-                optionLabel = { it?.toString() ?: "Semua Tahun" },
+                optionLabel = { it?.toString() ?: allYears },
                 onSelect = onSelectYear,
                 modifier = Modifier
                     .weight(1f)
@@ -983,13 +1078,13 @@ private fun CascadingRamaFilters(
             verticalAlignment = Alignment.CenterVertically
         ) {
             val statusText = when {
-                isLoadingLiveRecords -> "Mengambil karya tahun terpilih dari rama.unimal.ac.id…"
-                isLoadingLiveYears -> "Memuat daftar tahun dari rama.unimal.ac.id…"
+                isLoadingLiveRecords -> "Fetching from rama.unimal.ac.id…"
+                isLoadingLiveYears -> "Loading years from rama.unimal.ac.id…"
                 yearsFromWeb && availableYears.isNotEmpty() ->
-                    "${availableYears.size} tahun tersedia langsung dari RAMA"
+                    "${availableYears.size} years live from RAMA"
                 availableYears.isNotEmpty() ->
-                    "${availableYears.size} tahun dari arsip lokal"
-                else -> "Menunggu data tahun dari RAMA"
+                    "${availableYears.size} years from local archive"
+                else -> "Waiting for RAMA year index"
             }
             Text(
                 text = statusText,
@@ -1006,7 +1101,7 @@ private fun CascadingRamaFilters(
                         modifier = Modifier.testTag("rama_reset_filters_button")
                     ) {
                         Text(
-                            text = "Reset",
+                            text = stringResource(R.string.action_reset),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.primary
                         )
@@ -1020,7 +1115,7 @@ private fun CascadingRamaFilters(
                 ) {
                     Icon(
                         imageVector = Icons.Rounded.Sync,
-                        contentDescription = "Muat ulang tahun dari RAMA",
+                        contentDescription = stringResource(R.string.rama_refresh_live_years),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(18.dp)
                     )

@@ -1,0 +1,42 @@
+{
+  "isSample": true,
+  "columns": [
+    "Akses & Jaringan",
+    "Umpan Balik",
+    "Kemandirian"
+  ],
+  "rows": [
+    {
+      "caseId": "P01",
+      "cells": [
+        "Sinyal putus siang hari",
+        "Butuh catatan tambahan",
+        "Andalkan rekaman"
+      ]
+    },
+    {
+      "caseId": "P02",
+      "cells": [
+        "Koneksi kampus stabil",
+        "Ingin komentar detail",
+        "Atur jadwal mandiri"
+      ]
+    },
+    {
+      "caseId": "P03",
+      "cells": [
+        "Kuota terbatas",
+        "Tanya lewat grup chat",
+        "Unduh PDF offline"
+      ]
+    },
+    {
+      "caseId": "P04",
+      "cells": [
+        "Stabil di kota",
+        "Aktif di forum tertulis",
+        "Kendala tim pasif"
+      ]
+    }
+  ]
+}

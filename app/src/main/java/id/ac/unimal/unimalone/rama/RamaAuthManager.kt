@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.rama
+
+/**
+ * Nanganin login EPrints RAMA termasuk parsing hidden CSRF input dan deteksi verdict jujur antara sukses, salah password, embargo, atau redirect nyasar.
+ */
 
 import id.ac.unimal.unimalone.core.AppConstants
 import id.ac.unimal.unimalone.core.AppError
@@ -24,6 +33,117 @@ import java.net.SocketTimeoutException
 import java.net.UnknownHostException
 import javax.net.ssl.SSLException
 
+internal enum class LoginResponseVerdict {
+    AUTHENTICATED,
+    WRONG_CREDENTIALS,
+    NEEDS_HOME_VERIFY,
+    REJECTED_OR_UNKNOWN
+}
+
+/**
+ * Pure, testable HTML parser utilities for EPrints login pages (rama.unimal.ac.id).
+ */
+internal object RamaAuthHtmlParser {
+    private val inputTagRegex = Regex("""<input\b[^>]*>""", RegexOption.IGNORE_CASE)
+    private val attrRegex = Regex("""(\w+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))""")
+    private val formBlockRegex = Regex("""<form\b[^>]*>[\s\S]*?</form>""", RegexOption.IGNORE_CASE)
+    private val formActionRegex = Regex(
+        """<form[^>]*action\s*=\s*["']([^"']*)["'][^>]*>""",
+        RegexOption.IGNORE_CASE
+    )
+    private val logoutIndicatorRegex = Regex(
+        """/cgi/logout|action=["'][^"']*logout|Log\s*Out|Sign\s*Out|Keluar|logged\s+in\s+as|cgi/users/home""",
+        RegexOption.IGNORE_CASE
+    )
+    private val loginFormIndicatorRegex = Regex(
+        """name=["']login_username["']|name=["']login_password["']|type=["']password["']""",
+        RegexOption.IGNORE_CASE
+    )
+    private val wrongCredentialMarkers = listOf(
+        "incorrect username or password",
+        "invalid username or password",
+        "login failed",
+        "username atau password salah",
+        "kata sandi salah"
+    )
+
+    fun extractHiddenInputs(html: String): Map<String, String> {
+        val result = linkedMapOf<String, String>()
+        val scopedHtml = formBlockRegex.findAll(html)
+            .firstOrNull { loginFormIndicatorRegex.containsMatchIn(it.value) }
+            ?.value ?: html
+
+        inputTagRegex.findAll(scopedHtml).forEach { tagMatch ->
+            val attrs = mutableMapOf<String, String>()
+            attrRegex.findAll(tagMatch.value).forEach { attr ->
+                val key = attr.groupValues[1].lowercase()
+                val value = attr.groupValues[2].ifEmpty { attr.groupValues[3].ifEmpty { attr.groupValues[4] } }
+                attrs[key] = decodeHtmlEntities(value)
+            }
+            if (attrs["type"].equals("hidden", ignoreCase = true)) {
+                val name = attrs["name"]
+                if (!name.isNullOrBlank()) {
+                    result[name] = attrs["value"].orEmpty()
+                }
+            }
+        }
+        return result
+    }
+
+    fun findLoginFormAction(html: String): String? {
+        val loginForm = formBlockRegex.findAll(html)
+            .firstOrNull { loginFormIndicatorRegex.containsMatchIn(it.value) }
+            ?.value
+        if (loginForm != null) {
+            formActionRegex.find(loginForm)?.groupValues?.getOrNull(1)?.let { action ->
+                if (action.isNotBlank()) return decodeHtmlEntities(action)
+            }
+        }
+        return Regex("""<form[^>]*action=["']([^"']*login[^"']*)["']""", RegexOption.IGNORE_CASE)
+            .find(html)?.groupValues?.getOrNull(1)?.let(::decodeHtmlEntities)
+    }
+
+    fun hasLogoutMarker(html: String): Boolean = logoutIndicatorRegex.containsMatchIn(html)
+
+    fun hasLoginForm(html: String): Boolean = loginFormIndicatorRegex.containsMatchIn(html)
+
+    fun isWrongPasswordResponse(html: String): Boolean =
+        wrongCredentialMarkers.any { html.contains(it, ignoreCase = true) }
+
+    fun isAlreadyAuthenticatedPage(isSuccessful: Boolean, html: String): Boolean =
+        isSuccessful && hasLogoutMarker(html) && !hasLoginForm(html)
+
+    fun evaluateLoginResponse(
+        isSuccessful: Boolean,
+        finalUrl: String,
+        body: String,
+        hasSessionCookie: Boolean
+    ): LoginResponseVerdict {
+        if (isWrongPasswordResponse(body)) return LoginResponseVerdict.WRONG_CREDENTIALS
+        val stillOnLoginForm = hasLoginForm(body)
+        val redirectedToHome = finalUrl.lowercase().contains("/cgi/users/home") && !stillOnLoginForm
+        val looksLoggedIn = (hasLogoutMarker(body) && !stillOnLoginForm) ||
+            redirectedToHome ||
+            (isSuccessful && hasSessionCookie && !stillOnLoginForm)
+
+        return when {
+            looksLoggedIn && hasSessionCookie -> LoginResponseVerdict.AUTHENTICATED
+            hasSessionCookie -> LoginResponseVerdict.NEEDS_HOME_VERIFY
+            else -> LoginResponseVerdict.REJECTED_OR_UNKNOWN
+        }
+    }
+
+    fun decodeHtmlEntities(raw: String): String {
+        return raw
+            .replace("&amp;", "&")
+            .replace("&quot;", "\"")
+            .replace("&#39;", "'")
+            .replace("&apos;", "'")
+            .replace("&lt;", "<")
+            .replace("&gt;", ">")
+    }
+}
+
 /**
  * Manages HTTPS-only EPrints session cookies for rama.unimal.ac.id.
  * Cookies live strictly in memory inside HttpClientFactory.cookieJar and allow
@@ -38,21 +158,6 @@ class RamaAuthManager(
     val sessionState: StateFlow<RamaSessionState> = _sessionState.asStateFlow()
     private val authMutex = Mutex()
 
-    private val inputTagRegex = Regex("""<input\b[^>]*>""", RegexOption.IGNORE_CASE)
-    private val attrRegex = Regex("""(\w+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))""")
-    private val formActionRegex = Regex(
-        """<form[^>]*action\s*=\s*["']([^"']*)["'][^>]*>""",
-        RegexOption.IGNORE_CASE
-    )
-    private val logoutIndicatorRegex = Regex(
-        """/cgi/logout|action=["'][^"']*logout|Log\s*Out|Sign\s*Out|Keluar|logged\s+in\s+as|cgi/users/home""",
-        RegexOption.IGNORE_CASE
-    )
-    private val loginFormIndicatorRegex = Regex(
-        """name=["']login_username["']|name=["']login_password["']|type=["']password["']""",
-        RegexOption.IGNORE_CASE
-    )
-
     val isSignedIn: Boolean
         get() = _sessionState.value.isSignedIn && httpFactory.cookieJar.hasCookiesForHost(AppConstants.RAMA_HOST)
 
@@ -60,10 +165,6 @@ class RamaAuthManager(
         return credentialStore.getActiveAccountCredentials(AccountService.RAMA) != null
     }
 
-    /**
-     * Ensures an active in-memory RAMA session exists whenever an account is stored locally.
-     * Protected by a mutex so concurrent attachment operations perform a single login handshake.
-     */
     suspend fun ensureSignedIn(): Boolean = withContext(Dispatchers.IO) {
         if (isSignedIn) return@withContext true
         if (!hasSavedAccount()) return@withContext false
@@ -73,9 +174,6 @@ class RamaAuthManager(
         }
     }
 
-    /**
-     * Forces a fresh login using the saved RAMA account (e.g., after an expired cookie or 401/403).
-     */
     suspend fun forceReauthenticate(): Boolean = withContext(Dispatchers.IO) {
         if (!hasSavedAccount()) return@withContext false
         authMutex.withLock {
@@ -119,7 +217,6 @@ class RamaAuthManager(
             username = username
         )
         return try {
-            // Clear stale RAMA cookies before fresh login
             httpFactory.cookieJar.clearHost(AppConstants.RAMA_HOST)
 
             val loginUrl = "${AppConstants.RAMA_BASE_URL}cgi/users/login"
@@ -136,7 +233,7 @@ class RamaAuthManager(
             httpFactory.client.newCall(initialGet).execute().use { res ->
                 refererUrl = res.request.url.toString()
                 val html = res.body?.let { String(readBoundedBytes(it, 2L * 1024L * 1024L), Charsets.UTF_8) }.orEmpty()
-                if (res.isSuccessful && hasLogoutMarker(html) && !loginFormIndicatorRegex.containsMatchIn(html)) {
+                if (RamaAuthHtmlParser.isAlreadyAuthenticatedPage(res.isSuccessful, html)) {
                     val activeState = RamaSessionState(
                         status = RamaSessionStatus.SIGNED_IN,
                         accountLabel = label,
@@ -147,13 +244,11 @@ class RamaAuthManager(
                     return AppResult.Success(activeState)
                 }
 
-                // Extract all hidden form inputs so EPrints preserves screen, target, loginparams, CSRF tokens, etc.
-                extractHiddenInputs(html).forEach { (k, v) ->
+                RamaAuthHtmlParser.extractHiddenInputs(html).forEach { (k, v) ->
                     hiddenFields[k] = v
                 }
 
-                // Prefer the form containing login_username/login_password if present
-                val matchedFormAction = findLoginFormAction(html)
+                val matchedFormAction = RamaAuthHtmlParser.findLoginFormAction(html)
                 if (!matchedFormAction.isNullOrBlank()) {
                     res.request.url.resolve(matchedFormAction)?.toString()?.let { resolved ->
                         if (resolved.startsWith("https://${AppConstants.RAMA_HOST}", ignoreCase = true)) {
@@ -163,7 +258,6 @@ class RamaAuthManager(
                 }
             }
 
-            // Build standard EPrints authentication POST payload
             val formBuilder = FormBody.Builder()
             hiddenFields.forEach { (key, value) ->
                 if (key !in setOf("login_username", "login_password", "_action_login")) {
@@ -186,24 +280,26 @@ class RamaAuthManager(
                 .header("Accept", "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8")
                 .build()
 
-            val authenticated = httpFactory.client.newCall(postReq).execute().use { res ->
+            val verdict = httpFactory.client.newCall(postReq).execute().use { res ->
                 val body = res.body?.let { String(readBoundedBytes(it, 2L * 1024L * 1024L), Charsets.UTF_8) }.orEmpty()
                 val hasSessionCookie = httpFactory.cookieJar.hasCookiesForHost(AppConstants.RAMA_HOST)
-                val finalUrl = res.request.url.toString().lowercase()
-                val wrongPassword = body.contains("incorrect username or password", ignoreCase = true) ||
-                    body.contains("login failed", ignoreCase = true) ||
-                    body.contains("username atau password salah", ignoreCase = true)
-                val stillOnLoginForm = loginFormIndicatorRegex.containsMatchIn(body)
-                val redirectedToHome = finalUrl.contains("/cgi/users/home") && !stillOnLoginForm
-                val looksLoggedIn = (hasLogoutMarker(body) && !stillOnLoginForm) || redirectedToHome ||
-                    (res.isSuccessful && hasSessionCookie && !stillOnLoginForm)
-
-                when {
-                    wrongPassword -> false
-                    looksLoggedIn && hasSessionCookie -> true
-                    hasSessionCookie -> verifySessionHome()
-                    else -> false
+                val finalUrl = res.request.url.toString()
+                if (res.code == 401 || res.code == 403) {
+                    LoginResponseVerdict.WRONG_CREDENTIALS
+                } else {
+                    RamaAuthHtmlParser.evaluateLoginResponse(
+                        isSuccessful = res.isSuccessful,
+                        finalUrl = finalUrl,
+                        body = body,
+                        hasSessionCookie = hasSessionCookie
+                    )
                 }
+            }
+
+            val authenticated = when (verdict) {
+                LoginResponseVerdict.AUTHENTICATED -> true
+                LoginResponseVerdict.NEEDS_HOME_VERIFY -> verifySessionHome()
+                LoginResponseVerdict.WRONG_CREDENTIALS, LoginResponseVerdict.REJECTED_OR_UNKNOWN -> false
             }
 
             if (authenticated) {
@@ -218,14 +314,18 @@ class RamaAuthManager(
                 AppResult.Success(signedIn)
             } else {
                 httpFactory.cookieJar.clearHost(AppConstants.RAMA_HOST)
-                val errMsg = "Login RAMA gagal. Periksa username/password akun."
+                val errMsg = if (verdict == LoginResponseVerdict.WRONG_CREDENTIALS) {
+                    "Akun RAMA ditolak (HTTP 401/403 atau username/password salah)."
+                } else {
+                    "Login RAMA gagal atau struktur halaman login berubah. Periksa akun atau coba lagi."
+                }
                 _sessionState.value = RamaSessionState(
                     status = RamaSessionStatus.ERROR,
                     accountLabel = label,
                     username = username,
                     message = errMsg
                 )
-                diagnosticLogger.log("WARN", "RAMA_AUTH", "RAMA login rejected")
+                diagnosticLogger.log("WARN", "RAMA_AUTH", "RAMA login rejected verdict=$verdict")
                 AppResult.Failure(AppError.UnexpectedFailure(errMsg))
             }
         } catch (e: SecurityPolicyException) {
@@ -255,58 +355,6 @@ class RamaAuthManager(
         }
     }
 
-    private fun extractHiddenInputs(html: String): Map<String, String> {
-        val result = linkedMapOf<String, String>()
-        // Prefer scanning inside the login form block if we can isolate it
-        val scopedHtml = Regex("""<form\b[^>]*>[\s\S]*?</form>""", RegexOption.IGNORE_CASE)
-            .findAll(html)
-            .firstOrNull { loginFormIndicatorRegex.containsMatchIn(it.value) }
-            ?.value ?: html
-
-        inputTagRegex.findAll(scopedHtml).forEach { tagMatch ->
-            val attrs = mutableMapOf<String, String>()
-            attrRegex.findAll(tagMatch.value).forEach { attr ->
-                val key = attr.groupValues[1].lowercase()
-                val value = attr.groupValues[2].ifEmpty { attr.groupValues[3].ifEmpty { attr.groupValues[4] } }
-                attrs[key] = decodeHtmlEntities(value)
-            }
-            if (attrs["type"].equals("hidden", ignoreCase = true)) {
-                val name = attrs["name"]
-                if (!name.isNullOrBlank()) {
-                    result[name] = attrs["value"].orEmpty()
-                }
-            }
-        }
-        return result
-    }
-
-    private fun findLoginFormAction(html: String): String? {
-        val loginForm = Regex("""<form\b[^>]*>[\s\S]*?</form>""", RegexOption.IGNORE_CASE)
-            .findAll(html)
-            .firstOrNull { loginFormIndicatorRegex.containsMatchIn(it.value) }
-            ?.value
-        if (loginForm != null) {
-            formActionRegex.find(loginForm)?.groupValues?.getOrNull(1)?.let { action ->
-                if (action.isNotBlank()) return decodeHtmlEntities(action)
-            }
-        }
-        return Regex("""<form[^>]*action=["']([^"']*login[^"']*)["']""", RegexOption.IGNORE_CASE)
-            .find(html)?.groupValues?.getOrNull(1)?.let(::decodeHtmlEntities)
-    }
-
-    private fun hasLogoutMarker(html: String): Boolean {
-        return logoutIndicatorRegex.containsMatchIn(html)
-    }
-
-    private fun decodeHtmlEntities(raw: String): String {
-        return raw
-            .replace("&amp;", "&")
-            .replace("&quot;", "\"")
-            .replace("&#39;", "'")
-            .replace("&lt;", "<")
-            .replace("&gt;", ">")
-    }
-
     private fun verifySessionHome(): Boolean {
         return try {
             val req = Request.Builder()
@@ -317,7 +365,7 @@ class RamaAuthManager(
             httpFactory.client.newCall(req).execute().use { res ->
                 if (!res.isSuccessful) return false
                 val html = res.body?.let { String(readBoundedBytes(it, 1L * 1024L * 1024L), Charsets.UTF_8) }.orEmpty()
-                hasLogoutMarker(html) && !loginFormIndicatorRegex.containsMatchIn(html)
+                RamaAuthHtmlParser.hasLogoutMarker(html) && !RamaAuthHtmlParser.hasLoginForm(html)
             }
         } catch (_: Exception) {
             false

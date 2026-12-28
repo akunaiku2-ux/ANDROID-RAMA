@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.tools
+
+/**
+ * Ngerakit struktur scene grafik siap ekspor (bar, scatter, line, dll.) biar bisa digambar mulus ke SVG, PDF, maupun bitmap PNG resolusi tinggi.
+ */
 
 import java.util.Locale
 import kotlin.math.PI
@@ -23,7 +32,8 @@ enum class CustomChartType(val label: String) {
     LOLLIPOP("Lollipop"),
     ERROR_BAR("Error Bar (95% CI)"),
     QQ_PLOT("Q-Q Plot"),
-    ECDF("ECDF")
+    ECDF("ECDF"),
+    COEFFICIENT_PLOT("Coefficient Plot (OLS)")
 }
 
 /**
@@ -289,6 +299,40 @@ object CustomChartSceneBuilder {
                         (padL + ((v - lo) / span) * plotW) to (padT + plotH - ((i + 1).toDouble() / sorted.size) * plotH)
                     }
                     prims.add(ExportFigurePrimitive.Polyline(coords, colorIndex = 0, strokeWidthPt = 1.8))
+                }
+            }
+
+            CustomChartType.COEFFICIENT_PLOT -> {
+                val yIdx = yCol.coerceIn(0, (table.headers.size - 1).coerceAtLeast(0))
+                val predCols = table.headers.indices.filter { it != yIdx }.take(6)
+                val completeRows = table.rows.filter { r ->
+                    r.getOrNull(yIdx) != null && predCols.all { r.getOrNull(it) != null }
+                }
+                val yVals = completeRows.mapNotNull { it.getOrNull(yIdx) }
+                val preds = predCols.map { c -> completeRows.mapNotNull { it.getOrNull(c) } }
+                val ols = if (predCols.isNotEmpty() && yVals.size > predCols.size + 2) {
+                    StatisticsStudioEngine.multipleLinearRegressionOls(yVals, preds)
+                } else null
+                axes("OLS β ± 95% CI terhadap ${table.headers.getOrNull(yIdx) ?: "Y"}")
+                if (ols != null) {
+                    val items = predCols.mapIndexed { i, c ->
+                        val b = ols.coefficients[i + 1]
+                        val ci = 1.96 * ols.stdErrors[i + 1]
+                        Triple(table.headers[c], b, ci)
+                    }
+                    val lo = min(0.0, items.minOf { it.second - it.third })
+                    val hi = max(0.0, items.maxOf { it.second + it.third })
+                    val span = (hi - lo).coerceAtLeast(1e-6)
+                    fun xOf(v: Double) = padL + ((v - lo) / span) * plotW
+                    val xZero = xOf(0.0)
+                    prims.add(ExportFigurePrimitive.Line(xZero, padT, xZero, padT + plotH, strokeWidthPt = 0.9, dashed = true))
+                    val rowH = plotH / max(1, items.size)
+                    items.forEachIndexed { idx, (lbl, b, ci) ->
+                        val cy = padT + idx * rowH + rowH / 2.0
+                        prims.add(ExportFigurePrimitive.Line(xOf(b - ci), cy, xOf(b + ci), cy, colorIndex = 0, strokeWidthPt = 1.6))
+                        prims.add(ExportFigurePrimitive.Circle(xOf(b), cy, 3.6, fillIndex = 0))
+                        prims.add(ExportFigurePrimitive.Label(padL - 4.0, cy + 2.5, lbl.take(8), fontSizePt = 6.5, anchor = "end"))
+                    }
                 }
             }
         }

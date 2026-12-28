@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.tools
+
+/**
+ * Parser pohon ekspresi Boolean (AND/OR/NOT, frasa, wildcard) yang nerjemahin satu kueri ke sintaks siap tempel buat banyak database jurnal.
+ */
 
 enum class SearchTargetDb(val label: String, val fieldHint: String) {
     SCOPUS("Scopus", "TITLE-ABS-KEY(...)"),

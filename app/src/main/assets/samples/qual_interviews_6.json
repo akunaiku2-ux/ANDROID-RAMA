@@ -1,0 +1,106 @@
+{
+  "isSample": true,
+  "topic": "Pengalaman Belajar Daring Mahasiswa (Transkrip Sintetis)",
+  "interviews": [
+    {
+      "id": "P01",
+      "role": "Mahasiswa Smtr 4",
+      "campusZone": "Pesisir",
+      "transcript": "Menurut saya jadwal daring fleksibel, tetapi sinyal di rumah sering putus saat diskusi siang. Rekaman singkat sangat membantu saya mengejar materi yang terlewat.",
+      "suggestedCodes": [
+        {
+          "code": "FLEKSIBILITAS",
+          "excerpt": "jadwal daring fleksibel"
+        },
+        {
+          "code": "KENDALA_JARINGAN",
+          "excerpt": "sinyal di rumah sering putus"
+        },
+        {
+          "code": "DUKUNGAN_REKAMAN",
+          "excerpt": "Rekaman singkat sangat membantu"
+        }
+      ]
+    },
+    {
+      "id": "P02",
+      "role": "Mahasiswa Smtr 6",
+      "campusZone": "Kota",
+      "transcript": "Saya suka umpan balik tugas yang cepat di forum. Kalau dosen cuma memberi nilai tanpa catatan, saya bingung bagian mana yang harus diperbaiki.",
+      "suggestedCodes": [
+        {
+          "code": "UMPAN_BALIK",
+          "excerpt": "umpan balik tugas yang cepat"
+        },
+        {
+          "code": "KEBUTUHAN_PANDUAN",
+          "excerpt": "bingung bagian mana yang harus diperbaiki"
+        }
+      ]
+    },
+    {
+      "id": "P03",
+      "role": "Mahasiswa Smtr 2",
+      "campusZone": "Pegunungan",
+      "transcript": "Biaya kuota cukup terasa kalau kelas memakai video penuh dua jam. Saya berharap materi juga tersedia dalam PDF ringan agar bisa dibaca offline.",
+      "suggestedCodes": [
+        {
+          "code": "KENDALA_JARINGAN",
+          "excerpt": "Biaya kuota cukup terasa"
+        },
+        {
+          "code": "AKSES_OFFLINE",
+          "excerpt": "PDF ringan agar bisa dibaca offline"
+        }
+      ]
+    },
+    {
+      "id": "P04",
+      "role": "Mahasiswa Smtr 8",
+      "campusZone": "Kota",
+      "transcript": "Diskusi kelompok daring membuat saya lebih berani bertanya lewat chat, tetapi kadang anggota kelompok pasif sehingga pembagian tugas terasa kurang adil.",
+      "suggestedCodes": [
+        {
+          "code": "INTERAKSI_DARING",
+          "excerpt": "lebih berani bertanya lewat chat"
+        },
+        {
+          "code": "PARTISIPASI_TIM",
+          "excerpt": "anggota kelompok pasif"
+        }
+      ]
+    },
+    {
+      "id": "P05",
+      "role": "Mahasiswa Smtr 4",
+      "campusZone": "Pesisir",
+      "transcript": "Kuis singkat mingguan memaksa saya membaca materi lebih teratur. Tantangannya hanya waktu rumah yang ramai sehingga sulit fokus saat kelas live.",
+      "suggestedCodes": [
+        {
+          "code": "EVALUASI_RUTIN",
+          "excerpt": "Kuis singkat mingguan"
+        },
+        {
+          "code": "LINGKUNGAN_BELAJAR",
+          "excerpt": "waktu rumah yang ramai"
+        }
+      ]
+    },
+    {
+      "id": "P06",
+      "role": "Mahasiswa Smtr 6",
+      "campusZone": "Pegunungan",
+      "transcript": "Saya terbantu dengan ringkasan modul dan jadwal pengumpulan tugas yang konsisten. Kombinasi pertemuan tatap muka sesekali tetap penting agar tidak jenuh.",
+      "suggestedCodes": [
+        {
+          "code": "DUKUNGAN_REKAMAN",
+          "excerpt": "ringkasan modul dan jadwal pengumpulan tugas"
+        },
+        {
+          "code": "FLEKSIBILITAS",
+          "excerpt": "Kombinasi pertemuan tatap muka"
+        }
+      ]
+    }
+  ]
+}

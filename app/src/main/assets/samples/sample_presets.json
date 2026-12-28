@@ -1,0 +1,54 @@
+{
+  "isSample": true,
+  "scenarios": [
+    {
+      "id": "samp_finite",
+      "label": "Populasi Terbatas (N=1200, e=5%)",
+      "mode": "FINITE_SLOVIN",
+      "populationN": 1200,
+      "marginErrorPct": 5.0,
+      "confidencePct": 95.0,
+      "proportionP": 0.5
+    },
+    {
+      "id": "samp_cochran",
+      "label": "Tak Terbatas (Cochran / Lemeshow)",
+      "mode": "INFINITE_COCHRAN",
+      "populationN": 0,
+      "marginErrorPct": 5.0,
+      "confidencePct": 95.0,
+      "proportionP": 0.5
+    },
+    {
+      "id": "samp_strata",
+      "label": "Stratified 3 Strata (300, 500, 400)",
+      "mode": "STRATIFIED",
+      "populationN": 1200,
+      "marginErrorPct": 5.0,
+      "confidencePct": 95.0,
+      "strata": [
+        {
+          "name": "Strata_A",
+          "n": 300
+        },
+        {
+          "name": "Strata_B",
+          "n": 500
+        },
+        {
+          "name": "Strata_C",
+          "n": 400
+        }
+      ]
+    },
+    {
+      "id": "samp_two_prop",
+      "label": "2 Proporsi (Power 80%)",
+      "mode": "TWO_PROPORTION",
+      "p1": 0.45,
+      "p2": 0.65,
+      "alpha": 0.05,
+      "power": 0.8
+    }
+  ]
+}

@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone
+
+/**
+ * Kumpulan unit test inti untuk utilitas, keamanan, normalisasi RAMA, dan validasi URL — jaring pengaman biar refactor gak bikin regresi.
+ */
 
 import id.ac.unimal.unimalone.academic.AcademicEngine
 import id.ac.unimal.unimalone.database.UnimalDatabase

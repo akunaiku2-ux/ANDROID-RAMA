@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.ai
+
+/**
+ * Nyimpan dan narik ulang riwayat obrolan AI dari database lokal biar ide skripsi atau hasil diskusi gak lenyap begitu layar ditutup.
+ */
 
 import com.google.firebase.ai.type.Content
 import com.google.firebase.ai.type.content

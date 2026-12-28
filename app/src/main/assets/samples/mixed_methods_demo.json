@@ -1,0 +1,87 @@
+{
+  "isSample": true,
+  "design": "EXPLANATORY_SEQ",
+  "notation": "QUAN → qual → Interpret",
+  "jointDisplay": [
+    {
+      "construct": "Efektivitas Umpan Balik",
+      "quantFinding": "Skor post kelompok C lebih tinggi (M=84.2, SD=6.8) dibanding A (M=76.1).",
+      "qualQuote": "\"Umpan balik cepat di forum membantu revisi tugas.\" (P02)",
+      "metaInference": "Umpan balik terstruktur menjelaskan peningkatan performa secara konvergen.",
+      "status": "Konvergen"
+    },
+    {
+      "construct": "Aksesibilitas Daring",
+      "quantFinding": "Kepuasan rata-rata tinggi (M=4.12/5.00), tetapi SD wilayah pegunungan lebih lebar.",
+      "qualQuote": "\"Biaya kuota terasa bila video penuh; butuh PDF ringan.\" (P03)",
+      "metaInference": "Temuan kualitatif memperluas penjelasan ketimpangan akses regional.",
+      "status": "Ekspansi"
+    },
+    {
+      "construct": "Diskusi Kelompok",
+      "quantFinding": "Korelasi motivasi-partisipasi positif (r=0.46).",
+      "qualQuote": "\"Sebagian anggota kelompok pasif saat tugas daring.\" (P04)",
+      "metaInference": "Motivasi individu tidak otomatis menghasilkan kolaborasi kelompok merata.",
+      "status": "Divergen"
+    }
+  ],
+  "mmatStudies": [
+    {
+      "studyId": "MM_Sim_01",
+      "criteria": [
+        "YES",
+        "YES",
+        "YES",
+        "YES",
+        "YES"
+      ]
+    },
+    {
+      "studyId": "MM_Sim_02",
+      "criteria": [
+        "YES",
+        "YES",
+        "UNCLEAR",
+        "NO",
+        "YES"
+      ]
+    },
+    {
+      "studyId": "MM_Sim_03",
+      "criteria": [
+        "YES",
+        "UNCLEAR",
+        "YES",
+        "YES",
+        "UNCLEAR"
+      ]
+    },
+    {
+      "studyId": "MM_Sim_04",
+      "criteria": [
+        "YES",
+        "YES",
+        "YES",
+        "UNCLEAR",
+        "YES"
+      ]
+    }
+  ],
+  "instrumentMapping": [
+    {
+      "item": "Q01–Q04 (Likert)",
+      "construct": "Fleksibilitas",
+      "interviewPrompt": "Ceritakan situasi paling membantu saat mengatur jadwal belajar daring."
+    },
+    {
+      "item": "Q05–Q08 (Likert)",
+      "construct": "Umpan Balik",
+      "interviewPrompt": "Bagaimana komentar dosen memengaruhi revisi tugas Anda?"
+    },
+    {
+      "item": "Q09–Q12 (Likert)",
+      "construct": "Akses & Fokus",
+      "interviewPrompt": "Hambatan teknis atau lingkungan apa yang paling sering muncul?"
+    }
+  ]
+}

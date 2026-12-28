@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.tools
+
+/**
+ * Ngurus kurva saturasi tema, reliabilitas multi-koder, codebook, Joint Display Matrix, dan rubrik kualitas MMAT dengan perhitungan asli.
+ */
 
 import java.util.Locale
 import kotlin.math.abs

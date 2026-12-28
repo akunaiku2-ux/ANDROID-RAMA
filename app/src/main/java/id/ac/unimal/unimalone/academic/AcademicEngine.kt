@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.academic
+
+/**
+ * Mesin hitung IPK, simulasi target nilai, dan utilitas kalender akademik — cocok banget buat ngecek aman gak semester ini sebelum KRS-an.
+ */
 
 import id.ac.unimal.unimalone.domain.GpaCourseItem
 import id.ac.unimal.unimalone.domain.GpaResult

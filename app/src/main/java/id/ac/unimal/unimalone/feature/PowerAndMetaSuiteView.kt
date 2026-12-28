@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.feature
+
+/**
+ * Antarmuka Power Analysis, koreksi multiple testing, dan Meta-Analisis yang langsung terhubung ke mesin hitung serta contoh data CSV/JSON siap coba.
+ */
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.horizontalScroll
@@ -45,7 +54,12 @@ import id.ac.unimal.unimalone.design.TabularNumericStyle
 import id.ac.unimal.unimalone.design.ToolAccentDomain
 import id.ac.unimal.unimalone.tools.ExportFigureScene
 import id.ac.unimal.unimalone.tools.MetaStudyInput
+import id.ac.unimal.unimalone.ai.AiContextPayload
+import id.ac.unimal.unimalone.ai.PublishAiContext
+import id.ac.unimal.unimalone.tools.QuantitativeExtensions
 import id.ac.unimal.unimalone.tools.QuantitativeSuiteEngine
+import id.ac.unimal.unimalone.tools.RegisterSampleHandler
+import id.ac.unimal.unimalone.tools.SampleAssetsLoader
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -54,11 +68,43 @@ fun PowerAndMetaSuiteView(
     onResultSummaryChanged: (String) -> Unit = {},
     onShowMessage: (String) -> Unit
 ) {
+    val context = androidx.compose.ui.platform.LocalContext.current
     val accent = ToolAccentDomain.QUANTITATIVE.accentColor()
     val semantic = LocalSemanticColors.current
     var tab by remember { mutableIntStateOf(0) }
     val tabs = listOf("Power & MDE", "Effect Size", "Koreksi p / CI", "Uji Lanjutan", "Meta-Analisis")
     var exportScene by remember { mutableStateOf<ExportFigureScene?>(null) }
+    var liveSummary by remember { mutableStateOf("") }
+    var isSampleActive by remember { mutableStateOf(false) }
+
+    RegisterSampleHandler(
+        toolId = "POWER_META",
+        isSampleActive = isSampleActive,
+        onLoadSample = {
+            val demo = SampleAssetsLoader.parsePowerDemo(SampleAssetsLoader.readAsset(context, "power_demo.json"))
+            val metaCsv = SampleAssetsLoader.readAsset(context, "meta_8_studies.csv")
+            val metaLines = metaCsv.lineSequence().drop(1).filter { it.isNotBlank() }.toList()
+            val sc = demo.scenarios.first()
+            val res = QuantitativeSuiteEngine.powerTwoGroupTTest(sc.effectSize, sc.alpha, sc.power)
+            liveSummary = "[Data Contoh] Power ${res.testLabel}: d=${sc.effectSize}, α=${sc.alpha}, power=${sc.power} → N=${res.sampleSizeN}; p-values=${demo.rawPValues}; CI prop=${demo.propSuccesses}/${demo.propTotal}; Meta=${metaLines.size} studi sintetis."
+            isSampleActive = true
+        },
+        onClearSample = {
+            liveSummary = ""
+            isSampleActive = false
+        }
+    )
+
+    PublishAiContext(
+        AiContextPayload(
+            toolId = "POWER_META",
+            toolTitle = "Power, Effect & Meta",
+            category = "Kuantitatif & Statistik",
+            structuredInputs = "Sub-tab aktif=${tabs[tab]}",
+            computedOutputs = liveSummary,
+            isSampleData = isSampleActive
+        )
+    )
 
     LazyColumn(
         modifier = Modifier.fillMaxSize().testTag("power_meta_suite_view"),
@@ -78,33 +124,72 @@ fun PowerAndMetaSuiteView(
 
         when (tab) {
             0 -> item(key = "pm_power") {
+                var powerMode by remember { mutableIntStateOf(0) }
+                val powerModes = listOf("t-test", "ANOVA", "Korelasi r", "Chi-Square", "Regresi f²")
                 var dText by remember { mutableStateOf("0.50") }
                 var alphaText by remember { mutableStateOf("0.05") }
                 var powerText by remember { mutableStateOf("0.80") }
                 var nTotalText by remember { mutableStateOf("128") }
+                var paramText by remember { mutableStateOf("3") }
 
-                val d = dText.toDoubleOrNull() ?: 0.5
+                val eff = dText.toDoubleOrNull() ?: 0.5
                 val alpha = alphaText.toDoubleOrNull() ?: 0.05
                 val pwr = powerText.toDoubleOrNull() ?: 0.80
                 val nTot = nTotalText.toIntOrNull() ?: 128
+                val extraParam = paramText.toIntOrNull() ?: 3
 
-                val apriori = remember(d, alpha, pwr) { QuantitativeSuiteEngine.powerTwoGroupTTest(d, alpha, pwr) }
-                val postHoc = remember(nTot, d, alpha) { QuantitativeSuiteEngine.powerPostHocTwoGroup(nTot, d, alpha) }
+                val apriori = remember(powerMode, eff, alpha, pwr, extraParam) {
+                    when (powerMode) {
+                        1 -> QuantitativeExtensions.powerOneWayAnova(eff, extraParam, alpha, pwr)
+                        2 -> QuantitativeExtensions.powerCorrelationR(eff, alpha, pwr)
+                        3 -> QuantitativeExtensions.powerChiSquare(eff, extraParam, alpha, pwr)
+                        4 -> QuantitativeExtensions.powerRegressionF2(eff, extraParam, alpha, pwr)
+                        else -> QuantitativeSuiteEngine.powerTwoGroupTTest(eff, alpha, pwr)
+                    }
+                }
+                val postHoc = remember(nTot, eff, alpha) { QuantitativeSuiteEngine.powerPostHocTwoGroup(nTot, eff, alpha) }
                 val sens = remember(nTot, alpha, pwr) { QuantitativeSuiteEngine.sensitivityMdeTwoGroup(nTot, alpha, pwr) }
-                onResultSummaryChanged("A priori N=${apriori.sampleSizeN}; Post-hoc power=${QuantitativeSuiteEngine.fmt(postHoc.power)}; MDE d=${QuantitativeSuiteEngine.fmt(sens.effectSize)}")
+                val summaryStr = "${apriori.testLabel} A priori N=${apriori.sampleSizeN}; Post-hoc power=${QuantitativeSuiteEngine.fmt(postHoc.power)}; MDE d=${QuantitativeSuiteEngine.fmt(sens.effectSize)}"
+                liveSummary = summaryStr
+                onResultSummaryChanged(summaryStr)
+
+                val effLabel = when (powerMode) {
+                    1 -> "Effect f"
+                    2 -> "Korelasi r"
+                    3 -> "Effect w"
+                    4 -> "Cohen's f²"
+                    else -> "Effect d"
+                }
+                val paramLabel = when (powerMode) {
+                    1 -> "Jumlah kelompok (k)"
+                    3 -> "Derajat bebas (df)"
+                    4 -> "Prediktor (p)"
+                    else -> ""
+                }
 
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        powerModes.forEachIndexed { i, lbl ->
+                            MinimalFilterPill(lbl, powerMode == i, { powerMode = i })
+                        }
+                    }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TextField(value = dText, onValueChange = { dText = it }, label = { Text("Effect d") }, singleLine = true, colors = fieldColors, modifier = Modifier.weight(1f))
+                        TextField(value = dText, onValueChange = { dText = it }, label = { Text(effLabel) }, singleLine = true, colors = fieldColors, modifier = Modifier.weight(1f))
                         TextField(value = alphaText, onValueChange = { alphaText = it }, label = { Text("α") }, singleLine = true, colors = fieldColors, modifier = Modifier.weight(1f))
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         TextField(value = powerText, onValueChange = { powerText = it }, label = { Text("Power") }, singleLine = true, colors = fieldColors, modifier = Modifier.weight(1f))
-                        TextField(value = nTotalText, onValueChange = { nTotalText = it }, label = { Text("N total (post-hoc)") }, singleLine = true, colors = fieldColors, modifier = Modifier.weight(1f))
+                        if (paramLabel.isNotEmpty()) {
+                            TextField(value = paramText, onValueChange = { paramText = it }, label = { Text(paramLabel) }, singleLine = true, colors = fieldColors, modifier = Modifier.weight(1f))
+                        } else {
+                            TextField(value = nTotalText, onValueChange = { nTotalText = it }, label = { Text("N total (post-hoc)") }, singleLine = true, colors = fieldColors, modifier = Modifier.weight(1f))
+                        }
                     }
-                    MetricHeroCard("A Priori Total N", "${apriori.sampleSizeN}", apriori.note, accent, assumptionOk = true)
-                    MetricHeroCard("Post-Hoc Power", QuantitativeSuiteEngine.fmt(postHoc.power), postHoc.note, accent, assumptionOk = postHoc.power >= 0.80)
-                    MetricHeroCard("Sensitivity MDE (d)", QuantitativeSuiteEngine.fmt(sens.effectSize), sens.note, accent)
+                    MetricHeroCard("A Priori Total N — ${apriori.testLabel}", "${apriori.sampleSizeN}", apriori.note, accent, assumptionOk = true)
+                    if (powerMode == 0) {
+                        MetricHeroCard("Post-Hoc Power", QuantitativeSuiteEngine.fmt(postHoc.power), postHoc.note, accent, assumptionOk = postHoc.power >= 0.80)
+                        MetricHeroCard("Sensitivity MDE (d)", QuantitativeSuiteEngine.fmt(sens.effectSize), sens.note, accent)
+                    }
                 }
             }
 
@@ -114,7 +199,9 @@ fun PowerAndMetaSuiteView(
                 val conv = remember(dInput, nInput) {
                     QuantitativeSuiteEngine.convertFromCohensD(dInput.toDoubleOrNull() ?: 0.5, nInput.toIntOrNull() ?: 60)
                 }
-                onResultSummaryChanged("d=${QuantitativeSuiteEngine.fmt(conv.cohensD)}, g=${QuantitativeSuiteEngine.fmt(conv.hedgesG)}, r=${QuantitativeSuiteEngine.fmt(conv.pearsonR)}, OR=${QuantitativeSuiteEngine.fmt(conv.oddsRatio)}")
+                val s = "d=${QuantitativeSuiteEngine.fmt(conv.cohensD)}, g=${QuantitativeSuiteEngine.fmt(conv.hedgesG)}, r=${QuantitativeSuiteEngine.fmt(conv.pearsonR)}, OR=${QuantitativeSuiteEngine.fmt(conv.oddsRatio)}"
+                liveSummary = s
+                onResultSummaryChanged(s)
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         TextField(value = dInput, onValueChange = { dInput = it }, label = { Text("Cohen's d") }, singleLine = true, colors = fieldColors, modifier = Modifier.weight(1f))
@@ -140,6 +227,7 @@ fun PowerAndMetaSuiteView(
                 val ci = remember(succText, totText) {
                     QuantitativeSuiteEngine.proportionCi(succText.toIntOrNull() ?: 0, totText.toIntOrNull() ?: 0)
                 }
+                liveSummary = "Koreksi p (${rows.size} uji) · CI=${ci?.let { "${QuantitativeSuiteEngine.fmt(it.proportion)} CP[${QuantitativeSuiteEngine.fmt(it.clopperLower)}, ${QuantitativeSuiteEngine.fmt(it.clopperUpper)}]" } ?: "-"}"
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     TextField(value = pListText, onValueChange = { pListText = it }, label = { Text("Daftar p-value (pisah koma)") }, singleLine = true, colors = fieldColors, modifier = Modifier.fillMaxWidth())
                     rows.forEach { r ->
@@ -167,6 +255,7 @@ fun PowerAndMetaSuiteView(
                 val fisherP = if (fNums.size == 4) QuantitativeSuiteEngine.fisherExact2x2(fNums[0], fNums[1], fNums[2], fNums[3]) else null
                 val mcnemar = if (fNums.size == 4) QuantitativeSuiteEngine.mcnemarTest(fNums[1], fNums[2]) else null
                 val mk = QuantitativeSuiteEngine.mannKendallTrend(trendText.split(',').mapNotNull { it.trim().toDoubleOrNull() })
+                liveSummary = "Fisher p=${fisherP?.let(QuantitativeSuiteEngine::fmt) ?: "-"} · McNemar χ²=${mcnemar?.let { QuantitativeSuiteEngine.fmt(it.primaryStatValue) } ?: "-"} · MK=${mk?.trend ?: "-"}"
 
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     TextField(value = fisherText, onValueChange = { fisherText = it }, label = { Text("Tabel 2×2 a,b,c,d (Fisher & McNemar)") }, singleLine = true, colors = fieldColors, modifier = Modifier.fillMaxWidth())
@@ -195,7 +284,9 @@ fun PowerAndMetaSuiteView(
                 }
                 val res = remember(parsed) { QuantitativeSuiteEngine.runMetaAnalysis(parsed) }
                 if (res != null) {
-                    onResultSummaryChanged("Meta k=${res.k}, Random DL=${QuantitativeSuiteEngine.fmt(res.randomEffect)}, I²=${QuantitativeSuiteEngine.fmt(res.iSquaredPct)}%")
+                    val s = "Meta k=${res.k}, Random DL=${QuantitativeSuiteEngine.fmt(res.randomEffect)}, I²=${QuantitativeSuiteEngine.fmt(res.iSquaredPct)}%"
+                    liveSummary = s
+                    onResultSummaryChanged(s)
                 }
 
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -212,11 +303,20 @@ fun PowerAndMetaSuiteView(
                         Button(
                             onClick = { exportScene = QuantitativeSuiteEngine.buildForestPlotScene(r) },
                             shape = RoundedCornerShape(12.dp),
-                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("meta_forest_export_button")
                         ) {
                             Icon(Icons.Outlined.Download, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
                             Text("Pratinjau & Ekspor Forest Plot (SVG/PDF/PNG)")
+                        }
+                        OutlinedButton(
+                            onClick = { exportScene = QuantitativeExtensions.buildFunnelPlotScene(r) },
+                            shape = RoundedCornerShape(12.dp),
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("meta_funnel_export_button")
+                        ) {
+                            Icon(Icons.Outlined.Download, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text("Pratinjau & Ekspor Funnel Plot (SVG/PDF/PNG)")
                         }
                     }
                 }

@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.tools
+
+/**
+ * Pembaca XML feed berita RSS yang langsung ngambil artikel asli dari sumber resmi tanpa hardcode berita bohongan, anti-halu club!
+ */
 
 import android.util.Xml
 import id.ac.unimal.unimalone.core.AppError

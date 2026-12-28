@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!--
+  @license
+  Copyright 2027 Sikik AAAA x CPPxCBBxADB
+  SPDX-License-Identifier: Apache-2.0
+
+  Nyimpan konfigurasi site key reCAPTCHA untuk integrasi Firebase App Check di resource non-translatable.
+-->
 <resources>
     <string name="recaptcha_site_key" translatable="false">6LdyT1IuAAAAACn7fIpqcn0bDfzrFZ_0hQPhcbo2</string>
 </resources>

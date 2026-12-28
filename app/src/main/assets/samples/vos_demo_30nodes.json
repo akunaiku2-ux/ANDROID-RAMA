@@ -1,0 +1,803 @@
+{
+  "network": {
+    "items": [
+      {
+        "id": "N01",
+        "label": "Adaptive Learning",
+        "x": -0.55,
+        "y": 0.4,
+        "cluster": 1,
+        "weights": {
+          "Occurrences": 8,
+          "Citations": 22
+        },
+        "scores": {
+          "Avg. pub. year": 2019
+        }
+      },
+      {
+        "id": "N02",
+        "label": "Intelligent Tutor",
+        "x": -0.484,
+        "y": 0.629,
+        "cluster": 1,
+        "weights": {
+          "Occurrences": 11,
+          "Citations": 29
+        },
+        "scores": {
+          "Avg. pub. year": 2020
+        }
+      },
+      {
+        "id": "N03",
+        "label": "Learning Analytics",
+        "x": -0.636,
+        "y": 0.904,
+        "cluster": 1,
+        "weights": {
+          "Occurrences": 14,
+          "Citations": 36
+        },
+        "scores": {
+          "Avg. pub. year": 2021
+        }
+      },
+      {
+        "id": "N04",
+        "label": "Personalized Path",
+        "x": -0.877,
+        "y": 0.638,
+        "cluster": 1,
+        "weights": {
+          "Occurrences": 17,
+          "Citations": 43
+        },
+        "scores": {
+          "Avg. pub. year": 2022
+        }
+      },
+      {
+        "id": "N05",
+        "label": "Student Modeling",
+        "x": -1.116,
+        "y": 0.629,
+        "cluster": 1,
+        "weights": {
+          "Occurrences": 20,
+          "Citations": 50
+        },
+        "scores": {
+          "Avg. pub. year": 2023
+        }
+      },
+      {
+        "id": "N06",
+        "label": "Feedback Engine",
+        "x": -1.33,
+        "y": 0.4,
+        "cluster": 1,
+        "weights": {
+          "Occurrences": 23,
+          "Citations": 57
+        },
+        "scores": {
+          "Avg. pub. year": 2024
+        }
+      },
+      {
+        "id": "N07",
+        "label": "Quiz Automation",
+        "x": -1.002,
+        "y": 0.253,
+        "cluster": 1,
+        "weights": {
+          "Occurrences": 26,
+          "Citations": 64
+        },
+        "scores": {
+          "Avg. pub. year": 2025
+        }
+      },
+      {
+        "id": "N08",
+        "label": "Knowledge Tracing",
+        "x": -0.921,
+        "y": 0.029,
+        "cluster": 1,
+        "weights": {
+          "Occurrences": 29,
+          "Citations": 71
+        },
+        "scores": {
+          "Avg. pub. year": 2019
+        }
+      },
+      {
+        "id": "N09",
+        "label": "Scaffolding",
+        "x": -0.636,
+        "y": -0.104,
+        "cluster": 1,
+        "weights": {
+          "Occurrences": 8,
+          "Citations": 78
+        },
+        "scores": {
+          "Avg. pub. year": 2020
+        }
+      },
+      {
+        "id": "N10",
+        "label": "Mastery Check",
+        "x": -0.598,
+        "y": 0.253,
+        "cluster": 1,
+        "weights": {
+          "Occurrences": 11,
+          "Citations": 85
+        },
+        "scores": {
+          "Avg. pub. year": 2021
+        }
+      },
+      {
+        "id": "N11",
+        "label": "Online Motivation",
+        "x": 1.05,
+        "y": 0.35,
+        "cluster": 2,
+        "weights": {
+          "Occurrences": 8,
+          "Citations": 92
+        },
+        "scores": {
+          "Avg. pub. year": 2019
+        }
+      },
+      {
+        "id": "N12",
+        "label": "Self Regulation",
+        "x": 1.116,
+        "y": 0.579,
+        "cluster": 2,
+        "weights": {
+          "Occurrences": 11,
+          "Citations": 99
+        },
+        "scores": {
+          "Avg. pub. year": 2020
+        }
+      },
+      {
+        "id": "N13",
+        "label": "Peer Discussion",
+        "x": 0.964,
+        "y": 0.854,
+        "cluster": 2,
+        "weights": {
+          "Occurrences": 14,
+          "Citations": 106
+        },
+        "scores": {
+          "Avg. pub. year": 2021
+        }
+      },
+      {
+        "id": "N14",
+        "label": "Engagement Score",
+        "x": 0.723,
+        "y": 0.588,
+        "cluster": 2,
+        "weights": {
+          "Occurrences": 17,
+          "Citations": 113
+        },
+        "scores": {
+          "Avg. pub. year": 2022
+        }
+      },
+      {
+        "id": "N15",
+        "label": "Blended Design",
+        "x": 0.484,
+        "y": 0.579,
+        "cluster": 2,
+        "weights": {
+          "Occurrences": 20,
+          "Citations": 120
+        },
+        "scores": {
+          "Avg. pub. year": 2023
+        }
+      },
+      {
+        "id": "N16",
+        "label": "Hybrid Campus",
+        "x": 0.27,
+        "y": 0.35,
+        "cluster": 2,
+        "weights": {
+          "Occurrences": 23,
+          "Citations": 127
+        },
+        "scores": {
+          "Avg. pub. year": 2024
+        }
+      },
+      {
+        "id": "N17",
+        "label": "Instructor Presence",
+        "x": 0.598,
+        "y": 0.203,
+        "cluster": 2,
+        "weights": {
+          "Occurrences": 26,
+          "Citations": 134
+        },
+        "scores": {
+          "Avg. pub. year": 2025
+        }
+      },
+      {
+        "id": "N18",
+        "label": "Course Satisfaction",
+        "x": 0.679,
+        "y": -0.021,
+        "cluster": 2,
+        "weights": {
+          "Occurrences": 29,
+          "Citations": 21
+        },
+        "scores": {
+          "Avg. pub. year": 2019
+        }
+      },
+      {
+        "id": "N19",
+        "label": "Retention Rate",
+        "x": 0.964,
+        "y": -0.154,
+        "cluster": 2,
+        "weights": {
+          "Occurrences": 8,
+          "Citations": 28
+        },
+        "scores": {
+          "Avg. pub. year": 2020
+        }
+      },
+      {
+        "id": "N20",
+        "label": "Study Habits",
+        "x": 1.002,
+        "y": 0.203,
+        "cluster": 2,
+        "weights": {
+          "Occurrences": 11,
+          "Citations": 35
+        },
+        "scores": {
+          "Avg. pub. year": 2021
+        }
+      },
+      {
+        "id": "N21",
+        "label": "Digital Literacy",
+        "x": 0.25,
+        "y": -0.75,
+        "cluster": 3,
+        "weights": {
+          "Occurrences": 8,
+          "Citations": 42
+        },
+        "scores": {
+          "Avg. pub. year": 2019
+        }
+      },
+      {
+        "id": "N22",
+        "label": "Academic Writing",
+        "x": 0.316,
+        "y": -0.521,
+        "cluster": 3,
+        "weights": {
+          "Occurrences": 11,
+          "Citations": 49
+        },
+        "scores": {
+          "Avg. pub. year": 2020
+        }
+      },
+      {
+        "id": "N23",
+        "label": "Citation Ethics",
+        "x": 0.164,
+        "y": -0.246,
+        "cluster": 3,
+        "weights": {
+          "Occurrences": 14,
+          "Citations": 56
+        },
+        "scores": {
+          "Avg. pub. year": 2021
+        }
+      },
+      {
+        "id": "N24",
+        "label": "Prisma Protocol",
+        "x": -0.077,
+        "y": -0.512,
+        "cluster": 3,
+        "weights": {
+          "Occurrences": 17,
+          "Citations": 63
+        },
+        "scores": {
+          "Avg. pub. year": 2022
+        }
+      },
+      {
+        "id": "N25",
+        "label": "Open Science",
+        "x": -0.316,
+        "y": -0.521,
+        "cluster": 3,
+        "weights": {
+          "Occurrences": 20,
+          "Citations": 70
+        },
+        "scores": {
+          "Avg. pub. year": 2023
+        }
+      },
+      {
+        "id": "N26",
+        "label": "Data Hygiene",
+        "x": -0.53,
+        "y": -0.75,
+        "cluster": 3,
+        "weights": {
+          "Occurrences": 23,
+          "Citations": 77
+        },
+        "scores": {
+          "Avg. pub. year": 2024
+        }
+      },
+      {
+        "id": "N27",
+        "label": "Mixed Methods",
+        "x": -0.202,
+        "y": -0.897,
+        "cluster": 3,
+        "weights": {
+          "Occurrences": 26,
+          "Citations": 84
+        },
+        "scores": {
+          "Avg. pub. year": 2025
+        }
+      },
+      {
+        "id": "N28",
+        "label": "Research Integrity",
+        "x": -0.121,
+        "y": -1.121,
+        "cluster": 3,
+        "weights": {
+          "Occurrences": 29,
+          "Citations": 91
+        },
+        "scores": {
+          "Avg. pub. year": 2019
+        }
+      },
+      {
+        "id": "N29",
+        "label": "Mobile Access",
+        "x": 0.164,
+        "y": -1.254,
+        "cluster": 3,
+        "weights": {
+          "Occurrences": 8,
+          "Citations": 98
+        },
+        "scores": {
+          "Avg. pub. year": 2020
+        }
+      },
+      {
+        "id": "N30",
+        "label": "Offline Resilience",
+        "x": 0.202,
+        "y": -0.897,
+        "cluster": 3,
+        "weights": {
+          "Occurrences": 11,
+          "Citations": 105
+        },
+        "scores": {
+          "Avg. pub. year": 2021
+        }
+      }
+    ],
+    "links": [
+      {
+        "source_id": "N01",
+        "target_id": "N02",
+        "strength": 3.68
+      },
+      {
+        "source_id": "N01",
+        "target_id": "N04",
+        "strength": 2.51
+      },
+      {
+        "source_id": "N02",
+        "target_id": "N03",
+        "strength": 2.87
+      },
+      {
+        "source_id": "N02",
+        "target_id": "N05",
+        "strength": 2.62
+      },
+      {
+        "source_id": "N03",
+        "target_id": "N04",
+        "strength": 2.66
+      },
+      {
+        "source_id": "N03",
+        "target_id": "N06",
+        "strength": 1.64
+      },
+      {
+        "source_id": "N04",
+        "target_id": "N05",
+        "strength": 1.68
+      },
+      {
+        "source_id": "N04",
+        "target_id": "N07",
+        "strength": 1.2
+      },
+      {
+        "source_id": "N05",
+        "target_id": "N06",
+        "strength": 1.32
+      },
+      {
+        "source_id": "N05",
+        "target_id": "N08",
+        "strength": 1.81
+      },
+      {
+        "source_id": "N06",
+        "target_id": "N07",
+        "strength": 3.99
+      },
+      {
+        "source_id": "N06",
+        "target_id": "N09",
+        "strength": 0.94
+      },
+      {
+        "source_id": "N07",
+        "target_id": "N08",
+        "strength": 1.81
+      },
+      {
+        "source_id": "N07",
+        "target_id": "N10",
+        "strength": 2.39
+      },
+      {
+        "source_id": "N08",
+        "target_id": "N09",
+        "strength": 3.85
+      },
+      {
+        "source_id": "N08",
+        "target_id": "N01",
+        "strength": 1.18
+      },
+      {
+        "source_id": "N09",
+        "target_id": "N10",
+        "strength": 3.05
+      },
+      {
+        "source_id": "N09",
+        "target_id": "N02",
+        "strength": 1.58
+      },
+      {
+        "source_id": "N10",
+        "target_id": "N01",
+        "strength": 2.09
+      },
+      {
+        "source_id": "N10",
+        "target_id": "N03",
+        "strength": 1.08
+      },
+      {
+        "source_id": "N11",
+        "target_id": "N12",
+        "strength": 3.29
+      },
+      {
+        "source_id": "N11",
+        "target_id": "N14",
+        "strength": 2.79
+      },
+      {
+        "source_id": "N12",
+        "target_id": "N13",
+        "strength": 3.88
+      },
+      {
+        "source_id": "N12",
+        "target_id": "N15",
+        "strength": 2.0
+      },
+      {
+        "source_id": "N13",
+        "target_id": "N14",
+        "strength": 1.79
+      },
+      {
+        "source_id": "N13",
+        "target_id": "N16",
+        "strength": 1.55
+      },
+      {
+        "source_id": "N14",
+        "target_id": "N15",
+        "strength": 3.89
+      },
+      {
+        "source_id": "N14",
+        "target_id": "N17",
+        "strength": 1.21
+      },
+      {
+        "source_id": "N15",
+        "target_id": "N16",
+        "strength": 3.52
+      },
+      {
+        "source_id": "N15",
+        "target_id": "N18",
+        "strength": 0.85
+      },
+      {
+        "source_id": "N16",
+        "target_id": "N17",
+        "strength": 4.05
+      },
+      {
+        "source_id": "N16",
+        "target_id": "N19",
+        "strength": 2.16
+      },
+      {
+        "source_id": "N17",
+        "target_id": "N18",
+        "strength": 3.5
+      },
+      {
+        "source_id": "N17",
+        "target_id": "N20",
+        "strength": 2.52
+      },
+      {
+        "source_id": "N18",
+        "target_id": "N19",
+        "strength": 1.85
+      },
+      {
+        "source_id": "N18",
+        "target_id": "N11",
+        "strength": 2.88
+      },
+      {
+        "source_id": "N19",
+        "target_id": "N20",
+        "strength": 3.25
+      },
+      {
+        "source_id": "N19",
+        "target_id": "N12",
+        "strength": 1.16
+      },
+      {
+        "source_id": "N20",
+        "target_id": "N11",
+        "strength": 2.36
+      },
+      {
+        "source_id": "N20",
+        "target_id": "N13",
+        "strength": 2.92
+      },
+      {
+        "source_id": "N21",
+        "target_id": "N22",
+        "strength": 3.31
+      },
+      {
+        "source_id": "N21",
+        "target_id": "N24",
+        "strength": 1.02
+      },
+      {
+        "source_id": "N22",
+        "target_id": "N23",
+        "strength": 3.18
+      },
+      {
+        "source_id": "N22",
+        "target_id": "N25",
+        "strength": 2.53
+      },
+      {
+        "source_id": "N23",
+        "target_id": "N24",
+        "strength": 2.51
+      },
+      {
+        "source_id": "N23",
+        "target_id": "N26",
+        "strength": 2.49
+      },
+      {
+        "source_id": "N24",
+        "target_id": "N25",
+        "strength": 3.69
+      },
+      {
+        "source_id": "N24",
+        "target_id": "N27",
+        "strength": 1.07
+      },
+      {
+        "source_id": "N25",
+        "target_id": "N26",
+        "strength": 4.47
+      },
+      {
+        "source_id": "N25",
+        "target_id": "N28",
+        "strength": 1.27
+      },
+      {
+        "source_id": "N26",
+        "target_id": "N27",
+        "strength": 1.46
+      },
+      {
+        "source_id": "N26",
+        "target_id": "N29",
+        "strength": 1.38
+      },
+      {
+        "source_id": "N27",
+        "target_id": "N28",
+        "strength": 2.04
+      },
+      {
+        "source_id": "N27",
+        "target_id": "N30",
+        "strength": 0.92
+      },
+      {
+        "source_id": "N28",
+        "target_id": "N29",
+        "strength": 3.32
+      },
+      {
+        "source_id": "N28",
+        "target_id": "N21",
+        "strength": 2.99
+      },
+      {
+        "source_id": "N29",
+        "target_id": "N30",
+        "strength": 2.0
+      },
+      {
+        "source_id": "N29",
+        "target_id": "N22",
+        "strength": 1.57
+      },
+      {
+        "source_id": "N30",
+        "target_id": "N21",
+        "strength": 3.8
+      },
+      {
+        "source_id": "N30",
+        "target_id": "N23",
+        "strength": 1.47
+      },
+      {
+        "source_id": "N01",
+        "target_id": "N11",
+        "strength": 1.27
+      },
+      {
+        "source_id": "N02",
+        "target_id": "N13",
+        "strength": 1.74
+      },
+      {
+        "source_id": "N05",
+        "target_id": "N17",
+        "strength": 0.6
+      },
+      {
+        "source_id": "N06",
+        "target_id": "N14",
+        "strength": 1.76
+      },
+      {
+        "source_id": "N09",
+        "target_id": "N19",
+        "strength": 1.14
+      },
+      {
+        "source_id": "N03",
+        "target_id": "N21",
+        "strength": 1.77
+      },
+      {
+        "source_id": "N04",
+        "target_id": "N24",
+        "strength": 1.36
+      },
+      {
+        "source_id": "N08",
+        "target_id": "N26",
+        "strength": 1.58
+      },
+      {
+        "source_id": "N10",
+        "target_id": "N29",
+        "strength": 1.24
+      },
+      {
+        "source_id": "N11",
+        "target_id": "N22",
+        "strength": 1.63
+      },
+      {
+        "source_id": "N12",
+        "target_id": "N25",
+        "strength": 1.1
+      },
+      {
+        "source_id": "N15",
+        "target_id": "N27",
+        "strength": 1.48
+      },
+      {
+        "source_id": "N16",
+        "target_id": "N28",
+        "strength": 0.58
+      },
+      {
+        "source_id": "N18",
+        "target_id": "N23",
+        "strength": 1.18
+      },
+      {
+        "source_id": "N20",
+        "target_id": "N30",
+        "strength": 1.1
+      }
+    ]
+  }
+}

@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.network
+
+/**
+ * Pabrik OkHttpClient lengkap sama cookie jar terisolasi, batas ukuran respons biar anti-OOM, dan interceptor keamanan host/redirect yang ketat.
+ */
 
 import id.ac.unimal.unimalone.core.AppConstants
 import id.ac.unimal.unimalone.core.AppError

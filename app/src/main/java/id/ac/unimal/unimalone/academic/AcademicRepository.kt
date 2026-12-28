@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.academic
+
+/**
+ * Jembatan rapi antara AcademicDao sama layer UI biar CRUD jadwal kuliah, nilai IPK, dan skenario target tersimpan awet di Room.
+ */
 
 import id.ac.unimal.unimalone.core.Clock
 import id.ac.unimal.unimalone.core.SystemClock

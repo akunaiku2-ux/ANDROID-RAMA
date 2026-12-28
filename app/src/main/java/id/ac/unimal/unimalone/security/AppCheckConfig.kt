@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.security
+
+/**
+ * Ngatur inisialisasi Firebase App Check biar request ke backend AI Logic cuma diterima dari instalasi app yang sah, gak asal tembak.
+ */
 
 import android.content.Context
 import android.content.Intent

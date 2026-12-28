@@ -1,9 +1,17 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.rama
+
+/**
+ * Klien scraping ringan halaman indeks web RAMA (divisi, tahun, listing live) saat data butuh pelengkap di luar feed OAI-PMH standar.
+ */
 
 import id.ac.unimal.unimalone.core.AppConstants
 import id.ac.unimal.unimalone.domain.AttachmentTier
 import id.ac.unimal.unimalone.domain.MetadataSource
-import id.ac.unimal.unimalone.domain.PersonName
 import id.ac.unimal.unimalone.domain.RamaRecord
 import id.ac.unimal.unimalone.domain.RamaStatus
 import id.ac.unimal.unimalone.network.HttpClientFactory
@@ -11,9 +19,12 @@ import id.ac.unimal.unimalone.network.readBoundedBytes
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.Request
+import java.net.SocketTimeoutException
+import java.net.UnknownHostException
 import java.util.Calendar
 import java.util.Locale
 import java.util.concurrent.ConcurrentHashMap
+import javax.net.ssl.SSLException
 
 data class RamaDivisionEntry(
     val slug: String,
@@ -25,6 +36,17 @@ data class RamaDivisionEntry(
 data class RamaWebYearsSnapshot(
     val years: List<Int>,
     val fromWeb: Boolean
+)
+
+data class RamaLivePageResult(
+    val records: List<RamaRecord>,
+    val page: Int,
+    val pageSize: Int,
+    val totalAvailable: Int,
+    val hasMore: Boolean,
+    val sourceUrl: String = "",
+    val diagnosticMessage: String? = null,
+    val selectorMismatch: Boolean = false
 )
 
 /**
@@ -44,10 +66,8 @@ class RamaWebIndexClient(
             if (!forceRefresh) {
                 globalYearsCache.get()?.let { return@withContext RamaWebYearsSnapshot(it, fromWeb = true) }
             }
-            val html = fetchHtml("${AppConstants.RAMA_BASE_URL}view/year/") ?: return@withContext RamaWebYearsSnapshot(
-                emptyList(),
-                fromWeb = false
-            )
+            val html = fetchHtmlResult("${AppConstants.RAMA_BASE_URL}view/year/").html
+                ?: return@withContext RamaWebYearsSnapshot(emptyList(), fromWeb = false)
             val years = parseYearLinks(html)
             if (years.isNotEmpty()) {
                 globalYearsCache.set(years)
@@ -63,7 +83,7 @@ class RamaWebIndexClient(
                 divisionsCache.get()?.let { return@withContext it }
             }
             val url = "${AppConstants.RAMA_BASE_URL}view/divisions/"
-            val html = fetchHtml(url) ?: return@withContext emptyList()
+            val html = fetchHtmlResult(url).html ?: return@withContext emptyList()
             val parsed = parseDivisionLinks(html, url)
             if (parsed.isNotEmpty()) {
                 divisionsCache.set(parsed)
@@ -90,7 +110,7 @@ class RamaWebIndexClient(
                     return@withContext RamaWebYearsSnapshot(it.value, fromWeb = true)
                 }
             }
-            val html = fetchHtml(matched.url)
+            val html = fetchHtmlResult(matched.url).html
             if (html != null) {
                 val years = parseYearsFromDivisionHtml(html)
                 if (years.isNotEmpty()) {
@@ -100,7 +120,6 @@ class RamaWebIndexClient(
             }
         }
 
-        // Fallback to global web year index if division slug could not be resolved
         fetchGlobalYears(forceRefresh)
     }
 
@@ -109,8 +128,30 @@ class RamaWebIndexClient(
         prodiName: String?,
         year: Int?,
         forceRefresh: Boolean = false
-    ): List<RamaRecord> = withContext(Dispatchers.IO) {
-        val targetYear = year ?: return@withContext emptyList()
+    ): List<RamaRecord> = fetchLiveRecordsPage(
+        facultyName = facultyName,
+        prodiName = prodiName,
+        year = year,
+        page = 0,
+        pageSize = Int.MAX_VALUE / 2,
+        forceRefresh = forceRefresh
+    ).records
+
+    suspend fun fetchLiveRecordsPage(
+        facultyName: String?,
+        prodiName: String?,
+        year: Int?,
+        page: Int = 0,
+        pageSize: Int = 25,
+        forceRefresh: Boolean = false
+    ): RamaLivePageResult = withContext(Dispatchers.IO) {
+        val targetYear = year ?: return@withContext RamaLivePageResult(
+            records = emptyList(),
+            page = 0,
+            pageSize = pageSize,
+            totalAvailable = 0,
+            hasMore = false
+        )
         val divisions = if (!facultyName.isNullOrBlank() || !prodiName.isNullOrBlank()) {
             fetchDivisions(forceRefresh = false)
         } else {
@@ -119,33 +160,75 @@ class RamaWebIndexClient(
         val matched = findBestDivision(divisions, facultyName, prodiName)
         val targetUrl = when {
             matched != null -> "${matched.url.trimEnd('/')}/$targetYear.html"
-            !prodiName.isNullOrBlank() -> "${AppConstants.RAMA_BASE_URL}view/year/$targetYear.html"
             else -> "${AppConstants.RAMA_BASE_URL}view/year/$targetYear.html"
         }
 
-        if (!forceRefresh) {
-            recordsCache[targetUrl]?.takeIf { !it.isExpired(3 * 60_000L) }?.let { return@withContext it.value }
+        val allRecords: List<RamaRecord>
+        val diagnostic: String?
+        val mismatch: Boolean
+
+        val cached = if (!forceRefresh) {
+            recordsCache[targetUrl]?.takeIf { !it.isExpired(3 * 60_000L) }?.value
+        } else null
+
+        if (cached != null) {
+            allRecords = cached
+            diagnostic = null
+            mismatch = false
+        } else {
+            val fetchOutcome = fetchHtmlResult(targetUrl)
+            val html = fetchOutcome.html
+            if (html == null) {
+                return@withContext RamaLivePageResult(
+                    records = emptyList(),
+                    page = page,
+                    pageSize = pageSize,
+                    totalAvailable = 0,
+                    hasMore = false,
+                    sourceUrl = targetUrl,
+                    diagnosticMessage = fetchOutcome.errorMessage ?: "Gagal memuat daftar live dari $targetUrl.",
+                    selectorMismatch = false
+                )
+            }
+            val parsed = parseEprintEntries(
+                html = html,
+                fallbackProdi = matched?.name ?: prodiName,
+                fallbackYear = targetYear
+            )
+            val detection = detectSelectorMismatch(html, parsed.size)
+            val filtered = if (!prodiName.isNullOrBlank() && matched == null) {
+                val needle = normalizeForMatch(prodiName)
+                parsed.filter { rec ->
+                    rec.prodiName?.let { normalizeForMatch(it).contains(needle) } == true ||
+                        normalizeForMatch(rec.titleClean).contains(needle)
+                }
+            } else {
+                parsed
+            }
+            if (filtered.isNotEmpty()) {
+                recordsCache[targetUrl] = TimedEntry(filtered)
+            }
+            allRecords = filtered
+            mismatch = detection
+            diagnostic = when {
+                detection ->
+                    "Struktur HTML pada rama.unimal.ac.id/view/ tampaknya berubah (0 entri terbaca dari halaman berisi tautan). Gunakan sinkronisasi OAI-PMH atau buka situs resmi."
+                parsed.isEmpty() ->
+                    "Tidak ada entri publik ditemukan pada halaman live tahun $targetYear."
+                !prodiName.isNullOrBlank() && matched == null && filtered.isEmpty() ->
+                    "Halaman tahun $targetYear termuat (${parsed.size} karya), tetapi tidak ada yang cocok dengan prodi '$prodiName'."
+                else -> null
+            }
         }
 
-        val html = fetchHtml(targetUrl) ?: return@withContext emptyList()
-        val parsed = parseEprintEntries(
-            html = html,
-            fallbackProdi = matched?.name ?: prodiName,
-            fallbackYear = targetYear
+        paginateRecords(
+            allRecords = allRecords,
+            page = page,
+            pageSize = pageSize,
+            sourceUrl = targetUrl,
+            diagnosticMessage = diagnostic,
+            selectorMismatch = mismatch
         )
-        val filtered = if (!prodiName.isNullOrBlank() && matched == null) {
-            val needle = normalizeForMatch(prodiName)
-            parsed.filter { rec ->
-                rec.prodiName?.let { normalizeForMatch(it).contains(needle) } == true ||
-                    normalizeForMatch(rec.titleClean).contains(needle)
-            }
-        } else {
-            parsed
-        }
-        if (filtered.isNotEmpty()) {
-            recordsCache[targetUrl] = TimedEntry(filtered)
-        }
-        filtered
     }
 
     fun clearCaches() {
@@ -155,7 +238,9 @@ class RamaWebIndexClient(
         recordsCache.clear()
     }
 
-    private fun fetchHtml(url: String): String? {
+    private data class HtmlFetchResult(val html: String?, val errorMessage: String?)
+
+    private fun fetchHtmlResult(url: String): HtmlFetchResult {
         return try {
             val request = Request.Builder()
                 .url(url)
@@ -163,13 +248,21 @@ class RamaWebIndexClient(
                 .get()
                 .build()
             httpFactory.client.newCall(request).execute().use { response ->
-                if (!response.isSuccessful) return null
-                val body = response.body ?: return null
+                if (!response.isSuccessful) {
+                    return HtmlFetchResult(null, "Server RAMA merespons HTTP ${response.code} untuk daftar live.")
+                }
+                val body = response.body ?: return HtmlFetchResult(null, "Respons HTML kosong dari server RAMA.")
                 val bytes = readBoundedBytes(body, MAX_VIEW_HTML_BYTES)
-                String(bytes, Charsets.UTF_8)
+                HtmlFetchResult(String(bytes, Charsets.UTF_8), null)
             }
+        } catch (_: SSLException) {
+            HtmlFetchResult(null, "Validasi SSL/TLS gagal saat mengakses halaman live RAMA.")
+        } catch (_: SocketTimeoutException) {
+            HtmlFetchResult(null, "Waktu koneksi habis saat memuat indeks web RAMA.")
+        } catch (_: UnknownHostException) {
+            HtmlFetchResult(null, "Tidak ada koneksi internet atau server RAMA tidak terjangkau.")
         } catch (_: Exception) {
-            null
+            HtmlFetchResult(null, "Gagal terhubung ke indeks web RAMA.")
         }
     }
 
@@ -187,7 +280,7 @@ class RamaWebIndexClient(
 
     companion object {
         private const val MAX_VIEW_HTML_BYTES = 4L * 1024L * 1024L
-        private val MIN_VALID_YEAR = 1980
+        private const val MIN_VALID_YEAR = 1980
 
         private val YEAR_HREF_REGEX = Regex(
             """href\s*=\s*["'](?:[^"']*/)?(\d{4})\.html(?:[?#][^"']*)?["']""",
@@ -214,6 +307,42 @@ class RamaWebIndexClient(
             "d3", "s1", "s2", "s3", "diploma", "sarjana", "magister", "doktor",
             "ilmu", "dan"
         )
+
+        fun paginateRecords(
+            allRecords: List<RamaRecord>,
+            page: Int,
+            pageSize: Int,
+            sourceUrl: String = "",
+            diagnosticMessage: String? = null,
+            selectorMismatch: Boolean = false
+        ): RamaLivePageResult {
+            val safeSize = pageSize.coerceAtLeast(1)
+            val safePage = page.coerceAtLeast(0)
+            val from = (safePage.toLong() * safeSize.toLong()).coerceAtMost(allRecords.size.toLong()).toInt()
+            val to = (from.toLong() + safeSize.toLong()).coerceAtMost(allRecords.size.toLong()).toInt()
+            val slice = allRecords.subList(from, to).toList()
+            return RamaLivePageResult(
+                records = slice,
+                page = safePage,
+                pageSize = safeSize,
+                totalAvailable = allRecords.size,
+                hasMore = to < allRecords.size,
+                sourceUrl = sourceUrl,
+                diagnosticMessage = diagnosticMessage,
+                selectorMismatch = selectorMismatch
+            )
+        }
+
+        fun detectSelectorMismatch(html: String, parsedCount: Int): Boolean {
+            if (parsedCount > 0 || html.length < 300) return false
+            val lower = html.lowercase(Locale.ROOT)
+            val looksLikeRepoPage = lower.contains("eprint") ||
+                lower.contains("ep_view") ||
+                lower.contains("rama.unimal.ac.id") ||
+                lower.contains("view_citation")
+            val anchorCount = ANCHOR_REGEX.findAll(html).count()
+            return looksLikeRepoPage && anchorCount >= 3
+        }
 
         fun parseYearLinks(html: String): List<Int> {
             val maxYear = Calendar.getInstance().get(Calendar.YEAR) + 1

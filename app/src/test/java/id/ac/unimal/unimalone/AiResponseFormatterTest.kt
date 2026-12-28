@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.ai
+
+/**
+ * Mastiin formatter jawaban AI gak ambyar pas ketemu kombinasi heading, list, tabel markdown, dan blok kode sekaligus.
+ */
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

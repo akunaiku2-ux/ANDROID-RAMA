@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.tools
+
+/**
+ * Otak komputasi utama buat parsing CSV, cek asumsi normalitas/homogenitas, uji beda, korelasi, regresi OLS, dan alpha Cronbach Likert.
+ */
 
 import android.util.Xml
 import org.xmlpull.v1.XmlPullParser
@@ -62,7 +71,9 @@ data class OlsRegressionResult(
     val durbinWatson: Double,
     val glejserMaxAbsCorr: Double,
     val residualNormalityP: Double,
-    val residuals: List<Double>
+    val residuals: List<Double>,
+    val ramseyResetF: Double? = null,
+    val ramseyResetP: Double? = null
 )
 
 data class LikertReliabilityResult(
@@ -270,7 +281,7 @@ object StatisticsStudioEngine {
         return h
     }
 
-    private fun regIncompleteBeta(a: Double, b: Double, x: Double): Double {
+    internal fun regIncompleteBeta(a: Double, b: Double, x: Double): Double {
         if (x <= 0.0) return 0.0
         if (x >= 1.0) return 1.0
         val bt = exp(logGamma(a + b) - logGamma(a) - logGamma(b) + a * ln(x) + b * ln(1.0 - x))
@@ -281,13 +292,24 @@ object StatisticsStudioEngine {
         }
     }
 
-    private fun tTwoTailedP(t: Double, df: Double): Double {
+    internal fun betaQuantile(p: Double, a: Double, b: Double): Double {
+        val target = p.coerceIn(1e-12, 1.0 - 1e-12)
+        var lo = 0.0
+        var hi = 1.0
+        repeat(80) {
+            val mid = 0.5 * (lo + hi)
+            if (regIncompleteBeta(a, b, mid) < target) lo = mid else hi = mid
+        }
+        return 0.5 * (lo + hi)
+    }
+
+    internal fun tTwoTailedP(t: Double, df: Double): Double {
         if (df <= 0.0) return 1.0
         val x = df / (df + t * t)
         return regIncompleteBeta(df / 2.0, 0.5, x).coerceIn(0.0, 1.0)
     }
 
-    private fun fUpperP(f: Double, df1: Double, df2: Double): Double {
+    internal fun fUpperP(f: Double, df1: Double, df2: Double): Double {
         if (f <= 0.0 || df1 <= 0.0 || df2 <= 0.0) return 1.0
         val x = df2 / (df2 + df1 * f)
         return regIncompleteBeta(df2 / 2.0, df1 / 2.0, x).coerceIn(0.0, 1.0)
@@ -583,28 +605,130 @@ object StatisticsStudioEngine {
         )
     }
 
-    // ---- Multiple Linear Regression (OLS) + Classical Assumptions ----
-    private fun invertMatrix(a: Array<DoubleArray>): Array<DoubleArray>? {
-        val n = a.size
-        val aug = Array(n) { r ->
-            DoubleArray(2 * n) { c -> if (c < n) a[r][c] else if (c - n == r) 1.0 else 0.0 }
-        }
-        for (col in 0 until n) {
-            var pivotRow = col
-            for (r in col + 1 until n) {
-                if (abs(aug[r][col]) > abs(aug[pivotRow][col])) pivotRow = r
+    // ---- Multiple Linear Regression (OLS via Householder QR) + Classical Assumptions + Ramsey RESET ----
+    private data class QrOlsSolve(
+        val beta: DoubleArray,
+        val xtxInvDiag: DoubleArray,
+        val residuals: DoubleArray,
+        val fitted: DoubleArray,
+        val sse: Double
+    )
+
+    /**
+     * Numerically stable OLS solver using Householder QR decomposition on X (n x k).
+     * Avoids squaring the condition number κ(X) compared to normal-equation inversion of X'X.
+     */
+    private fun solveOlsHouseholderQr(X: Array<DoubleArray>, y: DoubleArray): QrOlsSolve? {
+        val n = X.size
+        if (n == 0) return null
+        val k = X[0].size
+        if (k == 0 || n < k) return null
+
+        val rMat = Array(n) { i -> X[i].copyOf() }
+        val qty = y.copyOf()
+
+        for (j in 0 until k) {
+            var normSq = 0.0
+            for (i in j until n) normSq += rMat[i][j] * rMat[i][j]
+            val norm = sqrt(normSq)
+            if (norm < 1e-12) return null
+
+            val sign = if (rMat[j][j] >= 0.0) 1.0 else -1.0
+            val alpha = -sign * norm
+            val v = DoubleArray(n - j)
+            v[0] = rMat[j][j] - alpha
+            for (i in 1 until v.size) v[i] = rMat[j + i][j]
+
+            var vDotV = 0.0
+            for (vi in v) vDotV += vi * vi
+            if (vDotV < 1e-24) continue
+
+            // Apply reflector to remaining columns of R
+            for (col in j until k) {
+                var dot = 0.0
+                for (i in v.indices) dot += v[i] * rMat[j + i][col]
+                val scale = 2.0 * dot / vDotV
+                for (i in v.indices) rMat[j + i][col] -= scale * v[i]
             }
-            if (abs(aug[pivotRow][col]) < 1e-12) return null
-            val tmp = aug[col]; aug[col] = aug[pivotRow]; aug[pivotRow] = tmp
-            val pivot = aug[col][col]
-            for (c in 0 until 2 * n) aug[col][c] /= pivot
-            for (r in 0 until n) {
-                if (r == col) continue
-                val factor = aug[r][col]
-                for (c in 0 until 2 * n) aug[r][c] -= factor * aug[col][c]
+            // Apply reflector to Q'y
+            var dotY = 0.0
+            for (i in v.indices) dotY += v[i] * qty[j + i]
+            val scaleY = 2.0 * dotY / vDotV
+            for (i in v.indices) qty[j + i] -= scaleY * v[i]
+        }
+
+        // Check R diagonal for near-singularity
+        for (j in 0 until k) {
+            if (abs(rMat[j][j]) < 1e-10) return null
+        }
+
+        // Back-substitution: R * beta = (Q'y)[0..k-1]
+        val beta = DoubleArray(k)
+        for (i in k - 1 downTo 0) {
+            var sum = qty[i]
+            for (c in i + 1 until k) sum -= rMat[i][c] * beta[c]
+            beta[i] = sum / rMat[i][i]
+        }
+
+        // Compute R^-1 via back-substitution so diag((X'X)^-1) = ||row_i(R^-1)||^2
+        val rInv = Array(k) { DoubleArray(k) }
+        for (col in 0 until k) {
+            for (i in col downTo 0) {
+                var sum = if (i == col) 1.0 else 0.0
+                for (c in i + 1..col) sum -= rMat[i][c] * rInv[c][col]
+                rInv[i][col] = sum / rMat[i][i]
             }
         }
-        return Array(n) { r -> DoubleArray(n) { c -> aug[r][c + n] } }
+        val xtxInvDiag = DoubleArray(k) { i ->
+            var s = 0.0
+            for (c in i until k) s += rInv[i][c] * rInv[i][c]
+            s
+        }
+
+        val fitted = DoubleArray(n)
+        val residuals = DoubleArray(n)
+        var sse = 0.0
+        for (i in 0 until n) {
+            var pred = 0.0
+            for (j in 0 until k) pred += X[i][j] * beta[j]
+            fitted[i] = pred
+            val e = y[i] - pred
+            residuals[i] = e
+            sse += e * e
+        }
+        return QrOlsSolve(beta, xtxInvDiag, residuals, fitted, sse)
+    }
+
+    /**
+     * Ramsey RESET specification test using [yHat^2, yHat^3] auxiliary regressors.
+     */
+    fun ramseyResetTest(y: List<Double>, predictors: List<List<Double>>, fitted: DoubleArray, sseRestricted: Double): Pair<Double, Double>? {
+        val n = y.size
+        val p = predictors.size
+        val q = 2 // yHat^2 and yHat^3
+        if (n <= p + 1 + q + 2 || fitted.size != n) return null
+        val fMean = fitted.average()
+        val fSd = sqrt(fitted.sumOf { (it - fMean).pow(2) } / max(1, n - 1)).coerceAtLeast(1e-6)
+        val z2 = fitted.map { ((it - fMean) / fSd).pow(2) }
+        val z3 = fitted.map { ((it - fMean) / fSd).pow(3) }
+
+        val kAug = p + 1 + q
+        val xAug = Array(n) { i ->
+            DoubleArray(kAug) { j ->
+                when {
+                    j == 0 -> 1.0
+                    j <= p -> predictors[j - 1][i]
+                    j == p + 1 -> z2[i]
+                    else -> z3[i]
+                }
+            }
+        }
+        val augSolve = solveOlsHouseholderQr(xAug, y.toDoubleArray()) ?: return null
+        val df2 = (n - kAug).toDouble()
+        if (df2 <= 0.0 || augSolve.sse <= 1e-12) return null
+        val fStat = max(0.0, ((sseRestricted - augSolve.sse) / q.toDouble()) / (augSolve.sse / df2))
+        val pVal = fUpperP(fStat, q.toDouble(), df2)
+        return fStat to pVal
     }
 
     fun multipleLinearRegressionOls(y: List<Double>, predictors: List<List<Double>>): OlsRegressionResult? {
@@ -613,37 +737,13 @@ object StatisticsStudioEngine {
         if (p < 1 || n <= p + 2 || predictors.any { it.size < n }) return null
         val k = p + 1 // intercept + predictors
 
-        // Build X (n x k)
         val X = Array(n) { i ->
             DoubleArray(k) { j -> if (j == 0) 1.0 else predictors[j - 1][i] }
         }
-        // X'X (k x k)
-        val xtx = Array(k) { r ->
-            DoubleArray(k) { c ->
-                var s = 0.0
-                for (i in 0 until n) s += X[i][r] * X[i][c]
-                s
-            }
-        }
-        val xtxInv = invertMatrix(xtx) ?: return null
-        val xty = DoubleArray(k) { r ->
-            var s = 0.0
-            for (i in 0 until n) s += X[i][r] * y[i]
-            s
-        }
-        val beta = DoubleArray(k) { r ->
-            var s = 0.0
-            for (c in 0 until k) s += xtxInv[r][c] * xty[c]
-            s
-        }
+        val solve = solveOlsHouseholderQr(X, y.toDoubleArray()) ?: return null
 
         val yMean = y.average()
-        val residuals = MutableList(n) { i ->
-            var pred = 0.0
-            for (j in 0 until k) pred += X[i][j] * beta[j]
-            y[i] - pred
-        }
-        val sse = residuals.sumOf { it * it }
+        val sse = solve.sse
         val sst = y.sumOf { (it - yMean).pow(2) }
         val ssr = max(0.0, sst - sse)
         val dfRes = (n - k).toDouble()
@@ -653,16 +753,17 @@ object StatisticsStudioEngine {
         val fStat = if (mse <= 0.0) 0.0 else (ssr / p) / mse
         val fP = fUpperP(fStat, p.toDouble(), dfRes)
 
-        val se = List(k) { j -> sqrt(max(0.0, mse * xtxInv[j][j])) }
-        val tStats = List(k) { j -> if (se[j] == 0.0) 0.0 else beta[j] / se[j] }
+        val se = List(k) { j -> sqrt(max(0.0, mse * solve.xtxInvDiag[j])) }
+        val tStats = List(k) { j -> if (se[j] == 0.0) 0.0 else solve.beta[j] / se[j] }
         val pVals = tStats.map { tTwoTailedP(it, dfRes) }
+        val residuals = solve.residuals.toList()
 
         // Durbin-Watson
         var dwNum = 0.0
         for (i in 1 until n) dwNum += (residuals[i] - residuals[i - 1]).pow(2)
         val dw = if (sse <= 0.0) 2.0 else dwNum / sse
 
-        // VIF per predictor
+        // VIF per predictor via QR
         val vifs = (0 until p).map { idx ->
             if (p == 1) 1.0 else {
                 val others = predictors.filterIndexed { j, _ -> j != idx }
@@ -675,9 +776,10 @@ object StatisticsStudioEngine {
         val absRes = residuals.map { abs(it) }
         val glejserMax = predictors.maxOfOrNull { pred -> abs(pearsonCorrelation(absRes, pred)?.primaryStatValue ?: 0.0) } ?: 0.0
         val resNormP = checkAssumptions("Residuals", residuals)?.normalityPValue ?: 1.0
+        val reset = ramseyResetTest(y, predictors, solve.fitted, sse)
 
         return OlsRegressionResult(
-            coefficients = beta.toList(),
+            coefficients = solve.beta.toList(),
             stdErrors = se,
             tStats = tStats,
             pValues = pVals,
@@ -689,7 +791,9 @@ object StatisticsStudioEngine {
             durbinWatson = dw,
             glejserMaxAbsCorr = glejserMax,
             residualNormalityP = resNormP,
-            residuals = residuals
+            residuals = residuals,
+            ramseyResetF = reset?.first,
+            ramseyResetP = reset?.second
         )
     }
 
@@ -698,19 +802,10 @@ object StatisticsStudioEngine {
         val n = y.size
         val k = p + 1
         val X = Array(n) { i -> DoubleArray(k) { j -> if (j == 0) 1.0 else predictors[j - 1][i] } }
-        val xtx = Array(k) { r -> DoubleArray(k) { c -> var s = 0.0; for (i in 0 until n) s += X[i][r] * X[i][c]; s } }
-        val inv = invertMatrix(xtx) ?: return 0.999
-        val xty = DoubleArray(k) { r -> var s = 0.0; for (i in 0 until n) s += X[i][r] * y[i]; s }
-        val beta = DoubleArray(k) { r -> var s = 0.0; for (c in 0 until k) s += inv[r][c] * xty[c]; s }
+        val solve = solveOlsHouseholderQr(X, y.toDoubleArray()) ?: return 0.999
         val ym = y.average()
-        var sse = 0.0; var sst = 0.0
-        for (i in 0 until n) {
-            var pred = 0.0
-            for (j in 0 until k) pred += X[i][j] * beta[j]
-            sse += (y[i] - pred).pow(2)
-            sst += (y[i] - ym).pow(2)
-        }
-        return if (sst <= 0.0) 0.0 else (1.0 - sse / sst).coerceIn(0.0, 1.0)
+        val sst = y.sumOf { (it - ym).pow(2) }
+        return if (sst <= 0.0) 0.0 else (1.0 - solve.sse / sst).coerceIn(0.0, 1.0)
     }
 
     // ---- Likert Validity & Reliability (Cronbach's Alpha) ----

@@ -1,8 +1,27 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.feature
 
+/**
+ * Viewer PDF native lengkap sama sesi render halaman, pencarian teks di PDF tak terkompresi, cetak, share, plus preview gambar lampiran — lumayan gede tapi mantap!
+ */
+
+import android.content.Context
+import android.content.Intent
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.graphics.pdf.PdfRenderer
+import android.os.Bundle
+import android.os.CancellationSignal
 import android.os.ParcelFileDescriptor
+import android.print.PageRange
+import android.print.PrintAttributes
+import android.print.PrintDocumentAdapter
+import android.print.PrintDocumentInfo
+import android.print.PrintManager
 import android.util.LruCache
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -31,13 +50,19 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
+import androidx.compose.material.icons.outlined.DarkMode
+import androidx.compose.material.icons.outlined.LightMode
+import androidx.compose.material.icons.outlined.Print
+import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.FitScreen
 import androidx.compose.material.icons.rounded.Remove
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -45,7 +70,9 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -68,6 +95,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
@@ -77,11 +106,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.core.content.FileProvider
 import id.ac.unimal.unimalone.app.ExternalIntentHelper
 import id.ac.unimal.unimalone.design.TabularNumericStyle
 import kotlinx.coroutines.Dispatchers
@@ -90,8 +121,24 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.io.FileInputStream
+import java.io.FileOutputStream
 import kotlin.math.abs
 import kotlin.math.roundToInt
+
+private const val PDF_PREFS_NAME = "rama_pdf_prefs"
+private const val PDF_DARK_MODE_KEY = "night_invert_enabled"
+
+private val NightInvertColorFilter = ColorFilter.colorMatrix(
+    ColorMatrix(
+        floatArrayOf(
+            -0.92f, 0f, 0f, 0f, 240f,
+            0f, -0.92f, 0f, 0f, 236f,
+            0f, 0f, -0.88f, 0f, 228f,
+            0f, 0f, 0f, 1f, 0f
+        )
+    )
+)
 
 private class PdfSession(
     val fd: ParcelFileDescriptor,
@@ -101,7 +148,6 @@ private class PdfSession(
     val mutex = Mutex()
     val pageCount: Int get() = renderer.pageCount
 
-    // Memory-safe cache keyed by (pageIndex * 10 + tier), max ~36 MiB
     val bitmapCache = object : LruCache<Int, Bitmap>(36 * 1024 * 1024) {
         override fun sizeOf(key: Int, value: Bitmap): Int = value.byteCount
     }
@@ -116,7 +162,6 @@ private class PdfSession(
         val cacheKey = index * 10 + tier
         bitmapCache.get(cacheKey)?.takeIf { !it.isRecycled }?.let { return@withContext it }
 
-        // If higher tier missing, let's render exact bounded resolution
         mutex.withLock {
             bitmapCache.get(cacheKey)?.takeIf { !it.isRecycled }?.let { return@withLock it }
             runCatching {
@@ -142,6 +187,112 @@ private class PdfSession(
     }
 }
 
+private fun shareBinaryFile(context: Context, file: File, mimeType: String) {
+    runCatching {
+        val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = mimeType
+            putExtra(Intent.EXTRA_STREAM, uri)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        context.startActivity(Intent.createChooser(intent, file.name).apply {
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        })
+    }
+}
+
+private fun printPdfFile(context: Context, file: File) {
+    val printManager = context.getSystemService(Context.PRINT_SERVICE) as? PrintManager ?: return
+    val adapter = object : PrintDocumentAdapter() {
+        override fun onLayout(
+            oldAttributes: PrintAttributes?,
+            newAttributes: PrintAttributes,
+            cancellationSignal: CancellationSignal?,
+            callback: LayoutResultCallback,
+            extras: Bundle?
+        ) {
+            if (cancellationSignal?.isCanceled == true) {
+                callback.onLayoutCancelled()
+                return
+            }
+            val info = PrintDocumentInfo.Builder(file.name)
+                .setContentType(PrintDocumentInfo.CONTENT_TYPE_DOCUMENT)
+                .setPageCount(PrintDocumentInfo.PAGE_COUNT_UNKNOWN)
+                .build()
+            callback.onLayoutFinished(info, true)
+        }
+
+        override fun onWrite(
+            pages: Array<out PageRange>?,
+            destination: ParcelFileDescriptor,
+            cancellationSignal: CancellationSignal?,
+            callback: WriteResultCallback
+        ) {
+            try {
+                FileInputStream(file).use { input ->
+                    FileOutputStream(destination.fileDescriptor).use { output ->
+                        val buffer = ByteArray(16 * 1024)
+                        while (true) {
+                            if (cancellationSignal?.isCanceled == true) {
+                                callback.onWriteCancelled()
+                                return
+                            }
+                            val n = input.read(buffer)
+                            if (n == -1) break
+                            output.write(buffer, 0, n)
+                        }
+                    }
+                }
+                callback.onWriteFinished(arrayOf(PageRange.ALL_PAGES))
+            } catch (e: Exception) {
+                callback.onWriteFailed(e.message)
+            }
+        }
+    }
+    printManager.print(file.nameWithoutExtension.ifBlank { "RAMA_PDF" }, adapter, null)
+}
+
+/**
+ * Best-effort plain ASCII/literal text scan inside PDF stream bytes (uncompressed text runs only).
+ * Honestly reports when text cannot be extracted from compressed or scanned PDFs.
+ */
+private suspend fun searchUncompressedPdfText(file: File, query: String): Pair<Int, String> =
+    withContext(Dispatchers.IO) {
+        val needle = query.trim().lowercase()
+        if (needle.isEmpty()) return@withContext 0 to "Masukkan kata kunci pencarian."
+        if (file.length() > 16L * 1024L * 1024L) {
+            return@withContext 0 to "Ukuran PDF > 16 MB; gunakan aplikasi pembaca eksternal untuk pencarian penuh."
+        }
+        val bytes = runCatching { file.readBytes() }.getOrNull()
+            ?: return@withContext 0 to "Gagal membaca file PDF."
+        val latin = String(bytes, Charsets.ISO_8859_1)
+        val hasFlate = latin.contains("/FlateDecode")
+        val literalText = Regex("""\(([^()\\]{2,120})\)""")
+            .findAll(latin)
+            .map { it.groupValues[1] }
+            .joinToString(" ")
+        if (literalText.isBlank() && hasFlate) {
+            return@withContext 0 to "PDF menggunakan kompresi aliran/scan gambar; pencarian cepat tidak mendeteksi teks terbuka. Gunakan fitur Ringkas AI atau buka di aplikasi eksternal."
+        }
+        val lower = literalText.lowercase()
+        var idx = 0
+        var count = 0
+        while (true) {
+            val found = lower.indexOf(needle, idx)
+            if (found < 0) break
+            count++
+            idx = found + needle.length
+            if (count >= 500) break
+        }
+        val msg = if (count > 0) {
+            "Ditemukan ~$count kecocokan teks literal untuk \"$query\"."
+        } else {
+            val note = if (hasFlate) " (Sebagian isi PDF terkompresi/scan; buka eksternal untuk pencarian penuh.)" else ""
+            "Tidak ditemukan kecocokan teks literal untuk \"$query\".$note"
+        }
+        count to msg
+    }
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PdfViewerDialog(
@@ -150,20 +301,30 @@ fun PdfViewerDialog(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val prefs = remember(context) { context.getSharedPreferences(PDF_PREFS_NAME, Context.MODE_PRIVATE) }
+    val pageKey = remember(file.absolutePath) { "last_page_${file.absolutePath.hashCode()}" }
+    val initialSavedPage = remember(pageKey) { prefs.getInt(pageKey, 0).coerceAtLeast(0) }
+
     val listState = rememberLazyListState()
 
     var errorMsg by remember { mutableStateOf<String?>(null) }
     var isOpening by remember { mutableStateOf(true) }
     var session by remember { mutableStateOf<PdfSession?>(null) }
+    var restoredInitialPage by remember(file) { mutableStateOf(false) }
 
     var scale by remember { mutableFloatStateOf(1f) }
     var offset by remember { mutableStateOf(Offset.Zero) }
     var showJumpDialog by remember { mutableStateOf(false) }
+    var showSliderBar by remember { mutableStateOf(false) }
+    var nightInvert by remember { mutableStateOf(prefs.getBoolean(PDF_DARK_MODE_KEY, false)) }
+
+    var showSearchBar by remember { mutableStateOf(false) }
+    var searchQuery by remember { mutableStateOf("") }
+    var searchStatus by remember { mutableStateOf<String?>(null) }
+    var isSearchingText by remember { mutableStateOf(false) }
 
     val currentPage by remember {
-        derivedStateOf {
-            (listState.firstVisibleItemIndex + 1).coerceAtLeast(1)
-        }
+        derivedStateOf { (listState.firstVisibleItemIndex + 1).coerceAtLeast(1) }
     }
 
     LaunchedEffect(file) {
@@ -182,12 +343,23 @@ fun PdfViewerDialog(
                 PdfSession(fd, renderer, ratios)
             }
         }
-        opened.onSuccess {
-            session = it
+        opened.onSuccess { s ->
+            session = s
+            if (!restoredInitialPage && initialSavedPage in 1 until s.pageCount) {
+                restoredInitialPage = true
+                listState.scrollToItem(initialSavedPage)
+            }
         }.onFailure {
             errorMsg = "Gagal membuka dokumen PDF. File mungkin rusak atau bukan PDF valid."
         }
         isOpening = false
+    }
+
+    LaunchedEffect(currentPage, session) {
+        val total = session?.pageCount ?: 0
+        if (total > 0) {
+            prefs.edit().putInt(pageKey, (currentPage - 1).coerceIn(0, total - 1)).apply()
+        }
     }
 
     DisposableEffect(session) {
@@ -257,6 +429,45 @@ fun PdfViewerDialog(
                     },
                     actions = {
                         IconButton(
+                            onClick = { showSearchBar = !showSearchBar },
+                            modifier = Modifier
+                                .size(48.dp)
+                                .testTag("pdf_search_toggle_button")
+                        ) {
+                            Icon(Icons.Rounded.Search, contentDescription = "Cari teks di PDF")
+                        }
+                        IconButton(
+                            onClick = {
+                                val next = !nightInvert
+                                nightInvert = next
+                                prefs.edit().putBoolean(PDF_DARK_MODE_KEY, next).apply()
+                            },
+                            modifier = Modifier
+                                .size(48.dp)
+                                .testTag("pdf_night_mode_button")
+                        ) {
+                            Icon(
+                                imageVector = if (nightInvert) Icons.Outlined.LightMode else Icons.Outlined.DarkMode,
+                                contentDescription = if (nightInvert) "Mode baca terang" else "Mode baca gelap/invert"
+                            )
+                        }
+                        IconButton(
+                            onClick = { shareBinaryFile(context, file, "application/pdf") },
+                            modifier = Modifier
+                                .size(48.dp)
+                                .testTag("pdf_share_button")
+                        ) {
+                            Icon(Icons.Outlined.Share, contentDescription = "Bagikan PDF")
+                        }
+                        IconButton(
+                            onClick = { printPdfFile(context, file) },
+                            modifier = Modifier
+                                .size(48.dp)
+                                .testTag("pdf_print_button")
+                        ) {
+                            Icon(Icons.Outlined.Print, contentDescription = "Cetak PDF")
+                        }
+                        IconButton(
                             onClick = {
                                 ExternalIntentHelper.openDocumentViaFileProvider(
                                     context,
@@ -277,257 +488,364 @@ fun PdfViewerDialog(
                 )
             }
         ) { padding ->
-            BoxWithConstraints(
+            Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                    .background(
+                        if (nightInvert) Color(0xFF141416)
+                        else MaterialTheme.colorScheme.surfaceContainerHighest
+                    )
                     .padding(padding)
-                    .clipToBounds()
             ) {
-                val containerWidthPx = with(LocalDensity.current) { maxWidth.toPx() }.coerceAtLeast(360f)
-                val containerHeightPx = with(LocalDensity.current) { maxHeight.toPx() }.coerceAtLeast(360f)
-                val halfWidth = containerWidthPx / 2f
-                val halfHeight = containerHeightPx / 2f
-                val baseRenderWidth = remember(containerWidthPx) {
-                    containerWidthPx.roundToInt().coerceIn(900, 1440)
-                }
-                val renderWidthPx = remember(scale, baseRenderWidth) {
-                    when {
-                        scale >= 2.2f -> 2048
-                        scale >= 1.45f -> 1600
-                        else -> baseRenderWidth
-                    }
-                }
-
-                when {
-                    isOpening -> {
-                        Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            Column(
-                                horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(10.dp)
+                AnimatedVisibility(visible = showSearchBar) {
+                    Surface(
+                        color = MaterialTheme.colorScheme.surfaceContainer,
+                        tonalElevation = 2.dp
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 12.dp, vertical = 8.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+                                OutlinedTextField(
+                                    value = searchQuery,
+                                    onValueChange = { searchQuery = it },
+                                    placeholder = { Text("Cari kata dalam teks PDF…") },
+                                    singleLine = true,
+                                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                                    keyboardActions = KeyboardActions(onSearch = {
+                                        if (searchQuery.isNotBlank()) {
+                                            scope.launch {
+                                                isSearchingText = true
+                                                val (_, msg) = searchUncompressedPdfText(file, searchQuery)
+                                                searchStatus = msg
+                                                isSearchingText = false
+                                            }
+                                        }
+                                    }),
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .testTag("pdf_search_input")
+                                )
+                                Button(
+                                    enabled = !isSearchingText && searchQuery.isNotBlank(),
+                                    onClick = {
+                                        scope.launch {
+                                            isSearchingText = true
+                                            val (_, msg) = searchUncompressedPdfText(file, searchQuery)
+                                            searchStatus = msg
+                                            isSearchingText = false
+                                        }
+                                    },
+                                    modifier = Modifier.testTag("pdf_search_run_button")
+                                ) {
+                                    Text(if (isSearchingText) "…" else "Cari")
+                                }
+                            }
+                            searchStatus?.let {
                                 Text(
-                                    text = "Membuka dokumen…",
+                                    text = it,
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
                         }
                     }
-                    errorMsg != null -> {
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .padding(24.dp),
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Text(
-                                text = errorMsg.orEmpty(),
-                                color = MaterialTheme.colorScheme.onSurface,
-                                style = MaterialTheme.typography.bodyMedium
-                            )
+                }
+
+                BoxWithConstraints(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
+                        .clipToBounds()
+                ) {
+                    val containerWidthPx = with(LocalDensity.current) { maxWidth.toPx() }.coerceAtLeast(360f)
+                    val containerHeightPx = with(LocalDensity.current) { maxHeight.toPx() }.coerceAtLeast(360f)
+                    val halfWidth = containerWidthPx / 2f
+                    val halfHeight = containerHeightPx / 2f
+                    val baseRenderWidth = remember(containerWidthPx) {
+                        containerWidthPx.roundToInt().coerceIn(900, 1440)
+                    }
+                    val renderWidthPx = remember(scale, baseRenderWidth) {
+                        when {
+                            scale >= 2.2f -> 2048
+                            scale >= 1.45f -> 1600
+                            else -> baseRenderWidth
                         }
                     }
-                    session != null -> {
-                        val activeSession = session!!
-                        // Zoomable/pannable surface:
-                        // - At scale == 1f, vertical 1-finger drags pass through to LazyColumn smoothly.
-                        // - Pinch (2+ fingers) always zooms & pans smoothly.
-                        // - Double-tap toggles between 1x and 2.5x zoom.
-                        // - At scale > 1f, dragging pans horizontally and vertically smoothly within bounds.
-                        Box(
-                            modifier = Modifier
-                                .fillMaxSize()
-                                .pointerInput(halfWidth, halfHeight) {
-                                    detectTapGestures(
-                                        onDoubleTap = { tapOffset ->
-                                            if (scale > 1.15f) {
-                                                resetZoom()
-                                            } else {
-                                                val targetScale = 2.5f
-                                                val dx = (halfWidth - tapOffset.x) * (targetScale - 1f) * 0.65f
-                                                val dy = (halfHeight - tapOffset.y) * (targetScale - 1f) * 0.45f
-                                                val limX = (targetScale - 1f) * halfWidth
-                                                val limY = (targetScale - 1f) * halfHeight
-                                                scale = targetScale
-                                                offset = Offset(
-                                                    x = dx.coerceIn(-limX, limX),
-                                                    y = dy.coerceIn(-limY, limY)
-                                                )
-                                            }
-                                        }
-                                    )
-                                }
-                                .pointerInput(halfWidth, halfHeight) {
-                                    awaitEachGesture {
-                                        awaitFirstDown(requireUnconsumed = false)
-                                        do {
-                                            val event = awaitPointerEvent()
-                                            val pointerCount = event.changes.count { it.pressed }
-                                            if (pointerCount >= 2) {
-                                                val zoomChange = event.calculateZoom()
-                                                val panChange = event.calculatePan()
-                                                val nextScale = (scale * zoomChange).coerceIn(1f, 4.5f)
-                                                scale = nextScale
-                                                if (nextScale <= 1.01f) {
-                                                    offset = Offset.Zero
-                                                } else {
-                                                    val limX = (nextScale - 1f) * halfWidth
-                                                    val limY = (nextScale - 1f) * halfHeight
-                                                    offset = Offset(
-                                                        x = (offset.x + panChange.x).coerceIn(-limX, limX),
-                                                        y = (offset.y + panChange.y).coerceIn(-limY, limY)
-                                                    )
-                                                }
-                                                event.changes.forEach { if (it.positionChanged()) it.consume() }
-                                            } else if (pointerCount == 1 && scale > 1.05f) {
-                                                val panChange = event.calculatePan()
-                                                val limX = (scale - 1f) * halfWidth
-                                                val limY = (scale - 1f) * halfHeight
-                                                val nextX = (offset.x + panChange.x).coerceIn(-limX, limX)
-                                                val nextY = (offset.y + panChange.y).coerceIn(-limY, limY)
-                                                val consumedX = abs(nextX - offset.x) > 0.25f
-                                                val consumedY = abs(nextY - offset.y) > 0.25f
-                                                offset = Offset(nextX, nextY)
-                                                if (consumedX || consumedY) {
-                                                    event.changes.forEach { if (it.positionChanged()) it.consume() }
-                                                }
-                                            }
-                                        } while (event.changes.any { it.pressed })
-                                    }
-                                }
-                        ) {
-                            LazyColumn(
-                                state = listState,
-                                userScrollEnabled = scale <= 1.05f,
-                                contentPadding = PaddingValues(
-                                    start = 10.dp,
-                                    end = 10.dp,
-                                    top = 10.dp,
-                                    bottom = 86.dp
-                                ),
-                                verticalArrangement = Arrangement.spacedBy(12.dp),
-                                modifier = Modifier
-                                    .fillMaxSize()
-                                    .graphicsLayer {
-                                        scaleX = scale
-                                        scaleY = scale
-                                        translationX = offset.x
-                                        translationY = offset.y
-                                    }
-                            ) {
-                                items(
-                                    count = activeSession.pageCount,
-                                    key = { it }
-                                ) { pageIdx ->
-                                    val aspect = activeSession.aspectRatios.getOrElse(pageIdx) { 0.707f }
-                                    PdfPageCard(
-                                        session = activeSession,
-                                        pageIndex = pageIdx,
-                                        totalPages = activeSession.pageCount,
-                                        aspectRatio = aspect,
-                                        renderWidthPx = renderWidthPx
+
+                    when {
+                        isOpening -> {
+                            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                                Column(
+                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                    verticalArrangement = Arrangement.spacedBy(10.dp)
+                                ) {
+                                    CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+                                    Text(
+                                        text = "Membuka dokumen…",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
                             }
                         }
-
-                        // Floating compact toolbar for zoom & page jump
-                        AnimatedVisibility(
-                            visible = true,
-                            enter = fadeIn(),
-                            exit = fadeOut(),
-                            modifier = Modifier
-                                .align(Alignment.BottomCenter)
-                                .padding(bottom = 16.dp, start = 16.dp, end = 16.dp)
-                        ) {
-                            Surface(
-                                shape = RoundedCornerShape(24.dp),
-                                color = MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0.96f),
-                                shadowElevation = 6.dp,
-                                tonalElevation = 3.dp
+                        errorMsg != null -> {
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .padding(24.dp),
+                                contentAlignment = Alignment.Center
                             ) {
-                                Row(
-                                    verticalAlignment = Alignment.CenterVertically,
-                                    horizontalArrangement = Arrangement.spacedBy(2.dp),
-                                    modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                                Text(
+                                    text = errorMsg.orEmpty(),
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    style = MaterialTheme.typography.bodyMedium
+                                )
+                            }
+                        }
+                        session != null -> {
+                            val activeSession = session!!
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxSize()
+                                    .pointerInput(halfWidth, halfHeight) {
+                                        detectTapGestures(
+                                            onDoubleTap = { tapOffset ->
+                                                if (scale > 1.15f) {
+                                                    resetZoom()
+                                                } else {
+                                                    val targetScale = 2.5f
+                                                    val dx = (halfWidth - tapOffset.x) * (targetScale - 1f) * 0.65f
+                                                    val dy = (halfHeight - tapOffset.y) * (targetScale - 1f) * 0.45f
+                                                    val limX = (targetScale - 1f) * halfWidth
+                                                    val limY = (targetScale - 1f) * halfHeight
+                                                    scale = targetScale
+                                                    offset = Offset(
+                                                        x = dx.coerceIn(-limX, limX),
+                                                        y = dy.coerceIn(-limY, limY)
+                                                    )
+                                                }
+                                            }
+                                        )
+                                    }
+                                    .pointerInput(halfWidth, halfHeight) {
+                                        awaitEachGesture {
+                                            awaitFirstDown(requireUnconsumed = false)
+                                            do {
+                                                val event = awaitPointerEvent()
+                                                val pointerCount = event.changes.count { it.pressed }
+                                                if (pointerCount >= 2) {
+                                                    val zoomChange = event.calculateZoom()
+                                                    val panChange = event.calculatePan()
+                                                    val nextScale = (scale * zoomChange).coerceIn(1f, 4.5f)
+                                                    scale = nextScale
+                                                    if (nextScale <= 1.01f) {
+                                                        offset = Offset.Zero
+                                                    } else {
+                                                        val limX = (nextScale - 1f) * halfWidth
+                                                        val limY = (nextScale - 1f) * halfHeight
+                                                        offset = Offset(
+                                                            x = (offset.x + panChange.x).coerceIn(-limX, limX),
+                                                            y = (offset.y + panChange.y).coerceIn(-limY, limY)
+                                                        )
+                                                    }
+                                                    event.changes.forEach { if (it.positionChanged()) it.consume() }
+                                                } else if (pointerCount == 1 && scale > 1.05f) {
+                                                    val panChange = event.calculatePan()
+                                                    val limX = (scale - 1f) * halfWidth
+                                                    val limY = (scale - 1f) * halfHeight
+                                                    val nextX = (offset.x + panChange.x).coerceIn(-limX, limX)
+                                                    val nextY = (offset.y + panChange.y).coerceIn(-limY, limY)
+                                                    val consumedX = abs(nextX - offset.x) > 0.25f
+                                                    val consumedY = abs(nextY - offset.y) > 0.25f
+                                                    offset = Offset(nextX, nextY)
+                                                    if (consumedX || consumedY) {
+                                                        event.changes.forEach { if (it.positionChanged()) it.consume() }
+                                                    }
+                                                }
+                                            } while (event.changes.any { it.pressed })
+                                        }
+                                    }
+                            ) {
+                                LazyColumn(
+                                    state = listState,
+                                    userScrollEnabled = scale <= 1.05f,
+                                    contentPadding = PaddingValues(
+                                        start = 10.dp,
+                                        end = 10.dp,
+                                        top = 10.dp,
+                                        bottom = 126.dp
+                                    ),
+                                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                                    modifier = Modifier
+                                        .fillMaxSize()
+                                        .graphicsLayer {
+                                            scaleX = scale
+                                            scaleY = scale
+                                            translationX = offset.x
+                                            translationY = offset.y
+                                        }
                                 ) {
-                                    IconButton(
-                                        onClick = { setZoom(scale - 0.5f, halfWidth, halfHeight) },
-                                        enabled = scale > 1.01f,
-                                        modifier = Modifier
-                                            .size(48.dp)
-                                            .testTag("pdf_zoom_out_button")
-                                    ) {
-                                        Icon(
-                                            Icons.Rounded.Remove,
-                                            contentDescription = "Perkecil",
-                                            modifier = Modifier.size(20.dp)
+                                    items(
+                                        count = activeSession.pageCount,
+                                        key = { it }
+                                    ) { pageIdx ->
+                                        val aspect = activeSession.aspectRatios.getOrElse(pageIdx) { 0.707f }
+                                        PdfPageCard(
+                                            session = activeSession,
+                                            pageIndex = pageIdx,
+                                            totalPages = activeSession.pageCount,
+                                            aspectRatio = aspect,
+                                            renderWidthPx = renderWidthPx,
+                                            nightInvert = nightInvert
                                         )
                                     }
+                                }
+                            }
+
+                            Column(
+                                modifier = Modifier
+                                    .align(Alignment.BottomCenter)
+                                    .padding(bottom = 14.dp, start = 16.dp, end = 16.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(6.dp)
+                            ) {
+                                AnimatedVisibility(visible = showSliderBar && activeSession.pageCount > 1) {
                                     Surface(
-                                        onClick = { resetZoom() },
-                                        color = Color.Transparent,
-                                        shape = RoundedCornerShape(10.dp),
-                                        modifier = Modifier
-                                            .height(48.dp)
-                                            .testTag("pdf_zoom_reset_button")
+                                        shape = RoundedCornerShape(18.dp),
+                                        color = MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0.96f),
+                                        shadowElevation = 4.dp,
+                                        modifier = Modifier.fillMaxWidth().widthIn(max = 420.dp)
                                     ) {
-                                        Box(
-                                            contentAlignment = Alignment.Center,
-                                            modifier = Modifier.padding(horizontal = 8.dp)
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 4.dp)
                                         ) {
                                             Text(
-                                                text = "${(scale * 100).roundToInt()}%",
-                                                style = MaterialTheme.typography.labelLarge.merge(TabularNumericStyle),
-                                                color = MaterialTheme.colorScheme.onSurface
+                                                text = "1",
+                                                style = MaterialTheme.typography.labelSmall.merge(TabularNumericStyle)
+                                            )
+                                            Slider(
+                                                value = currentPage.toFloat(),
+                                                onValueChange = { val target = (it.roundToInt() - 1).coerceIn(0, activeSession.pageCount - 1)
+                                                    scope.launch { listState.scrollToItem(target) }
+                                                },
+                                                valueRange = 1f..activeSession.pageCount.toFloat(),
+                                                modifier = Modifier
+                                                    .weight(1f)
+                                                    .testTag("pdf_page_slider")
+                                            )
+                                            Text(
+                                                text = activeSession.pageCount.toString(),
+                                                style = MaterialTheme.typography.labelSmall.merge(TabularNumericStyle)
                                             )
                                         }
                                     }
-                                    IconButton(
-                                        onClick = { setZoom(scale + 0.5f, halfWidth, halfHeight) },
-                                        enabled = scale < 4.49f,
-                                        modifier = Modifier
-                                            .size(48.dp)
-                                            .testTag("pdf_zoom_in_button")
-                                    ) {
-                                        Icon(
-                                            Icons.Rounded.Add,
-                                            contentDescription = "Perbesar",
-                                            modifier = Modifier.size(20.dp)
-                                        )
-                                    }
-                                    if (scale > 1.05f) {
-                                        IconButton(
-                                            onClick = { resetZoom() },
-                                            modifier = Modifier.size(48.dp)
-                                        ) {
-                                            Icon(
-                                                Icons.Rounded.FitScreen,
-                                                contentDescription = "Sesuaikan layar",
-                                                modifier = Modifier.size(19.dp)
-                                            )
-                                        }
-                                    }
+                                }
+
+                                AnimatedVisibility(
+                                    visible = true,
+                                    enter = fadeIn(),
+                                    exit = fadeOut()
+                                ) {
                                     Surface(
-                                        onClick = { showJumpDialog = true },
-                                        color = MaterialTheme.colorScheme.primaryContainer,
-                                        shape = RoundedCornerShape(14.dp),
-                                        modifier = Modifier
-                                            .padding(start = 4.dp, end = 2.dp)
-                                            .height(48.dp)
-                                            .testTag("pdf_page_jump_button")
+                                        shape = RoundedCornerShape(24.dp),
+                                        color = MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0.96f),
+                                        shadowElevation = 6.dp,
+                                        tonalElevation = 3.dp
                                     ) {
-                                        Box(
-                                            contentAlignment = Alignment.Center,
-                                            modifier = Modifier.padding(horizontal = 12.dp)
+                                        Row(
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(2.dp),
+                                            modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
                                         ) {
-                                            Text(
-                                                text = "$currentPage / ${activeSession.pageCount}",
-                                                style = MaterialTheme.typography.labelLarge.merge(TabularNumericStyle),
-                                                color = MaterialTheme.colorScheme.onPrimaryContainer
-                                            )
+                                            IconButton(
+                                                onClick = { setZoom(scale - 0.5f, halfWidth, halfHeight) },
+                                                enabled = scale > 1.01f,
+                                                modifier = Modifier
+                                                    .size(48.dp)
+                                                    .testTag("pdf_zoom_out_button")
+                                            ) {
+                                                Icon(
+                                                    Icons.Rounded.Remove,
+                                                    contentDescription = "Perkecil",
+                                                    modifier = Modifier.size(20.dp)
+                                                )
+                                            }
+                                            Surface(
+                                                onClick = { resetZoom() },
+                                                color = Color.Transparent,
+                                                shape = RoundedCornerShape(10.dp),
+                                                modifier = Modifier
+                                                    .height(48.dp)
+                                                    .testTag("pdf_zoom_reset_button")
+                                            ) {
+                                                Box(
+                                                    contentAlignment = Alignment.Center,
+                                                    modifier = Modifier.padding(horizontal = 8.dp)
+                                                ) {
+                                                    Text(
+                                                        text = "${(scale * 100).roundToInt()}%",
+                                                        style = MaterialTheme.typography.labelLarge.merge(TabularNumericStyle),
+                                                        color = MaterialTheme.colorScheme.onSurface
+                                                    )
+                                                }
+                                            }
+                                            IconButton(
+                                                onClick = { setZoom(scale + 0.5f, halfWidth, halfHeight) },
+                                                enabled = scale < 4.49f,
+                                                modifier = Modifier
+                                                    .size(48.dp)
+                                                    .testTag("pdf_zoom_in_button")
+                                            ) {
+                                                Icon(
+                                                    Icons.Rounded.Add,
+                                                    contentDescription = "Perbesar",
+                                                    modifier = Modifier.size(20.dp)
+                                                )
+                                            }
+                                            if (scale > 1.05f) {
+                                                IconButton(
+                                                    onClick = { resetZoom() },
+                                                    modifier = Modifier.size(48.dp)
+                                                ) {
+                                                    Icon(
+                                                        Icons.Rounded.FitScreen,
+                                                        contentDescription = "Sesuaikan layar",
+                                                        modifier = Modifier.size(19.dp)
+                                                    )
+                                                }
+                                            }
+                                            Surface(
+                                                onClick = {
+                                                    if (activeSession.pageCount > 1) showSliderBar = !showSliderBar
+                                                    showJumpDialog = !showSliderBar
+                                                },
+                                                color = MaterialTheme.colorScheme.primaryContainer,
+                                                shape = RoundedCornerShape(14.dp),
+                                                modifier = Modifier
+                                                    .padding(start = 4.dp, end = 2.dp)
+                                                    .height(48.dp)
+                                                    .testTag("pdf_page_jump_button")
+                                            ) {
+                                                Box(
+                                                    contentAlignment = Alignment.Center,
+                                                    modifier = Modifier.padding(horizontal = 12.dp)
+                                                ) {
+                                                    Text(
+                                                        text = "$currentPage / ${activeSession.pageCount}",
+                                                        style = MaterialTheme.typography.labelLarge.merge(TabularNumericStyle),
+                                                        color = MaterialTheme.colorScheme.onPrimaryContainer
+                                                    )
+                                                }
+                                            }
                                         }
                                     }
                                 }
@@ -542,6 +860,7 @@ fun PdfViewerDialog(
     if (showJumpDialog && session != null) {
         val total = session!!.pageCount
         var input by remember { mutableStateOf(currentPage.toString()) }
+        var sliderVal by remember { mutableFloatStateOf(currentPage.toFloat()) }
         val parsed = input.trim().toIntOrNull()
         val isValid = parsed != null && parsed in 1..total
 
@@ -551,13 +870,28 @@ fun PdfViewerDialog(
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        text = "Masukkan nomor halaman (1–$total).",
+                        text = "Masukkan nomor halaman atau geser slider (1–$total).",
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
+                    if (total > 1) {
+                        Slider(
+                            value = sliderVal,
+                            onValueChange = {
+                                sliderVal = it
+                                input = it.roundToInt().toString()
+                            },
+                            valueRange = 1f..total.toFloat()
+                        )
+                    }
                     TextField(
                         value = input,
-                        onValueChange = { input = it.filter(Char::isDigit) },
+                        onValueChange = {
+                            input = it.filter(Char::isDigit)
+                            input.toIntOrNull()?.takeIf { n -> n in 1..total }?.let { n ->
+                                sliderVal = n.toFloat()
+                            }
+                        },
                         singleLine = true,
                         isError = !isValid,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
@@ -597,7 +931,8 @@ private fun PdfPageCard(
     pageIndex: Int,
     totalPages: Int,
     aspectRatio: Float,
-    renderWidthPx: Int
+    renderWidthPx: Int,
+    nightInvert: Boolean
 ) {
     var bitmap by remember(session, pageIndex) { mutableStateOf<Bitmap?>(null) }
 
@@ -614,7 +949,7 @@ private fun PdfPageCard(
             .widthIn(max = 900.dp)
     ) {
         Surface(
-            color = Color.White,
+            color = if (nightInvert) Color(0xFF1F1F22) else Color.White,
             shape = RoundedCornerShape(6.dp),
             shadowElevation = 3.dp,
             modifier = Modifier
@@ -627,13 +962,14 @@ private fun PdfPageCard(
                     bitmap = bmp.asImageBitmap(),
                     contentDescription = "Halaman PDF ${pageIndex + 1} dari $totalPages",
                     contentScale = ContentScale.FillWidth,
+                    colorFilter = if (nightInvert) NightInvertColorFilter else null,
                     modifier = Modifier.fillMaxSize()
                 )
             } else {
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
-                        .background(Color(0xFFF6F6F6)),
+                        .background(if (nightInvert) Color(0xFF252528) else Color(0xFFF6F6F6)),
                     contentAlignment = Alignment.Center
                 ) {
                     CircularProgressIndicator(
@@ -661,5 +997,141 @@ private fun PdfPageCard(
             )
         }
         Spacer(Modifier.height(0.dp))
+    }
+}
+
+/**
+ * Memory-safe in-app image previewer for RAMA cover images (JPG/PNG).
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun ImagePreviewDialog(
+    file: File,
+    onDismiss: () -> Unit
+) {
+    val context = LocalContext.current
+    var bitmap by remember(file) { mutableStateOf<Bitmap?>(null) }
+    var errorMsg by remember(file) { mutableStateOf<String?>(null) }
+    var scale by remember { mutableFloatStateOf(1f) }
+    var offset by remember { mutableStateOf(Offset.Zero) }
+
+    val mime = remember(file.extension) {
+        if (file.extension.equals("png", true)) "image/png" else "image/jpeg"
+    }
+
+    LaunchedEffect(file) {
+        val loaded = withContext(Dispatchers.IO) {
+            runCatching {
+                val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                BitmapFactory.decodeFile(file.absolutePath, bounds)
+                var sample = 1
+                while (bounds.outWidth / sample > 2048 || bounds.outHeight / sample > 2048) {
+                    sample *= 2
+                }
+                val opts = BitmapFactory.Options().apply { inSampleSize = sample }
+                BitmapFactory.decodeFile(file.absolutePath, opts)
+                    ?: error("Format gambar tidak dapat dibaca.")
+            }
+        }
+        loaded.onSuccess { bitmap = it }.onFailure { errorMsg = "Gagal memuat pratinjau gambar." }
+    }
+
+    Dialog(
+        onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = false)
+    ) {
+        Scaffold(
+            topBar = {
+                TopAppBar(
+                    title = {
+                        Text(
+                            text = file.name,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            style = MaterialTheme.typography.titleMedium
+                        )
+                    },
+                    navigationIcon = {
+                        IconButton(onClick = onDismiss, modifier = Modifier.size(48.dp)) {
+                            Icon(Icons.Rounded.Close, contentDescription = "Tutup pratinjau gambar")
+                        }
+                    },
+                    actions = {
+                        IconButton(
+                            onClick = { shareBinaryFile(context, file, mime) },
+                            modifier = Modifier.size(48.dp)
+                        ) {
+                            Icon(Icons.Outlined.Share, contentDescription = "Bagikan gambar")
+                        }
+                        IconButton(
+                            onClick = { ExternalIntentHelper.openDocumentViaFileProvider(context, file, mime) },
+                            modifier = Modifier.size(48.dp)
+                        ) {
+                            Icon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = "Buka di galeri eksternal")
+                        }
+                    }
+                )
+            }
+        ) { padding ->
+            BoxWithConstraints(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(Color.Black)
+                    .padding(padding)
+                    .clipToBounds(),
+                contentAlignment = Alignment.Center
+            ) {
+                val halfW = with(LocalDensity.current) { maxWidth.toPx() } / 2f
+                val halfH = with(LocalDensity.current) { maxHeight.toPx() } / 2f
+                val bmp = bitmap
+                when {
+                    errorMsg != null -> Text(errorMsg.orEmpty(), color = Color.White)
+                    bmp == null -> CircularProgressIndicator(color = Color.White)
+                    else -> {
+                        Image(
+                            bitmap = bmp.asImageBitmap(),
+                            contentDescription = "Pratinjau gambar ${file.name}",
+                            contentScale = ContentScale.Fit,
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .pointerInput(halfW, halfH) {
+                                    detectTapGestures(onDoubleTap = {
+                                        if (scale > 1.15f) {
+                                            scale = 1f; offset = Offset.Zero
+                                        } else {
+                                            scale = 2.5f
+                                        }
+                                    })
+                                }
+                                .pointerInput(halfW, halfH) {
+                                    awaitEachGesture {
+                                        awaitFirstDown(requireUnconsumed = false)
+                                        do {
+                                            val event = awaitPointerEvent()
+                                            if (event.changes.count { it.pressed } >= 2) {
+                                                val z = event.calculateZoom()
+                                                val p = event.calculatePan()
+                                                scale = (scale * z).coerceIn(1f, 4f)
+                                                if (scale <= 1.01f) offset = Offset.Zero
+                                                else offset = Offset(
+                                                    (offset.x + p.x).coerceIn(-(scale - 1f) * halfW, (scale - 1f) * halfW),
+                                                    (offset.y + p.y).coerceIn(-(scale - 1f) * halfH, (scale - 1f) * halfH)
+                                                )
+                                                event.changes.forEach { if (it.positionChanged()) it.consume() }
+                                            }
+                                        } while (event.changes.any { it.pressed })
+                                    }
+                                }
+                                .graphicsLayer {
+                                    scaleX = scale
+                                    scaleY = scale
+                                    translationX = offset.x
+                                    translationY = offset.y
+                                }
+                        )
+                    }
+                }
+            }
+        }
     }
 }

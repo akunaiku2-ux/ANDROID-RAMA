@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.feature
+
+/**
+ * Utilitas darurat anak tingkat akhir: Data Doctor buat beresin file RIS/BibTeX kotor dan checklist format Bab I–V biar gak kena revisi receh.
+ */
 
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -45,6 +54,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldColors
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -57,12 +67,16 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import id.ac.unimal.unimalone.ai.AiContextPayload
+import id.ac.unimal.unimalone.ai.PublishAiContext
 import id.ac.unimal.unimalone.design.LocalSemanticColors
 import id.ac.unimal.unimalone.design.MinimalFilterPill
 import id.ac.unimal.unimalone.design.TabularNumericStyle
 import id.ac.unimal.unimalone.tools.CitationDraft
 import id.ac.unimal.unimalone.tools.DataDoctorEngine
 import id.ac.unimal.unimalone.tools.DataDoctorReport
+import id.ac.unimal.unimalone.tools.RegisterSampleHandler
+import id.ac.unimal.unimalone.tools.SampleAssetsLoader
 import id.ac.unimal.unimalone.tools.SkripsiFormatAudit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -87,6 +101,8 @@ fun MobileThesisUtilsView(
     val context = LocalContext.current
     val semantic = LocalSemanticColors.current
     val scope = rememberCoroutineScope()
+    val toolsVm = LocalResearchToolsViewModel.current
+    val dbChecklist = toolsVm?.thesisChecklist?.collectAsState()?.value.orEmpty()
     val prefs = remember(context) { context.getSharedPreferences("unimal_skripsi_checklist", Context.MODE_PRIVATE) }
 
     var activeTab by remember(initialTab) { mutableStateOf(initialTab) }
@@ -98,7 +114,7 @@ fun MobileThesisUtilsView(
     var skripsiDraft by remember { mutableStateOf("") }
     var formatAudit by remember { mutableStateOf<SkripsiFormatAudit?>(null) }
 
-    var checkedIds by remember {
+    var localCheckedIds by remember {
         mutableStateOf(
             DataDoctorEngine.defaultSkripsiChecklist
                 .filter { prefs.getBoolean(it.id, false) }
@@ -106,12 +122,69 @@ fun MobileThesisUtilsView(
                 .toSet()
         )
     }
+    val checkedIds = if (dbChecklist.isNotEmpty()) {
+        dbChecklist.filter { it.isDone }.map { it.id }.toSet()
+    } else localCheckedIds
 
     var isbnInput by remember { mutableStateOf("") }
     var isbnLoading by remember { mutableStateOf(false) }
     var isbnResult by remember { mutableStateOf<CitationDraft?>(null) }
     var isbnError by remember { mutableStateOf<String?>(null) }
-    var pickedPhotoUri by remember { mutableStateOf<Uri?>(null) }
+    var showIsbnScanner by remember { mutableStateOf(false) }
+
+    val toolId = if (initialTab == ThesisUtilTab.DATA_DOCTOR) "DATA_DOCTOR" else "SKRIPSI_HELPER"
+    var isSampleActive by remember { mutableStateOf(false) }
+
+    RegisterSampleHandler(
+        toolId = toolId,
+        isSampleActive = isSampleActive,
+        onLoadSample = {
+            if (toolId == "DATA_DOCTOR") {
+                val dirtyRis = SampleAssetsLoader.readAsset(context, "doctor_dirty_sample.ris")
+                bibInput = dirtyRis
+                doctorReport = DataDoctorEngine.auditBibliography(dirtyRis)
+                activeTab = ThesisUtilTab.DATA_DOCTOR
+                isSampleActive = true
+            } else {
+                val demo = SampleAssetsLoader.parseGpaDemo(SampleAssetsLoader.readAsset(context, "gpa_sample.json"))
+                localCheckedIds = demo.checklistStates.filterValues { it }.keys
+                activeTab = ThesisUtilTab.CHECKLIST
+                isSampleActive = true
+            }
+        },
+        onClearSample = {
+            if (toolId == "DATA_DOCTOR") {
+                bibInput = ""
+                doctorReport = null
+            } else {
+                localCheckedIds = emptySet()
+            }
+            isSampleActive = false
+        }
+    )
+
+    PublishAiContext(
+        AiContextPayload(
+            toolId = toolId,
+            toolTitle = activeTab.label,
+            category = "Utilitas Skripsi & Perkuliahan",
+            structuredInputs = "Tab=${activeTab.label}, Checklist selesai=${checkedIds.size}/${DataDoctorEngine.defaultSkripsiChecklist.size}, ISBN='$isbnInput'",
+            isSampleData = isSampleActive,
+            computedOutputs = buildString {
+                doctorReport?.let {
+                    appendLine("Data Doctor: format=${it.formatDetected}, total=${it.totalRecords}, skor=${it.healthScore}/100, duplikat=${it.duplicateCount}, DOI kosong=${it.missingDoiCount}")
+                }
+                formatAudit?.let {
+                    appendLine("Audit Skripsi: ${it.wordCount} kata, estimasi ${it.estimatedPagesDoubleSpaced} hlm, Bab=${it.babHeadingsFound.joinToString(", ")}")
+                }
+                isbnResult?.let {
+                    appendLine("ISBN: ${it.title} — ${it.authors} (${it.year})")
+                }
+            }.trim(),
+            warnings = doctorReport?.issues?.take(4)?.map { "${it.severity}: ${it.message}" }.orEmpty(),
+            rawTextSnippet = (if (activeTab == ThesisUtilTab.FORMAT_HELPER) skripsiDraft else bibInput).takeIf { it.isNotBlank() }?.take(2000)
+        )
+    )
 
     val filePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         if (uri == null) return@rememberLauncherForActivityResult
@@ -125,13 +198,6 @@ fun MobileThesisUtilsView(
                 doctorReport = DataDoctorEngine.auditBibliography(content)
                 onShowMessage("File dimuat (${doctorReport?.totalRecords ?: 0} entri).")
             }
-        }
-    }
-
-    val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
-        pickedPhotoUri = uri
-        if (uri != null) {
-            onShowMessage("Gambar dipilih (zero-permission Photo Picker). Masukkan ISBN/DOI dari foto.")
         }
     }
 
@@ -302,12 +368,17 @@ fun MobileThesisUtilsView(
                 }
                 items(items, key = { it.id }) { item ->
                     val isChecked = checkedIds.contains(item.id)
-                    Surface(
-                        onClick = {
-                            val next = !isChecked
+                    val dbEntity = dbChecklist.find { it.id == item.id }
+                    fun toggle(next: Boolean) {
+                        if (toolsVm != null && dbEntity != null) {
+                            toolsVm.toggleChecklistItem(dbEntity, next)
+                        } else {
                             prefs.edit().putBoolean(item.id, next).apply()
-                            checkedIds = if (next) checkedIds + item.id else checkedIds - item.id
-                        },
+                            localCheckedIds = if (next) localCheckedIds + item.id else localCheckedIds - item.id
+                        }
+                    }
+                    Surface(
+                        onClick = { toggle(!isChecked) },
                         color = MaterialTheme.colorScheme.surfaceContainerLow,
                         shape = RoundedCornerShape(12.dp),
                         modifier = Modifier.fillMaxWidth()
@@ -318,10 +389,7 @@ fun MobileThesisUtilsView(
                         ) {
                             Checkbox(
                                 checked = isChecked,
-                                onCheckedChange = { next ->
-                                    prefs.edit().putBoolean(item.id, next).apply()
-                                    checkedIds = if (next) checkedIds + item.id else checkedIds - item.id
-                                }
+                                onCheckedChange = { next -> toggle(next) }
                             )
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(item.chapter, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
@@ -415,15 +483,14 @@ fun MobileThesisUtilsView(
                                 Text("Cari ISBN")
                             }
                             OutlinedButton(
-                                onClick = { photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+                                onClick = { showIsbnScanner = true },
                                 shape = RoundedCornerShape(12.dp),
-                                modifier = Modifier.heightIn(min = 48.dp)
+                                modifier = Modifier.heightIn(min = 48.dp).testTag("isbn_scan_camera_button")
                             ) {
-                                Icon(Icons.Outlined.ImageSearch, contentDescription = "Pilih foto sampul", modifier = Modifier.size(18.dp))
+                                Icon(Icons.Outlined.ImageSearch, contentDescription = "Pindai ISBN kamera atau foto", modifier = Modifier.size(18.dp))
+                                Spacer(Modifier.width(4.dp))
+                                Text("Scan", maxLines = 1)
                             }
-                        }
-                        if (pickedPhotoUri != null) {
-                            Text("Foto terpilih siap dibaca manual untuk menyalin digit ISBN/DOI.", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         isbnError?.let {
                             Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
@@ -455,5 +522,18 @@ fun MobileThesisUtilsView(
                 }
             }
         }
+    }
+
+    if (showIsbnScanner) {
+        ScannerOcrDialog(
+            mode = ScannerMode.BARCODE_ISBN_DOI,
+            fieldColors = fieldColors,
+            onDismiss = { showIsbnScanner = false },
+            onConfirmResult = { scanned ->
+                isbnInput = scanned
+                onShowMessage("ISBN/DOI terisi: $scanned")
+            },
+            onShowMessage = onShowMessage
+        )
     }
 }

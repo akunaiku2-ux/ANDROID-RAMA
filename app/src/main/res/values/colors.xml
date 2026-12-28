@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  @license
+  Copyright 2027 Sikik AAAA x CPPxCBBxADB
+  SPDX-License-Identifier: Apache-2.0
+
+  Konstanta warna dasar XML buat tema jendela awal dan aksen hijau Unimal sebelum Compose sempat render frame pertama.
+-->
 <resources>
     <color name="unimal_primary_light">#145C3E</color>
     <color name="unimal_surface_light">#F7F9F7</color>

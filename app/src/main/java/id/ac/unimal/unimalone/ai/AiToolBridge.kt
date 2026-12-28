@@ -1,7 +1,21 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.ai
 
+/**
+ * Penghubung konteks real-time antara alat riset sama asisten AI, lengkap sama flag isSampleData biar AI gak kecele nganggep data latihan sebagai riset asli.
+ */
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.compositionLocalOf
 import com.google.firebase.ai.type.content
+import java.util.concurrent.ConcurrentHashMap
 
 /**
  * Shared structured context payload passed from any tool into the universal AiToolBridge.
@@ -17,11 +31,15 @@ data class AiContextPayload(
     val computedOutputs: String,
     val warnings: List<String> = emptyList(),
     val suggestedActions: List<String> = emptyList(),
-    val rawTextSnippet: String? = null
+    val rawTextSnippet: String? = null,
+    val isSampleData: Boolean = false
 ) {
     fun buildPromptBlock(userQuestion: String, includeRawText: Boolean): String {
         return buildString {
             appendLine("[KONTEKS ALAT RISET — DATA NYATA]")
+            if (isSampleData) {
+                appendLine("Catatan: data yang dianalisis ini adalah data contoh sintetis (bukan data riset nyata).")
+            }
             appendLine("Alat: $toolTitle ($category)")
             if (structuredInputs.isNotBlank()) {
                 appendLine("Parameter / Input: $structuredInputs")
@@ -46,6 +64,52 @@ data class AiContextPayload(
             appendLine("- Jika data belum tersedia/abstrak kosong, katakan jujur.")
             appendLine()
             appendLine("Pertanyaan Pengguna: $userQuestion")
+        }
+    }
+}
+
+/**
+ * In-memory registry letting each active research tool publish its real-time AiContextPayload
+ * (inputs, computed outputs, assumption warnings, and optional rawTextSnippet) without forcing
+ * heavy state lifting up into AcademicToolsScreen.
+ */
+class ToolAiContextRegistry {
+    private val providers = ConcurrentHashMap<String, () -> AiContextPayload>()
+
+    fun register(toolId: String, provider: () -> AiContextPayload) {
+        providers[toolId] = provider
+    }
+
+    fun unregister(toolId: String) {
+        providers.remove(toolId)
+    }
+
+    fun get(toolId: String): AiContextPayload? = providers[toolId]?.invoke()
+
+    fun hasProvider(toolId: String): Boolean = providers.containsKey(toolId)
+
+    fun snapshotAll(): Map<String, AiContextPayload> = providers.mapValues { it.value.invoke() }
+}
+
+val LocalToolAiContextRegistry = compositionLocalOf<ToolAiContextRegistry?> { null }
+
+/**
+ * Registers a live AiContextPayload for the given toolId while this composable is in composition.
+ * Always keeps the latest computed state available when the user presses "AI" in ToolScaffold.
+ */
+@Composable
+fun PublishAiContext(payload: AiContextPayload) {
+    val registry = LocalToolAiContextRegistry.current ?: return
+    val currentRef = androidx.compose.runtime.remember { arrayOf(payload) }
+    currentRef[0] = payload
+    SideEffect {
+        currentRef[0] = payload
+        registry.register(payload.toolId) { currentRef[0] }
+    }
+    DisposableEffect(registry, payload.toolId) {
+        registry.register(payload.toolId) { currentRef[0] }
+        onDispose {
+            registry.unregister(payload.toolId)
         }
     }
 }

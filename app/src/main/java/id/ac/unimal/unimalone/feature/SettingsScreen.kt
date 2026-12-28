@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.feature
+
+/**
+ * Layar pengaturan app dari tema, kunci biometrik, izin pengingat, sampai API key eksternal yang dikelompokkan rapi biar gak bikin bingung nyari.
+ */
 
 import android.Manifest
 import android.os.Build

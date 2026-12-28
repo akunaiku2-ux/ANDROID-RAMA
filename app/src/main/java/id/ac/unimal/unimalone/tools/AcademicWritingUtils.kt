@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.tools
+
+/**
+ * Mesin pencarian konkordansi KWIC dan penyelarasan glosarium dwibahasa ID/EN buat ngecek konsistensi istilah di abstrak atau Bab II.
+ */
 
 import java.text.SimpleDateFormat
 import java.util.Date

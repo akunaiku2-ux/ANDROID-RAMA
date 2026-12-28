@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.security
+
+/**
+ * Satpam URL yang ngecek skema, daftar host resmi, dan arah redirect biar klien HTTP gak ketipu SSRF atau nyasar ke situs mencurigakan.
+ */
 
 import id.ac.unimal.unimalone.core.AppConstants
 import java.net.InetAddress

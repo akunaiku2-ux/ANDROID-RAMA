@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.rama
+
+/**
+ * Unit test parsing indeks web RAMA biar perubahan ringan HTML atau encoding judul gak langsung bikin daftar repositori kosong.
+ */
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull

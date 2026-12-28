@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.feature
+
+/**
+ * Tiga alat nulis skripsi dalam satu file: generator sitasi APA/IEEE/dkk, penerjemah kueri Boolean lintas database, sama KWIC/glosarium dwibahasa.
+ */
 
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -67,8 +76,12 @@ import id.ac.unimal.unimalone.tools.CitationAndStatsUtils
 import id.ac.unimal.unimalone.tools.CitationDocType
 import id.ac.unimal.unimalone.tools.CitationDraft
 import id.ac.unimal.unimalone.tools.CitationOutputMode
+import id.ac.unimal.unimalone.ai.AiContextPayload
+import id.ac.unimal.unimalone.ai.PublishAiContext
 import id.ac.unimal.unimalone.tools.CitationStyle
 import id.ac.unimal.unimalone.tools.PublicResearchClient
+import id.ac.unimal.unimalone.tools.RegisterSampleHandler
+import id.ac.unimal.unimalone.tools.SampleAssetsLoader
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -84,6 +97,7 @@ fun CitationBuilderEnhancedView(
 
     var doiLookup by remember { mutableStateOf("") }
     var isFetching by remember { mutableStateOf(false) }
+    var showBarcodeScanner by remember { mutableStateOf(false) }
 
     var docType by remember { mutableStateOf(CitationDocType.JOURNAL) }
     var style by remember { mutableStateOf(CitationStyle.APA7) }
@@ -120,6 +134,52 @@ fun CitationBuilderEnhancedView(
         onShowMessage("$label disalin.")
     }
 
+    var isSampleActive by remember { mutableStateOf(false) }
+
+    RegisterSampleHandler(
+        toolId = "CITATION",
+        isSampleActive = isSampleActive,
+        onLoadSample = {
+            val items = SampleAssetsLoader.parseCitations(SampleAssetsLoader.readAsset(context, "citations_demo.json"))
+            val first = items.firstOrNull()
+            if (first != null) {
+                docType = first.docType
+                title = first.draft.title
+                authors = first.draft.authors
+                year = first.draft.year
+                container = first.draft.container
+                volume = first.draft.volume
+                issue = first.draft.issue
+                pages = first.draft.pages
+                publisher = first.draft.publisher
+                doi = first.draft.doi
+                url = first.draft.url
+                savedDrafts.clear()
+                savedDrafts.addAll(items.map { it.draft })
+                isSampleActive = true
+            }
+        },
+        onClearSample = {
+            title = ""; authors = ""; year = ""; container = ""; volume = ""; issue = ""; pages = ""; publisher = ""; doi = ""; url = ""
+            quoteText = ""; quotePage = ""
+            savedDrafts.clear()
+            isSampleActive = false
+        }
+    )
+
+    PublishAiContext(
+        AiContextPayload(
+            toolId = "CITATION",
+            toolTitle = "Generator Sitasi",
+            category = "Literatur, Jurnal & Penulisan",
+            structuredInputs = "Gaya=${style.label}, Jenis=${docType.label}, Mode=${outputMode.label}, Bahasa=${if (indonesian) "ID" else "EN"}, Saved=${savedDrafts.size}",
+            computedOutputs = "Daftar Pustaka:\n$bibOutput\nSitasi Teks: ${inTextPair.first} / ${inTextPair.second}",
+            warnings = listOfNotNull("DOI kosong".takeIf { doi.isBlank() }, "Tahun kosong (t.t./n.d.)".takeIf { year.isBlank() }),
+            rawTextSnippet = quoteText.takeIf { it.isNotBlank() },
+            isSampleData = isSampleActive
+        )
+    )
+
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(bottom = 32.dp),
@@ -145,7 +205,7 @@ fun CitationBuilderEnhancedView(
                         colors = fieldColors,
                         modifier = Modifier.weight(1f)
                     )
-                    IconButton(onClick = onOpenScanner, modifier = Modifier.size(48.dp)) {
+                    IconButton(onClick = { showBarcodeScanner = true }, modifier = Modifier.size(48.dp).testTag("citation_scan_isbn_button")) {
                         Icon(Icons.Outlined.QrCodeScanner, contentDescription = "Scan barcode ISBN/DOI")
                     }
                     Button(
@@ -314,6 +374,19 @@ fun CitationBuilderEnhancedView(
             }
         }
     }
+
+    if (showBarcodeScanner) {
+        ScannerOcrDialog(
+            mode = ScannerMode.BARCODE_ISBN_DOI,
+            fieldColors = fieldColors,
+            onDismiss = { showBarcodeScanner = false },
+            onConfirmResult = { scanned ->
+                doiLookup = scanned
+                onShowMessage("Kode terdeteksi: $scanned. Ketuk cari untuk menarik metadata.")
+            },
+            onShowMessage = onShowMessage
+        )
+    }
 }
 
 @Composable
@@ -327,6 +400,36 @@ fun BooleanTranslatorView(
         mutableStateOf("(\"machine learning\" OR \"deep learning\") AND (rice OR paddy*) NOT \"medical\"")
     }
     val results = remember(rawQuery) { BooleanSearchTranslator.translateAll(rawQuery) }
+
+    var isSampleActive by remember { mutableStateOf(false) }
+
+    RegisterSampleHandler(
+        toolId = "BOOLEAN",
+        isSampleActive = isSampleActive,
+        onLoadSample = {
+            val presets = SampleAssetsLoader.parseBooleanPresets(SampleAssetsLoader.readAsset(context, "boolean_presets.json"))
+            val curIdx = presets.indexOfFirst { it.rawQuery == rawQuery }
+            val next = presets[(curIdx + 1) % presets.size]
+            rawQuery = next.rawQuery
+            isSampleActive = true
+        },
+        onClearSample = {
+            rawQuery = ""
+            isSampleActive = false
+        }
+    )
+
+    PublishAiContext(
+        AiContextPayload(
+            toolId = "BOOLEAN",
+            toolTitle = "Boolean Translator",
+            category = "Literatur, Jurnal & Penulisan",
+            structuredInputs = "Kueri master: $rawQuery",
+            computedOutputs = results.joinToString("\n") { "${it.db.label}: ${it.query}" },
+            warnings = results.flatMap { r -> r.warnings.map { "${r.db.label}: $it" } }.take(6),
+            isSampleData = isSampleActive
+        )
+    )
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -417,6 +520,37 @@ fun AcademicWritingToolView(
     val context = LocalContext.current
     var activeTab by remember { mutableStateOf(0) }
     val tabs = listOf("Cek Gaya & KWIC", "Kamus ID↔EN", "Auto-Caption & Metode")
+    var kwicText by remember { mutableStateOf("") }
+    var kwicKeyword by remember { mutableStateOf("") }
+    var isSampleActive by remember { mutableStateOf(false) }
+
+    RegisterSampleHandler(
+        toolId = "WRITING",
+        isSampleActive = isSampleActive,
+        onLoadSample = {
+            kwicText = SampleAssetsLoader.readAsset(context, "kwic_sample_id.txt")
+            kwicKeyword = "sintetis"
+            activeTab = 0
+            isSampleActive = true
+        },
+        onClearSample = {
+            kwicText = ""
+            kwicKeyword = ""
+            isSampleActive = false
+        }
+    )
+
+    PublishAiContext(
+        AiContextPayload(
+            toolId = "WRITING",
+            toolTitle = "Penulisan Akademik",
+            category = "Literatur, Jurnal & Penulisan",
+            structuredInputs = "Sub-tab aktif=${tabs[activeTab]}, Panjang=${kwicText.length}",
+            computedOutputs = if (kwicText.isNotBlank()) "KWIC aktif untuk kata kunci '$kwicKeyword' (${AcademicWritingUtils.buildKwic(kwicText, kwicKeyword, 5).size} kecocokan)." else "Alat lokal aktif untuk pemeriksaan gaya, KWIC, kamus metodologi ID↔EN, dan auto-caption.",
+            rawTextSnippet = kwicText.takeIf { it.isNotBlank() }?.take(1500),
+            isSampleData = isSampleActive
+        )
+    )
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -433,8 +567,8 @@ fun AcademicWritingToolView(
 
         when (activeTab) {
             0 -> item(key = "style_kwic") {
-                var text by remember { mutableStateOf("") }
-                var keyword by remember { mutableStateOf("") }
+                val text = kwicText
+                val keyword = kwicKeyword
                 val tips = remember(text) { AcademicWritingUtils.analyzeAcademicStyle(text) }
                 val matches = remember(text, keyword) { AcademicWritingUtils.buildKwic(text, keyword, windowSize = 5) }
 
@@ -453,7 +587,7 @@ fun AcademicWritingToolView(
                     )
                     TextField(
                         value = text,
-                        onValueChange = { text = it },
+                        onValueChange = { kwicText = it },
                         minLines = 4,
                         maxLines = 8,
                         label = { Text("Tempel paragraf / abstrak") },
@@ -473,7 +607,7 @@ fun AcademicWritingToolView(
                     Text("KWIC Concordance (±5 kata)", style = MaterialTheme.typography.labelLarge)
                     TextField(
                         value = keyword,
-                        onValueChange = { keyword = it },
+                        onValueChange = { kwicKeyword = it },
                         singleLine = true,
                         label = { Text("Kata kunci yang dicari dalam konteks") },
                         shape = RoundedCornerShape(10.dp),

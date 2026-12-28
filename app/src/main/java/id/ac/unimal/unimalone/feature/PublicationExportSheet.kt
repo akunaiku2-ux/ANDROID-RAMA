@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.feature
+
+/**
+ * Dialog ekspor grafik ke SVG/PDF/PNG lengkap simulasi buta warna dan toggle watermark 'Data Contoh Sintetis' biar gak salah masuk naskah beneran.
+ */
 
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -48,15 +57,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.R
 import id.ac.unimal.unimalone.design.LocalSemanticColors
 import id.ac.unimal.unimalone.design.MinimalFilterPill
 import id.ac.unimal.unimalone.tools.ColorblindSimulation
 import id.ac.unimal.unimalone.tools.ExportFigureScene
 import id.ac.unimal.unimalone.tools.FigureColumnPreset
 import id.ac.unimal.unimalone.tools.FigureExportFormat
+import id.ac.unimal.unimalone.tools.LocalIsSampleDataActive
 import id.ac.unimal.unimalone.tools.PublicationExportEngine
 import id.ac.unimal.unimalone.tools.ScientificPalette
 import java.util.Locale
@@ -70,12 +83,16 @@ fun PublicationExportDialog(
     onShowMessage: (String) -> Unit
 ) {
     val context = LocalContext.current
+    val resources = LocalResources.current
     val semantic = LocalSemanticColors.current
 
     var preset by remember { mutableStateOf(FigureColumnPreset.DOUBLE_174MM) }
     var palette by remember { mutableStateOf(ScientificPalette.OKABE_ITO) }
     var simulation by remember { mutableStateOf(ColorblindSimulation.NORMAL) }
     var includeFootnote by remember { mutableStateOf(true) }
+    val isSampleActive = LocalIsSampleDataActive.current
+    var includeSampleWatermark by remember(isSampleActive) { mutableStateOf(isSampleActive) }
+    val watermarkText = stringResource(R.string.sample_export_watermark_text)
     var selectedFormat by remember { mutableStateOf(FigureExportFormat.SVG) }
 
     val targetDpi = if (selectedFormat == FigureExportFormat.PNG_600) 600 else 300
@@ -89,9 +106,9 @@ fun PublicationExportDialog(
         shape = RoundedCornerShape(22.dp),
         title = {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text("Ekspor Grafik Publikasi", style = MaterialTheme.typography.titleLarge)
+                Text(stringResource(R.string.export_pub_title), style = MaterialTheme.typography.titleLarge)
                 Text(
-                    text = "SVG vektor, Vector PDF, PNG 300–600 DPI & simulasi buta warna",
+                    text = stringResource(R.string.export_pub_subtitle),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -130,7 +147,7 @@ fun PublicationExportDialog(
                 }
 
                 // Palette selector
-                Text("Palet Ilmiah", style = MaterialTheme.typography.labelLarge)
+                Text(stringResource(R.string.export_pub_palette), style = MaterialTheme.typography.labelLarge)
                 Row(
                     modifier = Modifier.horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -145,7 +162,7 @@ fun PublicationExportDialog(
                 }
 
                 // Colorblind simulator
-                Text("Simulasi Buta Warna (Viénot)", style = MaterialTheme.typography.labelLarge)
+                Text(stringResource(R.string.export_pub_colorblind), style = MaterialTheme.typography.labelLarge)
                 Row(
                     modifier = Modifier.horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -160,7 +177,7 @@ fun PublicationExportDialog(
                 }
 
                 // Physical journal column preset
-                Text("Preset Lebar Kolom Jurnal", style = MaterialTheme.typography.labelLarge)
+                Text(stringResource(R.string.export_pub_column), style = MaterialTheme.typography.labelLarge)
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp)
@@ -175,7 +192,7 @@ fun PublicationExportDialog(
                 }
 
                 // Format selector
-                Text("Format Ekspor", style = MaterialTheme.typography.labelLarge)
+                Text(stringResource(R.string.export_pub_format), style = MaterialTheme.typography.labelLarge)
                 FlowRow(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp)
@@ -194,11 +211,31 @@ fun PublicationExportDialog(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Text("Sertakan catatan sumber", style = MaterialTheme.typography.bodySmall)
+                    Text(stringResource(R.string.export_pub_footnote), style = MaterialTheme.typography.bodySmall)
                     Switch(
                         checked = includeFootnote,
                         onCheckedChange = { includeFootnote = it }
                     )
+                }
+
+                if (isSampleActive) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Text(
+                            text = stringResource(R.string.sample_export_watermark_toggle),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = semantic.warning,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Switch(
+                            checked = includeSampleWatermark,
+                            onCheckedChange = { includeSampleWatermark = it },
+                            modifier = Modifier.testTag("export_sample_watermark_switch")
+                        )
+                    }
                 }
 
                 // Preflight check card
@@ -223,15 +260,14 @@ fun PublicationExportDialog(
                             )
                             Text(
                                 text = if (preflight.isReady) {
-                                    String.format(
-                                        Locale.US,
-                                        "Preflight lulus · teks min %.1f pt · %d×%d px",
+                                    stringResource(
+                                        R.string.export_pub_preflight_ok,
                                         preflight.effectiveMinFontPt,
                                         preflight.targetWidthPx,
                                         preflight.targetHeightPx
                                     )
                                 } else {
-                                    "Peringatan Preflight"
+                                    stringResource(R.string.export_pub_preflight_warn)
                                 },
                                 style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold)
                             )
@@ -243,12 +279,13 @@ fun PublicationExportDialog(
                 }
 
                 // Copy caption button
+                val captionCopiedMsg = stringResource(R.string.export_pub_caption_copied)
                 OutlinedButton(
                     onClick = {
                         val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                         val text = "${scene.caption}\n${scene.sourceFootnote}".trim()
-                        cm.setPrimaryClip(ClipData.newPlainText("Caption Grafik", text))
-                        onShowMessage("Caption & sumber grafik disalin.")
+                        cm.setPrimaryClip(ClipData.newPlainText("Caption", text))
+                        onShowMessage(captionCopiedMsg)
                     },
                     shape = RoundedCornerShape(10.dp),
                     modifier = Modifier
@@ -257,7 +294,7 @@ fun PublicationExportDialog(
                 ) {
                     Icon(Icons.Outlined.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(6.dp))
-                    Text("Salin Caption & Sumber")
+                    Text(stringResource(R.string.export_pub_copy_caption))
                 }
             }
         },
@@ -272,13 +309,14 @@ fun PublicationExportDialog(
                         preset = preset,
                         palette = palette,
                         simulation = simulation,
-                        includeFootnote = includeFootnote
+                        includeFootnote = includeFootnote,
+                        sampleWatermarkText = if (isSampleActive && includeSampleWatermark) watermarkText else null
                     )
                     result.onSuccess {
-                        onShowMessage("Diekspor sebagai ${selectedFormat.label}: ${it.name}")
+                        onShowMessage(resources.getString(R.string.export_pub_success, selectedFormat.label, it.name))
                         onDismiss()
                     }.onFailure { err ->
-                        onShowMessage("Gagal mengekspor: ${err.message ?: "kesalahan tidak diketahui"}")
+                        onShowMessage(resources.getString(R.string.export_pub_error, err.message ?: "?"))
                     }
                 },
                 shape = RoundedCornerShape(10.dp),
@@ -288,11 +326,11 @@ fun PublicationExportDialog(
             ) {
                 Icon(Icons.Outlined.Download, contentDescription = null, modifier = Modifier.size(17.dp))
                 Spacer(Modifier.width(6.dp))
-                Text("Ekspor ${selectedFormat.extension.uppercase(Locale.US)}")
+                Text(stringResource(R.string.export_pub_confirm, selectedFormat.extension.uppercase(Locale.US)))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Tutup") }
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_close)) }
         }
     )
 }

@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.feature
+
+/**
+ * Hub utama seluruh tab Alat plus wiring scaffold, menu data contoh, konteks AI, dan routing ke tiap sub-alat riset tanpa bikin navigasi njelimet.
+ */
 
 import android.content.Context
 import androidx.activity.compose.BackHandler
@@ -14,14 +23,17 @@ import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -62,6 +74,7 @@ import androidx.compose.material.icons.outlined.Timer
 import androidx.compose.material.icons.outlined.TrackChanges
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -69,20 +82,25 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
+import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -92,7 +110,10 @@ import androidx.compose.ui.unit.sp
 import com.example.R
 import id.ac.unimal.unimalone.academic.AcademicEngine
 import id.ac.unimal.unimalone.ai.AiContextPayload
+import id.ac.unimal.unimalone.ai.LocalToolAiContextRegistry
+import id.ac.unimal.unimalone.ai.ToolAiContextRegistry
 import id.ac.unimal.unimalone.app.ExternalIntentHelper
+import id.ac.unimal.unimalone.app.UnimalOneApplication
 import id.ac.unimal.unimalone.design.ConfirmationDialog
 import id.ac.unimal.unimalone.design.LocalSemanticColors
 import id.ac.unimal.unimalone.design.MinimalFilterPill
@@ -111,181 +132,185 @@ import id.ac.unimal.unimalone.domain.RetakePolicy
 import id.ac.unimal.unimalone.domain.TargetGpaEstimate
 import id.ac.unimal.unimalone.security.ApiKeyVault
 import id.ac.unimal.unimalone.tools.CitationDraft
+import id.ac.unimal.unimalone.tools.LocalIsSampleDataActive
+import id.ac.unimal.unimalone.tools.LocalSampleModeRegistry
+import id.ac.unimal.unimalone.tools.SampleAssetsLoader
+import id.ac.unimal.unimalone.tools.SampleModeRegistry
 import id.ac.unimal.unimalone.tools.SlrRecord
 import java.util.Locale
 
 private enum class StudentTool(
     val domain: ToolAccentDomain,
     val badge: ToolBadgeKind,
-    val titleId: String,
-    val subtitleId: String,
+    @StringRes val titleRes: Int,
+    @StringRes val subtitleRes: Int,
     val icon: ImageVector,
-    val guideText: String,
+    @StringRes val guideRes: Int,
     val aiSuggestions: List<String>
 ) {
     // 1. Literatur, Jurnal & Penulisan
     JOURNALS(
         ToolAccentDomain.LITERATURE, ToolBadgeKind.API,
-        "Artikel Jurnal", "OpenAlex, Crossref, DOAJ, arXiv, PubMed & AI Web",
+        R.string.tool_journals_title, R.string.tool_journals_sub,
         Icons.AutoMirrored.Outlined.MenuBook,
-        "Cari artikel ilmiah lintas sumber terbuka (tanpa scraping). Gunakan filter penerbit besar, cek status retraksi Crossref, dan kirim langsung ke Sitasi atau SLR.",
+        R.string.tool_journals_guide,
         listOf("Ringkas temuan utama", "Temukan celah riset", "Bandingkan metode", "Saran kata kunci lanjutan")
     ),
     CITATION(
         ToolAccentDomain.LITERATURE, ToolBadgeKind.VERIFIED,
-        "Generator Sitasi", "8 gaya akademik, 4 mode kutipan & ekspor batch",
+        R.string.tool_citation_title, R.string.tool_citation_sub,
         Icons.Outlined.FormatQuote,
-        "Mendukung APA 7, IEEE, Chicago, Harvard, MLA 9, Vancouver, BibTeX, dan RIS. Penulis institusi & tahun kosong (t.t./n.d.) ditangani otomatis.",
+        R.string.tool_citation_guide,
         listOf("Bantu parafrase akademik", "Cek nada ilmiah", "Contoh kalimat sitasi")
     ),
     BOOLEAN(
         ToolAccentDomain.LITERATURE, ToolBadgeKind.OFFLINE,
-        "Boolean Translator", "Konversi AST ke 7 database jurnal utama",
+        R.string.tool_boolean_title, R.string.tool_boolean_sub,
         Icons.Outlined.FilterAlt,
-        "Tulis satu kueri Boolean (AND, OR, NOT, tanda kutip, wildcard *) lalu salin versi Scopus, WoS, PubMed, Dimensions, OpenAlex OQL, DOAJ, dan arXiv.",
+        R.string.tool_boolean_guide,
         listOf("Optimalkan kueri ini", "Tambahkan sinonim istilah", "Cek risiko hasil terlalu sempit")
     ),
     WRITING(
         ToolAccentDomain.LITERATURE, ToolBadgeKind.OFFLINE,
-        "Penulisan Akademik", "Cek gaya, KWIC, kamus ID↔EN & auto-caption",
+        R.string.tool_writing_title, R.string.tool_writing_sub,
         Icons.Outlined.EditNote,
-        "Deteksi kalimat pasif/klise, konkordansi KWIC lokal (±N kata), kamus istilah metodologi ID↔EN, dan generator caption & paragraf metode deterministik.",
+        R.string.tool_writing_guide,
         listOf("Perhalus gaya akademik", "Cek kejelasan paragraf", "Saran transisi kalimat")
     ),
 
     // 2. Kuantitatif & Statistik
     SAMPLE_SIZE(
         ToolAccentDomain.QUANTITATIVE, ToolBadgeKind.VERIFIED,
-        "Ukuran Sampel", "Slovin, Yamane, Cochran, G*Power & LaTeX",
+        R.string.tool_sample_size_title, R.string.tool_sample_size_sub,
         Icons.Outlined.Groups,
-        "Hitung ukuran sampel dengan rumus LaTeX ter-render asli, substitusi angka, alokasi stratified proporsional, ensiklopedia 11 teknik, dan random picker deterministik.",
+        R.string.tool_sample_size_guide,
         listOf("Alasan memilih rumus ini", "Draf justifikasi Bab III", "Cek kecocokan populasi")
     ),
     POWER_META(
         ToolAccentDomain.QUANTITATIVE, ToolBadgeKind.VERIFIED,
-        "Power, Effect & Meta", "A priori/MDE, d↔r↔OR, FDR, Fisher & Forest Plot",
+        R.string.tool_power_meta_title, R.string.tool_power_meta_sub,
         Icons.Outlined.Speed,
-        "Analisis daya statistik (a priori, post-hoc, sensitivity MDE), konverter effect size, koreksi Bonferroni/Holm/BH FDR, Wilson/Clopper-Pearson CI, Fisher/McNemar/Mann-Kendall, dan Meta-Analisis DerSimonian-Laird.",
+        R.string.tool_power_meta_guide,
         listOf("Interpretasi power & MDE", "Jelaskan heterogenitas I²", "Draf pelaporan efek")
     ),
     STATS_STUDIO(
         ToolAccentDomain.QUANTITATIVE, ToolBadgeKind.VERIFIED,
-        "Studio Statistik", "CSV/XLSX, Asumsi, Uji t/ANOVA/OLS, α & 12 grafik",
+        R.string.tool_stats_studio_title, R.string.tool_stats_studio_sub,
         Icons.Outlined.QueryStats,
-        "Uji parametrik & non-parametrik teruji (beta tidak lengkap eksak untuk p-value t/F), OLS + VIF/DW/Glejser, reliabilitas Likert α, serta 12 grafik publikasi vektor.",
+        R.string.tool_stats_studio_guide,
         listOf("Interpretasi hasil untuk Bab IV", "Jelaskan pelanggaran asumsi", "Saran uji alternatif", "Bantu draf caption akademik")
     ),
     STATS_QUICK(
         ToolAccentDomain.QUANTITATIVE, ToolBadgeKind.OFFLINE,
-        "Statistik Deskriptif", "Mean, median, SD, kuartil, IQR & histogram",
+        R.string.tool_stats_quick_title, R.string.tool_stats_quick_sub,
         Icons.Outlined.Analytics,
-        "Kalkulator statistik deskriptif cepat & stabil untuk satu kolom angka tanpa perlu impor berkas.",
+        R.string.tool_stats_quick_guide,
         listOf("Ringkas sebaran data", "Apakah perlu uji non-parametrik?")
     ),
 
     // 3. Kualitatif & SLR
     QUALITATIVE(
         ToolAccentDomain.QUALITATIVE, ToolBadgeKind.OFFLINE,
-        "Wawancara & Koding", "Informan, panduan, Voice-to-Memo & matriks",
+        R.string.tool_qualitative_title, R.string.tool_qualitative_sub,
         Icons.Outlined.RecordVoiceOver,
-        "Kelola daftar informan, panduan wawancara semi-terstruktur, perekam Voice-to-Memo (izin mikrofon eksplisit), serta matriks kode kualitatif.",
+        R.string.tool_qualitative_guide,
         listOf("Cek kualitas pertanyaan wawancara", "Rapikan definisi codebook")
     ),
     QUAL_L1_L8(
         ToolAccentDomain.QUALITATIVE, ToolBadgeKind.VERIFIED,
-        "Saturasi & Reliabilitas", "Guest 2020 (L1), Fleiss/Krippendorff (L2) & L3–L8",
+        R.string.tool_qual_l1_l8_title, R.string.tool_qual_l1_l8_sub,
         Icons.Outlined.Psychology,
-        "Hitung kurva saturasi tema (Guest et al., 2020) dengan ekspor vektor, reliabilitas multi-koder (Fleiss' κ & Krippendorff's α tahan missing), checklist Lincoln-Guba, 6 fase Braun-Clarke, dan validator codebook.",
+        R.string.tool_qual_l1_l8_guide,
         listOf("Cek kesiapan saturasi", "Interpretasi Krippendorff's α", "Saran audit trail Bab III")
     ),
     SLR_PRISMA(
         ToolAccentDomain.QUALITATIVE, ToolBadgeKind.VERIFIED,
-        "SLR & PRISMA 2020", "Screening RIS, PRISMA SVG/PDF, κ & RoB Plot",
+        R.string.tool_slr_prisma_title, R.string.tool_slr_prisma_sub,
         Icons.AutoMirrored.Outlined.FactCheck,
-        "Saring catatan hasil pencarian (Include/Maybe/Exclude), impor RIS, validasi keseimbangan PRISMA 2020, hitung Cohen's κ, dan buat Traffic-Light RoB Plot vektor.",
+        R.string.tool_slr_prisma_guide,
         listOf("Jelaskan keseimbangan PRISMA", "Bantu narasi alur seleksi", "Interpretasi Cohen's κ")
     ),
 
     // 4. Mixed Methods
     MIXED_METHODS(
         ToolAccentDomain.MIXED_METHODS, ToolBadgeKind.VERIFIED,
-        "Mixed Methods Suite", "Desain M1 SVG, Joint Display, M3–M5 MMAT",
+        R.string.tool_mixed_methods_title, R.string.tool_mixed_methods_sub,
         Icons.AutoMirrored.Outlined.CompareArrows,
-        "Wizard desain Creswell & Plano Clark (diagram prosedural SVG), Joint Display Matrix, quantitizing (M3), selector kasus ekstrem (M4), dan appraisal MMAT 2018 (M5).",
+        R.string.tool_mixed_methods_guide,
         listOf("Sintesis meta-inference", "Tangani temuan divergen", "Justifikasi desain campuran")
     ),
 
     // 5. Data Terbuka, Berita & Peta Riset
     OPEN_DATA(
         ToolAccentDomain.OPEN_DATA_MAPS, ToolBadgeKind.API,
-        "Data Terbuka", "World Bank, BPS BYOK, WHO, data.go.id & Meteo",
+        R.string.tool_open_data_title, R.string.tool_open_data_sub,
         Icons.Outlined.Assessment,
-        "Tarik indikator makro ekonomi, kesehatan, dataset CKAN nasional, serta iklim historis ERA5 Open-Meteo secara langsung dengan kartu transparansi sumber.",
+        R.string.tool_open_data_guide,
         listOf("Usulkan kode indikator BPS/WB", "Ringkas tren data aktual", "Saran narasi latar belakang")
     ),
     NEWS_RSS(
         ToolAccentDomain.OPEN_DATA_MAPS, ToolBadgeKind.API,
-        "Berita & RSS Riset", "Feed RSS/Atom resmi kampus & kebijakan",
+        R.string.tool_news_rss_title, R.string.tool_news_rss_sub,
         Icons.Outlined.Newspaper,
-        "Pantau judul, waktu terbit, dan cuplikan dari feed RSS/Atom resmi. Gunakan Chrome Custom Tabs untuk membaca penuh tanpa scraping.",
+        R.string.tool_news_rss_guide,
         listOf("Ringkas cuplikan berita", "Kaitan topik dengan riset")
     ),
     RESEARCH_MAPS(
         ToolAccentDomain.OPEN_DATA_MAPS, ToolBadgeKind.API,
-        "Peta Riset & Metrik", "Seed-Paper, Topik, h/g/m/e/AWCR & VOSviewer",
+        R.string.tool_research_maps_title, R.string.tool_research_maps_sub,
         Icons.Outlined.Hub,
-        "Visualisasi interaktif pinch-zoom karya acuan (Prior/Seed/Derivative), peta topik OpenAlex, metrik dampak gaya Publish or Perish, dan viewer VOSviewer JSON.",
+        R.string.tool_research_maps_guide,
         listOf("Interpretasi metrik dampak", "Saran strategi baca literatur")
     ),
 
     // 6. Utilitas Skripsi & Perkuliahan
     DATA_DOCTOR(
         ToolAccentDomain.MOBILE_THESIS, ToolBadgeKind.OFFLINE,
-        "Data Doctor & Konverter", "Audit .ris/.bib/.csv & konversi format",
+        R.string.tool_data_doctor_title, R.string.tool_data_doctor_sub,
         Icons.Outlined.MedicalServices,
-        "Periksa skor kesehatan berkas bibliografi (duplikat, DOI/abstrak kosong, tahun janggal, mojibake) dan konversi antar RIS, BibTeX, CSV, dan APA 7.",
+        R.string.tool_data_doctor_guide,
         listOf("Prioritas perbaikan data", "Dampak duplikat pada SLR")
     ),
     SKRIPSI_HELPER(
         ToolAccentDomain.MOBILE_THESIS, ToolBadgeKind.OFFLINE,
-        "Skripsi, Checklist & ISBN", "Bab I–V, format kata/tabel & Open Library ISBN",
+        R.string.tool_skripsi_helper_title, R.string.tool_skripsi_helper_sub,
         Icons.Outlined.Checklist,
-        "Pantau checklist skripsi Bab I–V (tersimpan lokal), audit jumlah kata/halaman & urutan Tabel/Gambar, serta tarik metadata buku resmi dari ISBN Open Library.",
+        R.string.tool_skripsi_helper_guide,
         listOf("Cek kekuatan rumusan masalah", "Saran rencana minggu ini")
     ),
     GPA(
         ToolAccentDomain.MOBILE_THESIS, ToolBadgeKind.OFFLINE,
-        "Kalkulator IPK", "Simulasi SKS, nilai ulang & skenario",
+        R.string.tool_gpa_title, R.string.tool_gpa_sub,
         Icons.Outlined.School,
-        "Simulasi IPK/IPS lokal tanpa mengubah data portal resmi.",
+        R.string.tool_gpa_guide,
         listOf("Strategi menaikkan IPK")
     ),
     TARGET_GPA(
         ToolAccentDomain.MOBILE_THESIS, ToolBadgeKind.OFFLINE,
-        "Target IPK", "Hitung IPS minimum dari sisa SKS",
+        R.string.tool_target_gpa_title, R.string.tool_target_gpa_sub,
         Icons.Outlined.TrackChanges,
-        "Estimasi rata-rata nilai minimum untuk mencapai target IPK kelulusan.",
+        R.string.tool_target_gpa_guide,
         listOf("Apakah target ini realistis?")
     ),
     POMODORO(
         ToolAccentDomain.MOBILE_THESIS, ToolBadgeKind.OFFLINE,
-        "Fokus Pomodoro", "Timer 25/5/15 menit untuk sesi skripsi",
+        R.string.tool_pomodoro_title, R.string.tool_pomodoro_sub,
         Icons.Outlined.Timer,
-        "Timer fokus terstruktur untuk menulis bab, mengolah data, atau membaca jurnal.",
+        R.string.tool_pomodoro_guide,
         listOf("Saran target 1 sesi 25 menit")
     ),
     DIRECTORY(
         ToolAccentDomain.MOBILE_THESIS, ToolBadgeKind.OFFLINE,
-        "Direktori Kampus", "Tautan resmi portal Universitas Malikussaleh",
+        R.string.tool_directory_title, R.string.tool_directory_sub,
         Icons.Outlined.Language,
-        "Akses cepat seluruh portal akademik resmi Universitas Malikussaleh.",
+        R.string.tool_directory_guide,
         listOf("Panduan alur portal akademik")
     ),
     CACHE(
         ToolAccentDomain.MOBILE_THESIS, ToolBadgeKind.OFFLINE,
-        "Cache & Log", "Kelola unduhan lokal & log diagnostik",
+        R.string.tool_cache_title, R.string.tool_cache_sub,
         Icons.Outlined.Storage,
-        "Lihat pemakaian memori lokal lampiran PDF tanpa menghapus bookmark tersimpan.",
+        R.string.tool_cache_guide,
         listOf("Tips hemat ruang penyimpanan")
     )
 }
@@ -319,6 +344,11 @@ fun AcademicToolsScreen(
     val isEnglish = settings.language == AppLanguage.ENGLISH
     val apiKeyVault = remember(context) { ApiKeyVault(context) }
     val prefs = remember(context) { context.getSharedPreferences("unimal_tool_hub_v2", Context.MODE_PRIVATE) }
+    val aiContextRegistry = remember { ToolAiContextRegistry() }
+    val app = context.applicationContext as? UnimalOneApplication
+    val toolsViewModel: ResearchToolsViewModel? = if (app != null) {
+        viewModel(factory = ResearchToolsViewModel.Factory(app.container.researchToolsRepository))
+    } else null
 
     var activeTool by remember { mutableStateOf<StudentTool?>(null) }
     var searchQuery by remember { mutableStateOf("") }
@@ -330,6 +360,8 @@ fun AcademicToolsScreen(
     }
     var showApiKeysDialog by remember { mutableStateOf(false) }
     var aiPayloadForSheet by remember { mutableStateOf<AiContextPayload?>(null) }
+    val sampleRegistry = remember { SampleModeRegistry() }
+    var sampleGpaCourses by remember { mutableStateOf<List<GpaCourseItem>?>(null) }
 
     // Cross-tool data handoff state
     var pendingCitationDraft by remember { mutableStateOf<CitationDraft?>(null) }
@@ -357,7 +389,8 @@ fun AcademicToolsScreen(
         prefs.edit().putStringSet("fav_ids", next).apply()
     }
 
-    val gpaResult = remember(activeCourses, retakePolicy) { AcademicEngine.calculateGpa(activeCourses, retakePolicy) }
+    val displayedCourses = sampleGpaCourses ?: activeCourses
+    val gpaResult = remember(displayedCourses, retakePolicy) { AcademicEngine.calculateGpa(displayedCourses, retakePolicy) }
     val animatedGpaFraction by animateFloatAsState(
         targetValue = (gpaResult.gpa / 4.0).toFloat().coerceIn(0f, 1f),
         animationSpec = spring(dampingRatio = UnimalMotion.SpatialDefaultDamping, stiffness = 280f),
@@ -371,100 +404,253 @@ fun AcademicToolsScreen(
         errorIndicatorColor = Color.Transparent
     )
 
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-        AnimatedContent(
-            targetState = activeTool,
-            transitionSpec = {
-                if (targetState != null && initialState == null) {
-                    (fadeIn(tween(UnimalMotion.EnterDurationMs)) + slideInHorizontally { it / 8 }) togetherWith fadeOut(tween(UnimalMotion.ExitDurationMs))
-                } else {
-                    fadeIn(tween(UnimalMotion.EnterDurationMs)) togetherWith (fadeOut(tween(UnimalMotion.ExitDurationMs)) + slideOutHorizontally { it / 8 })
+    @Composable
+    fun renderToolDetail(currentTool: StudentTool, onBackClick: () -> Unit) {
+        val toolTitle = stringResource(currentTool.titleRes)
+        val toolSubtitle = stringResource(currentTool.subtitleRes)
+        val toolGuide = stringResource(currentTool.guideRes)
+        val domainTitle = stringResource(currentTool.domain.titleRes)
+        val res = LocalResources.current
+        val isLiveSourceTool = currentTool == StudentTool.JOURNALS || currentTool == StudentTool.OPEN_DATA || currentTool == StudentTool.NEWS_RSS
+        val isSampleActive = if (currentTool == StudentTool.GPA) {
+            sampleGpaCourses != null
+        } else {
+            sampleRegistry.isSampleActive(currentTool.name)
+        }
+        val sampleLoadedMsg = stringResource(R.string.sample_loaded_msg)
+        val sampleClearedMsg = stringResource(R.string.sample_cleared_msg)
+        val loadSampleAction: (() -> Unit)? = when {
+            currentTool == StudentTool.GPA -> ({
+                val parsed = SampleAssetsLoader.parseGpaDemo(SampleAssetsLoader.readAsset(context, "gpa_sample.json"))
+                sampleGpaCourses = parsed.courses
+                sampleRegistry.markSample(StudentTool.GPA.name, true)
+                onShowMessage(sampleLoadedMsg)
+            })
+            currentTool == StudentTool.TARGET_GPA -> ({
+                val parsed = SampleAssetsLoader.parseGpaDemo(SampleAssetsLoader.readAsset(context, "gpa_sample.json"))
+                sampleGpaCourses = parsed.courses
+                sampleRegistry.markSample(StudentTool.TARGET_GPA.name, true)
+                onShowMessage(sampleLoadedMsg)
+            })
+            sampleRegistry.hasHandler(currentTool.name) -> ({
+                if (sampleRegistry.triggerLoad(currentTool.name)) {
+                    if (!isLiveSourceTool) onShowMessage(sampleLoadedMsg)
                 }
-            },
-            label = "tools_navigation",
-            modifier = Modifier.widthIn(max = 760.dp).fillMaxSize()
-        ) { currentTool ->
-            if (currentTool == null) {
-                ToolsHubExpressiveView(
-                    searchQuery = searchQuery,
-                    onSearchChange = { searchQuery = it },
-                    selectedDomain = selectedDomainFilter,
-                    onSelectDomain = { selectedDomainFilter = it },
-                    showOnlyFavorites = showOnlyFavorites,
-                    onToggleOnlyFavorites = { showOnlyFavorites = !showOnlyFavorites },
-                    favoriteIds = favoriteIds,
-                    recentTools = recentToolNames.mapNotNull { n -> StudentTool.entries.find { it.name == n } },
-                    onOpenApiKeys = { showApiKeysDialog = true },
-                    gpaSummary = if (gpaResult.totalCredits > 0) String.format(Locale.US, "IPK %.2f", gpaResult.gpa) else null,
-                    cacheSummary = if (downloadedFileCount > 0) String.format(Locale.US, "%.1f MiB", totalDownloadBytes / (1024.0 * 1024.0)) else null,
-                    fieldColors = fieldColors,
-                    onSelectTool = ::openTool
+            })
+            else -> null
+        }
+        val clearSampleAction: (() -> Unit)? = when {
+            currentTool == StudentTool.GPA || currentTool == StudentTool.TARGET_GPA -> ({
+                sampleGpaCourses = null
+                sampleRegistry.markSample(currentTool.name, false)
+                onShowMessage(sampleClearedMsg)
+            })
+            sampleRegistry.hasHandler(currentTool.name) -> ({
+                sampleRegistry.triggerClear(currentTool.name)
+                onShowMessage(sampleClearedMsg)
+            })
+            else -> null
+        }
+        ToolScaffold(
+            title = toolTitle,
+            subtitle = toolSubtitle,
+            domain = currentTool.domain,
+            badge = currentTool.badge,
+            guideText = toolGuide,
+            isFavorite = favoriteIds.contains(currentTool.name),
+            onBack = onBackClick,
+            onToggleFavorite = { toggleFavorite(currentTool) },
+            isSampleActive = isSampleActive && !isLiveSourceTool,
+            sampleActionLabel = stringResource(if (isLiveSourceTool) R.string.sample_live_preset_button else R.string.sample_try_button),
+            onLoadSample = loadSampleAction,
+            onClearSample = clearSampleAction,
+            onAskAi = {
+                val live = aiContextRegistry.get(currentTool.name)
+                val syntheticFlag = isSampleActive && !isLiveSourceTool
+                aiPayloadForSheet = live?.copy(
+                    toolTitle = toolTitle,
+                    category = domainTitle,
+                    suggestedActions = live.suggestedActions.ifEmpty { currentTool.aiSuggestions },
+                    isSampleData = live.isSampleData || syntheticFlag
+                ) ?: AiContextPayload(
+                    toolId = currentTool.name,
+                    toolTitle = toolTitle,
+                    category = domainTitle,
+                    structuredInputs = when (currentTool) {
+                        StudentTool.GPA -> "Active courses: ${displayedCourses.size}, Policy: $retakePolicy"
+                        StudentTool.CACHE -> "Downloaded files: $downloadedFileCount, Bookmarks: $bookmarkCount"
+                        StudentTool.SLR_PRISMA -> "SLR queue: ${pendingSlrRecords.size}"
+                        else -> toolTitle
+                    },
+                    computedOutputs = when (currentTool) {
+                        StudentTool.GPA -> "GPA = ${String.format(Locale.US, "%.2f", gpaResult.gpa)}, SKS = ${gpaResult.totalCredits}"
+                        StudentTool.TARGET_GPA -> targetEstimate?.let { "Achievable=${it.isAchievable}, minAvg=${String.format(Locale.US, "%.2f", it.requiredAverage)}" }.orEmpty()
+                        else -> ""
+                    },
+                    suggestedActions = currentTool.aiSuggestions,
+                    isSampleData = syntheticFlag
                 )
-            } else {
-                ToolScaffold(
-                    title = currentTool.titleId,
-                    subtitle = currentTool.subtitleId,
-                    domain = currentTool.domain,
-                    badge = currentTool.badge,
-                    guideText = currentTool.guideText,
-                    isFavorite = favoriteIds.contains(currentTool.name),
-                    onBack = { activeTool = null },
-                    onToggleFavorite = { toggleFavorite(currentTool) },
-                    onAskAi = {
-                        aiPayloadForSheet = AiContextPayload(
-                            toolId = currentTool.name,
-                            toolTitle = currentTool.titleId,
-                            category = currentTool.domain.titleId,
-                            structuredInputs = when (currentTool) {
-                                StudentTool.GPA -> "Jumlah MK aktif: ${activeCourses.size}, Kebijakan: $retakePolicy"
-                                StudentTool.CACHE -> "File unduhan: $downloadedFileCount, Bookmark: $bookmarkCount"
-                                StudentTool.SLR_PRISMA -> "Antrean SLR aktif: ${pendingSlrRecords.size} catatan"
-                                else -> "Pengguna sedang membuka alat ${currentTool.titleId}."
-                            },
-                            computedOutputs = when (currentTool) {
-                                StudentTool.GPA -> "IPK Simulasi = ${String.format(Locale.US, "%.2f", gpaResult.gpa)}, Total SKS = ${gpaResult.totalCredits}"
-                                StudentTool.TARGET_GPA -> targetEstimate?.let { "Target tercapai=${it.isAchievable}, rata-rata min=${String.format(Locale.US, "%.2f", it.requiredAverage)}" }.orEmpty()
-                                else -> ""
-                            },
-                            suggestedActions = currentTool.aiSuggestions
+            }
+        ) {
+            CompositionLocalProvider(LocalIsSampleDataActive provides (isSampleActive && !isLiveSourceTool)) {
+                when (currentTool) {
+                    StudentTool.JOURNALS -> JournalMultiSourceView(
+                        apiKeyVault = apiKeyVault,
+                        fieldColors = fieldColors,
+                        onOpenApiKeys = { showApiKeysDialog = true },
+                        onSendToCitation = { draft -> pendingCitationDraft = draft; openTool(StudentTool.CITATION) },
+                        onSendToSlr = { art ->
+                            val rec = SlrRecord(art.id, art.title, art.authors.joinToString("; "), art.year?.toString().orEmpty(), art.abstractText.orEmpty(), art.doi.orEmpty())
+                            if (pendingSlrRecords.none { it.id == art.id }) {
+                                pendingSlrRecords.add(rec)
+                            }
+                            toolsViewModel?.upsertSlrRecord(rec)
+                            onShowMessage(res.getString(R.string.tools_added_to_slr, pendingSlrRecords.size))
+                        },
+                        onShowMessage = onShowMessage
+                    )
+                    StudentTool.CITATION -> CitationBuilderEnhancedView(pendingCitationDraft, fieldColors, { openTool(StudentTool.SKRIPSI_HELPER) }, onShowMessage)
+                    StudentTool.BOOLEAN -> BooleanTranslatorView(fieldColors, onShowMessage)
+                    StudentTool.WRITING -> AcademicWritingToolView(fieldColors, onShowMessage)
+                    StudentTool.SAMPLE_SIZE -> SamplingEnhancedSuiteView(fieldColors, onShowMessage)
+                    StudentTool.POWER_META -> PowerAndMetaSuiteView(fieldColors, onShowMessage = onShowMessage)
+                    StudentTool.STATS_STUDIO -> StatisticsStudioView(pendingStatsText, fieldColors, onShowMessage)
+                    StudentTool.STATS_QUICK -> DescriptiveStatsToolView(fieldColors, onShowMessage)
+                    StudentTool.QUALITATIVE -> QualitativeToolsContent(fieldColors, onShowMessage)
+                    StudentTool.QUAL_L1_L8 -> QualitativeL1ToL8View(fieldColors, onShowMessage)
+                    StudentTool.SLR_PRISMA -> SlrScreeningToolView(pendingSlrRecords.toList(), fieldColors, onShowMessage)
+                    StudentTool.MIXED_METHODS -> MixedMethodsSuiteView(fieldColors, onShowMessage)
+                    StudentTool.OPEN_DATA -> OpenDataExtendedHubView(apiKeyVault, fieldColors, { showApiKeysDialog = true }, onShowMessage)
+                    StudentTool.NEWS_RSS -> ResearchNewsRssView(fieldColors, onShowMessage)
+                    StudentTool.RESEARCH_MAPS -> ResearchMapsView(fieldColors, { draft -> pendingCitationDraft = draft; openTool(StudentTool.CITATION) }, onShowMessage)
+                    StudentTool.DATA_DOCTOR -> MobileThesisUtilsView(ThesisUtilTab.DATA_DOCTOR, fieldColors, { draft -> pendingCitationDraft = draft; openTool(StudentTool.CITATION) }, onShowMessage)
+                    StudentTool.SKRIPSI_HELPER -> MobileThesisUtilsView(ThesisUtilTab.CHECKLIST, fieldColors, { draft -> pendingCitationDraft = draft; openTool(StudentTool.CITATION) }, onShowMessage)
+                    StudentTool.GPA -> GpaCalculatorSubView(
+                        isEnglish = isEnglish,
+                        gpaResult = gpaResult,
+                        animatedGpaFraction = animatedGpaFraction,
+                        activeCourses = displayedCourses,
+                        retakePolicy = retakePolicy,
+                        savedScenarios = savedScenarios,
+                        onSetRetakePolicy = onSetRetakePolicy,
+                        onOpenAddCourse = { showAddCourseDialog = true },
+                        onOpenSaveScenario = { if (activeCourses.isNotEmpty() && sampleGpaCourses == null) showSaveScenarioDialog = true },
+                        onOpenResetConfirm = {
+                            if (sampleGpaCourses != null) {
+                                sampleGpaCourses = null
+                                sampleRegistry.markSample(StudentTool.GPA.name, false)
+                            } else if (activeCourses.isNotEmpty()) showResetConfirm = true
+                        },
+                        onRemoveCourse = { courseId ->
+                            val curSample = sampleGpaCourses
+                            if (curSample != null) {
+                                sampleGpaCourses = curSample.filterNot { it.id == courseId }
+                            } else onRemoveCourse(courseId)
+                        },
+                        onLoadScenario = {
+                            sampleGpaCourses = null
+                            sampleRegistry.markSample(StudentTool.GPA.name, false)
+                            onLoadScenario(it)
+                        },
+                        onDeleteScenario = onDeleteScenario
+                    )
+                    StudentTool.TARGET_GPA -> TargetGpaSubView(gpaResult, targetEstimate, fieldColors, onCalculateTarget)
+                    StudentTool.POMODORO -> PomodoroTimerToolView()
+                    StudentTool.DIRECTORY -> CampusDirectorySubView(isEnglish, campusDirectory) { link -> ExternalIntentHelper.openCampusUrl(context, link.url, settings.allowPortalHttp) }
+                    StudentTool.CACHE -> CacheManagementSubView(settings, totalDownloadBytes, downloadedFileCount, bookmarkCount, { showClearCacheConfirm = true }, onClearDiagnostics)
+                }
+            }
+        }
+    }
+
+    val semantic = LocalSemanticColors.current
+    CompositionLocalProvider(
+        LocalToolAiContextRegistry provides aiContextRegistry,
+        LocalResearchToolsViewModel provides toolsViewModel,
+        LocalSampleModeRegistry provides sampleRegistry
+    ) {
+        BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
+            val isExpanded = maxWidth >= 840.dp
+            if (isExpanded) {
+                Row(modifier = Modifier.fillMaxSize()) {
+                    Box(modifier = Modifier.weight(0.40f).fillMaxHeight()) {
+                        ToolsHubExpressiveView(
+                            searchQuery = searchQuery,
+                            onSearchChange = { searchQuery = it },
+                            selectedDomain = selectedDomainFilter,
+                            onSelectDomain = { selectedDomainFilter = it },
+                            showOnlyFavorites = showOnlyFavorites,
+                            onToggleOnlyFavorites = { showOnlyFavorites = !showOnlyFavorites },
+                            favoriteIds = favoriteIds,
+                            recentTools = recentToolNames.mapNotNull { n -> StudentTool.entries.find { it.name == n } },
+                            onOpenApiKeys = { showApiKeysDialog = true },
+                            gpaSummary = if (gpaResult.totalCredits > 0) String.format(Locale.US, "IPK %.2f", gpaResult.gpa) else null,
+                            cacheSummary = if (downloadedFileCount > 0) String.format(Locale.US, "%.1f MiB", totalDownloadBytes / (1024.0 * 1024.0)) else null,
+                            fieldColors = fieldColors,
+                            onSelectTool = ::openTool,
+                            selectedTool = activeTool
                         )
                     }
-                ) {
-                    when (currentTool) {
-                        StudentTool.JOURNALS -> JournalMultiSourceView(
-                            apiKeyVault = apiKeyVault,
-                            fieldColors = fieldColors,
-                            onOpenApiKeys = { showApiKeysDialog = true },
-                            onSendToCitation = { draft -> pendingCitationDraft = draft; openTool(StudentTool.CITATION) },
-                            onSendToSlr = { art ->
-                                if (pendingSlrRecords.none { it.id == art.id }) {
-                                    pendingSlrRecords.add(SlrRecord(art.id, art.title, art.authors.joinToString("; "), art.year?.toString().orEmpty(), art.abstractText.orEmpty(), art.doi.orEmpty()))
-                                }
-                                onShowMessage("Ditambahkan ke antrean SLR (${pendingSlrRecords.size}).")
-                            },
-                            onShowMessage = onShowMessage
-                        )
-                        StudentTool.CITATION -> CitationBuilderEnhancedView(pendingCitationDraft, fieldColors, { openTool(StudentTool.SKRIPSI_HELPER) }, onShowMessage)
-                        StudentTool.BOOLEAN -> BooleanTranslatorView(fieldColors, onShowMessage)
-                        StudentTool.WRITING -> AcademicWritingToolView(fieldColors, onShowMessage)
-                        StudentTool.SAMPLE_SIZE -> SamplingEnhancedSuiteView(fieldColors, onShowMessage)
-                        StudentTool.POWER_META -> PowerAndMetaSuiteView(fieldColors, onShowMessage = onShowMessage)
-                        StudentTool.STATS_STUDIO -> StatisticsStudioView(pendingStatsText, fieldColors, onShowMessage)
-                        StudentTool.STATS_QUICK -> DescriptiveStatsToolView(fieldColors, onShowMessage)
-                        StudentTool.QUALITATIVE -> QualitativeToolsContent(fieldColors, onShowMessage)
-                        StudentTool.QUAL_L1_L8 -> QualitativeL1ToL8View(fieldColors, onShowMessage)
-                        StudentTool.SLR_PRISMA -> SlrScreeningToolView(pendingSlrRecords.toList(), fieldColors, onShowMessage)
-                        StudentTool.MIXED_METHODS -> MixedMethodsSuiteView(fieldColors, onShowMessage)
-                        StudentTool.OPEN_DATA -> OpenDataExtendedHubView(apiKeyVault, fieldColors, { showApiKeysDialog = true }, onShowMessage)
-                        StudentTool.NEWS_RSS -> ResearchNewsRssView(fieldColors, onShowMessage)
-                        StudentTool.RESEARCH_MAPS -> ResearchMapsView(fieldColors, { draft -> pendingCitationDraft = draft; openTool(StudentTool.CITATION) }, onShowMessage)
-                        StudentTool.DATA_DOCTOR -> MobileThesisUtilsView(ThesisUtilTab.DATA_DOCTOR, fieldColors, { draft -> pendingCitationDraft = draft; openTool(StudentTool.CITATION) }, onShowMessage)
-                        StudentTool.SKRIPSI_HELPER -> MobileThesisUtilsView(ThesisUtilTab.CHECKLIST, fieldColors, { draft -> pendingCitationDraft = draft; openTool(StudentTool.CITATION) }, onShowMessage)
-                        StudentTool.GPA -> GpaCalculatorSubView(isEnglish, gpaResult, animatedGpaFraction, activeCourses, retakePolicy, savedScenarios, onSetRetakePolicy, { showAddCourseDialog = true }, { if (activeCourses.isNotEmpty()) showSaveScenarioDialog = true }, { if (activeCourses.isNotEmpty()) showResetConfirm = true }, onRemoveCourse, onLoadScenario, onDeleteScenario)
-                        StudentTool.TARGET_GPA -> TargetGpaSubView(gpaResult, targetEstimate, fieldColors, onCalculateTarget)
-                        StudentTool.POMODORO -> PomodoroTimerToolView()
-                        StudentTool.DIRECTORY -> CampusDirectorySubView(isEnglish, campusDirectory) { link -> ExternalIntentHelper.openCampusUrl(context, link.url, settings.allowPortalHttp) }
-                        StudentTool.CACHE -> CacheManagementSubView(settings, totalDownloadBytes, downloadedFileCount, bookmarkCount, { showClearCacheConfirm = true }, onClearDiagnostics)
+                    VerticalDivider(thickness = 0.5.dp, color = semantic.hairline)
+                    Box(modifier = Modifier.weight(0.60f).fillMaxHeight(), contentAlignment = Alignment.Center) {
+                        val paneTool = activeTool
+                        if (paneTool != null) {
+                            renderToolDetail(paneTool) { activeTool = null }
+                        } else {
+                            Column(
+                                modifier = Modifier.padding(32.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.QueryStats,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.outline,
+                                    modifier = Modifier.size(40.dp)
+                                )
+                                Text(
+                                    text = stringResource(R.string.tools_select_empty_pane),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        }
+                    }
+                }
+            } else {
+                Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+                    AnimatedContent(
+                        targetState = activeTool,
+                        transitionSpec = {
+                            if (targetState != null && initialState == null) {
+                                (fadeIn(tween(UnimalMotion.EnterDurationMs)) + slideInHorizontally { it / 8 }) togetherWith fadeOut(tween(UnimalMotion.ExitDurationMs))
+                            } else {
+                                fadeIn(tween(UnimalMotion.EnterDurationMs)) togetherWith (fadeOut(tween(UnimalMotion.ExitDurationMs)) + slideOutHorizontally { it / 8 })
+                            }
+                        },
+                        label = "tools_navigation",
+                        modifier = Modifier.widthIn(max = 760.dp).fillMaxSize()
+                    ) { currentTool ->
+                        if (currentTool == null) {
+                            ToolsHubExpressiveView(
+                                searchQuery = searchQuery,
+                                onSearchChange = { searchQuery = it },
+                                selectedDomain = selectedDomainFilter,
+                                onSelectDomain = { selectedDomainFilter = it },
+                                showOnlyFavorites = showOnlyFavorites,
+                                onToggleOnlyFavorites = { showOnlyFavorites = !showOnlyFavorites },
+                                favoriteIds = favoriteIds,
+                                recentTools = recentToolNames.mapNotNull { n -> StudentTool.entries.find { it.name == n } },
+                                onOpenApiKeys = { showApiKeysDialog = true },
+                                gpaSummary = if (gpaResult.totalCredits > 0) String.format(Locale.US, "IPK %.2f", gpaResult.gpa) else null,
+                                cacheSummary = if (downloadedFileCount > 0) String.format(Locale.US, "%.1f MiB", totalDownloadBytes / (1024.0 * 1024.0)) else null,
+                                fieldColors = fieldColors,
+                                onSelectTool = ::openTool,
+                                selectedTool = null
+                            )
+                        } else {
+                            renderToolDetail(currentTool) { activeTool = null }
+                        }
                     }
                 }
             }
@@ -503,7 +689,7 @@ fun AcademicToolsScreen(
                         TextField(value = sksText, onValueChange = { sksText = it }, label = { Text(stringResource(R.string.gpa_sks)) }, singleLine = true, colors = fieldColors, modifier = Modifier.weight(1f))
                         TextField(value = semester, onValueChange = { semester = it }, label = { Text("Semester") }, singleLine = true, colors = fieldColors, modifier = Modifier.weight(1.4f))
                     }
-                    TextField(value = code, onValueChange = { code = it }, label = { Text("Kode MK (opsional)") }, singleLine = true, colors = fieldColors, modifier = Modifier.fillMaxWidth())
+                    TextField(value = code, onValueChange = { code = it }, label = { Text(stringResource(R.string.gpa_course_code_hint)) }, singleLine = true, colors = fieldColors, modifier = Modifier.fillMaxWidth())
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                         AcademicEngine.defaultGradeScale.keys.forEach { g -> MinimalFilterPill(g, selectedGrade == g, { selectedGrade = g }) }
                     }
@@ -517,24 +703,42 @@ fun AcademicToolsScreen(
     }
 
     if (showSaveScenarioDialog) {
-        var scenarioName by remember { mutableStateOf("Simulasi Semester") }
+        val defaultScenario = stringResource(R.string.gpa_scenario_default)
+        var scenarioName by remember { mutableStateOf(defaultScenario) }
         AlertDialog(
             onDismissRequest = { showSaveScenarioDialog = false },
             containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
             shape = RoundedCornerShape(24.dp),
-            title = { Text("Simpan skenario IPK") },
-            text = { TextField(value = scenarioName, onValueChange = { scenarioName = it }, label = { Text("Nama skenario") }, singleLine = true, colors = fieldColors, modifier = Modifier.fillMaxWidth()) },
+            title = { Text(stringResource(R.string.gpa_save_scenario_title)) },
+            text = { TextField(value = scenarioName, onValueChange = { scenarioName = it }, label = { Text(stringResource(R.string.gpa_scenario_name_label)) }, singleLine = true, colors = fieldColors, modifier = Modifier.fillMaxWidth()) },
             confirmButton = { Button(enabled = scenarioName.isNotBlank(), onClick = { onSaveScenario(scenarioName.trim()); showSaveScenarioDialog = false }) { Text(stringResource(R.string.action_save)) } },
             dismissButton = { TextButton(onClick = { showSaveScenarioDialog = false }) { Text(stringResource(R.string.action_cancel)) } }
         )
     }
 
     if (showResetConfirm) {
-        ConfirmationDialog("Reset kalkulator?", "Daftar mata kuliah aktif akan dikosongkan. Skenario tersimpan aman.", stringResource(R.string.action_reset), stringResource(R.string.action_cancel), { showResetConfirm = false; onResetGpa() }, { showResetConfirm = false }, isDestructive = true)
+        ConfirmationDialog(
+            stringResource(R.string.gpa_reset_title),
+            stringResource(R.string.gpa_reset_body),
+            stringResource(R.string.action_reset),
+            stringResource(R.string.action_cancel),
+            { showResetConfirm = false; onResetGpa() },
+            { showResetConfirm = false },
+            isDestructive = true
+        )
     }
 
     if (showClearCacheConfirm) {
-        ConfirmationDialog("Bersihkan unduhan?", "Hapus $downloadedFileCount lampiran lokal (${String.format(Locale.US, "%.2f", totalDownloadBytes / (1024.0 * 1024.0))} MiB)? Bookmark aman.", stringResource(R.string.action_clear), stringResource(R.string.action_cancel), { showClearCacheConfirm = false; onClearDownloads() }, { showClearCacheConfirm = false }, isDestructive = true)
+        val sizeStr = String.format(Locale.US, "%.2f", totalDownloadBytes / (1024.0 * 1024.0))
+        ConfirmationDialog(
+            stringResource(R.string.cache_clear_title),
+            stringResource(R.string.cache_clear_body, downloadedFileCount, sizeStr),
+            stringResource(R.string.action_clear),
+            stringResource(R.string.action_cancel),
+            { showClearCacheConfirm = false; onClearDownloads() },
+            { showClearCacheConfirm = false },
+            isDestructive = true
+        )
     }
 }
 
@@ -552,13 +756,19 @@ private fun ToolsHubExpressiveView(
     gpaSummary: String?,
     cacheSummary: String?,
     fieldColors: androidx.compose.material3.TextFieldColors,
-    onSelectTool: (StudentTool) -> Unit
+    onSelectTool: (StudentTool) -> Unit,
+    selectedTool: StudentTool? = null
 ) {
     val semantic = LocalSemanticColors.current
+    val resources = LocalResources.current
+    val configuration = LocalConfiguration.current
     val q = searchQuery.trim().lowercase(Locale.ROOT)
-    val filtered = remember(q, selectedDomain, showOnlyFavorites, favoriteIds) {
+    val filtered = remember(q, selectedDomain, showOnlyFavorites, favoriteIds, configuration, resources) {
         StudentTool.entries.filter { t ->
-            val matchQ = q.isBlank() || t.titleId.lowercase(Locale.ROOT).contains(q) || t.subtitleId.lowercase(Locale.ROOT).contains(q) || t.domain.shortLabel.lowercase(Locale.ROOT).contains(q)
+            val title = resources.getString(t.titleRes).lowercase(Locale.ROOT)
+            val sub = resources.getString(t.subtitleRes).lowercase(Locale.ROOT)
+            val dom = resources.getString(t.domain.shortLabelRes).lowercase(Locale.ROOT)
+            val matchQ = q.isBlank() || title.contains(q) || sub.contains(q) || dom.contains(q)
             val matchDomain = selectedDomain == null || t.domain == selectedDomain
             val matchFav = !showOnlyFavorites || favoriteIds.contains(t.name)
             matchQ && matchDomain && matchFav
@@ -576,11 +786,11 @@ private fun ToolsHubExpressiveView(
                 Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = "Alat Riset",
+                            text = stringResource(R.string.tools_hub_title),
                             style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold, letterSpacing = (-0.02).sp)
                         )
                         Text(
-                            text = "${StudentTool.entries.size} alat aktif · 6 kategori · AI terhubung",
+                            text = stringResource(R.string.tools_hub_summary, StudentTool.entries.size),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -594,7 +804,7 @@ private fun ToolsHubExpressiveView(
                             modifier = Modifier.size(48.dp).testTag("tools_fav_filter_button")
                         ) {
                             Box(contentAlignment = Alignment.Center) {
-                                Icon(Icons.Outlined.Star, contentDescription = "Filter favorit", modifier = Modifier.size(20.dp))
+                                Icon(Icons.Outlined.Star, contentDescription = stringResource(R.string.tools_filter_favorites), modifier = Modifier.size(20.dp))
                             }
                         }
                         Surface(
@@ -605,8 +815,8 @@ private fun ToolsHubExpressiveView(
                             modifier = Modifier.heightIn(min = 48.dp).testTag("tools_api_keys_button")
                         ) {
                             Row(modifier = Modifier.padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                Icon(Icons.Outlined.Key, contentDescription = "API Key", modifier = Modifier.size(18.dp))
-                                Text("Key", style = MaterialTheme.typography.labelLarge)
+                                Icon(Icons.Outlined.Key, contentDescription = stringResource(R.string.apikeys_title), modifier = Modifier.size(18.dp))
+                                Text(stringResource(R.string.tools_key_short), style = MaterialTheme.typography.labelLarge)
                             }
                         }
                     }
@@ -615,7 +825,7 @@ private fun ToolsHubExpressiveView(
                 TextField(
                     value = searchQuery,
                     onValueChange = onSearchChange,
-                    placeholder = { Text("Cari alat, uji statistik, rumus, atau sumber...") },
+                    placeholder = { Text(stringResource(R.string.tools_search_hint)) },
                     leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
                     singleLine = true,
                     shape = RoundedCornerShape(16.dp),
@@ -624,9 +834,9 @@ private fun ToolsHubExpressiveView(
                 )
 
                 Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    MinimalFilterPill("Semua", selectedDomain == null, { onSelectDomain(null) })
+                    MinimalFilterPill(stringResource(R.string.tools_filter_all), selectedDomain == null, { onSelectDomain(null) })
                     ToolAccentDomain.entries.forEach { d ->
-                        MinimalFilterPill(d.shortLabel, selectedDomain == d, { onSelectDomain(if (selectedDomain == d) null else d) })
+                        MinimalFilterPill(stringResource(d.shortLabelRes), selectedDomain == d, { onSelectDomain(if (selectedDomain == d) null else d) })
                     }
                 }
 
@@ -642,7 +852,7 @@ private fun ToolsHubExpressiveView(
                             ) {
                                 Row(modifier = Modifier.padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                     Icon(rt.icon, contentDescription = null, modifier = Modifier.size(15.dp), tint = rt.domain.accentColor())
-                                    Text(rt.titleId, style = MaterialTheme.typography.labelMedium)
+                                    Text(stringResource(rt.titleRes), style = MaterialTheme.typography.labelMedium)
                                 }
                             }
                         }
@@ -657,13 +867,13 @@ private fun ToolsHubExpressiveView(
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     BentoHeroToolCard(
                         tool = StudentTool.JOURNALS,
-                        eyebrow = "UNGGULAN",
+                        eyebrow = stringResource(R.string.tools_featured_eyebrow),
                         onClick = { onSelectTool(StudentTool.JOURNALS) },
                         modifier = Modifier.weight(1f)
                     )
                     BentoHeroToolCard(
                         tool = StudentTool.STATS_STUDIO,
-                        eyebrow = "ANALISIS",
+                        eyebrow = stringResource(R.string.tools_analysis_eyebrow),
                         onClick = { onSelectTool(StudentTool.STATS_STUDIO) },
                         modifier = Modifier.weight(1f)
                     )
@@ -676,7 +886,7 @@ private fun ToolsHubExpressiveView(
             if (items.isNotEmpty()) {
                 item(key = "group_${domain.name}") {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        SwissSectionLabel(text = domain.titleId, accent = domain.accentColor())
+                        SwissSectionLabel(text = stringResource(domain.titleRes), accent = domain.accentColor())
                         Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                             items.forEachIndexed { idx, tool ->
                                 val extraBadge = when (tool) {
@@ -688,6 +898,7 @@ private fun ToolsHubExpressiveView(
                                     tool = tool,
                                     shape = groupedCardShape(idx, items.size),
                                     isFavorite = favoriteIds.contains(tool.name),
+                                    isSelected = selectedTool == tool,
                                     extraBadge = extraBadge,
                                     onClick = { onSelectTool(tool) }
                                 )
@@ -734,8 +945,8 @@ private fun BentoHeroToolCard(
                 )
             }
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(tool.titleId, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(tool.subtitleId, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(stringResource(tool.titleRes), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(stringResource(tool.subtitleRes), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         }
     }
@@ -746,6 +957,7 @@ private fun GroupedToolRow(
     tool: StudentTool,
     shape: RoundedCornerShape,
     isFavorite: Boolean,
+    isSelected: Boolean,
     extraBadge: String?,
     onClick: () -> Unit
 ) {
@@ -754,8 +966,8 @@ private fun GroupedToolRow(
     Surface(
         onClick = onClick,
         shape = shape,
-        color = MaterialTheme.colorScheme.surfaceContainerLowest,
-        border = BorderStroke(1.dp, semantic.hairline),
+        color = if (isSelected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f) else MaterialTheme.colorScheme.surfaceContainerLowest,
+        border = BorderStroke(1.dp, if (isSelected) accent else semantic.hairline),
         modifier = Modifier.fillMaxWidth().heightIn(min = 68.dp).testTag("tool_card_${tool.name.lowercase(Locale.ROOT)}")
     ) {
         Row(
@@ -771,10 +983,10 @@ private fun GroupedToolRow(
             }
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(tool.titleId, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(stringResource(tool.titleRes), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     if (isFavorite) Icon(Icons.Outlined.Star, contentDescription = null, tint = accent, modifier = Modifier.size(14.dp))
                 }
-                Text(tool.subtitleId, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(stringResource(tool.subtitleRes), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             if (!extraBadge.isNullOrBlank()) {
                 Surface(color = tool.domain.containerColor(), shape = RoundedCornerShape(6.dp)) {

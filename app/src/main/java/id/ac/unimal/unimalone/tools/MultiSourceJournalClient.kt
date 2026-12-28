@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.tools
+
+/**
+ * Klien pencari jurnal gabungan lintas OpenAlex, Crossref, DOAJ, arXiv, PubMed, dan lainnya dengan laporan status jujur tiap sumber tanpa data palsu.
+ */
 
 import android.util.Xml
 import id.ac.unimal.unimalone.core.AppError

@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.core
+
+/**
+ * Isinya Clock injectable buat ngetes waktu dengan gampang, helper ISO UTC, plus konstanta global biar gak ada magic string nyasar di mana-mana.
+ */
 
 import java.text.SimpleDateFormat
 import java.util.Date

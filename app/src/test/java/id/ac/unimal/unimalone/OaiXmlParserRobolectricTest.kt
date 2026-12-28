@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone
+
+/**
+ * Ngeuji parser XML OAI-PMH RAMA pakai Robolectric biar resumption token, penulis, dan error protokol kepegang akurat.
+ */
 
 import id.ac.unimal.unimalone.domain.AccessRights
 import id.ac.unimal.unimalone.domain.RamaStatus

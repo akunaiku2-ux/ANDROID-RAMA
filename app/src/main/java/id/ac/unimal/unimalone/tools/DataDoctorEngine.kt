@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.tools
+
+/**
+ * Inspektur kualitas file RIS/BibTeX yang nangkep tahun ngaco, duplikat judul, field bolong, sampai mojibake aneh, plus auditor checklist format skripsi.
+ */
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext

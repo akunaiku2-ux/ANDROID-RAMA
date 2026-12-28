@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.feature
+
+/**
+ * Ekstensi rumus sampel lanjutan (stratified allocation, finite/infinite, dua proporsi) plus daftar teknik sampling biar metode Bab III makin solid.
+ */
 
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -52,8 +61,12 @@ import androidx.compose.ui.unit.dp
 import id.ac.unimal.unimalone.ai.MathDisplayBlock
 import id.ac.unimal.unimalone.design.LocalSemanticColors
 import id.ac.unimal.unimalone.design.MinimalFilterPill
+import id.ac.unimal.unimalone.ai.AiContextPayload
+import id.ac.unimal.unimalone.ai.PublishAiContext
 import id.ac.unimal.unimalone.design.TabularNumericStyle
 import id.ac.unimal.unimalone.tools.ExtendedSampleFormula
+import id.ac.unimal.unimalone.tools.RegisterSampleHandler
+import id.ac.unimal.unimalone.tools.SampleAssetsLoader
 import id.ac.unimal.unimalone.tools.SamplingExtrasEngine
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -66,6 +79,46 @@ fun SamplingEnhancedSuiteView(
     val semantic = LocalSemanticColors.current
     var subTab by remember { mutableIntStateOf(0) }
     val subTabs = listOf("Rumus + LaTeX", "Power (G*Power)", "Stratified", "Random Picker", "Ensiklopedia")
+    var liveSamplingOutputs by remember { mutableStateOf("") }
+    var liveSamplingInputs by remember { mutableStateOf("") }
+    var isSampleActive by remember { mutableStateOf(false) }
+
+    RegisterSampleHandler(
+        toolId = "SAMPLE_SIZE",
+        isSampleActive = isSampleActive,
+        onLoadSample = {
+            val presets = SampleAssetsLoader.parseSamplingPresets(SampleAssetsLoader.readAsset(context, "sample_presets.json"))
+            val fin = presets.first()
+            val finRes = SamplingExtrasEngine.computeExtended(
+                formula = ExtendedSampleFormula.SLOVIN,
+                populationN = fin.populationN.toDouble(),
+                marginErrorPct = fin.marginErrorPct,
+                confidencePct = fin.confidencePct,
+                proportionP = fin.proportionP,
+                sigma = 10.0,
+                predictorsM = 4
+            )
+            liveSamplingInputs = "Skenario contoh: ${presets.joinToString(" | ") { it.label }}"
+            liveSamplingOutputs = "${fin.label} → n=${finRes.roundedSample}; total ${presets.size} skenario siap diuji."
+            isSampleActive = true
+        },
+        onClearSample = {
+            liveSamplingInputs = ""
+            liveSamplingOutputs = ""
+            isSampleActive = false
+        }
+    )
+
+    PublishAiContext(
+        AiContextPayload(
+            toolId = "SAMPLE_SIZE",
+            toolTitle = "Ukuran Sampel",
+            category = "Kuantitatif & Statistik",
+            structuredInputs = liveSamplingInputs.ifBlank { "Sub-tab=${subTabs[subTab]}" },
+            computedOutputs = liveSamplingOutputs,
+            isSampleData = isSampleActive
+        )
+    )
 
     Column(modifier = Modifier.fillMaxSize()) {
         Row(
@@ -105,6 +158,8 @@ fun SamplingEnhancedSuiteView(
                         isaacErrorPct = isaacErr
                     )
                 }
+                liveSamplingInputs = "Rumus=${selected.label}, N=$popText, e=$errText%, CI=$confPct%, p=$propText, sigma=$sigmaText"
+                liveSamplingOutputs = "n = ${res.roundedSample} (${res.formula.reference})"
 
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),

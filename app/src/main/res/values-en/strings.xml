@@ -1,3 +1,10 @@
+<!--
+  @license
+  Copyright 2027 Sikik AAAA x CPPxCBBxADB
+  SPDX-License-Identifier: Apache-2.0
+
+  Kumpulan terjemahan string Bahasa Inggris buat seluruh antarmuka app, termasuk label mode data contoh dan pesan error yang jujur.
+-->
 <resources>
     <string name="app_name">Unimal One</string>
     <string name="app_subtitle">Unofficial Academic Companion</string>
@@ -219,4 +226,256 @@
     <string name="quick_accounts">Accounts</string>
     <string name="quick_bookmarks">Bookmarks</string>
     <string name="quick_ai">AI Notes</string>
+
+    <!-- P5: RAMA Extras -->
+    <string name="rama_clear_search">Clear search</string>
+    <string name="rama_sort_newest">Newest</string>
+    <string name="rama_sort_oldest">Oldest</string>
+    <string name="rama_sort_title_asc">Title A–Z</string>
+    <string name="rama_sort_updated">Updated</string>
+    <string name="rama_live_diagnostic_title">RAMA Live List Diagnostic</string>
+    <string name="rama_save_offline">Save Offline</string>
+    <string name="rama_loading_short">Loading…</string>
+    <string name="rama_load_more_live">Next Live Page</string>
+    <string name="rama_load_more_fmt">Load more (%1$d/%2$d)</string>
+    <string name="rama_scroll_top">Back to top</string>
+    <string name="rama_sync_sheet_desc">Choose how to refresh the catalog from rama.unimal.ac.id.</string>
+    <string name="rama_filter_faculty">Faculty</string>
+    <string name="rama_filter_all_faculty">All Faculties</string>
+    <string name="rama_filter_prodi">Department / Major</string>
+    <string name="rama_filter_all_prodi">All Departments</string>
+    <string name="rama_filter_year">Year</string>
+    <string name="rama_filter_year_loading">Year…</string>
+    <string name="rama_filter_all_years">All Years</string>
+    <string name="rama_filter_all_short">All</string>
+    <string name="rama_refresh_live_years">Reload years from RAMA</string>
+    <string name="rama_select_empty_pane">Select a paper from the list to view its abstract, attachments, and citation exports.</string>
+    <string name="rama_source_footer">Source: RAMA Universitas Malikussaleh.</string>
+    <string name="rama_no_abstract">No abstract available in this metadata record.</string>
+    <string name="rama_no_author">Author unavailable</string>
+    <string name="rama_no_attachments">No attachments listed (metadata only).</string>
+    <string name="rama_ocr_noise_title">Possible OCR noise</string>
+    <string name="rama_session_active">RAMA session active (%1$s) · ready to open &amp; summarize full files</string>
+    <string name="rama_session_saved">RAMA account saved · session auto-connects when opening files (tap to connect now)</string>
+    <string name="rama_session_prompt">Sign in to RAMA to open &amp; summarize restricted attachments</string>
+    <string name="rama_advisor_local_count">Related local works: %1$d</string>
+
+    <!-- P5: Tools Hub & Common Tool Design System -->
+    <string name="tools_hub_title">Research Tools</string>
+    <string name="tools_hub_summary">%1$d active tools · 6 categories · AI connected</string>
+    <string name="tools_search_hint">Search tools, statistical tests, formulas, or sources…</string>
+    <string name="tools_filter_all">All</string>
+    <string name="tools_filter_favorites">Filter favorites</string>
+    <string name="tools_key_short">Key</string>
+    <string name="tools_featured_eyebrow">FEATURED</string>
+    <string name="tools_analysis_eyebrow">ANALYSIS</string>
+    <string name="tools_select_empty_pane">Select a research tool on the left to begin analysis.</string>
+    <string name="tools_added_to_slr">Added to SLR screening list (%1$d).</string>
+    <string name="tool_back_to_list">Back to tools list</string>
+    <string name="tool_info_desc">Tool guide &amp; formulas</string>
+    <string name="tool_pin_add">Pin to favorites</string>
+    <string name="tool_pin_remove">Remove from favorites</string>
+    <string name="tool_ask_ai">Ask AI</string>
+    <string name="tool_ai_label">AI</string>
+    <string name="tool_reference_prefix">Reference: %1$s</string>
+    <string name="tool_workings_title">Steps &amp; Formulas</string>
+    <string name="tool_expand">Expand details</string>
+    <string name="tool_collapse">Collapse details</string>
+    <string name="tool_assumption_ok">Assumptions met</string>
+    <string name="tool_assumption_warn">Needs attention</string>
+
+    <!-- P5: Tool Domains -->
+    <string name="domain_literature_short">Literature</string>
+    <string name="domain_literature_title">Literature, Journals &amp; Writing</string>
+    <string name="domain_quantitative_short">Quantitative</string>
+    <string name="domain_quantitative_title">Quantitative &amp; Statistics</string>
+    <string name="domain_qualitative_short">Qualitative</string>
+    <string name="domain_qualitative_title">Qualitative, Interviews &amp; SLR</string>
+    <string name="domain_mixed_short">Mixed</string>
+    <string name="domain_mixed_title">Mixed Methods Integration</string>
+    <string name="domain_open_data_short">Data &amp; Maps</string>
+    <string name="domain_open_data_title">Open Data, News &amp; Research Maps</string>
+    <string name="domain_thesis_short">Utilities</string>
+    <string name="domain_thesis_title">Thesis &amp; Campus Utilities</string>
+
+    <!-- P5: 22 StudentTools -->
+    <string name="tool_journals_title">Journal Articles</string>
+    <string name="tool_journals_sub">OpenAlex, Crossref, DOAJ, arXiv, PubMed &amp; AI Web</string>
+    <string name="tool_journals_guide">Search scholarly articles across open APIs (no scraping). Filter major publishers, inspect Crossref retraction status, and send directly to Citation or SLR.</string>
+
+    <string name="tool_citation_title">Citation Generator</string>
+    <string name="tool_citation_sub">8 academic styles, 4 quote modes &amp; batch export</string>
+    <string name="tool_citation_guide">Supports APA 7, IEEE, Chicago, Harvard, MLA 9, Vancouver, BibTeX, and RIS. Handles institutional authors and missing years (n.d.) automatically.</string>
+
+    <string name="tool_boolean_title">Boolean Translator</string>
+    <string name="tool_boolean_sub">AST converter for 7 journal databases</string>
+    <string name="tool_boolean_guide">Write one Boolean query (AND, OR, NOT, quotes, wildcard *) and copy ready-to-use syntax for Scopus, WoS, PubMed, Dimensions, OpenAlex OQL, DOAJ, and arXiv.</string>
+
+    <string name="tool_writing_title">Academic Writing</string>
+    <string name="tool_writing_sub">Style check, KWIC, ID↔EN glossary &amp; captions</string>
+    <string name="tool_writing_guide">Detect passive voice/clichés, local KWIC concordance (±N words), ID↔EN methodology glossary, and deterministic caption &amp; methods paragraph generator.</string>
+
+    <string name="tool_sample_size_title">Sample Size</string>
+    <string name="tool_sample_size_sub">Slovin, Yamane, Cochran, G*Power &amp; LaTeX</string>
+    <string name="tool_sample_size_guide">Compute sample size with native LaTeX rendering, variable substitution, proportional stratified allocation, 11-technique encyclopedia, and deterministic random picker.</string>
+
+    <string name="tool_power_meta_title">Power, Effect &amp; Meta</string>
+    <string name="tool_power_meta_sub">A priori/MDE, d↔r↔OR, FDR, Fisher &amp; Forest Plot</string>
+    <string name="tool_power_meta_guide">Statistical power analysis (a priori, post-hoc, sensitivity MDE), effect size converter, Bonferroni/Holm/BH FDR correction, Wilson/Clopper-Pearson CI, Fisher/McNemar/Mann-Kendall, and DerSimonian-Laird Meta-Analysis.</string>
+
+    <string name="tool_stats_studio_title">Statistics Studio</string>
+    <string name="tool_stats_studio_sub">CSV/XLSX, Assumptions, t/ANOVA/OLS, α &amp; plots</string>
+    <string name="tool_stats_studio_guide">Verified parametric &amp; non-parametric tests (exact incomplete beta p-values for t/F), QR OLS + VIF/DW/Glejser/RESET, Table-1, Welch ANOVA, ROC/AUC, α/KR-20/ICC reliability, and vector publication plots.</string>
+
+    <string name="tool_stats_quick_title">Descriptive Statistics</string>
+    <string name="tool_stats_quick_sub">Mean, median, SD, quartiles, IQR &amp; histogram</string>
+    <string name="tool_stats_quick_guide">Fast, numerically stable descriptive calculator for a single column of numbers without importing a file.</string>
+
+    <string name="tool_qualitative_title">Interviews &amp; Coding</string>
+    <string name="tool_qualitative_sub">Participants, guide, Voice-to-Memo &amp; matrix</string>
+    <string name="tool_qualitative_guide">Manage participants, semi-structured interview guides, Voice-to-Memo recorder (explicit mic permission), and qualitative coding matrices.</string>
+
+    <string name="tool_qual_l1_l8_title">Saturation &amp; Reliability</string>
+    <string name="tool_qual_l1_l8_sub">Guest 2020 (L1), Fleiss/Krippendorff (L2) &amp; L3–L8</string>
+    <string name="tool_qual_l1_l8_guide">Plot thematic saturation (Guest et al., 2020) with vector export, multi-coder reliability (Fleiss\' κ &amp; missing-safe Krippendorff\'s α), Framework Matrix, Triangulation, Anonymizer, and saved codebook.</string>
+
+    <string name="tool_slr_prisma_title">SLR &amp; PRISMA 2020</string>
+    <string name="tool_slr_prisma_sub">RIS screening, PRISMA SVG/PDF, κ &amp; RoB Plot</string>
+    <string name="tool_slr_prisma_guide">Screen imported RIS records (Include/Maybe/Exclude), validate PRISMA 2020 flow balance, compute Cohen\'s κ, and export a vector Traffic-Light RoB Plot.</string>
+
+    <string name="tool_mixed_methods_title">Mixed Methods Suite</string>
+    <string name="tool_mixed_methods_sub">M1 SVG design, Joint Display, M3–M7 &amp; MMAT</string>
+    <string name="tool_mixed_methods_guide">Creswell &amp; Plano Clark design wizard (procedural SVG), Joint Display Matrix (SVG/PDF/HTML/XLSX), quantitizing/qualitizing (M3), extreme case selector (M4), MMAT 2018 (M5), and integration narrative (M6–M7).</string>
+
+    <string name="tool_open_data_title">Open Data</string>
+    <string name="tool_open_data_sub">World Bank, BPS BYOK, WHO, data.go.id &amp; Meteo</string>
+    <string name="tool_open_data_guide">Query macroeconomic, health, national CKAN datasets, and historical Open-Meteo ERA5 climate data live with transparent source cards.</string>
+
+    <string name="tool_news_rss_title">Research News &amp; RSS</string>
+    <string name="tool_news_rss_sub">Official campus &amp; policy RSS/Atom feeds</string>
+    <string name="tool_news_rss_guide">Follow headlines, timestamps, and excerpts from official RSS/Atom feeds. Opens full articles in Chrome Custom Tabs without scraping.</string>
+
+    <string name="tool_research_maps_title">Research Maps &amp; Metrics</string>
+    <string name="tool_research_maps_sub">Seed-Paper, Topics, h/g/m/e/AWCR &amp; VOSviewer</string>
+    <string name="tool_research_maps_guide">Interactive pinch-zoom citation map (Prior/Seed/Derivative), OpenAlex topic clusters, Publish-or-Perish style impact metrics, and VOSviewer JSON viewer.</string>
+
+    <string name="tool_data_doctor_title">Data Doctor &amp; Converter</string>
+    <string name="tool_data_doctor_sub">Audit .ris/.bib/.csv &amp; convert formats</string>
+    <string name="tool_data_doctor_guide">Check bibliography health score (duplicates, missing DOI/abstract, anomalous years, mojibake) and convert across RIS, BibTeX, CSV, and APA 7.</string>
+
+    <string name="tool_skripsi_helper_title">Thesis, Checklist &amp; ISBN</string>
+    <string name="tool_skripsi_helper_sub">Ch I–V, word/table audit &amp; Open Library ISBN</string>
+    <string name="tool_skripsi_helper_guide">Track Chapter I–V thesis checklist (stored locally), audit word/page counts &amp; Table/Figure numbering, and fetch book metadata via Open Library ISBN.</string>
+
+    <string name="tool_gpa_title">GPA Calculator</string>
+    <string name="tool_gpa_sub">Simulate credits, retakes &amp; scenarios</string>
+    <string name="tool_gpa_guide">Local GPA simulation without altering official portal records.</string>
+
+    <string name="tool_target_gpa_title">Target GPA</string>
+    <string name="tool_target_gpa_sub">Minimum semester GPA for remaining credits</string>
+    <string name="tool_target_gpa_guide">Estimate the minimum average grade needed to reach your graduation GPA target.</string>
+
+    <string name="tool_pomodoro_title">Pomodoro Focus</string>
+    <string name="tool_pomodoro_sub">25/5/15 min timer for thesis sessions</string>
+    <string name="tool_pomodoro_guide">Structured focus timer for writing chapters, analyzing data, or reading papers.</string>
+
+    <string name="tool_directory_title">Campus Directory</string>
+    <string name="tool_directory_sub">Official Universitas Malikussaleh portals</string>
+    <string name="tool_directory_guide">Quick access to official Universitas Malikussaleh academic web services.</string>
+
+    <string name="tool_cache_title">Cache &amp; Logs</string>
+    <string name="tool_cache_sub">Manage local downloads &amp; diagnostic logs</string>
+    <string name="tool_cache_guide">Inspect local PDF attachment storage without deleting saved bookmarks.</string>
+
+    <!-- P5: GPA & Cache Dialogs -->
+    <string name="gpa_course_code_hint">Course code (optional)</string>
+    <string name="gpa_save_scenario_title">Save GPA scenario</string>
+    <string name="gpa_scenario_name_label">Scenario name</string>
+    <string name="gpa_scenario_default">Semester Simulation</string>
+    <string name="gpa_reset_title">Reset calculator?</string>
+    <string name="gpa_reset_body">Active courses will be cleared. Saved scenarios stay safe.</string>
+    <string name="cache_clear_title">Clear downloads?</string>
+    <string name="cache_clear_body">Delete %1$d local attachment(s) (%2$s MiB)? Bookmarks remain safe.</string>
+
+    <!-- P5: AI Tool Bottom Sheet -->
+    <string name="ai_sheet_title">AI Assistant · %1$s</string>
+    <string name="ai_sheet_disclaimer">AI output is an aid — verify numbers &amp; primary sources.</string>
+    <string name="ai_sheet_clear">Clear conversation</string>
+    <string name="ai_sheet_include_raw">Include raw excerpt / data snippet</string>
+    <string name="ai_sheet_include_raw_desc">Off by default to protect research data privacy.</string>
+    <string name="ai_sheet_empty">Choose a quick action above or ask a question about %1$s results.</string>
+    <string name="ai_sheet_user">You</string>
+    <string name="ai_sheet_assistant">Research Assistant</string>
+    <string name="ai_sheet_copy">Copy answer</string>
+    <string name="ai_sheet_copied">AI answer copied.</string>
+    <string name="ai_sheet_hint">Ask a follow-up about these results…</string>
+    <string name="ai_sheet_send">Send question</string>
+
+    <!-- P5: API Keys Dialog -->
+    <string name="apikeys_title">Optional API Keys (BYOK)</string>
+    <string name="apikeys_subtitle">Encrypted locally via Android Keystore</string>
+    <string name="apikeys_intro">Most sources (OpenAlex, Crossref, DOAJ, arXiv, Europe PMC, World Bank, Open-Meteo) work without an API key. Add only optional services you own.</string>
+    <string name="apikeys_saved">Saved: %1$s</string>
+    <string name="apikeys_tap_to_fill">Tap to configure</string>
+    <string name="apikeys_signup">Sign Up</string>
+    <string name="apikeys_done">Done</string>
+    <string name="apikeys_email_label">Active email</string>
+    <string name="apikeys_key_label">Enter API Key</string>
+    <string name="apikeys_saved_msg">%1$s saved securely.</string>
+    <string name="apikeys_save_err">Failed to save %1$s.</string>
+    <string name="apikeys_deleted_msg">%1$s removed.</string>
+
+    <!-- P5: Publication Export Sheet -->
+    <string name="export_pub_title">Export Publication Figure</string>
+    <string name="export_pub_subtitle">Vector SVG, Vector PDF, PNG 300–600 DPI &amp; colorblind preview</string>
+    <string name="export_pub_palette">Scientific Palette</string>
+    <string name="export_pub_colorblind">Colorblind Simulation (Viénot)</string>
+    <string name="export_pub_column">Journal Column Width Preset</string>
+    <string name="export_pub_format">Export Format</string>
+    <string name="export_pub_footnote">Include source footnote</string>
+    <string name="export_pub_preflight_ok">Preflight passed · min text %1$.1f pt · %2$d×%3$d px</string>
+    <string name="export_pub_preflight_warn">Preflight Warning</string>
+    <string name="export_pub_copy_caption">Copy Caption &amp; Source</string>
+    <string name="export_pub_caption_copied">Figure caption &amp; source copied.</string>
+    <string name="export_pub_confirm">Export %1$s</string>
+    <string name="export_pub_success">Exported as %1$s: %2$s</string>
+    <string name="export_pub_error">Export failed: %1$s</string>
+
+    <!-- P5: Scanner & OCR Dialog -->
+    <string name="scanner_title_barcode">Scan ISBN / DOI Barcode</string>
+    <string name="scanner_title_ocr">OCR Table &amp; Questionnaire</string>
+    <string name="scanner_close">Close scanner</string>
+    <string name="scanner_perm_denied">Camera permission denied. Use Photo Picker or type manually below.</string>
+    <string name="scanner_camera_paused">Camera paused. Tap Camera or pick an image from gallery.</string>
+    <string name="scanner_camera_optional">Camera is optional (requires CAMERA permission), or use zero-permission Photo Picker.</string>
+    <string name="scanner_camera_btn">Camera</string>
+    <string name="scanner_photo_btn">Pick Photo</string>
+    <string name="scanner_processing">Processing image on device (ML Kit)…</string>
+    <string name="scanner_label_barcode">ISBN / DOI (edit if needed)</string>
+    <string name="scanner_label_ocr">Preview &amp; Edit OCR Output (CSV/Text)</string>
+    <string name="scanner_to_qual">To Qual Coding</string>
+    <string name="scanner_confirm_barcode">Use ISBN/DOI</string>
+    <string name="scanner_confirm_ocr">To Statistics Studio</string>
+
+    <!-- P5: Portal TOML Diagnostic -->
+    <string name="portal_toml_title">TOML Parser Diagnostics</string>
+    <string name="portal_toml_passed">PASSED</string>
+    <string name="portal_toml_locked">LOCKED</string>
+    <string name="portal_toml_close_test">Close HTML Test</string>
+    <string name="portal_toml_open_test">Test with Sample HTML</string>
+    <string name="portal_toml_ready_sync">Ready to Sync</string>
+    <string name="portal_toml_html_hint">Paste redacted HTML &lt;table&gt; snippet</string>
+    <string name="portal_toml_run_preview">Run Selector Preview</string>
+
+    <!-- Addendum: Sample Data Mode -->
+    <string name="sample_try_button">Try Sample Data</string>
+    <string name="sample_live_preset_button">Sample Live Query</string>
+    <string name="sample_clear_button">Clear / Use My Data</string>
+    <string name="sample_banner_text">Sample Data Mode (Synthetic) — not real research data</string>
+    <string name="sample_export_watermark_toggle">Watermark \"Synthetic Sample Data\"</string>
+    <string name="sample_export_watermark_text">Synthetic Sample Data</string>
+    <string name="tool_more_menu">Tool menu</string>
+    <string name="sample_loaded_msg">Synthetic sample data loaded — all results computed live locally.</string>
+    <string name="sample_cleared_msg">Sample data cleared.</string>
+    <string name="sample_ai_badge">Synthetic sample data context</string>
 </resources>

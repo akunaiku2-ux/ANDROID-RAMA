@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone
+
+/**
+ * Ngetes encode/decode payload vault akun supaya data kredensial gak rusak atau bocor pas bolak-balik serialisasi.
+ */
 
 import id.ac.unimal.unimalone.security.AccountService
 import id.ac.unimal.unimalone.security.AccountVaultCodec

@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.feature
+
+/**
+ * Tampilan kalkulator ukuran sampel klasik lengkap dengan kurva power interaktif buat bantuin mahasiswa jawab pertanyaan 'berapa respondennya?'.
+ */
 
 import android.content.ClipData
 import android.content.ClipboardManager

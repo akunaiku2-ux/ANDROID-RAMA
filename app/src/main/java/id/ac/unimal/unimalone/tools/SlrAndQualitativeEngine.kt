@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.tools
+
+/**
+ * Inti logika SLR PRISMA (validasi alur angka, Cohen's kappa, Risk of Bias) sekaligus struktur span koding dokumen kualitatif.
+ */
 
 import java.util.Locale
 import kotlin.math.abs

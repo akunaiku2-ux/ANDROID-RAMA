@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  @license
+  Copyright 2027 Sikik AAAA x CPPxCBBxADB
+  SPDX-License-Identifier: Apache-2.0
+
+  Kunci trafik cleartext global jadi mati dan cuma buka celah sempit buat portal.unimal.ac.id kalau HTTPS-nya lagi ngadat dan user udah setuju.
+-->
 <network-security-config>
     <!-- Global cleartext traffic strictly prohibited -->
     <base-config cleartextTrafficPermitted="false">

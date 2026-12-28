@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.feature
+
+/**
+ * Integrasi layar Portal Akademik lengkap sama manajemen sesi, peringatan keamanan HTTP kalau terpaksa, dan impor jadwal biar gak perlu buka browser terus.
+ */
 
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -99,6 +108,7 @@ private const val MAX_TOML_IMPORT_BYTES = 262_144
 fun PortalScreen(
     settings: AppSettings,
     profile: PortalSelectorProfile,
+    tomlDiagnostic: id.ac.unimal.unimalone.portal.TomlDiagnosticReport? = null,
     probeMessage: String?,
     showHttpConsentDialog: Boolean,
     schedules: List<ScheduleEntry>,
@@ -107,8 +117,11 @@ fun PortalScreen(
     onAcceptHttpConsent: () -> Unit,
     onDismissHttpConsent: () -> Unit,
     onImportToml: (String) -> Unit,
+    onPreviewTomlWithHtml: (String) -> Unit = {},
+    onImportSchedules: (String, String) -> Unit = { _, _ -> },
     onShowMessage: (String) -> Unit,
     onAddSchedule: (code: String, name: String, day: DayOfWeekId, start: String, end: String, room: String, lecturer: String) -> Unit,
+    onUpdateSchedule: (ScheduleEntry) -> Unit = {},
     onDeleteSchedule: (Long) -> Unit,
     onOpenAccounts: () -> Unit,
     onCopyUsername: (String) -> Unit
@@ -117,9 +130,40 @@ fun PortalScreen(
     val semantic = LocalSemanticColors.current
     var selectedTab by remember { mutableIntStateOf(0) }
     var showAddScheduleDialog by remember { mutableStateOf(false) }
+    var editingSchedule by remember { mutableStateOf<ScheduleEntry?>(null) }
+    var weeklyGridMode by remember { mutableStateOf(false) }
 
     BackHandler(enabled = selectedTab != 0) {
         selectedTab = 0
+    }
+
+    val schedulePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            val readResult = runCatching {
+                val displayName = uri.lastPathSegment.orEmpty()
+                val text = context.contentResolver.openInputStream(uri)?.use { input ->
+                    val buffer = ByteArray(4096)
+                    val out = ByteArrayOutputStream()
+                    var total = 0
+                    while (true) {
+                        val read = input.read(buffer)
+                        if (read == -1) break
+                        total += read
+                        if (total > MAX_TOML_IMPORT_BYTES) {
+                            throw IllegalArgumentException("Ukuran file jadwal melebihi batas 256 KB.")
+                        }
+                        out.write(buffer, 0, read)
+                    }
+                    out.toString(Charsets.UTF_8.name())
+                } ?: throw IllegalStateException("File jadwal tidak dapat dibuka.")
+                text to displayName
+            }
+            readResult.onSuccess { (text, name) ->
+                onImportSchedules(text, name)
+            }.onFailure { err ->
+                onShowMessage(err.message ?: "Gagal membaca file jadwal CSV/.ics.")
+            }
+        }
     }
 
     val tomlPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -331,19 +375,66 @@ fun PortalScreen(
                                     )
                                 }
                             }
+                            item(key = "sched_controls") {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    MinimalFilterPill(
+                                        label = "Daftar",
+                                        selected = !weeklyGridMode,
+                                        onClick = { weeklyGridMode = false }
+                                    )
+                                    MinimalFilterPill(
+                                        label = "Grid Mingguan",
+                                        selected = weeklyGridMode,
+                                        onClick = { weeklyGridMode = true }
+                                    )
+                                    Spacer(Modifier.weight(1f))
+                                    TextButton(
+                                        onClick = {
+                                            schedulePicker.launch(
+                                                arrayOf("text/csv", "text/calendar", "text/plain", "*/*")
+                                            )
+                                        },
+                                        modifier = Modifier
+                                            .heightIn(min = 48.dp)
+                                            .testTag("portal_import_schedule_button")
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Outlined.UploadFile,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(16.dp)
+                                        )
+                                        Spacer(Modifier.width(4.dp))
+                                        Text("Impor CSV/.ics")
+                                    }
+                                }
+                            }
                             if (schedules.isEmpty()) {
                                 item(key = "empty_sched") {
                                     EmptyStateCard(
                                         icon = Icons.Outlined.CalendarMonth,
                                         title = "Belum ada jadwal lokal",
-                                        description = "Tambahkan jadwal kelas secara manual untuk mengaktifkan deteksi bentrok dan pengingat kelas.",
+                                        description = "Tambahkan manual atau impor file CSV/.ics untuk deteksi bentrok dan pengingat kelas.",
                                         actionLabel = stringResource(R.string.portal_add_schedule),
                                         onAction = { showAddScheduleDialog = true }
                                     )
                                 }
+                            } else if (weeklyGridMode) {
+                                item(key = "sched_weekly_grid") {
+                                    SectionHeader(title = "Grid Mingguan (${schedules.size} jadwal)")
+                                    Spacer(Modifier.height(8.dp))
+                                    WeeklyScheduleGrid(
+                                        schedules = schedules,
+                                        language = settings.language,
+                                        onEditSchedule = { editingSchedule = it }
+                                    )
+                                }
                             } else {
                                 item(key = "sched_header") {
-                                    SectionHeader(title = "Jadwal lokal (${schedules.size})")
+                                    SectionHeader(title = "Jadwal lokal (${schedules.size}) · ketuk untuk edit")
                                 }
                                 item(key = "sched_group") {
                                     Column(
@@ -357,8 +448,10 @@ fun PortalScreen(
                                             Row(
                                                 modifier = Modifier
                                                     .fillMaxWidth()
+                                                    .clickable { editingSchedule = entry }
                                                     .height(IntrinsicSize.Min)
-                                                    .padding(start = 14.dp, end = 6.dp, top = 12.dp, bottom = 12.dp),
+                                                    .padding(start = 14.dp, end = 6.dp, top = 12.dp, bottom = 12.dp)
+                                                    .testTag("portal_edit_schedule_${entry.id}"),
                                                 verticalAlignment = Alignment.CenterVertically,
                                                 horizontalArrangement = Arrangement.spacedBy(12.dp)
                                             ) {
@@ -549,6 +642,13 @@ fun PortalScreen(
                                             }
                                         }
                                     }
+                                    if (tomlDiagnostic != null) {
+                                        PortalTomlDiagnosticCard(
+                                            diagnostic = tomlDiagnostic,
+                                            onPreviewWithHtml = onPreviewTomlWithHtml,
+                                            onShowMessage = onShowMessage
+                                        )
+                                    }
                                     Text(
                                         text = stringResource(R.string.portal_services_note),
                                         style = MaterialTheme.typography.bodySmall,
@@ -576,14 +676,15 @@ fun PortalScreen(
         )
     }
 
-    if (showAddScheduleDialog) {
-        var code by remember { mutableStateOf("") }
-        var name by remember { mutableStateOf("") }
-        var day by remember { mutableStateOf(DayOfWeekId.MONDAY) }
-        var start by remember { mutableStateOf("08:00") }
-        var end by remember { mutableStateOf("09:40") }
-        var room by remember { mutableStateOf("") }
-        var lecturer by remember { mutableStateOf("") }
+    if (showAddScheduleDialog || editingSchedule != null) {
+        val editing = editingSchedule
+        var code by remember(editing) { mutableStateOf(editing?.courseCode.orEmpty()) }
+        var name by remember(editing) { mutableStateOf(editing?.courseName.orEmpty()) }
+        var day by remember(editing) { mutableStateOf(editing?.dayOfWeek ?: DayOfWeekId.MONDAY) }
+        var start by remember(editing) { mutableStateOf(editing?.startTime ?: "08:00") }
+        var end by remember(editing) { mutableStateOf(editing?.endTime ?: "09:40") }
+        var room by remember(editing) { mutableStateOf(editing?.room.orEmpty()) }
+        var lecturer by remember(editing) { mutableStateOf(editing?.lecturer.orEmpty()) }
 
         val trimmedStart = start.trim()
         val trimmedEnd = end.trim()
@@ -604,10 +705,18 @@ fun PortalScreen(
         )
 
         AlertDialog(
-            onDismissRequest = { showAddScheduleDialog = false },
+            onDismissRequest = {
+                showAddScheduleDialog = false
+                editingSchedule = null
+            },
             containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
             shape = RoundedCornerShape(20.dp),
-            title = { Text(stringResource(R.string.portal_add_schedule), style = MaterialTheme.typography.titleLarge) },
+            title = {
+                Text(
+                    text = if (editing != null) "Edit Jadwal" else stringResource(R.string.portal_add_schedule),
+                    style = MaterialTheme.typography.titleLarge
+                )
+            },
             text = {
                 Column(
                     modifier = Modifier.verticalScroll(rememberScrollState()),
@@ -705,14 +814,32 @@ fun PortalScreen(
                     enabled = canSave,
                     shape = RoundedCornerShape(10.dp),
                     onClick = {
-                        onAddSchedule(code.trim(), name.trim(), day, trimmedStart, trimmedEnd, room.trim(), lecturer.trim())
+                        if (editing != null) {
+                            onUpdateSchedule(
+                                editing.copy(
+                                    courseCode = code.trim(),
+                                    courseName = name.trim(),
+                                    dayOfWeek = day,
+                                    startTime = trimmedStart.ifBlank { null },
+                                    endTime = trimmedEnd.ifBlank { null },
+                                    room = room.trim().ifBlank { null },
+                                    lecturer = lecturer.trim().ifBlank { null }
+                                )
+                            )
+                        } else {
+                            onAddSchedule(code.trim(), name.trim(), day, trimmedStart, trimmedEnd, room.trim(), lecturer.trim())
+                        }
                         showAddScheduleDialog = false
+                        editingSchedule = null
                     },
                     modifier = Modifier.testTag("portal_save_schedule_button")
                 ) { Text(stringResource(R.string.action_save)) }
             },
             dismissButton = {
-                TextButton(onClick = { showAddScheduleDialog = false }) {
+                TextButton(onClick = {
+                    showAddScheduleDialog = false
+                    editingSchedule = null
+                }) {
                     Text(stringResource(R.string.action_cancel))
                 }
             }

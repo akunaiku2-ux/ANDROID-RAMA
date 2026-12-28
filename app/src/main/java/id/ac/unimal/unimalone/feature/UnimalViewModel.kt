@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.feature
+
+/**
+ * Orkestrator state utama app yang ngurus RAMA, sinkronisasi, AI assistant, portal, akun, sampai preferensi — memang gendut banget filenya tapi semua alur jelas.
+ */
 
 import android.app.Application
 import android.content.ClipData
@@ -128,11 +137,23 @@ class UnimalViewModel(application: Application) : AndroidViewModel(application) 
     private val _downloadingAttachmentUrl = MutableStateFlow<String?>(null)
     val downloadingAttachmentUrl: StateFlow<String?> = _downloadingAttachmentUrl.asStateFlow()
 
+    val downloadProgress: StateFlow<Map<String, id.ac.unimal.unimalone.rama.DownloadProgress>> =
+        container.downloadManager.activeDownloads
+    val downloadErrors: StateFlow<Map<String, AppError>> =
+        container.downloadManager.lastErrors
+
     private val _pdfFileToView = MutableStateFlow<File?>(null)
     val pdfFileToView: StateFlow<File?> = _pdfFileToView.asStateFlow()
 
+    private val _imageFileToView = MutableStateFlow<File?>(null)
+    val imageFileToView: StateFlow<File?> = _imageFileToView.asStateFlow()
+
     private val _portalProfile = MutableStateFlow(container.portalEngine.loadDefaultProfile())
     val portalProfile: StateFlow<PortalSelectorProfile> = _portalProfile.asStateFlow()
+
+    private val _portalTomlDiagnostic = MutableStateFlow<id.ac.unimal.unimalone.portal.TomlDiagnosticReport?>(null)
+    val portalTomlDiagnostic: StateFlow<id.ac.unimal.unimalone.portal.TomlDiagnosticReport?> = _portalTomlDiagnostic.asStateFlow()
+    private var lastImportedTomlRaw: String? = null
 
     private val _portalProbeMessage = MutableStateFlow<String?>(null)
     val portalProbeMessage: StateFlow<String?> = _portalProbeMessage.asStateFlow()
@@ -182,6 +203,8 @@ class UnimalViewModel(application: Application) : AndroidViewModel(application) 
     private var liveYearsFromWeb: Boolean = false
     private var isLoadingLiveYears: Boolean = false
     private var isLoadingLiveRecords: Boolean = false
+    private var currentLivePage: Int = 0
+    private var lastLiveRecords: List<RamaRecord> = emptyList()
 
     private var searchJob: Job? = null
     private var liveYearsJob: Job? = null
@@ -534,25 +557,33 @@ class UnimalViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
-    private fun fetchLiveRecordsForCurrentQuery(query: RamaSearchQuery) {
+    private fun fetchLiveRecordsForCurrentQuery(query: RamaSearchQuery, page: Int = 0, append: Boolean = false) {
         val targetYear = query.year ?: return
         liveRecordsJob?.cancel()
         liveRecordsJob = viewModelScope.launch {
             isLoadingLiveRecords = true
             _searchResult.value = _searchResult.value.copy(isLoadingLiveRecords = true)
             try {
-                val live = container.ramaRepository.fetchRealtimeRecordsForYear(
+                val pageResult = container.ramaRepository.fetchRealtimeRecordsPage(
                     facultyName = query.facultyName,
                     prodiName = query.prodiName,
                     year = targetYear,
+                    page = page,
+                    pageSize = 25,
                     forceRefresh = false
                 )
+                currentLivePage = page
                 val needle = query.text.trim().lowercase()
-                val filtered = live.filter { rec ->
+                val filtered = pageResult.records.filter { rec ->
                     if (needle.isEmpty()) true
                     else rec.titleClean.lowercase().contains(needle) ||
                         rec.authors.any { it.display.lowercase().contains(needle) } ||
                         rec.prodiName.orEmpty().lowercase().contains(needle)
+                }
+                lastLiveRecords = if (append) {
+                    (lastLiveRecords + filtered).distinctBy { it.eprintId?.toString() ?: it.oaiIdentifier }
+                } else {
+                    filtered
                 }
                 val current = _searchResult.value
                 val currentQ = _searchQuery.value
@@ -564,14 +595,19 @@ class UnimalViewModel(application: Application) : AndroidViewModel(application) 
                         .distinctBy { it.eprintId?.toString() ?: it.oaiIdentifier }
                     _searchResult.value = current.copy(
                         records = combined,
-                        totalCount = maxOf(current.totalCount, combined.size),
-                        isLoadingLiveRecords = false
+                        totalCount = maxOf(current.totalCount, combined.size, pageResult.totalAvailable),
+                        isLoadingLiveRecords = false,
+                        liveDiagnostic = pageResult.diagnosticMessage,
+                        liveHasMore = pageResult.hasMore,
+                        liveTotalCount = pageResult.totalAvailable
                     )
                 }
             } catch (ce: CancellationException) {
                 throw ce
             } catch (_: Exception) {
-                // Keep local results silently
+                _searchResult.value = _searchResult.value.copy(
+                    liveDiagnostic = "Gagal memuat daftar live dari rama.unimal.ac.id. Periksa koneksi internet lalu coba lagi."
+                )
             } finally {
                 isLoadingLiveRecords = false
                 _searchResult.value = _searchResult.value.copy(isLoadingLiveRecords = false)
@@ -579,8 +615,28 @@ class UnimalViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
-    fun selectRecord(record: RamaRecord) {
+    fun loadMoreLiveRecords() {
+        val currentQ = _searchQuery.value
+        if (currentQ.year == null || isLoadingLiveRecords) return
+        fetchLiveRecordsForCurrentQuery(currentQ, page = currentLivePage + 1, append = true)
+    }
+
+    fun syncLiveRecordsToOfflineCache() {
+        val recordsToCache = lastLiveRecords.ifEmpty { _searchResult.value.records }
+        if (recordsToCache.isEmpty()) {
+            _statusMessage.value = "Tidak ada daftar live untuk disimpan ke cache offline."
+            return
+        }
+        viewModelScope.launch {
+            val saved = container.ramaRepository.cacheLiveRecordsOffline(recordsToCache)
+            _statusMessage.value = "$saved karya dari daftar live disimpan ke cache offline."
+            executeSearch(append = false)
+        }
+    }
+
+    fun selectRecord(record: RamaRecord?) {
         _selectedRecord.value = record
+        if (record == null) return
         if (record.abstractClean.isNullOrBlank() && record.oaiIdentifier.startsWith("oai:")) {
             viewModelScope.launch {
                 val detailed = container.ramaRepository.fetchRecordDetailLive(record.oaiIdentifier)
@@ -637,20 +693,39 @@ class UnimalViewModel(application: Application) : AndroidViewModel(application) 
     fun pauseRamaSync() = container.ramaRepository.requestPause()
     fun cancelRamaSync() = container.ramaRepository.requestCancel()
 
-    fun downloadOrOpenAttachment(oaiId: String, attachment: RamaAttachment) {
-        val localPath = attachment.localPath
-        if (localPath != null && File(localPath).exists()) {
-            val file = File(localPath)
-            if (attachment.extension.equals("pdf", true)) {
-                _pdfFileToView.value = file
-            } else {
+    private fun openLocalAttachmentFile(file: File, extension: String) {
+        val ext = extension.lowercase()
+        when (ext) {
+            "pdf" -> _pdfFileToView.value = file
+            "jpg", "jpeg", "png" -> _imageFileToView.value = file
+            "doc" -> {
                 val ok = ExternalIntentHelper.openDocumentViaFileProvider(
                     getApplication(),
                     file,
+                    "application/msword"
+                )
+                if (!ok) _statusMessage.value = "Tidak ada aplikasi pembuka file .doc yang tersedia."
+            }
+            else -> {
+                val mime = if (ext == "docx") {
                     "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+                } else {
+                    "*/*"
+                }
+                val ok = ExternalIntentHelper.openDocumentViaFileProvider(
+                    getApplication(),
+                    file,
+                    mime
                 )
                 if (!ok) _statusMessage.value = "Tidak ada aplikasi pembuka dokumen yang tersedia."
             }
+        }
+    }
+
+    fun downloadOrOpenAttachment(oaiId: String, attachment: RamaAttachment) {
+        val localPath = attachment.localPath
+        if (localPath != null && File(localPath).exists()) {
+            openLocalAttachmentFile(File(localPath), attachment.extension)
             return
         }
 
@@ -673,21 +748,14 @@ class UnimalViewModel(application: Application) : AndroidViewModel(application) 
                 allowRestrictedWithSession = allowRestricted,
                 onReauthenticate = reauthCallback
             )
-            _downloadingAttachmentUrl.value = null
+            if (_downloadingAttachmentUrl.value == attachment.url) {
+                _downloadingAttachmentUrl.value = null
+            }
             when (res) {
                 is AppResult.Success -> {
                     val file = res.data
                     _selectedRecord.value = container.ramaRepository.getRecordByOaiId(oaiId)
-                    if (attachment.extension.equals("pdf", true)) {
-                        _pdfFileToView.value = file
-                    } else {
-                        val ok = ExternalIntentHelper.openDocumentViaFileProvider(
-                            getApplication(),
-                            file,
-                            "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
-                        )
-                        if (!ok) _statusMessage.value = "Tidak ada aplikasi pembuka dokumen yang tersedia."
-                    }
+                    openLocalAttachmentFile(file, attachment.extension)
                 }
                 is AppResult.Failure -> {
                     _statusMessage.value = res.error.userMessage
@@ -696,8 +764,20 @@ class UnimalViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
+    fun cancelAttachmentDownload(url: String) {
+        container.downloadManager.cancelDownload(url)
+        if (_downloadingAttachmentUrl.value == url) {
+            _downloadingAttachmentUrl.value = null
+        }
+        _statusMessage.value = "Unduhan dibatalkan."
+    }
+
     fun closePdfViewer() {
         _pdfFileToView.value = null
+    }
+
+    fun closeImagePreview() {
+        _imageFileToView.value = null
     }
 
     fun exportCitation(record: RamaRecord, format: String) {
@@ -736,14 +816,27 @@ class UnimalViewModel(application: Application) : AndroidViewModel(application) 
         _portalProbeMessage.value = "HTTP tidak terenkripsi diizinkan atas persetujuan pengguna."
     }
 
-    fun importSelectorToml(tomlContent: String) {
+    fun importSelectorToml(tomlContent: String, sampleHtml: String? = null) {
         if (tomlContent.length > 262_144) {
             _statusMessage.value = "File profil selector terlalu besar (maksimal 256 KB)."
             return
         }
-        val parsed = container.portalEngine.parseTomlProfile(tomlContent)
-        _portalProfile.value = parsed
-        _statusMessage.value = "Profil selector dimuat — status: ${parsed.status.name}"
+        lastImportedTomlRaw = tomlContent
+        val report = container.portalEngine.inspectTomlProfile(tomlContent, sampleHtml)
+        _portalProfile.value = report.profile
+        _portalTomlDiagnostic.value = report
+        _statusMessage.value = report.summaryMessage
+    }
+
+    fun previewPortalSelectorWithHtml(sampleHtml: String) {
+        val raw = lastImportedTomlRaw ?: run {
+            _statusMessage.value = "Impor file .toml kustom terlebih dahulu."
+            return
+        }
+        val report = container.portalEngine.inspectTomlProfile(raw, sampleHtml)
+        _portalProfile.value = report.profile
+        _portalTomlDiagnostic.value = report
+        _statusMessage.value = report.summaryMessage
     }
 
     // ---- Schedule & GPA ----
@@ -770,6 +863,30 @@ class UnimalViewModel(application: Application) : AndroidViewModel(application) 
                 )
             )
             _statusMessage.value = "Jadwal disimpan lokal."
+        }
+    }
+
+    fun updateScheduleEntry(entry: ScheduleEntry) {
+        if (entry.courseName.isBlank()) return
+        viewModelScope.launch {
+            container.academicRepository.saveSchedule(entry)
+            _statusMessage.value = "Jadwal diperbarui."
+        }
+    }
+
+    fun importScheduleRaw(rawContent: String, fileName: String) {
+        viewModelScope.launch {
+            val result = id.ac.unimal.unimalone.academic.ScheduleImportParser.parseAuto(rawContent, fileName)
+            if (result.entries.isEmpty()) {
+                _statusMessage.value = result.warnings.firstOrNull() ?: "Tidak ada jadwal valid ditemukan."
+                return@launch
+            }
+            for (entry in result.entries) {
+                container.academicRepository.saveSchedule(entry)
+            }
+            val skipNote = if (result.skippedRows > 0) " (${result.skippedRows} dilewati)" else ""
+            val warnNote = if (result.warnings.isNotEmpty()) " · ${result.warnings.first()}" else ""
+            _statusMessage.value = "Berhasil impor ${result.entries.size} jadwal ${result.formatDetected}$skipNote$warnNote"
         }
     }
 

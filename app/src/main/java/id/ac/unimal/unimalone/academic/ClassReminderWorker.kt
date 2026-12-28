@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.academic
+
+/**
+ * Ngurus WorkManager dan BroadcastReceiver pas HP abis reboot supaya pengingat kelas gak ikutan molor atau kelupaan bunyi.
+ */
 
 import android.app.NotificationChannel
 import android.app.NotificationManager

@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.security
+
+/**
+ * Gudang akun kampus (RAMA/Portal) dengan codec terenkripsi AES-GCM biar password user aman di penyimpanan lokal tanpa pernah nyentuh backup cloud.
+ */
 
 import android.content.Context
 import android.security.keystore.KeyGenParameterSpec

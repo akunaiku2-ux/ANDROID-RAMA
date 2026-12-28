@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.tools
+
+/**
+ * Utility multifungsi buat ngerakit format sitasi berbagai gaya sekaligus ngitung statistik deskriptif dasar tanpa nambah library berat.
+ */
 
 import id.ac.unimal.unimalone.rama.RamaNormalizer
 import java.util.Locale

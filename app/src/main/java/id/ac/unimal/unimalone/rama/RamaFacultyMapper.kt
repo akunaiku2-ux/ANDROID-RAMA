@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.rama
+
+/**
+ * Kamus pemetaan kode divisi/fakultas mentah dari RAMA ke nama fakultas & prodi yang enak dibaca manusia.
+ */
 
 import java.util.Locale
 

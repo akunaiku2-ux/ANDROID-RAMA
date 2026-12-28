@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.feature
+
+/**
+ * Bottom sheet buat kelola akun kampus tersimpan (RAMA/Portal), tambah atau edit kredensial lewat vault terenkripsi dengan tampilan ringkas.
+ */
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween

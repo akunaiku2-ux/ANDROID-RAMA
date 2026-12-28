@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package com.example.ui.theme
+
+/**
+ * Set tipografi dasar Material 3 bawaan starter project, gak ribet tapi tetap aman buat baseline teks Compose.
+ */
 
 import androidx.compose.material3.Typography
 import androidx.compose.ui.text.TextStyle

@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.database
+
+/**
+ * Nulis log diagnostik ke Room secara async di IO thread sambil disaring LogRedactor dulu, jadi aman gak bakal bocorin password atau NIM.
+ */
 
 import id.ac.unimal.unimalone.core.Clock
 import id.ac.unimal.unimalone.core.SystemClock

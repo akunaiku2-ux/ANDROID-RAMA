@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.ai
+
+/**
+ * Parser dan renderer LaTeX native di Compose dari pecahan sampai delimiter tinggi — kocak juga sih bikin mini TeX engine sendiri, tapi hasilnya mulus!
+ */
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background

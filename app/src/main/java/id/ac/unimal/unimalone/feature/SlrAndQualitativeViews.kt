@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.feature
+
+/**
+ * Workspace screening SLR PRISMA dan studio koding kualitatif interaktif — dua alat berat yang langsung nyambung ke penyimpanan lokal dan sampel uji.
+ */
 
 import android.Manifest
 import android.content.Intent
@@ -49,6 +58,8 @@ import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldColors
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
@@ -64,6 +75,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.ContextCompat
+import id.ac.unimal.unimalone.ai.AiContextPayload
+import id.ac.unimal.unimalone.ai.PublishAiContext
 import id.ac.unimal.unimalone.design.LocalSemanticColors
 import id.ac.unimal.unimalone.design.MinimalFilterPill
 import id.ac.unimal.unimalone.design.TabularNumericStyle
@@ -73,7 +86,9 @@ import id.ac.unimal.unimalone.tools.ExportFigureScene
 import id.ac.unimal.unimalone.tools.PrismaCounts
 import id.ac.unimal.unimalone.tools.PublicationExportEngine
 import id.ac.unimal.unimalone.tools.RobJudgment
+import id.ac.unimal.unimalone.tools.RegisterSampleHandler
 import id.ac.unimal.unimalone.tools.RobStudyRow
+import id.ac.unimal.unimalone.tools.SampleAssetsLoader
 import id.ac.unimal.unimalone.tools.ScientificPalette
 import id.ac.unimal.unimalone.tools.ScreeningDecision
 import id.ac.unimal.unimalone.tools.SlrAndQualitativeEngine
@@ -87,16 +102,58 @@ fun SlrScreeningToolView(
     fieldColors: TextFieldColors,
     onShowMessage: (String) -> Unit
 ) {
+    val context = LocalContext.current
     val semantic = LocalSemanticColors.current
+    val toolsVm = LocalResearchToolsViewModel.current
+    val dbSlrRecords = toolsVm?.slrRecords?.collectAsState()?.value.orEmpty()
     var tab by remember { mutableIntStateOf(0) }
     val tabs = listOf("Screening", "PRISMA 2020", "Cohen's κ", "RoB Plot")
     val records = remember { mutableStateListOf<SlrRecord>().apply { addAll(incomingRecords) } }
     var exportScene by remember { mutableStateOf<ExportFigureScene?>(null) }
+    var isSampleActive by remember { mutableStateOf(false) }
 
-    // Keep newly pushed items from multi-source journal search
+    // Hydrate from Room v3 and keep newly pushed items from multi-source journal search
+    LaunchedEffect(dbSlrRecords) {
+        if (dbSlrRecords.isNotEmpty() && records.isEmpty()) {
+            records.addAll(dbSlrRecords)
+        } else {
+            dbSlrRecords.forEach { dbRec ->
+                val idx = records.indexOfFirst { it.id == dbRec.id }
+                if (idx == -1) records.add(dbRec)
+            }
+        }
+    }
     incomingRecords.forEach { rec ->
         if (records.none { it.id == rec.id }) records.add(rec)
     }
+
+    RegisterSampleHandler(
+        toolId = "SLR_PRISMA",
+        isSampleActive = isSampleActive,
+        onLoadSample = {
+            val demo = SampleAssetsLoader.parseSlrDemo(SampleAssetsLoader.readAsset(context, "slr_records_30.json"))
+            val sampleTagged = demo.records.map { it.copy(id = "SAMPLE_${it.id}", title = "[Contoh] ${it.title}") }
+            records.removeAll { it.id.startsWith("SAMPLE_") }
+            records.addAll(sampleTagged)
+            isSampleActive = true
+        },
+        onClearSample = {
+            records.removeAll { it.id.startsWith("SAMPLE_") }
+            isSampleActive = false
+        }
+    )
+
+    PublishAiContext(
+        AiContextPayload(
+            toolId = "SLR_PRISMA",
+            toolTitle = "SLR & PRISMA 2020",
+            category = "Kualitatif, Wawancara & SLR",
+            structuredInputs = "Tab=${tabs[tab]}, Total=${records.size}, Include=${records.count { it.decision == ScreeningDecision.INCLUDE }}, Maybe=${records.count { it.decision == ScreeningDecision.MAYBE }}, Exclude=${records.count { it.decision == ScreeningDecision.EXCLUDE }}",
+            computedOutputs = "Daftar SLR tersimpan lokal: ${records.size} artikel.",
+            rawTextSnippet = records.take(5).joinToString("\n") { "${it.title} (${it.year}) [${it.decision.label}]" }.takeIf { it.isNotBlank() },
+            isSampleData = isSampleActive
+        )
+    )
 
     Column(modifier = Modifier.fillMaxSize()) {
         Row(
@@ -154,7 +211,9 @@ fun SlrScreeningToolView(
                                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
                                         Button(
                                             onClick = {
-                                                records[safeIdx] = rec.copy(decision = ScreeningDecision.INCLUDE)
+                                                val updated = rec.copy(decision = ScreeningDecision.INCLUDE)
+                                                records[safeIdx] = updated
+                                                toolsVm?.upsertSlrRecord(updated)
                                                 if (safeIdx < records.lastIndex) currentIdx = safeIdx + 1
                                             },
                                             shape = RoundedCornerShape(10.dp),
@@ -162,7 +221,9 @@ fun SlrScreeningToolView(
                                         ) { Text("Include") }
                                         OutlinedButton(
                                             onClick = {
-                                                records[safeIdx] = rec.copy(decision = ScreeningDecision.MAYBE)
+                                                val updated = rec.copy(decision = ScreeningDecision.MAYBE)
+                                                records[safeIdx] = updated
+                                                toolsVm?.upsertSlrRecord(updated)
                                                 if (safeIdx < records.lastIndex) currentIdx = safeIdx + 1
                                             },
                                             shape = RoundedCornerShape(10.dp),
@@ -170,7 +231,9 @@ fun SlrScreeningToolView(
                                         ) { Text("Maybe") }
                                         OutlinedButton(
                                             onClick = {
-                                                records[safeIdx] = rec.copy(decision = ScreeningDecision.EXCLUDE)
+                                                val updated = rec.copy(decision = ScreeningDecision.EXCLUDE)
+                                                records[safeIdx] = updated
+                                                toolsVm?.upsertSlrRecord(updated)
                                                 if (safeIdx < records.lastIndex) currentIdx = safeIdx + 1
                                             },
                                             shape = RoundedCornerShape(10.dp),
@@ -429,6 +492,47 @@ fun QualitativeToolsContent(
     var memoText by remember { mutableStateOf("") }
     var isListening by remember { mutableStateOf(false) }
     val docs = remember { mutableStateListOf<CodedDocument>() }
+    val toolsVm = LocalResearchToolsViewModel.current
+    val dbParticipantCount = toolsVm?.qualParticipants?.collectAsState()?.value?.size ?: 0
+    val dbCodeCount = toolsVm?.qualCodes?.collectAsState()?.value?.size ?: 0
+
+    var isSampleActive by remember { mutableStateOf(false) }
+
+    RegisterSampleHandler(
+        toolId = "QUALITATIVE",
+        isSampleActive = isSampleActive,
+        onLoadSample = {
+            val interviews = SampleAssetsLoader.parseQualInterviews(SampleAssetsLoader.readAsset(context, "qual_interviews_6.json"))
+            memoText = interviews.joinToString("\n\n") { "[${it.id} · ${it.role}] ${it.transcript}" }
+            docs.removeAll { it.informantId.startsWith("[Contoh]") }
+            interviews.forEach { item ->
+                val spans = item.suggestedCodes.mapNotNull { (code, excerpt) ->
+                    val start = item.transcript.indexOf(excerpt)
+                    if (start >= 0) CodingSpan(start, start + excerpt.length, code, excerpt, "Contoh sintetis") else null
+                }
+                docs.add(CodedDocument("[Contoh] ${item.id}", item.transcript, spans))
+            }
+            tab = 3
+            isSampleActive = true
+        },
+        onClearSample = {
+            docs.removeAll { it.informantId.startsWith("[Contoh]") }
+            memoText = ""
+            isSampleActive = false
+        }
+    )
+
+    PublishAiContext(
+        AiContextPayload(
+            toolId = "QUALITATIVE",
+            toolTitle = "Wawancara & Koding",
+            category = "Kualitatif, Wawancara & SLR",
+            structuredInputs = "Tab=${tabs[tab]}, Dokumen=${docs.size}, Informan tersimpan=$dbParticipantCount, Kode=$dbCodeCount",
+            computedOutputs = "Transkrip/memo panjang ${memoText.length} karakter; ${docs.sumOf { it.spans.size }} segmen terkode.",
+            rawTextSnippet = memoText.takeIf { it.isNotBlank() }?.take(2000),
+            isSampleData = isSampleActive
+        )
+    )
 
     // Android SpeechRecognizer (on-device / system) for Voice-to-Memo
     val recognizer = remember {
@@ -557,6 +661,7 @@ fun QualitativeToolsContent(
                 var infId by remember { mutableStateOf("P01") }
                 var snippet by remember { mutableStateOf("") }
                 var codeLabel by remember { mutableStateOf("Kendala Biaya") }
+                var showOcrScanner by remember { mutableStateOf(false) }
                 val freq = remember(docs.toList()) { SlrAndQualitativeEngine.computeCodeFrequency(docs) }
                 val (codes, matrix) = remember(docs.toList()) { SlrAndQualitativeEngine.computeCodeMatrix(docs) }
 
@@ -571,6 +676,11 @@ fun QualitativeToolsContent(
                                 TextField(value = codeLabel, onValueChange = { codeLabel = it }, label = { Text("Label Kode") }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(1.3f))
                             }
                             TextField(value = snippet, onValueChange = { snippet = it }, minLines = 2, label = { Text("Kutipan kalimat wawancara") }, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.fillMaxWidth())
+                            OutlinedButton(
+                                onClick = { showOcrScanner = true },
+                                shape = RoundedCornerShape(10.dp),
+                                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                            ) { Text("Scan OCR Kuesioner / Catatan Lapangan") }
                             Button(
                                 onClick = {
                                     if (snippet.isNotBlank() && codeLabel.isNotBlank()) {
@@ -623,6 +733,16 @@ fun QualitativeToolsContent(
                             }
                         }
                     }
+                }
+                if (showOcrScanner) {
+                    ScannerOcrDialog(
+                        mode = ScannerMode.OCR_TABLE_TEXT,
+                        fieldColors = fieldColors,
+                        onDismiss = { showOcrScanner = false },
+                        onConfirmResult = { txt -> snippet = txt },
+                        onSendToQualCoding = { txt -> snippet = txt },
+                        onShowMessage = onShowMessage
+                    )
                 }
             }
         }

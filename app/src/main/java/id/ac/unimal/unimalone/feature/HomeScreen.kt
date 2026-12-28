@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.feature
+
+/**
+ * Beranda ringkas yang langsung nunjukin tile status penting dan pintasan aksi harian mahasiswa tanpa bikin layar penuh sesak.
+ */
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable

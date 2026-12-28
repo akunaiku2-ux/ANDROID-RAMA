@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.feature
+
+/**
+ * Komponen grafik siap publikasi di Canvas Compose dari time-series, kurva power, sampai histogram dengan skala sumbu 'nice axis' yang gak jelek angkanya.
+ */
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background

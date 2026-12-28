@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.feature
+
+/**
+ * Gabungan sub-view utilitas kampus sehari-hari: kalkulator IPK, simulasi target nilai, direktori tautan kampus, sampai manajemen cache lokal.
+ */
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable

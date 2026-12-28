@@ -1,0 +1,38 @@
+{
+  "isSample": true,
+  "presets": [
+    {
+      "id": "bool_edu_ai",
+      "title": "Pendidikan & AI",
+      "topic": "Pembelajaran adaptif berbasis kecerdasan buatan di perguruan tinggi",
+      "concept1": "\"adaptive learning\" OR \"personalized learning\" OR \"intelligent tutor*\"",
+      "concept2": "\"artificial intelligence\" OR \"machine learning\" OR chatbot*",
+      "exclude": "K-12 OR kindergarten",
+      "yearFrom": 2020,
+      "yearTo": 2026,
+      "rawQuery": "(\"adaptive learning\" OR \"personalized learning\" OR \"intelligent tutor*\") AND (\"artificial intelligence\" OR \"machine learning\" OR chatbot*) NOT (K-12 OR kindergarten) AND PY:[2020 TO 2026]"
+    },
+    {
+      "id": "bool_health_nutr",
+      "title": "Kesehatan & Gizi",
+      "topic": "Intervensi gizi berbasis komunitas terhadap pencegahan stunting",
+      "concept1": "stunting OR \"chronic malnutrition\" OR \"growth falter*\"",
+      "concept2": "\"community intervention\" OR \"nutrition education\" OR \"dietary divers*\"",
+      "exclude": "animal OR mice OR \"in vitro\"",
+      "yearFrom": 2019,
+      "yearTo": 2026,
+      "rawQuery": "(stunting OR \"chronic malnutrition\" OR \"growth falter*\") AND (\"community intervention\" OR \"nutrition education\" OR \"dietary divers*\") NOT (animal OR mice OR \"in vitro\") AND PY:[2019 TO 2026]"
+    },
+    {
+      "id": "bool_econ_umkm",
+      "title": "Ekonomi & UMKM",
+      "topic": "Digitalisasi pembayaran dan ketahanan usaha mikro kecil menengah",
+      "concept1": "SME* OR MSME* OR UMKM OR \"microenterprise*\"",
+      "concept2": "\"digital payment*\" OR fintech OR \"mobile banking\" OR QRIS",
+      "exclude": "cryptocurrency OR bitcoin",
+      "yearFrom": 2021,
+      "yearTo": 2026,
+      "rawQuery": "(SME* OR MSME* OR UMKM OR \"microenterprise*\") AND (\"digital payment*\" OR fintech OR \"mobile banking\" OR QRIS) NOT (cryptocurrency OR bitcoin) AND PY:[2021 TO 2026]"
+    }
+  ]
+}

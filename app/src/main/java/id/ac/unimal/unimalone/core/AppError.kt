@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.core
+
+/**
+ * Daftar sealed error terstruktur dari masalah TLS, HTTP, OAI-PMH, sampai redirect yang diblokir — biar pesan ke user jelas dan gak asal crash.
+ */
 
 sealed interface AppError {
     val userMessage: String

@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.tools
+
+/**
+ * Pengambil data asli BPS, data.go.id, WHO, dan Open-Meteo lengkap metadata transparansi supaya asal angka riset selalu bisa dipertanggungjawabkan.
+ */
 
 import id.ac.unimal.unimalone.core.AppError
 import id.ac.unimal.unimalone.core.AppResult

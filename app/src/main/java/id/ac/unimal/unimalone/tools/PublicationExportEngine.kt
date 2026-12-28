@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.tools
+
+/**
+ * Engine ekspor figur ilmiah ke SVG/PDF/PNG lengkap preflight DPI, simulasi buta warna, dan stempel watermark opsional buat data contoh sintetis.
+ */
 
 import android.content.Context
 import android.content.Intent
@@ -309,7 +318,8 @@ object PublicationExportEngine {
         simulation: ColorblindSimulation = ColorblindSimulation.NORMAL,
         includeFootnote: Boolean = true,
         customWidthMm: Double = preset.widthMm,
-        customHeightMm: Double = preset.heightMm
+        customHeightMm: Double = preset.heightMm,
+        sampleWatermarkText: String? = null
     ): String {
         val wMm = if (preset == FigureColumnPreset.CUSTOM) customWidthMm.coerceIn(40.0, 420.0) else preset.widthMm
         val hMm = if (preset == FigureColumnPreset.CUSTOM) customHeightMm.coerceIn(30.0, 320.0) else preset.heightMm
@@ -406,6 +416,13 @@ object PublicationExportEngine {
                 appendLine("  </g>")
             }
 
+            if (!sampleWatermarkText.isNullOrBlank()) {
+                appendLine("""  <g id="layer-sample-watermark" opacity="0.22">""")
+                appendLine(
+                    """    <text x="${fmt(vbW / 2.0)}" y="${fmt(vbH / 2.0)}" fill="${col(palette.mutedArgb)}" font-family="Inter, Arial, sans-serif" font-size="18" font-weight="700" text-anchor="middle" transform="rotate(-20 ${fmt(vbW / 2.0)} ${fmt(vbH / 2.0)})">${esc(sampleWatermarkText)}</text>"""
+                )
+                appendLine("  </g>")
+            }
             if (includeFootnote && scene.sourceFootnote.isNotBlank()) {
                 appendLine("""  <g id="layer-footnote">""")
                 appendLine(
@@ -427,7 +444,8 @@ object PublicationExportEngine {
         scene: ExportFigureScene,
         palette: ScientificPalette,
         simulation: ColorblindSimulation = ColorblindSimulation.NORMAL,
-        includeFootnote: Boolean = true
+        includeFootnote: Boolean = true,
+        sampleWatermarkText: String? = null
     ) {
         val extraFootPt = if (includeFootnote && scene.sourceFootnote.isNotBlank()) 18.0 else 0.0
         val totalH = scene.designHeightPt + extraFootPt
@@ -540,6 +558,24 @@ object PublicationExportEngine {
             }
         }
 
+        if (!sampleWatermarkText.isNullOrBlank()) {
+            canvas.save()
+            canvas.rotate(-20f, (scene.designWidthPt / 2.0).toFloat(), (scene.designHeightPt / 2.0).toFloat())
+            paint.pathEffect = null
+            paint.style = Paint.Style.FILL
+            paint.textSize = 18f
+            paint.typeface = Typeface.DEFAULT_BOLD
+            paint.textAlign = Paint.Align.CENTER
+            val baseCol = sim(palette.mutedArgb)
+            paint.color = (0x38 shl 24) or (baseCol and 0xFFFFFF)
+            canvas.drawText(
+                sampleWatermarkText,
+                (scene.designWidthPt / 2.0).toFloat(),
+                (scene.designHeightPt / 2.0).toFloat(),
+                paint
+            )
+            canvas.restore()
+        }
         if (includeFootnote && scene.sourceFootnote.isNotBlank()) {
             paint.pathEffect = null
             paint.style = Paint.Style.FILL
@@ -703,7 +739,8 @@ object PublicationExportEngine {
         simulation: ColorblindSimulation = ColorblindSimulation.NORMAL,
         includeFootnote: Boolean = true,
         customWidthMm: Double = preset.widthMm,
-        customHeightMm: Double = preset.heightMm
+        customHeightMm: Double = preset.heightMm,
+        sampleWatermarkText: String? = null
     ): Result<File> = runCatching {
         val safeName = fileBaseName.lowercase(Locale.US)
             .replace(Regex("[^a-z0-9_-]"), "_")
@@ -717,7 +754,7 @@ object PublicationExportEngine {
 
         when (format) {
             FigureExportFormat.SVG -> {
-                val svg = renderSvg(scene, preset, palette, simulation, includeFootnote, customWidthMm, customHeightMm)
+                val svg = renderSvg(scene, preset, palette, simulation, includeFootnote, customWidthMm, customHeightMm, sampleWatermarkText)
                 outFile.writeText(svg, Charsets.UTF_8)
             }
             FigureExportFormat.PDF -> {
@@ -726,7 +763,7 @@ object PublicationExportEngine {
                 val doc = PdfDocument()
                 val pageInfo = PdfDocument.PageInfo.Builder(wPt, hPt, 1).create()
                 val page = doc.startPage(pageInfo)
-                drawToCanvas(page.canvas, wPt.toFloat(), hPt.toFloat(), scene, palette, simulation, includeFootnote)
+                drawToCanvas(page.canvas, wPt.toFloat(), hPt.toFloat(), scene, palette, simulation, includeFootnote, sampleWatermarkText)
                 doc.finishPage(page)
                 FileOutputStream(outFile).use { doc.writeTo(it) }
                 doc.close()
@@ -741,7 +778,7 @@ object PublicationExportEngine {
                 val hPx = max(200, (rawH * clampScale).toInt())
                 val bitmap = Bitmap.createBitmap(wPx, hPx, Bitmap.Config.ARGB_8888)
                 val canvas = Canvas(bitmap)
-                drawToCanvas(canvas, wPx.toFloat(), hPx.toFloat(), scene, palette, simulation, includeFootnote)
+                drawToCanvas(canvas, wPx.toFloat(), hPx.toFloat(), scene, palette, simulation, includeFootnote, sampleWatermarkText)
                 FileOutputStream(outFile).use { fos ->
                     bitmap.compress(Bitmap.CompressFormat.PNG, 100, fos)
                 }

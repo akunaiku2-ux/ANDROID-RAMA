@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.app
+
+/**
+ * Wadah DI manual buat semua repository, HttpClient, vault, dan launcher intent eksternal supaya objek berat cuma dibikin sekali seumur hidup app.
+ */
 
 import android.app.Application
 import android.content.Context
@@ -48,6 +57,7 @@ class AppContainer(val context: Context) {
     val portalEngine = PortalSelectorEngine(context, httpClientFactory)
     val academicRepository = AcademicRepository(database)
     val aiHistoryRepository = AiHistoryRepository(database)
+    val researchToolsRepository = id.ac.unimal.unimalone.tools.ResearchToolsRepository(database.researchToolsDao())
     val researchAiService = ResearchAiService()
 
     init {

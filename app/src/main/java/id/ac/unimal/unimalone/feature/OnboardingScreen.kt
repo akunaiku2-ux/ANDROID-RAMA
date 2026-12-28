@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.feature
+
+/**
+ * Layar sambutan perdana buat ngenalin fitur utama Unimal One sebelum user masuk ke beranda — ringkas aja biar gak bikin bosen geser-geser.
+ */
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent

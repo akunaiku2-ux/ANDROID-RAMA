@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.feature
+
+/**
+ * Layar chat AI lengkap dengan gelembung pesan, rendering teks kaya, tabel native auto-measure, dan saran cepat biar diskusi riset makin gacor.
+ */
 
 import android.content.ClipData
 import android.content.ClipboardManager

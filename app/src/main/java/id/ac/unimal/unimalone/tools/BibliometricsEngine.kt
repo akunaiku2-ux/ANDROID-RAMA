@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.tools
+
+/**
+ * Ngolah jaringan sitasi, bobot edge, klaster topik, dan parser JSON VOSviewer buat dipetakan jadi graf interaktif di layar HP.
+ */
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext

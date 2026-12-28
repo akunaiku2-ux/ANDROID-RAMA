@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package com.example
+
+/**
+ * Tes aritmatika klasik bawaan template proyek — yaudah simpen aja sebagai pengecek runner JUnit tetap hidup.
+ */
 
 import org.junit.Assert.*
 import org.junit.Test

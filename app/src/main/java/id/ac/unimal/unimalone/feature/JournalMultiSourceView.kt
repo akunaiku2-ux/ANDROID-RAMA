@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.feature
+
+/**
+ * Layar pencarian jurnal multi-sumber real-time dari OpenAlex, Crossref, arXiv, sampai PubMed lengkap sama filter akses terbuka dan preset kueri asli.
+ */
 
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -52,6 +61,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldColors
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -66,8 +76,10 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import id.ac.unimal.unimalone.ai.AiContextPayload
 import id.ac.unimal.unimalone.ai.AiMode
 import id.ac.unimal.unimalone.ai.GroundingSource
+import id.ac.unimal.unimalone.ai.PublishAiContext
 import id.ac.unimal.unimalone.ai.ResearchAiService
 import id.ac.unimal.unimalone.app.ExternalIntentHelper
 import id.ac.unimal.unimalone.core.AppResult
@@ -85,6 +97,8 @@ import id.ac.unimal.unimalone.tools.MultiSourceArticle
 import id.ac.unimal.unimalone.tools.MultiSourceJournalClient
 import id.ac.unimal.unimalone.tools.MultiSourceSearchReport
 import id.ac.unimal.unimalone.tools.PublisherFilter
+import id.ac.unimal.unimalone.tools.RegisterSampleHandler
+import id.ac.unimal.unimalone.tools.SampleAssetsLoader
 import kotlinx.coroutines.launch
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -130,9 +144,44 @@ fun JournalMultiSourceView(
     var showOrcidDialog by remember { mutableStateOf(false) }
     var orcidInput by remember { mutableStateOf("") }
 
-    // Saved offline bookmarks (session-local prefs backed)
+    // Saved offline bookmarks backed by Room v3 (with local prefs fallback in standalone previews/tests)
+    val toolsVm = LocalResearchToolsViewModel.current
+    val dbBookmarks = toolsVm?.journalBookmarks?.collectAsState()?.value
     val prefs = remember { context.getSharedPreferences("unimal_journal_bookmarks", Context.MODE_PRIVATE) }
-    val savedIds = remember { mutableStateListOf<String>().apply { addAll(prefs.getStringSet("ids", emptySet()).orEmpty()) } }
+    val localSavedIds = remember { mutableStateListOf<String>().apply { addAll(prefs.getStringSet("ids", emptySet()).orEmpty()) } }
+    val savedIds = if (dbBookmarks != null) dbBookmarks.map { it.id }.toSet() else localSavedIds.toSet()
+
+    RegisterSampleHandler(
+        toolId = "JOURNALS",
+        isSampleActive = false,
+        onLoadSample = {
+            val presets = SampleAssetsLoader.parseLiveQueryPresets(SampleAssetsLoader.readAsset(context, "live_query_presets.json"))
+            val curIdx = presets.journals.indexOf(query)
+            val nextQuery = presets.journals[(curIdx + 1) % presets.journals.size]
+            query = nextQuery
+            onShowMessage("Contoh kueri asli dimuat: \"$nextQuery\" — tekan Cari untuk memanggil API jurnal live.")
+        },
+        onClearSample = {
+            query = ""
+            report = null
+            errorText = null
+        }
+    )
+
+    PublishAiContext(
+        AiContextPayload(
+            toolId = "JOURNALS",
+            toolTitle = "Artikel Jurnal",
+            category = "Literatur, Jurnal & Penulisan",
+            structuredInputs = "Kata kunci='$query', Sumber=${selectedSources.joinToString { it.label }}, Penerbit=${selectedPublisher.label}, Tahun>=$yearFromText, OA=$oaOnly",
+            computedOutputs = report?.let { rep ->
+                val top = rep.articles.take(5).joinToString("\n") { "- ${it.title} (${it.year ?: "n.d."}) [sitasi:${it.citedByCount}]" }
+                "Total unik: ${rep.articles.size} (mentah ${rep.rawCountBeforeDedup}), Error sumber: ${rep.sourceErrors.keys.joinToString { it.label }.ifBlank { "tidak ada" }}\n$top"
+            }.orEmpty(),
+            warnings = report?.sourceErrors?.map { "${it.key.label}: ${it.value}" }.orEmpty(),
+            rawTextSnippet = report?.articles?.take(3)?.joinToString("\n\n") { "${it.title}: ${it.abstractText.orEmpty()}" }?.takeIf { it.isNotBlank() }
+        )
+    )
 
     fun copyText(label: String, text: String) {
         val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
@@ -469,9 +518,13 @@ fun JournalMultiSourceView(
                     article = art,
                     isSaved = isSaved,
                     onToggleSave = {
-                        if (isSaved) savedIds.remove(art.id) else savedIds.add(art.id)
-                        prefs.edit().putStringSet("ids", savedIds.toSet()).apply()
-                        onShowMessage(if (isSaved) "Bookmark dihapus." else "Artikel disimpan ke bookmark.")
+                        if (toolsVm != null) {
+                            toolsVm.toggleJournalBookmark(art, isSaved)
+                        } else {
+                            if (isSaved) localSavedIds.remove(art.id) else localSavedIds.add(art.id)
+                            prefs.edit().putStringSet("ids", localSavedIds.toSet()).apply()
+                        }
+                        onShowMessage(if (isSaved) "Bookmark dihapus." else "Artikel disimpan ke bookmark lokal.")
                     },
                     onSummarizeAi = {
                         summaryTitle = art.title

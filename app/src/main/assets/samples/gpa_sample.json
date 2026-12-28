@@ -1,0 +1,143 @@
+{
+  "isSample": true,
+  "courses": [
+    {
+      "semester": 1,
+      "code": "MKC101",
+      "name": "Pengantar Riset (Contoh)",
+      "credits": 3,
+      "grade": "A"
+    },
+    {
+      "semester": 1,
+      "code": "MKC102",
+      "name": "Matematika Dasar (Contoh)",
+      "credits": 3,
+      "grade": "B+"
+    },
+    {
+      "semester": 1,
+      "code": "MKC103",
+      "name": "Bahasa Indonesia Ilmiah",
+      "credits": 2,
+      "grade": "A"
+    },
+    {
+      "semester": 1,
+      "code": "MKC104",
+      "name": "Literasi Digital",
+      "credits": 3,
+      "grade": "B"
+    },
+    {
+      "semester": 2,
+      "code": "MKC201",
+      "name": "Statistika Deskriptif",
+      "credits": 3,
+      "grade": "C"
+    },
+    {
+      "semester": 2,
+      "code": "MKC202",
+      "name": "Algoritma & Pemrograman",
+      "credits": 4,
+      "grade": "B+"
+    },
+    {
+      "semester": 2,
+      "code": "MKC203",
+      "name": "Etika Akademik",
+      "credits": 2,
+      "grade": "A"
+    },
+    {
+      "semester": 2,
+      "code": "MKC204",
+      "name": "Bahasa Inggris Akademik",
+      "credits": 2,
+      "grade": "B+"
+    },
+    {
+      "semester": 3,
+      "code": "MKC301",
+      "name": "Statistika Inferensial",
+      "credits": 3,
+      "grade": "A-"
+    },
+    {
+      "semester": 3,
+      "code": "MKC201",
+      "name": "Statistika Deskriptif (Mengulang)",
+      "credits": 3,
+      "grade": "A"
+    },
+    {
+      "semester": 3,
+      "code": "MKC302",
+      "name": "Metode Kualitatif",
+      "credits": 3,
+      "grade": "B+"
+    },
+    {
+      "semester": 3,
+      "code": "MKC303",
+      "name": "Basis Data Riset",
+      "credits": 3,
+      "grade": "A-"
+    },
+    {
+      "semester": 4,
+      "code": "MKC401",
+      "name": "Metodologi Penelitian",
+      "credits": 3,
+      "grade": "A"
+    },
+    {
+      "semester": 4,
+      "code": "MKC402",
+      "name": "Visualisasi Data Ilmiah",
+      "credits": 3,
+      "grade": "A-"
+    },
+    {
+      "semester": 4,
+      "code": "MKC403",
+      "name": "Seminar Proposal",
+      "credits": 2,
+      "grade": "B+"
+    },
+    {
+      "semester": 4,
+      "code": "MKC404",
+      "name": "Kapita Selekta Sains",
+      "credits": 2,
+      "grade": "A"
+    }
+  ],
+  "skripsiChecklist": [
+    {
+      "id": "b1_latar",
+      "checked": true
+    },
+    {
+      "id": "b1_rumusan",
+      "checked": true
+    },
+    {
+      "id": "b2_teori",
+      "checked": true
+    },
+    {
+      "id": "b3_desain",
+      "checked": false
+    },
+    {
+      "id": "b4_hasil",
+      "checked": false
+    },
+    {
+      "id": "b5_simpulan",
+      "checked": false
+    }
+  ]
+}

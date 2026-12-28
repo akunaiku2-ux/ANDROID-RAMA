@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.tools
+
+/**
+ * Ngetes alat-alat dasar mahasiswa dan perilaku cookie/session terisolasi supaya sitasi, statistik cepat, dan sesi HTTP aman terkendali.
+ */
 
 import id.ac.unimal.unimalone.network.IsolatedSessionCookieJar
 import okhttp3.Cookie

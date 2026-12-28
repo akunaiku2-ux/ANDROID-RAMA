@@ -1,0 +1,60 @@
+# Repository Rules & Conventions
+
+## Wajib Header Lisensi + Catatan Dev Santai
+
+Setiap file sumber baru maupun yang dimodifikasi signifikan di repositori ini **wajib** memuat header lisensi **Apache-2.0** dengan copyright **`2027 Sikik AAAA x CPPxCBBxADB`** serta 1–2 kalimat catatan dev bergaya bahasa gaul anak muda Indonesia yang kontekstual dengan isi file aslinya.
+
+### 1. File `.kt` dan `.java`
+Taruh blok lisensi di baris paling atas (di atas `@file:` jika ada dan di atas `package`), lalu taruh catatan dev KDoc tepat di bawah baris `package`:
+
+```kotlin
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
+package id.ac.unimal.unimalone.contoh
+
+/**
+ * <1-2 kalimat catatan santai kontekstual sesuai isi file asli.>
+ */
+```
+
+### 2. File `.kts` (Gradle)
+Gabungkan lisensi dan catatan dev di bagian paling atas file:
+
+```kotlin
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ *
+ * <1-2 kalimat catatan santai kontekstual sesuai isi file asli.>
+ */
+```
+
+### 3. File `.xml`
+Taruh komentar tepat di bawah deklarasi `<?xml ...?>` (atau di baris paling atas bila tidak ada prolog XML):
+
+```xml
+<!--
+  @license
+  Copyright 2027 Sikik AAAA x CPPxCBBxADB
+  SPDX-License-Identifier: Apache-2.0
+
+  <1-2 kalimat catatan santai kontekstual sesuai isi file asli.>
+-->
+```
+
+### Aturan Gaya Catatan Dev
+- Wajib baca isi file (class, fungsi, XML tag, atau alur utamanya) sebelum menulis catatan; jangan mengarang dari nama file saja.
+- Pakai gaya santai anak muda Indonesia yang natural dan bervariasi (tidak kaku, tidak memaksakan banyak slang dalam satu kalimat, hindari pembuka klise berulang seperti `"Si tukang..."` atau `"Pahlawan di balik..."`).
+- Jangan duplikasi header pada file yang sudah memuat `SPDX-License-Identifier`.
+
+### Cakupan & Pengecualian
+- **Wajib:** Semua `.kt`, `.java`, `.xml` di `app/src/`, plus `build.gradle.kts`, `settings.gradle.kts`, dan `app/build.gradle.kts`.
+- **Dikecualikan:** `build/`, `.gradle/`, `.idea/`, `gradle/wrapper/`, `gradlew`, `gradlew.bat`, file `.json`, `.properties`, `.pro`, `.toml`, aset di `app/src/main/assets/`, dan file biner.
+
+## Pemisahan Data Contoh Sintetis
+- Sumber live eksternal (Jurnal multi-sumber, Open Data/World Bank/BPS/WHO, RSS Berita, dan RAMA live) tidak boleh dipalsukan — hanya preset kueri asli.
+- Data sintetis hanya untuk alat analisis lokal, wajib ditempatkan di `app/src/main/assets/samples/` (total `<= 1 MB`), memakai pengenal fiktif, diproses mesin komputasi asli, berlabel jelas, terisolasi dari data user, dan menyertakan penanda saat dikirim ke AI maupun opsi watermark pada ekspor grafik.

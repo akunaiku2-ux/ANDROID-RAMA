@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.rama
+
+/**
+ * Konverter cepat metadata record RAMA jadi format sitasi siap tempel kayak BibTeX atau RIS biar urusan daftar pustaka gak bikin begadang.
+ */
 
 import id.ac.unimal.unimalone.domain.RamaRecord
 

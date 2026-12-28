@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.navigation
+
+/**
+ * Pengatur rute type-safe Navigation Compose, bottom bar/rail adaptif buat HP sampai tablet, dan transisi antar layar utama Unimal One.
+ */
 
 import android.content.ContextWrapper
 import android.content.res.AssetManager
@@ -153,6 +162,7 @@ fun UnimalOneApp(
     val downloadingUrl by viewModel.downloadingAttachmentUrl.collectAsStateWithLifecycle()
     val pdfFile by viewModel.pdfFileToView.collectAsStateWithLifecycle()
     val portalProfile by viewModel.portalProfile.collectAsStateWithLifecycle()
+    val portalTomlDiagnostic by viewModel.portalTomlDiagnostic.collectAsStateWithLifecycle()
     val portalProbeMessage by viewModel.portalProbeMessage.collectAsStateWithLifecycle()
     val showHttpConsent by viewModel.showHttpConsentDialog.collectAsStateWithLifecycle()
     val downloadedFiles by viewModel.downloadedFiles.collectAsStateWithLifecycle()
@@ -167,6 +177,9 @@ fun UnimalOneApp(
     val aiMessages by viewModel.aiMessages.collectAsStateWithLifecycle()
     val aiConversations by viewModel.aiConversations.collectAsStateWithLifecycle()
     val activeAiConversationId by viewModel.activeAiConversationId.collectAsStateWithLifecycle()
+    val downloadProgressMap by viewModel.downloadProgress.collectAsStateWithLifecycle()
+    val downloadErrorsMap by viewModel.downloadErrors.collectAsStateWithLifecycle()
+    val imagePreviewFile by viewModel.imageFileToView.collectAsStateWithLifecycle()
 
     val isArm64 = remember { AbiCompatibilityChecker.isArm64Supported() }
     val primaryAbi = remember { AbiCompatibilityChecker.primaryAbi() }
@@ -323,6 +336,7 @@ fun UnimalOneApp(
 
             BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
                 val useRail = maxWidth >= 600.dp
+                val isExpanded = maxWidth >= 840.dp
 
                 Scaffold(
                     containerColor = MaterialTheme.colorScheme.background,
@@ -517,31 +531,103 @@ fun UnimalOneApp(
                                 }
 
                                 composable(Routes.RAMA) {
-                                    RamaListScreen(
-                                        query = searchQuery,
-                                        result = searchResult,
-                                        isSearching = isSearching,
-                                        syncProgress = syncProgress,
-                                        accounts = accounts,
-                                        ramaSessionState = ramaSessionState,
-                                        onQueryChange = { viewModel.updateSearchQuery(it) },
-                                        onResetFilters = { viewModel.resetRamaFilters() },
-                                        onRefreshLiveFilters = { viewModel.refreshRamaLiveFilters(forceRefresh = true) },
-                                        onLoadMore = { viewModel.loadMoreSearchResults() },
-                                        onRecordClick = { rec ->
-                                            viewModel.selectRecord(rec)
-                                            navController.navigate(Routes.RAMA_DETAIL)
-                                        },
-                                        onToggleBookmark = { viewModel.toggleBookmark(it) },
-                                        onStartSync = { viewModel.startRamaSync(it) },
-                                        onPauseSync = { viewModel.pauseRamaSync() },
-                                        onResumeSync = { viewModel.startRamaSync(SyncMode.INCREMENTAL) },
-                                        onCancelSync = { viewModel.cancelRamaSync() },
-                                        onOpenAccounts = {
-                                            accountsInitialService = AccountService.RAMA
-                                            showAccountsSheet = true
+                                    if (isExpanded) {
+                                        Row(modifier = Modifier.fillMaxSize()) {
+                                            Box(modifier = Modifier.weight(0.42f)) {
+                                                RamaListScreen(
+                                                    query = searchQuery,
+                                                    result = searchResult,
+                                                    isSearching = isSearching,
+                                                    syncProgress = syncProgress,
+                                                    accounts = accounts,
+                                                    ramaSessionState = ramaSessionState,
+                                                    onQueryChange = { viewModel.updateSearchQuery(it) },
+                                                    onResetFilters = { viewModel.resetRamaFilters() },
+                                                    onRefreshLiveFilters = { viewModel.refreshRamaLiveFilters(forceRefresh = true) },
+                                                    onLoadMore = { viewModel.loadMoreSearchResults() },
+                                                    onRecordClick = { rec -> viewModel.selectRecord(rec) },
+                                                    onToggleBookmark = { viewModel.toggleBookmark(it) },
+                                                    onStartSync = { viewModel.startRamaSync(it) },
+                                                    onPauseSync = { viewModel.pauseRamaSync() },
+                                                    onResumeSync = { viewModel.startRamaSync(SyncMode.INCREMENTAL) },
+                                                    onCancelSync = { viewModel.cancelRamaSync() },
+                                                    onOpenAccounts = {
+                                                        accountsInitialService = AccountService.RAMA
+                                                        showAccountsSheet = true
+                                                    },
+                                                    onLoadMoreLive = { viewModel.loadMoreLiveRecords() },
+                                                    onSyncLiveToOffline = { viewModel.syncLiveRecordsToOfflineCache() }
+                                                )
+                                            }
+                                            VerticalDivider(thickness = 0.5.dp, color = semantic.hairline)
+                                            Box(modifier = Modifier.weight(0.58f), contentAlignment = Alignment.Center) {
+                                                val paneRecord = selectedRecord
+                                                if (paneRecord != null) {
+                                                    RamaDetailScreen(
+                                                        record = paneRecord,
+                                                        advisorRecords = advisorRecords,
+                                                        downloadingAttachmentUrl = downloadingUrl,
+                                                        downloadProgressMap = downloadProgressMap,
+                                                        downloadErrorsMap = downloadErrorsMap,
+                                                        allowPortalHttp = settings.allowPortalHttp,
+                                                        ramaSessionState = ramaSessionState,
+                                                        hasSavedRamaAccount = accounts.any { it.service == AccountService.RAMA },
+                                                        onBack = { viewModel.selectRecord(null) },
+                                                        onToggleBookmark = { viewModel.toggleBookmark(paneRecord.oaiIdentifier) },
+                                                        onAdvisorClick = { viewModel.loadAdvisorProfile(it) },
+                                                        onAdvisorRecordClick = { related -> viewModel.selectRecord(related) },
+                                                        onDownloadOrOpen = { att -> viewModel.downloadOrOpenAttachment(paneRecord.oaiIdentifier, att) },
+                                                        onCancelDownload = { url -> viewModel.cancelAttachmentDownload(url) },
+                                                        onExportCitation = { format -> viewModel.exportCitation(paneRecord, format) },
+                                                        onSummarizeWithAi = { targetRecord, targetAttachment ->
+                                                            viewModel.startRamaSummary(targetRecord, targetAttachment)
+                                                            navController.navigate(Routes.AI_ASSISTANT) { launchSingleTop = true }
+                                                        },
+                                                        onOpenRamaAccounts = {
+                                                            accountsInitialService = AccountService.RAMA
+                                                            showAccountsSheet = true
+                                                        },
+                                                        onReconnectRama = { viewModel.signInRama() }
+                                                    )
+                                                } else {
+                                                    Text(
+                                                        text = stringResource(R.string.rama_select_empty_pane),
+                                                        style = MaterialTheme.typography.bodyMedium,
+                                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                        modifier = Modifier.padding(32.dp)
+                                                    )
+                                                }
+                                            }
                                         }
-                                    )
+                                    } else {
+                                        RamaListScreen(
+                                            query = searchQuery,
+                                            result = searchResult,
+                                            isSearching = isSearching,
+                                            syncProgress = syncProgress,
+                                            accounts = accounts,
+                                            ramaSessionState = ramaSessionState,
+                                            onQueryChange = { viewModel.updateSearchQuery(it) },
+                                            onResetFilters = { viewModel.resetRamaFilters() },
+                                            onRefreshLiveFilters = { viewModel.refreshRamaLiveFilters(forceRefresh = true) },
+                                            onLoadMore = { viewModel.loadMoreSearchResults() },
+                                            onRecordClick = { rec ->
+                                                viewModel.selectRecord(rec)
+                                                navController.navigate(Routes.RAMA_DETAIL)
+                                            },
+                                            onToggleBookmark = { viewModel.toggleBookmark(it) },
+                                            onStartSync = { viewModel.startRamaSync(it) },
+                                            onPauseSync = { viewModel.pauseRamaSync() },
+                                            onResumeSync = { viewModel.startRamaSync(SyncMode.INCREMENTAL) },
+                                            onCancelSync = { viewModel.cancelRamaSync() },
+                                            onOpenAccounts = {
+                                                accountsInitialService = AccountService.RAMA
+                                                showAccountsSheet = true
+                                            },
+                                            onLoadMoreLive = { viewModel.loadMoreLiveRecords() },
+                                            onSyncLiveToOffline = { viewModel.syncLiveRecordsToOfflineCache() }
+                                        )
+                                    }
                                 }
 
                                 composable(Routes.RAMA_DETAIL) {
@@ -551,6 +637,8 @@ fun UnimalOneApp(
                                             record = record,
                                             advisorRecords = advisorRecords,
                                             downloadingAttachmentUrl = downloadingUrl,
+                                            downloadProgressMap = downloadProgressMap,
+                                            downloadErrorsMap = downloadErrorsMap,
                                             allowPortalHttp = settings.allowPortalHttp,
                                             ramaSessionState = ramaSessionState,
                                             hasSavedRamaAccount = accounts.any { it.service == AccountService.RAMA },
@@ -561,6 +649,7 @@ fun UnimalOneApp(
                                                 viewModel.selectRecord(related)
                                             },
                                             onDownloadOrOpen = { att -> viewModel.downloadOrOpenAttachment(record.oaiIdentifier, att) },
+                                            onCancelDownload = { url -> viewModel.cancelAttachmentDownload(url) },
                                             onExportCitation = { format -> viewModel.exportCitation(record, format) },
                                             onSummarizeWithAi = { targetRecord, targetAttachment ->
                                                 viewModel.startRamaSummary(targetRecord, targetAttachment)
@@ -583,6 +672,7 @@ fun UnimalOneApp(
                                     PortalScreen(
                                         settings = settings,
                                         profile = portalProfile,
+                                        tomlDiagnostic = portalTomlDiagnostic,
                                         probeMessage = portalProbeMessage,
                                         showHttpConsentDialog = showHttpConsent,
                                         schedules = schedules,
@@ -591,10 +681,13 @@ fun UnimalOneApp(
                                         onAcceptHttpConsent = { viewModel.acceptPortalHttpConsent() },
                                         onDismissHttpConsent = { viewModel.dismissHttpConsentDialog() },
                                         onImportToml = { viewModel.importSelectorToml(it) },
+                                        onPreviewTomlWithHtml = { viewModel.previewPortalSelectorWithHtml(it) },
+                                        onImportSchedules = { raw, fileName -> viewModel.importScheduleRaw(raw, fileName) },
                                         onShowMessage = { viewModel.showMessage(it) },
                                         onAddSchedule = { code, name, day, start, end, room, lecturer ->
                                             viewModel.addScheduleEntry(code, name, day, start, end, room, lecturer)
                                         },
+                                        onUpdateSchedule = { viewModel.updateScheduleEntry(it) },
                                         onDeleteSchedule = { viewModel.deleteScheduleEntry(it) },
                                         onOpenAccounts = {
                                             accountsInitialService = AccountService.PORTAL
@@ -706,6 +799,12 @@ fun UnimalOneApp(
 
             pdfFile?.let { file ->
                 PdfViewerDialog(file = file, onDismiss = { viewModel.closePdfViewer() })
+            }
+            imagePreviewFile?.let { file ->
+                id.ac.unimal.unimalone.feature.ImagePreviewDialog(
+                    file = file,
+                    onDismiss = { viewModel.closeImagePreview() }
+                )
             }
         }
     }

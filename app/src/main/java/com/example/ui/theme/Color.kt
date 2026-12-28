@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package com.example.ui.theme
+
+/**
+ * Palet warna ungu bawaan template Compose, masih disimpen buat kompatibilitas meski tampilan utama app udah pakai UnimalTheme yang hijau kampus.
+ */
 
 import androidx.compose.ui.graphics.Color
 

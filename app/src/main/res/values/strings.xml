@@ -1,3 +1,10 @@
+<!--
+  @license
+  Copyright 2027 Sikik AAAA x CPPxCBBxADB
+  SPDX-License-Identifier: Apache-2.0
+
+  Sumber teks utama Bahasa Indonesia buat semua layar, tombol, dialog, dan label aksesibilitas Unimal One — biar nol string nyangkut di Kotlin.
+-->
 <resources>
     <string name="app_name">Unimal One</string>
     <string name="app_subtitle">Pendamping Akademik Tidak Resmi</string>
@@ -219,4 +226,256 @@
     <string name="quick_accounts">Akun</string>
     <string name="quick_bookmarks">Bookmark</string>
     <string name="quick_ai">Riset AI</string>
+
+    <!-- P5: RAMA Extras -->
+    <string name="rama_clear_search">Hapus pencarian</string>
+    <string name="rama_sort_newest">Terbaru</string>
+    <string name="rama_sort_oldest">Terlama</string>
+    <string name="rama_sort_title_asc">Judul A–Z</string>
+    <string name="rama_sort_updated">Diubah</string>
+    <string name="rama_live_diagnostic_title">Diagnostik Daftar Live RAMA</string>
+    <string name="rama_save_offline">Simpan ke Offline</string>
+    <string name="rama_loading_short">Memuat…</string>
+    <string name="rama_load_more_live">Halaman Live Berikutnya</string>
+    <string name="rama_load_more_fmt">Muat lebih banyak (%1$d/%2$d)</string>
+    <string name="rama_scroll_top">Kembali ke atas</string>
+    <string name="rama_sync_sheet_desc">Pilih mode pembaruan katalog dari rama.unimal.ac.id.</string>
+    <string name="rama_filter_faculty">Fakultas</string>
+    <string name="rama_filter_all_faculty">Semua Fakultas</string>
+    <string name="rama_filter_prodi">Jurusan / Prodi</string>
+    <string name="rama_filter_all_prodi">Semua Jurusan</string>
+    <string name="rama_filter_year">Tahun</string>
+    <string name="rama_filter_year_loading">Tahun…</string>
+    <string name="rama_filter_all_years">Semua Tahun</string>
+    <string name="rama_filter_all_short">Semua</string>
+    <string name="rama_refresh_live_years">Muat ulang tahun dari RAMA</string>
+    <string name="rama_select_empty_pane">Pilih karya dari daftar untuk melihat abstrak, lampiran, dan ekspor sitasi.</string>
+    <string name="rama_source_footer">Sumber: RAMA Universitas Malikussaleh.</string>
+    <string name="rama_no_abstract">Abstrak tidak tersedia pada metadata ini.</string>
+    <string name="rama_no_author">Penulis tidak tersedia</string>
+    <string name="rama_no_attachments">Tidak ada lampiran terdaftar (metadata saja).</string>
+    <string name="rama_ocr_noise_title">Indikasi gangguan OCR</string>
+    <string name="rama_session_active">Sesi RAMA aktif (%1$s) · siap membuka &amp; meringkas file penuh</string>
+    <string name="rama_session_saved">Akun RAMA tersimpan · sesi otomatis terhubung saat membuka file (ketuk untuk hubungkan sekarang)</string>
+    <string name="rama_session_prompt">Masuk akun RAMA untuk membuka &amp; meringkas lampiran terkunci</string>
+    <string name="rama_advisor_local_count">Karya lokal terkait: %1$d</string>
+
+    <!-- P5: Tools Hub & Common Tool Design System -->
+    <string name="tools_hub_title">Alat Riset</string>
+    <string name="tools_hub_summary">%1$d alat aktif · 6 kategori · AI terhubung</string>
+    <string name="tools_search_hint">Cari alat, uji statistik, rumus, atau sumber…</string>
+    <string name="tools_filter_all">Semua</string>
+    <string name="tools_filter_favorites">Filter favorit</string>
+    <string name="tools_key_short">Key</string>
+    <string name="tools_featured_eyebrow">UNGGULAN</string>
+    <string name="tools_analysis_eyebrow">ANALISIS</string>
+    <string name="tools_select_empty_pane">Pilih alat riset di panel kiri untuk memulai analisis.</string>
+    <string name="tools_added_to_slr">Ditambahkan ke daftar SLR (%1$d).</string>
+    <string name="tool_back_to_list">Kembali ke daftar alat</string>
+    <string name="tool_info_desc">Panduan &amp; rumus alat</string>
+    <string name="tool_pin_add">Sematkan ke favorit</string>
+    <string name="tool_pin_remove">Lepas sematan favorit</string>
+    <string name="tool_ask_ai">Tanya AI</string>
+    <string name="tool_ai_label">AI</string>
+    <string name="tool_reference_prefix">Rujukan: %1$s</string>
+    <string name="tool_workings_title">Langkah Hitung &amp; Rumus</string>
+    <string name="tool_expand">Buka rincian</string>
+    <string name="tool_collapse">Tutup rincian</string>
+    <string name="tool_assumption_ok">Asumsi terpenuhi</string>
+    <string name="tool_assumption_warn">Perlu perhatian</string>
+
+    <!-- P5: Tool Domains -->
+    <string name="domain_literature_short">Literatur</string>
+    <string name="domain_literature_title">Literatur, Jurnal &amp; Penulisan</string>
+    <string name="domain_quantitative_short">Kuantitatif</string>
+    <string name="domain_quantitative_title">Kuantitatif &amp; Statistik</string>
+    <string name="domain_qualitative_short">Kualitatif</string>
+    <string name="domain_qualitative_title">Kualitatif, Wawancara &amp; SLR</string>
+    <string name="domain_mixed_short">Mixed</string>
+    <string name="domain_mixed_title">Mixed Methods (Integrasi)</string>
+    <string name="domain_open_data_short">Data &amp; Peta</string>
+    <string name="domain_open_data_title">Data Terbuka, Berita &amp; Peta Riset</string>
+    <string name="domain_thesis_short">Utilitas</string>
+    <string name="domain_thesis_title">Utilitas Skripsi &amp; Perkuliahan</string>
+
+    <!-- P5: 22 StudentTools -->
+    <string name="tool_journals_title">Artikel Jurnal</string>
+    <string name="tool_journals_sub">OpenAlex, Crossref, DOAJ, arXiv, PubMed &amp; AI Web</string>
+    <string name="tool_journals_guide">Cari artikel ilmiah lintas sumber terbuka (tanpa scraping). Gunakan filter penerbit besar, cek status retraksi Crossref, dan kirim langsung ke Sitasi atau SLR.</string>
+
+    <string name="tool_citation_title">Generator Sitasi</string>
+    <string name="tool_citation_sub">8 gaya akademik, 4 mode kutipan &amp; ekspor batch</string>
+    <string name="tool_citation_guide">Mendukung APA 7, IEEE, Chicago, Harvard, MLA 9, Vancouver, BibTeX, dan RIS. Penulis institusi &amp; tahun kosong (t.t./n.d.) ditangani otomatis.</string>
+
+    <string name="tool_boolean_title">Boolean Translator</string>
+    <string name="tool_boolean_sub">Konversi AST ke 7 database jurnal utama</string>
+    <string name="tool_boolean_guide">Tulis satu kueri Boolean (AND, OR, NOT, tanda kutip, wildcard *) lalu salin versi Scopus, WoS, PubMed, Dimensions, OpenAlex OQL, DOAJ, dan arXiv.</string>
+
+    <string name="tool_writing_title">Penulisan Akademik</string>
+    <string name="tool_writing_sub">Cek gaya, KWIC, kamus ID↔EN &amp; auto-caption</string>
+    <string name="tool_writing_guide">Deteksi kalimat pasif/klise, konkordansi KWIC lokal (±N kata), kamus istilah metodologi ID↔EN, dan generator caption &amp; paragraf metode deterministik.</string>
+
+    <string name="tool_sample_size_title">Ukuran Sampel</string>
+    <string name="tool_sample_size_sub">Slovin, Yamane, Cochran, G*Power &amp; LaTeX</string>
+    <string name="tool_sample_size_guide">Hitung ukuran sampel dengan rumus LaTeX ter-render asli, substitusi angka, alokasi stratified proporsional, ensiklopedia 11 teknik, dan random picker deterministik.</string>
+
+    <string name="tool_power_meta_title">Power, Effect &amp; Meta</string>
+    <string name="tool_power_meta_sub">A priori/MDE, d↔r↔OR, FDR, Fisher &amp; Forest Plot</string>
+    <string name="tool_power_meta_guide">Analisis daya statistik (a priori, post-hoc, sensitivity MDE), konverter effect size, koreksi Bonferroni/Holm/BH FDR, Wilson/Clopper-Pearson CI, Fisher/McNemar/Mann-Kendall, dan Meta-Analisis DerSimonian-Laird.</string>
+
+    <string name="tool_stats_studio_title">Studio Statistik</string>
+    <string name="tool_stats_studio_sub">CSV/XLSX, Asumsi, Uji t/ANOVA/OLS, α &amp; 12 grafik</string>
+    <string name="tool_stats_studio_guide">Uji parametrik &amp; non-parametrik teruji (beta tidak lengkap eksak untuk p-value t/F), OLS QR + VIF/DW/Glejser/RESET, Table-1, Welch ANOVA, ROC/AUC, reliabilitas α/KR-20/ICC, serta grafik publikasi vektor.</string>
+
+    <string name="tool_stats_quick_title">Statistik Deskriptif</string>
+    <string name="tool_stats_quick_sub">Mean, median, SD, kuartil, IQR &amp; histogram</string>
+    <string name="tool_stats_quick_guide">Kalkulator statistik deskriptif cepat &amp; stabil untuk satu kolom angka tanpa perlu impor berkas.</string>
+
+    <string name="tool_qualitative_title">Wawancara &amp; Koding</string>
+    <string name="tool_qualitative_sub">Informan, panduan, Voice-to-Memo &amp; matriks</string>
+    <string name="tool_qualitative_guide">Kelola daftar informan, panduan wawancara semi-terstruktur, perekam Voice-to-Memo (izin mikrofon eksplisit), serta matriks kode kualitatif.</string>
+
+    <string name="tool_qual_l1_l8_title">Saturasi &amp; Reliabilitas</string>
+    <string name="tool_qual_l1_l8_sub">Guest 2020 (L1), Fleiss/Krippendorff (L2) &amp; L3–L8</string>
+    <string name="tool_qual_l1_l8_guide">Hitung kurva saturasi tema (Guest et al., 2020) dengan ekspor vektor, reliabilitas multi-koder (Fleiss\' κ &amp; Krippendorff\'s α tahan missing), Framework Matrix, Triangulasi, Anonimisasi, dan codebook tersimpan.</string>
+
+    <string name="tool_slr_prisma_title">SLR &amp; PRISMA 2020</string>
+    <string name="tool_slr_prisma_sub">Screening RIS, PRISMA SVG/PDF, κ &amp; RoB Plot</string>
+    <string name="tool_slr_prisma_guide">Saring catatan hasil pencarian (Include/Maybe/Exclude), impor RIS, validasi keseimbangan PRISMA 2020, hitung Cohen\'s κ, dan buat Traffic-Light RoB Plot vektor.</string>
+
+    <string name="tool_mixed_methods_title">Mixed Methods Suite</string>
+    <string name="tool_mixed_methods_sub">Desain M1 SVG, Joint Display, M3–M7 MMAT</string>
+    <string name="tool_mixed_methods_guide">Wizard desain Creswell &amp; Plano Clark (diagram prosedural SVG), Joint Display Matrix (SVG/PDF/HTML/XLSX), quantitizing/qualitizing (M3), selector kasus ekstrem (M4), MMAT 2018 (M5), dan narasi integrasi (M6–M7).</string>
+
+    <string name="tool_open_data_title">Data Terbuka</string>
+    <string name="tool_open_data_sub">World Bank, BPS BYOK, WHO, data.go.id &amp; Meteo</string>
+    <string name="tool_open_data_guide">Tarik indikator makro ekonomi, kesehatan, dataset CKAN nasional, serta iklim historis ERA5 Open-Meteo secara langsung dengan kartu transparansi sumber.</string>
+
+    <string name="tool_news_rss_title">Berita &amp; RSS Riset</string>
+    <string name="tool_news_rss_sub">Feed RSS/Atom resmi kampus &amp; kebijakan</string>
+    <string name="tool_news_rss_guide">Pantau judul, waktu terbit, dan cuplikan dari feed RSS/Atom resmi. Gunakan Chrome Custom Tabs untuk membaca penuh tanpa scraping.</string>
+
+    <string name="tool_research_maps_title">Peta Riset &amp; Metrik</string>
+    <string name="tool_research_maps_sub">Seed-Paper, Topik, h/g/m/e/AWCR &amp; VOSviewer</string>
+    <string name="tool_research_maps_guide">Visualisasi interaktif pinch-zoom karya acuan (Prior/Seed/Derivative), peta topik OpenAlex, metrik dampak gaya Publish or Perish, dan viewer VOSviewer JSON.</string>
+
+    <string name="tool_data_doctor_title">Data Doctor &amp; Konverter</string>
+    <string name="tool_data_doctor_sub">Audit .ris/.bib/.csv &amp; konversi format</string>
+    <string name="tool_data_doctor_guide">Periksa skor kesehatan berkas bibliografi (duplikat, DOI/abstrak kosong, tahun janggal, mojibake) dan konversi antar RIS, BibTeX, CSV, dan APA 7.</string>
+
+    <string name="tool_skripsi_helper_title">Skripsi, Checklist &amp; ISBN</string>
+    <string name="tool_skripsi_helper_sub">Bab I–V, format kata/tabel &amp; Open Library ISBN</string>
+    <string name="tool_skripsi_helper_guide">Pantau checklist skripsi Bab I–V (tersimpan lokal), audit jumlah kata/halaman &amp; urutan Tabel/Gambar, serta tarik metadata buku resmi dari ISBN Open Library.</string>
+
+    <string name="tool_gpa_title">Kalkulator IPK</string>
+    <string name="tool_gpa_sub">Simulasi SKS, nilai ulang &amp; skenario</string>
+    <string name="tool_gpa_guide">Simulasi IPK/IPS lokal tanpa mengubah data portal resmi.</string>
+
+    <string name="tool_target_gpa_title">Target IPK</string>
+    <string name="tool_target_gpa_sub">Hitung IPS minimum dari sisa SKS</string>
+    <string name="tool_target_gpa_guide">Estimasi rata-rata nilai minimum untuk mencapai target IPK kelulusan.</string>
+
+    <string name="tool_pomodoro_title">Fokus Pomodoro</string>
+    <string name="tool_pomodoro_sub">Timer 25/5/15 menit untuk sesi skripsi</string>
+    <string name="tool_pomodoro_guide">Timer fokus terstruktur untuk menulis bab, mengolah data, atau membaca jurnal.</string>
+
+    <string name="tool_directory_title">Direktori Kampus</string>
+    <string name="tool_directory_sub">Tautan resmi portal Universitas Malikussaleh</string>
+    <string name="tool_directory_guide">Akses cepat seluruh portal akademik resmi Universitas Malikussaleh.</string>
+
+    <string name="tool_cache_title">Cache &amp; Log</string>
+    <string name="tool_cache_sub">Kelola unduhan lokal &amp; log diagnostik</string>
+    <string name="tool_cache_guide">Lihat pemakaian memori lokal lampiran PDF tanpa menghapus bookmark tersimpan.</string>
+
+    <!-- P5: GPA & Cache Dialogs -->
+    <string name="gpa_course_code_hint">Kode MK (opsional)</string>
+    <string name="gpa_save_scenario_title">Simpan skenario IPK</string>
+    <string name="gpa_scenario_name_label">Nama skenario</string>
+    <string name="gpa_scenario_default">Simulasi Semester</string>
+    <string name="gpa_reset_title">Reset kalkulator?</string>
+    <string name="gpa_reset_body">Daftar mata kuliah aktif akan dikosongkan. Skenario tersimpan aman.</string>
+    <string name="cache_clear_title">Bersihkan unduhan?</string>
+    <string name="cache_clear_body">Hapus %1$d lampiran lokal (%2$s MiB)? Bookmark aman.</string>
+
+    <!-- P5: AI Tool Bottom Sheet -->
+    <string name="ai_sheet_title">Asisten AI · %1$s</string>
+    <string name="ai_sheet_disclaimer">Output AI adalah alat bantu — verifikasi angka &amp; rujukan asli.</string>
+    <string name="ai_sheet_clear">Hapus percakapan</string>
+    <string name="ai_sheet_include_raw">Sertakan teks kutipan/data mentah</string>
+    <string name="ai_sheet_include_raw_desc">Default mati demi privasi data penelitian.</string>
+    <string name="ai_sheet_empty">Pilih aksi cepat di atas atau ketik pertanyaan tentang hasil %1$s.</string>
+    <string name="ai_sheet_user">Anda</string>
+    <string name="ai_sheet_assistant">Asisten Riset</string>
+    <string name="ai_sheet_copy">Salin jawaban</string>
+    <string name="ai_sheet_copied">Jawaban AI disalin.</string>
+    <string name="ai_sheet_hint">Tanya lanjutan tentang hasil ini…</string>
+    <string name="ai_sheet_send">Kirim pertanyaan</string>
+
+    <!-- P5: API Keys Dialog -->
+    <string name="apikeys_title">Kunci API Opsional (BYOK)</string>
+    <string name="apikeys_subtitle">Terenkripsi lokal via Android Keystore</string>
+    <string name="apikeys_intro">Sebagian besar sumber (OpenAlex, Crossref, DOAJ, arXiv, Europe PMC, World Bank, Open-Meteo) aktif tanpa API key. Isi hanya layanan opsional yang Anda miliki.</string>
+    <string name="apikeys_saved">Tersimpan: %1$s</string>
+    <string name="apikeys_tap_to_fill">Ketuk untuk mengisi</string>
+    <string name="apikeys_signup">Daftar</string>
+    <string name="apikeys_done">Selesai</string>
+    <string name="apikeys_email_label">Email aktif</string>
+    <string name="apikeys_key_label">Masukkan API Key</string>
+    <string name="apikeys_saved_msg">%1$s tersimpan terenkripsi.</string>
+    <string name="apikeys_save_err">Gagal menyimpan %1$s.</string>
+    <string name="apikeys_deleted_msg">%1$s dihapus.</string>
+
+    <!-- P5: Publication Export Sheet -->
+    <string name="export_pub_title">Ekspor Grafik Publikasi</string>
+    <string name="export_pub_subtitle">SVG vektor, Vector PDF, PNG 300–600 DPI &amp; simulasi buta warna</string>
+    <string name="export_pub_palette">Palet Ilmiah</string>
+    <string name="export_pub_colorblind">Simulasi Buta Warna (Viénot)</string>
+    <string name="export_pub_column">Preset Lebar Kolom Jurnal</string>
+    <string name="export_pub_format">Format Ekspor</string>
+    <string name="export_pub_footnote">Sertakan catatan sumber</string>
+    <string name="export_pub_preflight_ok">Preflight lulus · teks min %1$.1f pt · %2$d×%3$d px</string>
+    <string name="export_pub_preflight_warn">Peringatan Preflight</string>
+    <string name="export_pub_copy_caption">Salin Caption &amp; Sumber</string>
+    <string name="export_pub_caption_copied">Caption &amp; sumber grafik disalin.</string>
+    <string name="export_pub_confirm">Ekspor %1$s</string>
+    <string name="export_pub_success">Diekspor sebagai %1$s: %2$s</string>
+    <string name="export_pub_error">Gagal mengekspor: %1$s</string>
+
+    <!-- P5: Scanner & OCR Dialog -->
+    <string name="scanner_title_barcode">Pindai Barcode ISBN / DOI</string>
+    <string name="scanner_title_ocr">OCR Tabel &amp; Kuesioner</string>
+    <string name="scanner_close">Tutup pemindai</string>
+    <string name="scanner_perm_denied">Izin kamera ditolak. Gunakan tombol Pilih Foto (Photo Picker) atau ketik manual di bawah.</string>
+    <string name="scanner_camera_paused">Kamera dijeda. Tekan Kamera atau pilih gambar dari galeri.</string>
+    <string name="scanner_camera_optional">Kamera opsional (memerlukan izin CAMERA) atau gunakan Photo Picker tanpa izin.</string>
+    <string name="scanner_camera_btn">Kamera</string>
+    <string name="scanner_photo_btn">Pilih Foto</string>
+    <string name="scanner_processing">Memproses gambar di perangkat (ML Kit)…</string>
+    <string name="scanner_label_barcode">ISBN / DOI (edit jika perlu)</string>
+    <string name="scanner_label_ocr">Pratinjau &amp; Edit Hasil OCR (CSV/Teks)</string>
+    <string name="scanner_to_qual">Ke Koding Kuali</string>
+    <string name="scanner_confirm_barcode">Gunakan ISBN/DOI</string>
+    <string name="scanner_confirm_ocr">Ke Studio Statistik</string>
+
+    <!-- P5: Portal TOML Diagnostic -->
+    <string name="portal_toml_title">Diagnostik Parser TOML</string>
+    <string name="portal_toml_passed">LOLOS</string>
+    <string name="portal_toml_locked">TERKUNCI</string>
+    <string name="portal_toml_close_test">Tutup Uji HTML</string>
+    <string name="portal_toml_open_test">Uji dengan HTML Sampel</string>
+    <string name="portal_toml_ready_sync">Siap Sinkronisasi</string>
+    <string name="portal_toml_html_hint">Tempel potongan HTML &lt;table&gt; yang sudah disensor</string>
+    <string name="portal_toml_run_preview">Jalankan Pratinjau Selector</string>
+
+    <!-- Addendum: Sample Data Mode -->
+    <string name="sample_try_button">Coba Data Contoh</string>
+    <string name="sample_live_preset_button">Contoh Kueri Asli</string>
+    <string name="sample_clear_button">Kosongkan / Pakai Data Sendiri</string>
+    <string name="sample_banner_text">Mode Data Contoh (Sintetis) — bukan data riset nyata</string>
+    <string name="sample_export_watermark_toggle">Watermark \"Data Contoh Sintetis\"</string>
+    <string name="sample_export_watermark_text">Data Contoh Sintetis</string>
+    <string name="tool_more_menu">Menu alat</string>
+    <string name="sample_loaded_msg">Data contoh sintetis dimuat — seluruh hasil dihitung langsung oleh mesin lokal.</string>
+    <string name="sample_cleared_msg">Data contoh dikosongkan.</string>
+    <string name="sample_ai_badge">Konteks data contoh sintetis</string>
 </resources>

@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.ai
+
+/**
+ * Ngambil teks dari lampiran file PDF atau dokumen yang di-upload user supaya bisa langsung diumpankan ke sesi tanya-jawab AI tanpa ribet.
+ */
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext

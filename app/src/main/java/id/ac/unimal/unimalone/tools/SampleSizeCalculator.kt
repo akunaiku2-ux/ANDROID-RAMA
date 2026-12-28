@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.tools
+
+/**
+ * Mesin hitung ukuran sampel untuk berbagai rumus klasik (Slovin, Cochran, Lemeshow, dll.) lengkap titik kurva power buat divisualisasikan.
+ */
 
 import java.util.Locale
 import kotlin.math.abs

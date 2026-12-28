@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.tools
+
+/**
+ * Lanjutan rumus sampel kayak alokasi stratified proporsional, koreksi populasi terbatas, sampai referensi teknik sampling biar Bab III gak ngasal.
+ */
 
 import java.util.Locale
 import kotlin.math.ceil

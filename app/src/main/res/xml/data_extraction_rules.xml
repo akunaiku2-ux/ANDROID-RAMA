@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  @license
+  Copyright 2027 Sikik AAAA x CPPxCBBxADB
+  SPDX-License-Identifier: Apache-2.0
+
+  Aturan ekstraksi backup cloud dan transfer perangkat Android 12+ biar data sensitif dan file lokal user tetap stay di HP masing-masing.
+-->
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="database" path="." />

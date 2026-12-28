@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.design
+
+/**
+ * Koleksi komponen UI khas Unimal One kayak segmented control, pill filter, monogram akun, dan banner peringatan keamanan biar tampilan konsisten.
+ */
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
@@ -37,14 +46,17 @@ import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.ErrorOutline
+import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.LockOpen
 import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material.icons.rounded.Bookmark
 import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.KeyboardArrowUp
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -743,9 +755,13 @@ fun RamaRecordCard(
 fun AttachmentRow(
     attachment: RamaAttachment,
     isDownloading: Boolean,
+    downloadProgress: id.ac.unimal.unimalone.rama.DownloadProgress? = null,
+    downloadError: String? = null,
     isRamaSignedIn: Boolean = false,
     hasSavedRamaAccount: Boolean = false,
     onDownloadOrOpen: () -> Unit,
+    onCancelDownload: (() -> Unit)? = null,
+    onRetryDownload: (() -> Unit)? = null,
     onSummarizeAttachment: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
@@ -754,9 +770,12 @@ fun AttachmentRow(
     val isUnlockedViaSession = !isPublic && isRamaSignedIn
     val canAutoUnlock = !isPublic && (isRamaSignedIn || hasSavedRamaAccount)
     val isDownloaded = attachment.localPath?.let { java.io.File(it).exists() } == true
+    val extLower = attachment.extension.lowercase()
+    val isImage = extLower in setOf("jpg", "jpeg", "png")
+    val isWordDoc = extLower in setOf("doc", "docx")
     val canSummarize = onSummarizeAttachment != null &&
         (isPublic || canAutoUnlock || isDownloaded) &&
-        (attachment.extension.equals("pdf", true) || attachment.extension.equals("docx", true))
+        (extLower == "pdf" || extLower == "docx")
 
     Column(modifier = modifier.fillMaxWidth()) {
         Row(
@@ -769,43 +788,89 @@ fun AttachmentRow(
         ) {
             Icon(
                 imageVector = when {
+                    isImage -> Icons.Outlined.Image
                     isPublic -> Icons.Outlined.Description
                     canAutoUnlock -> Icons.Outlined.LockOpen
                     else -> Icons.Outlined.Lock
                 },
                 contentDescription = null,
                 tint = when {
+                    downloadError != null -> MaterialTheme.colorScheme.error
                     isPublic -> MaterialTheme.colorScheme.secondary
                     canAutoUnlock -> semantic.success
                     else -> semantic.warning
                 },
                 modifier = Modifier.size(19.dp)
             )
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(
                     text = attachment.fileName,
                     style = MaterialTheme.typography.bodyMedium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
+                val subtitleText = when {
+                    isDownloading -> {
+                        val p = downloadProgress
+                        if (p != null && p.downloadedBytes > 0L) {
+                            val dl = formatCompactBytes(p.downloadedBytes)
+                            val tot = if (p.totalBytes > 0L) " / ${formatCompactBytes(p.totalBytes)}" else ""
+                            val pct = p.percent?.let { " · $it%" } ?: ""
+                            "Mengunduh $dl$tot$pct"
+                        } else {
+                            "Menghubungkan ke server RAMA…"
+                        }
+                    }
+                    isDownloaded && isImage -> "Tersimpan · pratinjau gambar aman"
+                    isDownloaded && isWordDoc -> "Tersimpan · buka di aplikasi Word/Dokumen"
+                    isDownloaded -> "Tersimpan di perangkat"
+                    isImage && isPublic -> "Publik · pratinjau gambar (${extLower.uppercase()})"
+                    isWordDoc && isPublic -> "Publik · buka eksternal (${extLower.uppercase()})"
+                    isPublic -> "Publik · siap diunduh"
+                    isUnlockedViaSession -> "Terbuka via akun RAMA"
+                    hasSavedRamaAccount -> "Siap dibuka via akun RAMA tersimpan"
+                    attachment.accessRights == AccessRights.RESTRICTED -> "Terkunci · perlu login RAMA"
+                    else -> "Akses terbatas / embargo"
+                }
                 Text(
-                    text = when {
-                        isDownloaded -> "Tersimpan di perangkat"
-                        isPublic -> "Publik · siap diunduh"
-                        isUnlockedViaSession -> "Terbuka via akun RAMA"
-                        hasSavedRamaAccount -> "Siap dibuka via akun RAMA tersimpan"
-                        attachment.accessRights == AccessRights.RESTRICTED -> "Terkunci · perlu login RAMA"
-                        else -> "Akses terbatas"
-                    },
+                    text = subtitleText,
                     style = MaterialTheme.typography.bodySmall,
                     color = when {
+                        isDownloading -> MaterialTheme.colorScheme.primary
                         isDownloaded || canAutoUnlock -> semantic.success
                         isPublic -> MaterialTheme.colorScheme.onSurfaceVariant
                         else -> semantic.warning
                     }
                 )
+                if (isDownloading) {
+                    val fraction = downloadProgress?.percent?.let { it / 100f }
+                    if (fraction != null) {
+                        LinearProgressIndicator(
+                            progress = { fraction.coerceIn(0f, 1f) },
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 4.dp)
+                                .height(4.dp)
+                                .clip(RoundedCornerShape(4.dp)),
+                            color = MaterialTheme.colorScheme.primary,
+                            trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                            strokeCap = StrokeCap.Round
+                        )
+                    } else {
+                        LinearProgressIndicator(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 4.dp)
+                                .height(4.dp)
+                                .clip(RoundedCornerShape(4.dp)),
+                            color = MaterialTheme.colorScheme.primary,
+                            trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                            strokeCap = StrokeCap.Round
+                        )
+                    }
+                }
             }
-            if (canSummarize) {
+            if (canSummarize && !isDownloading) {
                 IconButton(
                     onClick = { onSummarizeAttachment() },
                     modifier = Modifier.size(48.dp)
@@ -819,12 +884,19 @@ fun AttachmentRow(
                 }
             }
             if (isDownloading) {
-                CircularProgressIndicator(
-                    modifier = Modifier.size(18.dp),
-                    strokeWidth = 2.dp,
-                    color = MaterialTheme.colorScheme.secondary,
-                    strokeCap = StrokeCap.Round
-                )
+                IconButton(
+                    onClick = { onCancelDownload?.invoke() },
+                    modifier = Modifier
+                        .size(48.dp)
+                        .testTag("attachment_cancel_button")
+                ) {
+                    Icon(
+                        imageVector = Icons.Rounded.Close,
+                        contentDescription = "Batalkan unduhan",
+                        tint = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.size(20.dp)
+                    )
+                }
             } else {
                 Icon(
                     imageVector = if (isDownloaded) Icons.AutoMirrored.Outlined.OpenInNew else Icons.Outlined.Download,
@@ -834,8 +906,57 @@ fun AttachmentRow(
                 )
             }
         }
+        if (!isDownloading && !downloadError.isNullOrBlank()) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(bottom = 10.dp)
+                    .clip(RoundedCornerShape(10.dp))
+                    .background(MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.65f))
+                    .padding(horizontal = 10.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.ErrorOutline,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.size(16.dp)
+                )
+                Text(
+                    text = downloadError,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onErrorContainer,
+                    modifier = Modifier.weight(1f)
+                )
+                if (onRetryDownload != null) {
+                    TextButton(
+                        onClick = onRetryDownload,
+                        modifier = Modifier
+                            .heightIn(min = 48.dp)
+                            .testTag("attachment_retry_button")
+                    ) {
+                        Icon(
+                            imageVector = Icons.Rounded.Refresh,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp)
+                        )
+                        Spacer(Modifier.width(4.dp))
+                        Text("Coba Lagi")
+                    }
+                }
+            }
+        }
         HorizontalDivider(thickness = 0.5.dp, color = semantic.hairline)
     }
+}
+
+private fun formatCompactBytes(bytes: Long): String {
+    if (bytes < 1024L) return "$bytes B"
+    val kb = bytes / 1024.0
+    if (kb < 1024.0) return String.format(java.util.Locale.US, "%.0f KB", kb)
+    val mb = kb / 1024.0
+    return String.format(java.util.Locale.US, "%.2f MB", mb)
 }
 
 @Composable

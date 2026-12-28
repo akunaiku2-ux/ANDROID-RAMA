@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.database
+
+/**
+ * Definisi database Room sekaligus jalur migrasi antar versi termasuk v2 ke v3 supaya data user tetap selamat pas app naik versi.
+ */
 
 import android.content.Context
 import android.database.sqlite.SQLiteException
@@ -30,9 +39,15 @@ import id.ac.unimal.unimalone.core.formatUtcIso
         GpaScenarioEntity::class,
         DiagnosticEventEntity::class,
         AiConversationEntity::class,
-        AiMessageEntity::class
+        AiMessageEntity::class,
+        SavedJournalBookmarkEntity::class,
+        SlrRecordEntity::class,
+        QualParticipantEntity::class,
+        QualCodeEntity::class,
+        JointDisplayRowEntity::class,
+        ThesisChecklistItemEntity::class
     ],
-    version = 2,
+    version = 3,
     exportSchema = false
 )
 abstract class UnimalDatabase : RoomDatabase() {
@@ -40,6 +55,7 @@ abstract class UnimalDatabase : RoomDatabase() {
     abstract fun academicDao(): AcademicDao
     abstract fun storageDao(): StorageAndDiagnosticDao
     abstract fun aiHistoryDao(): AiHistoryDao
+    abstract fun researchToolsDao(): ResearchToolsDao
 
     @Volatile
     var activeFtsEngine: String = "LIKE"
@@ -294,6 +310,121 @@ abstract class UnimalDatabase : RoomDatabase() {
             }
         }
 
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `journal_bookmarks` (
+                        `id` TEXT NOT NULL,
+                        `title` TEXT NOT NULL,
+                        `authors_csv` TEXT NOT NULL,
+                        `year` INTEGER,
+                        `journal` TEXT NOT NULL,
+                        `doi` TEXT,
+                        `url` TEXT,
+                        `pdf_url` TEXT,
+                        `abstract_text` TEXT,
+                        `source_name` TEXT NOT NULL,
+                        `citation_count` INTEGER,
+                        `is_open_access` INTEGER NOT NULL,
+                        `saved_at_ms` INTEGER NOT NULL,
+                        PRIMARY KEY(`id`)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_journal_bookmarks_saved_at_ms` ON `journal_bookmarks` (`saved_at_ms`)")
+
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `slr_records` (
+                        `id` TEXT NOT NULL,
+                        `title` TEXT NOT NULL,
+                        `authors` TEXT NOT NULL,
+                        `year` TEXT NOT NULL,
+                        `abstract_text` TEXT NOT NULL,
+                        `doi` TEXT NOT NULL,
+                        `decision` TEXT NOT NULL,
+                        `note` TEXT NOT NULL,
+                        `updated_at_ms` INTEGER NOT NULL,
+                        PRIMARY KEY(`id`)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_slr_records_decision` ON `slr_records` (`decision`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_slr_records_updated_at_ms` ON `slr_records` (`updated_at_ms`)")
+
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `qual_participants` (
+                        `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        `alias_code` TEXT NOT NULL,
+                        `role` TEXT NOT NULL,
+                        `interview_date` TEXT NOT NULL,
+                        `consent_signed` INTEGER NOT NULL,
+                        `real_name_encrypted` TEXT NOT NULL,
+                        `notes` TEXT NOT NULL,
+                        `updated_at_ms` INTEGER NOT NULL
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_qual_participants_alias_code` ON `qual_participants` (`alias_code`)")
+
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `qual_codes` (
+                        `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        `code_name` TEXT NOT NULL,
+                        `definition` TEXT NOT NULL,
+                        `inclusion_rule` TEXT NOT NULL,
+                        `example` TEXT NOT NULL,
+                        `theme` TEXT NOT NULL,
+                        `updated_at_ms` INTEGER NOT NULL
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS `index_qual_codes_code_name` ON `qual_codes` (`code_name`)")
+
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `joint_display_rows` (
+                        `id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        `construct` TEXT NOT NULL,
+                        `quant_result` TEXT NOT NULL,
+                        `qual_quote` TEXT NOT NULL,
+                        `meta_inference` TEXT NOT NULL,
+                        `status` TEXT NOT NULL,
+                        `sort_order` INTEGER NOT NULL,
+                        `updated_at_ms` INTEGER NOT NULL
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_joint_display_rows_sort_order` ON `joint_display_rows` (`sort_order`)")
+
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `thesis_checklist_items` (
+                        `id` TEXT NOT NULL,
+                        `chapter` TEXT NOT NULL,
+                        `title` TEXT NOT NULL,
+                        `is_done` INTEGER NOT NULL,
+                        `note` TEXT NOT NULL,
+                        `sort_order` INTEGER NOT NULL,
+                        `updated_at_ms` INTEGER NOT NULL,
+                        PRIMARY KEY(`id`)
+                    )
+                    """.trimIndent()
+                )
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_thesis_checklist_items_chapter` ON `thesis_checklist_items` (`chapter`)")
+                db.execSQL("CREATE INDEX IF NOT EXISTS `index_thesis_checklist_items_sort_order` ON `thesis_checklist_items` (`sort_order`)")
+
+                val now = formatUtcIso(System.currentTimeMillis())
+                db.execSQL(
+                    "INSERT OR IGNORE INTO schema_migrations (version, applied_at_utc, description) VALUES (3, ?, ?)",
+                    arrayOf<Any>(now, "Add persistent research tool tables: bookmarks, SLR, qual, joint display, checklist")
+                )
+            }
+        }
+
         fun build(context: Context): UnimalDatabase {
             val baseFactory = FrameworkSQLiteOpenHelperFactory()
             val fkFactory = SupportSQLiteOpenHelper.Factory { config ->
@@ -330,7 +461,7 @@ abstract class UnimalDatabase : RoomDatabase() {
                 DB_NAME
             )
                 .openHelperFactory(fkFactory)
-                .addMigrations(MIGRATION_1_2)
+                .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
                 .setJournalMode(JournalMode.WRITE_AHEAD_LOGGING)
                 .addCallback(object : Callback() {
                     override fun onOpen(db: SupportSQLiteDatabase) {
@@ -348,6 +479,10 @@ abstract class UnimalDatabase : RoomDatabase() {
                         db.execSQL(
                             "INSERT OR IGNORE INTO schema_migrations (version, applied_at_utc, description) VALUES (2, ?, ?)",
                             arrayOf<Any>(now, "Add persistent AI summary and conversation history tables")
+                        )
+                        db.execSQL(
+                            "INSERT OR IGNORE INTO schema_migrations (version, applied_at_utc, description) VALUES (3, ?, ?)",
+                            arrayOf<Any>(now, "Add persistent research tool tables: bookmarks, SLR, qual, joint display, checklist")
                         )
                     }
                 })

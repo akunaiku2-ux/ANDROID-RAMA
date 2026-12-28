@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.rama
+
+/**
+ * Tukang rapi-rapi metadata RAMA dari format nama penulis, tahun, subjek, sampai klasifikasi akses biar hasil OAI dan web index seragam.
+ */
 
 import id.ac.unimal.unimalone.domain.AccessRights
 import id.ac.unimal.unimalone.domain.AttachmentCategory

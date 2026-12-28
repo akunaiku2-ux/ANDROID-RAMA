@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.feature
+
+/**
+ * Peta jaringan bibliometrik interaktif di Canvas ala VOSviewer buat visualisasi klaster sitasi dan hubungan topik penelitian langsung di layar HP.
+ */
 
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -60,6 +69,8 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import id.ac.unimal.unimalone.ai.AiContextPayload
+import id.ac.unimal.unimalone.ai.PublishAiContext
 import id.ac.unimal.unimalone.design.LocalSemanticColors
 import id.ac.unimal.unimalone.design.MinimalFilterPill
 import id.ac.unimal.unimalone.design.TabularNumericStyle
@@ -69,6 +80,8 @@ import id.ac.unimal.unimalone.tools.BibliometricsEngine
 import id.ac.unimal.unimalone.tools.CitationDraft
 import id.ac.unimal.unimalone.tools.ExportFigureScene
 import id.ac.unimal.unimalone.tools.ImpactMetricsResult
+import id.ac.unimal.unimalone.tools.RegisterSampleHandler
+import id.ac.unimal.unimalone.tools.SampleAssetsLoader
 import id.ac.unimal.unimalone.tools.SeedPaperMapResult
 import id.ac.unimal.unimalone.tools.TopicBubbleItem
 import id.ac.unimal.unimalone.tools.VosNetwork
@@ -108,6 +121,49 @@ fun ResearchMapsView(
     var impactResult by remember { mutableStateOf<Pair<ImpactMetricsResult, List<BibWorkNode>>?>(null) }
     var vosNetwork by remember { mutableStateOf<VosNetwork?>(null) }
     var exportScene by remember { mutableStateOf<ExportFigureScene?>(null) }
+    var isSampleActive by remember { mutableStateOf(false) }
+
+    RegisterSampleHandler(
+        toolId = "RESEARCH_MAPS",
+        isSampleActive = isSampleActive,
+        onLoadSample = {
+            runCatching {
+                val raw = SampleAssetsLoader.readAsset(context, "vos_demo_30nodes.json")
+                BibliometricsEngine.parseVosViewerJson(raw).getOrThrow()
+            }.onSuccess { net ->
+                vosNetwork = net
+                activeTab = ResearchMapTab.VOS_VIEWER
+                isSampleActive = true
+                errorMsg = null
+            }.onFailure { err ->
+                errorMsg = err.message
+            }
+        },
+        onClearSample = {
+            vosNetwork = null
+            seedMap = null
+            topicBubbles = emptyList()
+            impactResult = null
+            isSampleActive = false
+        }
+    )
+
+    PublishAiContext(
+        AiContextPayload(
+            toolId = "RESEARCH_MAPS",
+            toolTitle = "Peta Riset & Metrik",
+            category = "Data Terbuka, Berita & Peta Riset",
+            structuredInputs = "Tab=${activeTab.label}, Kueri='$query'",
+            computedOutputs = buildString {
+                seedMap?.let { appendLine("Seed Map: ${it.seed.title}, Node=${it.nodes.size}, Edge=${it.edges.size}") }
+                if (topicBubbles.isNotEmpty()) appendLine("Topik Bubble: ${topicBubbles.size} klaster")
+                impactResult?.let { (m, works) -> appendLine("Impact Metrics (${works.size} karya): h=${m.hIndex}, g=${m.gIndex}, m=${String.format(java.util.Locale.US, "%.2f", m.mQuotient)}, e=${String.format(java.util.Locale.US, "%.2f", m.eIndex)}, AWCR=${String.format(java.util.Locale.US, "%.1f", m.awcr)}") }
+                vosNetwork?.let { appendLine("VOSviewer: ${it.nodes.size} node, ${it.edges.size} tautan") }
+            }.trim(),
+            isSampleData = isSampleActive,
+            warnings = listOfNotNull(errorMsg)
+        )
+    )
 
     val vosPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
         if (uri == null) return@rememberLauncherForActivityResult

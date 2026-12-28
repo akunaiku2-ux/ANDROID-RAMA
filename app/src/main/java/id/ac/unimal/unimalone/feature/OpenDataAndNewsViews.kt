@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.feature
+
+/**
+ * Layar data terbuka (World Bank, BPS, WHO, Open-Meteo) plus pembaca feed berita RSS dengan kartu transparansi sumber biar semuanya jelas asal-usulnya.
+ */
 
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -77,9 +86,13 @@ import id.ac.unimal.unimalone.tools.IndicatorPreset
 import id.ac.unimal.unimalone.tools.NewsFeedItem
 import id.ac.unimal.unimalone.tools.NewsFeedSource
 import id.ac.unimal.unimalone.tools.OpenDataExtendedClient
+import id.ac.unimal.unimalone.ai.AiContextPayload
+import id.ac.unimal.unimalone.ai.PublishAiContext
 import id.ac.unimal.unimalone.tools.OpenDatasetEntry
 import id.ac.unimal.unimalone.tools.PublicationExportEngine
 import id.ac.unimal.unimalone.tools.RssFeedClient
+import id.ac.unimal.unimalone.tools.RegisterSampleHandler
+import id.ac.unimal.unimalone.tools.SampleAssetsLoader
 import id.ac.unimal.unimalone.tools.WhoIndicatorEntry
 import kotlinx.coroutines.launch
 
@@ -98,6 +111,30 @@ fun OpenDataExtendedHubView(
 
     var sourceTab by remember { mutableIntStateOf(0) }
     val sourceTabs = listOf("World Bank", "Cari WB", "BPS WebAPI", "WHO GHO", "data.go.id", "Open-Meteo", "AI Asisten")
+
+    RegisterSampleHandler(
+        toolId = "OPEN_DATA",
+        isSampleActive = false,
+        onLoadSample = {
+            val presets = SampleAssetsLoader.parseLiveQueryPresets(SampleAssetsLoader.readAsset(context, "live_query_presets.json"))
+            val wb = presets.worldBank.firstOrNull()
+            sourceTab = 0
+            onShowMessage("Preset indikator resmi: ${wb?.code ?: "NY.GDP.MKTP.KD.ZG"} (${wb?.label ?: "PDB Indonesia"}) · BPS: ${presets.bpsDomainGuide}")
+        },
+        onClearSample = {
+            sourceTab = 0
+        }
+    )
+
+    PublishAiContext(
+        AiContextPayload(
+            toolId = "OPEN_DATA",
+            toolTitle = "Data Terbuka",
+            category = "Data Terbuka, Berita & Peta Riset",
+            structuredInputs = "Sumber aktif=${sourceTabs[sourceTab]}, BPS Key=${if (apiKeyVault.hasKey(ExternalApiKey.BPS_KEY)) "terpasang" else "belum diisi"}",
+            computedOutputs = "Tab sumber aktif: ${sourceTabs[sourceTab]}. Pastikan memverifikasi periode data dan sitasi resmi sumber."
+        )
+    )
 
     Column(modifier = Modifier.fillMaxSize()) {
         Row(
@@ -521,6 +558,35 @@ fun ResearchNewsRssView(
     LaunchedEffect(selectedFeed) {
         load(selectedFeed)
     }
+
+    RegisterSampleHandler(
+        toolId = "NEWS_RSS",
+        isSampleActive = false,
+        onLoadSample = {
+            val presets = SampleAssetsLoader.parseLiveQueryPresets(SampleAssetsLoader.readAsset(context, "live_query_presets.json"))
+            val targetId = presets.rssPresetIds.firstOrNull()
+            val feed = feeds.firstOrNull { it.id == targetId } ?: feeds.first()
+            selectedFeed = feed
+            load(feed)
+            onShowMessage("Memuat feed RSS resmi: ${feed.name}")
+        },
+        onClearSample = {
+            items = emptyList()
+            err = null
+        }
+    )
+
+    PublishAiContext(
+        AiContextPayload(
+            toolId = "NEWS_RSS",
+            toolTitle = "Berita & RSS Riset",
+            category = "Data Terbuka, Berita & Peta Riset",
+            structuredInputs = "Feed=${selectedFeed.name}, Item dimuat=${items.size}",
+            computedOutputs = items.take(5).joinToString("\n") { "- ${it.title} (${it.publishedAt})" },
+            warnings = listOfNotNull(err),
+            rawTextSnippet = items.take(3).joinToString("\n\n") { "${it.title}: ${it.summary}" }.takeIf { it.isNotBlank() }
+        )
+    )
 
     Column(modifier = Modifier.fillMaxSize()) {
         Row(

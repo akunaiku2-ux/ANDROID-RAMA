@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.feature
+
+/**
+ * Sheet pencarian dan filter riwayat obrolan AI lengkap dengan format waktu relatif Bahasa Indonesia, tinggal ketuk buat lanjutin diskusi lama.
+ */
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background

@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.security
+
+/**
+ * Penyaring regex buat nyensor password, token, cookie, NIM, email, dan HTML gede sebelum masuk log diagnostik supaya privasi gak ketumpahan.
+ */
 
 import java.util.UUID
 

@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  @license
+  Copyright 2027 Sikik AAAA x CPPxCBBxADB
+  SPDX-License-Identifier: Apache-2.0
+
+  Daftar pengecualian full backup lama supaya database, sharedprefs, datastore, dan unduhan gak sembarangan ikut keangkat ke cloud.
+-->
 <full-backup-content>
     <exclude domain="database" path="." />
     <exclude domain="sharedpref" path="." />

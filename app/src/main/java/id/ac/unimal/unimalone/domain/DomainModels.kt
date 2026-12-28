@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.domain
+
+/**
+ * Model domain bersih buat record RAMA, status akses lampiran, nama penulis, dan metadata — bebas embel-embel database biar gampang dipakai lintas layer.
+ */
 
 enum class RamaStatus {
     PUBLISHED, UNPUBLISHED, SUBMITTED, IN_PRESS, UNKNOWN
@@ -141,7 +150,10 @@ data class RamaSearchResult(
     val ftsEngine: String = "FTS5",
     val yearsFromWeb: Boolean = false,
     val isLoadingLiveYears: Boolean = false,
-    val isLoadingLiveRecords: Boolean = false
+    val isLoadingLiveRecords: Boolean = false,
+    val liveDiagnostic: String? = null,
+    val liveHasMore: Boolean = false,
+    val liveTotalCount: Int = 0
 )
 
 enum class PortalParseStatus {

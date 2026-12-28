@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.ai
+
+/**
+ * Ngepecah output markdown AI jadi blok heading, tabel, kode, dan inline segment rapi supaya baca jawaban panjang gak bikin mata sepet.
+ */
 
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle

@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.ai
+
+/**
+ * Verifikasi simpan, muat ulang, filter, dan hapus riwayat chat AI di Room supaya percakapan user gak ketuker atau hilang.
+ */
 
 import android.content.Context
 import androidx.room.Room

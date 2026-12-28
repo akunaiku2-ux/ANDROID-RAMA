@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!--
+  @license
+  Copyright 2027 Sikik AAAA x CPPxCBBxADB
+  SPDX-License-Identifier: Apache-2.0
+
+  Tema jendela NoActionBar dengan status bar dan nav bar transparan buat ngedukung tampilan edge-to-edge dari detik pertama app dibuka.
+-->
 <resources>
     <style name="Theme.UnimalOne" parent="android:Theme.Material.Light.NoActionBar">
         <item name="android:windowBackground">@color/unimal_surface_light</item>

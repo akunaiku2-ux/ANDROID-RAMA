@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.tools
+
+/**
+ * Rangkaian tes menyeluruh buat engine kuantitatif dan mixed methods biar angka p-value, CI, dan matriks display tetap presisi.
+ */
 
 import id.ac.unimal.unimalone.ai.AiContextPayload
 import org.junit.Assert.assertEquals

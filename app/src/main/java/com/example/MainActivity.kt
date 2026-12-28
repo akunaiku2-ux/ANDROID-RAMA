@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package com.example
+
+/**
+ * Pintu masuk utama app yang langsung aktifin edge-to-edge, jaga kunci biometrik kalau user nyalain, dan nge-host seluruh UI Compose Unimal One.
+ */
 
 import android.os.Bundle
 import android.view.WindowManager

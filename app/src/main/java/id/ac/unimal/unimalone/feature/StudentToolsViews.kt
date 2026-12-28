@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.feature
+
+/**
+ * Kumpulan view alat klasik mahasiswa kayak pencarian jurnal, open data dasar, generator sitasi simpel, timer Pomodoro, dan statistik deskriptif cepat.
+ */
 
 import android.content.ClipData
 import android.content.ClipboardManager
@@ -75,6 +84,8 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import id.ac.unimal.unimalone.ai.AiContextPayload
+import id.ac.unimal.unimalone.ai.PublishAiContext
 import id.ac.unimal.unimalone.app.ExternalIntentHelper
 import id.ac.unimal.unimalone.core.AppResult
 import id.ac.unimal.unimalone.design.LocalSemanticColors
@@ -83,6 +94,8 @@ import id.ac.unimal.unimalone.design.MinimalFilterPill
 import id.ac.unimal.unimalone.design.SectionHeader
 import id.ac.unimal.unimalone.design.TabularNumericStyle
 import id.ac.unimal.unimalone.tools.CitationAndStatsUtils
+import id.ac.unimal.unimalone.tools.RegisterSampleHandler
+import id.ac.unimal.unimalone.tools.SampleAssetsLoader
 import id.ac.unimal.unimalone.tools.CitationDraft
 import id.ac.unimal.unimalone.tools.CitationStyle
 import id.ac.unimal.unimalone.tools.DataSeriesResult
@@ -1445,6 +1458,40 @@ fun DescriptiveStatsToolView(
     val stats = remember(parsedValues) {
         CitationAndStatsUtils.computeStats(parsedValues)
     }
+
+    var isSampleActive by remember { mutableStateOf(false) }
+
+    RegisterSampleHandler(
+        toolId = "STATS_QUICK",
+        isSampleActive = isSampleActive,
+        onLoadSample = {
+            val csv = SampleAssetsLoader.readAsset(context, "stats_survey_120.csv")
+            val vals = csv.lineSequence()
+                .drop(1)
+                .mapNotNull { it.split(',').getOrNull(4)?.trim()?.takeIf { s -> s.isNotEmpty() } }
+                .joinToString(", ")
+            inputText = vals
+            isSampleActive = true
+        },
+        onClearSample = {
+            inputText = ""
+            isSampleActive = false
+        }
+    )
+
+    PublishAiContext(
+        AiContextPayload(
+            toolId = "STATS_QUICK",
+            toolTitle = "Statistik Deskriptif",
+            category = "Kuantitatif & Statistik",
+            structuredInputs = "Jumlah data valid n=${parsedValues.size}",
+            computedOutputs = stats?.let {
+                "Mean=${String.format(Locale.US, "%.3f", it.mean)}, Median=${String.format(Locale.US, "%.3f", it.median)}, SD=${it.sampleStdDev?.let { sd -> String.format(Locale.US, "%.3f", sd) } ?: "-"}, Min=${it.min}, Max=${it.max}, Q1=${String.format(Locale.US, "%.3f", it.q1)}, Q3=${String.format(Locale.US, "%.3f", it.q3)}, IQR=${String.format(Locale.US, "%.3f", it.iqr)}"
+            }.orEmpty(),
+            rawTextSnippet = inputText.takeIf { it.isNotBlank() }?.take(1500),
+            isSampleData = isSampleActive
+        )
+    )
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),

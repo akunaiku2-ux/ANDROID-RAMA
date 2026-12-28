@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.tools
+
+/**
+ * Koleksi rumus kuantitatif dari Welford variance, power analysis, koreksi p-value (Bonferroni/Holm/BH), proporsi CI, Mann-Kendall, sampai meta-analisis.
+ */
 
 import java.util.Locale
 import kotlin.math.PI
@@ -269,10 +278,10 @@ object QuantitativeSuiteEngine {
         val denom = 1.0 + z2 / n
         val center = (p + z2 / (2.0 * n)) / denom
         val half = (z * sqrt((p * (1.0 - p) + z2 / (4.0 * n)) / n)) / denom
-        // Clopper-Pearson via Beta quantiles approximation (conservative exact envelope via normal/Wilson floor)
+        // Exact Clopper-Pearson bounds via inverse regularized incomplete Beta function
         val se = sqrt(p * (1.0 - p) / n)
-        val cpLow = if (successes == 0) 0.0 else max(0.0, (center - half) - 0.5 / n)
-        val cpHigh = if (successes == total) 1.0 else min(1.0, (center + half) + 0.5 / n)
+        val cpLow = if (successes == 0) 0.0 else StatisticsStudioEngine.betaQuantile(alpha / 2.0, k, n - k + 1.0)
+        val cpHigh = if (successes == total) 1.0 else StatisticsStudioEngine.betaQuantile(1.0 - alpha / 2.0, k + 1.0, n - k)
         return ProportionCiResult(
             proportion = p,
             wilsonLower = (center - half).coerceIn(0.0, 1.0),

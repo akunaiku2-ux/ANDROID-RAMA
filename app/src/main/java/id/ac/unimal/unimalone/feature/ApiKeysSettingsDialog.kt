@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.feature
+
+/**
+ * Dialog khusus buat masukin atau hapus API key eksternal kayak BPS/Springer/Elsevier yang langsung diamanin di Android Keystore vault.
+ */
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -42,10 +51,12 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import com.example.R
 import id.ac.unimal.unimalone.app.ExternalIntentHelper
 import id.ac.unimal.unimalone.design.LocalSemanticColors
 import id.ac.unimal.unimalone.security.ApiKeyVault
@@ -75,9 +86,9 @@ fun ApiKeysSettingsDialog(
             ) {
                 Icon(Icons.Outlined.Key, contentDescription = null, modifier = Modifier.size(22.dp))
                 Column {
-                    Text("Kunci API Opsional (BYOK)", style = MaterialTheme.typography.titleLarge)
+                    Text(stringResource(R.string.apikeys_title), style = MaterialTheme.typography.titleLarge)
                     Text(
-                        text = "Terenkripsi lokal via Android Keystore",
+                        text = stringResource(R.string.apikeys_subtitle),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -92,7 +103,7 @@ fun ApiKeysSettingsDialog(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text(
-                    text = "Sebagian besar sumber (OpenAlex, Crossref, DOAJ, arXiv, Europe PMC, World Bank, Open-Meteo) aktif tanpa API key. Isi hanya layanan opsional yang Anda miliki.",
+                    text = stringResource(R.string.apikeys_intro),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -136,17 +147,18 @@ fun ApiKeysSettingsDialog(
                                 }
                             }
                             if (isSet) {
+                                val deletedMsg = stringResource(R.string.apikeys_deleted_msg, entry.label)
                                 IconButton(
                                     onClick = {
                                         vault.saveKey(entry, "")
                                         maskedMap[entry] = ""
-                                        onShowMessage("${entry.label} dihapus.")
+                                        onShowMessage(deletedMsg)
                                     },
                                     modifier = Modifier.size(48.dp)
                                 ) {
                                     Icon(
                                         imageVector = Icons.Outlined.DeleteOutline,
-                                        contentDescription = "Hapus ${entry.label}",
+                                        contentDescription = "${stringResource(R.string.action_delete)} ${entry.label}",
                                         tint = MaterialTheme.colorScheme.outline,
                                         modifier = Modifier.size(18.dp)
                                     )
@@ -164,7 +176,7 @@ fun ApiKeysSettingsDialog(
                             horizontalArrangement = Arrangement.SpaceBetween
                         ) {
                             Text(
-                                text = if (isSet) "Tersimpan: $currentMask" else "Ketuk untuk mengisi",
+                                text = if (isSet) stringResource(R.string.apikeys_saved, currentMask) else stringResource(R.string.apikeys_tap_to_fill),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = if (isSet) semantic.success else MaterialTheme.colorScheme.outline
                             )
@@ -179,14 +191,14 @@ fun ApiKeysSettingsDialog(
                                 },
                                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
                                 shape = RoundedCornerShape(8.dp),
-                                modifier = Modifier.heightIn(min = 32.dp)
+                                modifier = Modifier.heightIn(min = 48.dp)
                             ) {
                                 Row(
-                                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                    modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                                 ) {
-                                    Text("Daftar", style = MaterialTheme.typography.labelSmall)
+                                    Text(stringResource(R.string.apikeys_signup), style = MaterialTheme.typography.labelSmall)
                                     Icon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = null, modifier = Modifier.size(12.dp))
                                 }
                             }
@@ -202,12 +214,14 @@ fun ApiKeysSettingsDialog(
             Button(
                 onClick = onDismiss,
                 shape = RoundedCornerShape(10.dp),
-                modifier = Modifier.testTag("api_keys_done_button")
-            ) { Text("Selesai") }
+                modifier = Modifier.heightIn(min = 48.dp).testTag("api_keys_done_button")
+            ) { Text(stringResource(R.string.apikeys_done)) }
         }
     )
 
     editingKey?.let { target ->
+        val savedMsg = stringResource(R.string.apikeys_saved_msg, target.label)
+        val saveErrMsg = stringResource(R.string.apikeys_save_err, target.label)
         AlertDialog(
             onDismissRequest = { editingKey = null },
             containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
@@ -221,7 +235,7 @@ fun ApiKeysSettingsDialog(
                         value = draftValue,
                         onValueChange = { draftValue = it },
                         singleLine = true,
-                        label = { Text(if (target.isEmail) "Email aktif" else "Masukkan API Key") },
+                        label = { Text(stringResource(if (target.isEmail) R.string.apikeys_email_label else R.string.apikeys_key_label)) },
                         visualTransformation = if (target.isEmail) VisualTransformation.None else PasswordVisualTransformation(),
                         shape = RoundedCornerShape(10.dp),
                         colors = fieldColors,
@@ -234,9 +248,9 @@ fun ApiKeysSettingsDialog(
                     onClick = {
                         if (vault.saveKey(target, draftValue)) {
                             maskedMap.putAll(vault.getAllMasked())
-                            onShowMessage("${target.label} tersimpan terenkripsi.")
+                            onShowMessage(savedMsg)
                         } else {
-                            onShowMessage("Gagal menyimpan ${target.label}.")
+                            onShowMessage(saveErrMsg)
                         }
                         editingKey = null
                     },
@@ -244,12 +258,12 @@ fun ApiKeysSettingsDialog(
                     modifier = Modifier.heightIn(min = 48.dp)
                 ) {
                     Spacer(Modifier.width(4.dp))
-                    Text("Simpan")
+                    Text(stringResource(R.string.action_save))
                     Spacer(Modifier.width(4.dp))
                 }
             },
             dismissButton = {
-                TextButton(onClick = { editingKey = null }) { Text("Batal") }
+                TextButton(onClick = { editingKey = null }) { Text(stringResource(R.string.action_cancel)) }
             }
         )
     }

@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package com.example
+
+/**
+ * Tes bawaan buat ngecek package name beneran sesuai saat jalan di device, lumayan buat sanity check awal sebelum nyemplung ke fitur berat.
+ */
 
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry

@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.security
+
+/**
+ * Helper mungil buat mastiin arsitektur perangkat dukung arm64-v8a sebelum jalanin komponen native yang butuh ABI tersebut.
+ */
 
 import android.os.Build
 

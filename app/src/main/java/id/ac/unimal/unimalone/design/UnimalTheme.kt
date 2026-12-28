@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.design
+
+/**
+ * Palet warna adaptif light/dark, semantic tokens, tipografi, dan preset motion buat identitas visual app biar keliatan segar gak kayak template generik.
+ */
 
 import android.app.Activity
 import android.content.Context

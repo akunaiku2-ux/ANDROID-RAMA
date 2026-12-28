@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.tools
+
+/**
+ * Jaring uji buat mesin ekspansi alat riset (Boolean translator, Data Doctor, bibliometrik, KWIC) biar tiap engine siap dipakai di produksi.
+ */
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

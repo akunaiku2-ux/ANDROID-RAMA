@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.database
+
+/**
+ * Kumpulan entity Room dari record RAMA, bookmark, file download, sampai riwayat AI — lumayan padat karena emang ini skema utama penyimpanan lokal.
+ */
 
 import androidx.room.ColumnInfo
 import androidx.room.Entity
@@ -283,3 +292,98 @@ data class AiMessageEntity(
     @ColumnInfo(name = "created_at_ms") val createdAtMs: Long,
     @ColumnInfo(name = "sequence_index") val sequenceIndex: Int
 )
+
+@Entity(
+    tableName = "journal_bookmarks",
+    indices = [Index("saved_at_ms")]
+)
+data class SavedJournalBookmarkEntity(
+    @PrimaryKey val id: String,
+    val title: String,
+    @ColumnInfo(name = "authors_csv") val authorsCsv: String,
+    val year: Int? = null,
+    val journal: String = "",
+    val doi: String? = null,
+    val url: String? = null,
+    @ColumnInfo(name = "pdf_url") val pdfUrl: String? = null,
+    @ColumnInfo(name = "abstract_text") val abstractText: String? = null,
+    @ColumnInfo(name = "source_name") val sourceName: String = "",
+    @ColumnInfo(name = "citation_count") val citationCount: Int? = null,
+    @ColumnInfo(name = "is_open_access") val isOpenAccess: Boolean = false,
+    @ColumnInfo(name = "saved_at_ms") val savedAtMs: Long
+)
+
+@Entity(
+    tableName = "slr_records",
+    indices = [Index("decision"), Index("updated_at_ms")]
+)
+data class SlrRecordEntity(
+    @PrimaryKey val id: String,
+    val title: String,
+    val authors: String,
+    val year: String,
+    @ColumnInfo(name = "abstract_text") val abstractText: String,
+    val doi: String = "",
+    val decision: String = "PENDING",
+    val note: String = "",
+    @ColumnInfo(name = "updated_at_ms") val updatedAtMs: Long
+)
+
+@Entity(
+    tableName = "qual_participants",
+    indices = [Index(value = ["alias_code"], unique = true)]
+)
+data class QualParticipantEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    @ColumnInfo(name = "alias_code") val aliasCode: String,
+    val role: String,
+    @ColumnInfo(name = "interview_date") val interviewDate: String = "",
+    @ColumnInfo(name = "consent_signed") val consentSigned: Boolean = false,
+    @ColumnInfo(name = "real_name_encrypted") val realNameEncrypted: String = "",
+    val notes: String = "",
+    @ColumnInfo(name = "updated_at_ms") val updatedAtMs: Long
+)
+
+@Entity(
+    tableName = "qual_codes",
+    indices = [Index(value = ["code_name"], unique = true)]
+)
+data class QualCodeEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    @ColumnInfo(name = "code_name") val codeName: String,
+    val definition: String = "",
+    @ColumnInfo(name = "inclusion_rule") val inclusionRule: String = "",
+    val example: String = "",
+    val theme: String = "",
+    @ColumnInfo(name = "updated_at_ms") val updatedAtMs: Long
+)
+
+@Entity(
+    tableName = "joint_display_rows",
+    indices = [Index("sort_order")]
+)
+data class JointDisplayRowEntity(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val construct: String,
+    @ColumnInfo(name = "quant_result") val quantResult: String,
+    @ColumnInfo(name = "qual_quote") val qualQuote: String,
+    @ColumnInfo(name = "meta_inference") val metaInference: String,
+    val status: String = "CONVERGENT",
+    @ColumnInfo(name = "sort_order") val sortOrder: Int = 0,
+    @ColumnInfo(name = "updated_at_ms") val updatedAtMs: Long
+)
+
+@Entity(
+    tableName = "thesis_checklist_items",
+    indices = [Index("chapter"), Index("sort_order")]
+)
+data class ThesisChecklistItemEntity(
+    @PrimaryKey val id: String,
+    val chapter: String,
+    val title: String,
+    @ColumnInfo(name = "is_done") val isDone: Boolean = false,
+    val note: String = "",
+    @ColumnInfo(name = "sort_order") val sortOrder: Int = 0,
+    @ColumnInfo(name = "updated_at_ms") val updatedAtMs: Long
+)
+

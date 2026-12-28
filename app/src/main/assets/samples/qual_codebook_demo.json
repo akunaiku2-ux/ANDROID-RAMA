@@ -1,0 +1,40 @@
+{
+  "isSample": true,
+  "entries": [
+    {
+      "code": "FLEKSIBILITAS",
+      "definition": "Keleluasaan mengatur waktu, tempat, atau ritme belajar.",
+      "inclusionRule": "Informan menyebut kenyamanan waktu/tempat/hybrid.",
+      "example": "jadwal daring fleksibel",
+      "theme": "Desain Pembelajaran"
+    },
+    {
+      "code": "KENDALA_JARINGAN",
+      "definition": "Hambatan konektivitas internet, kuota, atau perangkat.",
+      "inclusionRule": "Menyebut sinyal lemah, putus koneksi, atau kuota mahal.",
+      "example": "sinyal di rumah sering putus",
+      "theme": "Infrastruktur Akses"
+    },
+    {
+      "code": "AKSES_OFFLINE",
+      "definition": "Kebutuhan materi ringan yang dapat dipelajari tanpa internet aktif.",
+      "inclusionRule": "Menyebut PDF hemat, modul unduhan, atau mode offline.",
+      "example": "PDF ringan agar bisa dibaca offline",
+      "theme": "Infrastruktur Akses"
+    },
+    {
+      "code": "UMPAN_BALIK",
+      "definition": "Respons evaluatif dari dosen atas tugas atau diskusi.",
+      "inclusionRule": "Menyebut komentar tugas, revisi, atau diskusi evaluatif.",
+      "example": "umpan balik tugas yang cepat",
+      "theme": "Pedagogi & Interaksi"
+    },
+    {
+      "code": "LINGKUNGAN_BELAJAR",
+      "definition": "Kondisi ruang fisik rumah atau sekitar yang memengaruhi fokus.",
+      "inclusionRule": "Menyebut kebisingan, ruang belajar, atau distraksi domestik.",
+      "example": "waktu rumah yang ramai",
+      "theme": "Konteks Sosial"
+    }
+  ]
+}

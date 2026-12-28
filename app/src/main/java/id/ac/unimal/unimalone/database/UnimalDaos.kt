@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.database
+
+/**
+ * Semua query DAO buat RAMA, akademik, diagnostik, riwayat AI, dan workspace alat riset dikumpulin rapi biar gampang dipantau dan diuji.
+ */
 
 import androidx.room.Dao
 import androidx.room.Insert
@@ -312,3 +321,76 @@ interface AiHistoryDao {
     @Query("DELETE FROM ai_conversations")
     suspend fun clearAllConversations()
 }
+
+@Dao
+interface ResearchToolsDao {
+    // Journal bookmarks
+    @Query("SELECT * FROM journal_bookmarks ORDER BY saved_at_ms DESC")
+    fun observeJournalBookmarks(): Flow<List<SavedJournalBookmarkEntity>>
+
+    @Upsert
+    suspend fun upsertJournalBookmark(bookmark: SavedJournalBookmarkEntity)
+
+    @Query("DELETE FROM journal_bookmarks WHERE id = :id")
+    suspend fun deleteJournalBookmark(id: String)
+
+    // SLR records
+    @Query("SELECT * FROM slr_records ORDER BY updated_at_ms DESC")
+    fun observeSlrRecords(): Flow<List<SlrRecordEntity>>
+
+    @Upsert
+    suspend fun upsertSlrRecord(record: SlrRecordEntity)
+
+    @Upsert
+    suspend fun upsertSlrRecords(records: List<SlrRecordEntity>)
+
+    @Query("DELETE FROM slr_records WHERE id = :id")
+    suspend fun deleteSlrRecord(id: String)
+
+    @Query("DELETE FROM slr_records")
+    suspend fun clearSlrRecords()
+
+    // Qualitative participants (L7 anonymized mapping)
+    @Query("SELECT * FROM qual_participants ORDER BY alias_code ASC")
+    fun observeQualParticipants(): Flow<List<QualParticipantEntity>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertQualParticipant(participant: QualParticipantEntity): Long
+
+    @Query("DELETE FROM qual_participants WHERE id = :id")
+    suspend fun deleteQualParticipant(id: Long)
+
+    // Qualitative codebook
+    @Query("SELECT * FROM qual_codes ORDER BY code_name ASC")
+    fun observeQualCodes(): Flow<List<QualCodeEntity>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertQualCode(code: QualCodeEntity): Long
+
+    @Query("DELETE FROM qual_codes WHERE id = :id")
+    suspend fun deleteQualCode(id: Long)
+
+    // Mixed Methods Joint Display Matrix
+    @Query("SELECT * FROM joint_display_rows ORDER BY sort_order ASC, id ASC")
+    fun observeJointDisplayRows(): Flow<List<JointDisplayRowEntity>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertJointDisplayRow(row: JointDisplayRowEntity): Long
+
+    @Query("DELETE FROM joint_display_rows WHERE id = :id")
+    suspend fun deleteJointDisplayRow(id: Long)
+
+    // Thesis Checklist Bab I-V
+    @Query("SELECT * FROM thesis_checklist_items ORDER BY sort_order ASC, id ASC")
+    fun observeThesisChecklist(): Flow<List<ThesisChecklistItemEntity>>
+
+    @Upsert
+    suspend fun upsertThesisChecklistItem(item: ThesisChecklistItemEntity)
+
+    @Upsert
+    suspend fun upsertThesisChecklistItems(items: List<ThesisChecklistItemEntity>)
+
+    @Query("SELECT COUNT(*) FROM thesis_checklist_items")
+    suspend fun countThesisChecklistItems(): Int
+}
+

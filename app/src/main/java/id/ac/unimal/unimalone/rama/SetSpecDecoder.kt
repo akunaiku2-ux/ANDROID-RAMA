@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.rama
+
+/**
+ * Nerjemahin kode hex setSpec OAI-PMH bawaan EPrints jadi label yang masuk akal, biar gak tampil deretan angka acak di layar filter.
+ */
 
 import id.ac.unimal.unimalone.domain.RamaStatus
 

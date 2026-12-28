@@ -1,0 +1,44 @@
+{
+  "isSample": true,
+  "scenarios": [
+    {
+      "id": "pwr_ttest",
+      "test": "T_TEST_IND",
+      "effectSize": 0.5,
+      "alpha": 0.05,
+      "power": 0.8,
+      "note": "Perbedaan sedang dua kelompok independen (d=0.50)"
+    },
+    {
+      "id": "pwr_anova",
+      "test": "ANOVA_ONEWAY",
+      "effectSize": 0.25,
+      "groups": 3,
+      "alpha": 0.05,
+      "power": 0.8,
+      "note": "Perbandingan 3 kelompok perlakuan (f=0.25)"
+    },
+    {
+      "id": "pwr_reg",
+      "test": "REGRESSION",
+      "effectSize": 0.15,
+      "predictors": 3,
+      "alpha": 0.05,
+      "power": 0.8,
+      "note": "Regresi linear 3 prediktor (f^2=0.15)"
+    }
+  ],
+  "rawPValues": [
+    0.004,
+    0.018,
+    0.032,
+    0.049,
+    0.12
+  ],
+  "proportionExample": {
+    "successes": 3,
+    "total": 20,
+    "confidencePct": 95.0,
+    "note": "Proporsi kecil (3/20) untuk uji Wilson vs Clopper-Pearson"
+  }
+}

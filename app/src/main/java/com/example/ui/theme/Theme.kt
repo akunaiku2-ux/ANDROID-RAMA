@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package com.example.ui.theme
+
+/**
+ * Tema fallback template MyApplicationTheme lengkap sama dynamic color Android 12+, jaga-jaga kalau ada preview default yang masih manggil ini.
+ */
 
 import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme

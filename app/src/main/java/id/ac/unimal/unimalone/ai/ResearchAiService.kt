@@ -1,4 +1,13 @@
+/**
+ * @license
+ * Copyright 2027 Sikik AAAA x CPPxCBBxADB
+ * SPDX-License-Identifier: Apache-2.0
+ */
 package id.ac.unimal.unimalone.ai
+
+/**
+ * Ngatur streaming respons Gemini lewat Firebase AI Logic, mode diskusi, grounding source, sampai state UI obrolan biar gak pernah freeze.
+ */
 
 import android.util.Log
 import com.google.firebase.Firebase
