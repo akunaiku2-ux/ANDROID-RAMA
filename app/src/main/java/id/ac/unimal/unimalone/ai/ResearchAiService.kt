@@ -10,6 +10,7 @@ package id.ac.unimal.unimalone.ai
  */
 
 import android.util.Log
+import com.example.BuildConfig
 import com.google.firebase.Firebase
 import com.google.firebase.ai.GenerativeModel
 import com.google.firebase.ai.ai
@@ -412,13 +413,17 @@ class ResearchAiService {
                 currentCoroutineContext().ensureActive()
                 lastError = e
                 if (isLast) throw e
-                Log.w(TAG, "AI model attempt #$index timed out; trying fallback", e)
+                if (BuildConfig.DEBUG) {
+                    Log.w(TAG, "AI model attempt #$index timed out; trying fallback", e)
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 lastError = e
                 if (isLast || !isTransientAiFailure(e)) throw e
-                Log.w(TAG, "AI model attempt #$index failed; trying fallback", e)
+                if (BuildConfig.DEBUG) {
+                    Log.w(TAG, "AI model attempt #$index failed; trying fallback", e)
+                }
             }
         }
         throw lastError ?: IllegalStateException("Tidak ada model AI yang tersedia.")

@@ -244,7 +244,7 @@ fun JournalSearchToolView(
                     )
                 }
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    items(JournalSort.entries) { sort ->
+                    items(JournalSort.entries, key = { it.name }) { sort ->
                         MinimalFilterPill(
                             label = sort.label,
                             selected = sortOption == sort,
@@ -588,7 +588,7 @@ fun OpenDataSearchToolView(
                     color = MaterialTheme.colorScheme.outline
                 )
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    items(categories) { cat ->
+                    items(categories, key = { it }) { cat ->
                         MinimalFilterPill(
                             label = cat,
                             selected = activeTopicId == null && selectedCategory == cat,
@@ -607,7 +607,7 @@ fun OpenDataSearchToolView(
                     color = MaterialTheme.colorScheme.outline
                 )
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    items(PublicResearchClient.worldBankTopics) { topic ->
+                    items(PublicResearchClient.worldBankTopics, key = { it.id }) { topic ->
                         MinimalFilterPill(
                             label = "Web: ${topic.label}",
                             selected = activeTopicId == topic.id,

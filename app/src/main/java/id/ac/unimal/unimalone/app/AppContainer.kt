@@ -48,7 +48,8 @@ class AppContainer(val context: Context) {
 
     val httpClientFactory = HttpClientFactory(
         allowPortalHttpProvider = { allowPortalHttpCache },
-        onDiagnosticLog = { sev, sub, msg -> diagnosticLogger.log(sev, sub, msg) }
+        onDiagnosticLog = { sev, sub, msg -> diagnosticLogger.log(sev, sub, msg) },
+        httpCacheDir = File(context.cacheDir, "http_cache")
     )
 
     val ramaAuthManager = RamaAuthManager(credentialStore, httpClientFactory, diagnosticLogger)

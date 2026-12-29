@@ -59,7 +59,7 @@ import androidx.compose.material3.TextFieldColors
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
@@ -105,7 +105,7 @@ fun SlrScreeningToolView(
     val context = LocalContext.current
     val semantic = LocalSemanticColors.current
     val toolsVm = LocalResearchToolsViewModel.current
-    val dbSlrRecords = toolsVm?.slrRecords?.collectAsState()?.value.orEmpty()
+    val dbSlrRecords = toolsVm?.slrRecords?.collectAsStateWithLifecycle()?.value.orEmpty()
     var tab by remember { mutableIntStateOf(0) }
     val tabs = listOf("Screening", "PRISMA 2020", "Cohen's κ", "RoB Plot")
     val records = remember { mutableStateListOf<SlrRecord>().apply { addAll(incomingRecords) } }
@@ -436,13 +436,14 @@ fun SlrScreeningToolView(
                             }
                         }
                     }
-                    items(rows.size) { rIdx ->
+                    items(rows.size, key = { rIdx -> "rob_${rIdx}_${rows[rIdx].studyLabel}" }) { rIdx ->
                         val row = rows[rIdx]
                         Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
                             Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 Text(row.studyLabel, style = MaterialTheme.typography.titleSmall)
                                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                     row.domainJudgments.forEachIndexed { dIdx, j ->
+                                        val chipTextColor = if (j == RobJudgment.SOME_CONCERNS) Color(0xFF1A1C1E) else Color.White
                                         Surface(
                                             onClick = {
                                                 val next = RobJudgment.entries[(j.ordinal + 1) % RobJudgment.entries.size]
@@ -451,10 +452,10 @@ fun SlrScreeningToolView(
                                             },
                                             color = Color(j.argb),
                                             shape = RoundedCornerShape(8.dp),
-                                            modifier = Modifier.weight(1f).heightIn(min = 42.dp)
+                                            modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                                         ) {
                                             Box(contentAlignment = Alignment.Center) {
-                                                Text("D${dIdx + 1}: ${j.shortCode}", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold), color = Color.White)
+                                                Text("D${dIdx + 1}: ${j.shortCode}", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold), color = chipTextColor)
                                             }
                                         }
                                     }
@@ -493,8 +494,8 @@ fun QualitativeToolsContent(
     var isListening by remember { mutableStateOf(false) }
     val docs = remember { mutableStateListOf<CodedDocument>() }
     val toolsVm = LocalResearchToolsViewModel.current
-    val dbParticipantCount = toolsVm?.qualParticipants?.collectAsState()?.value?.size ?: 0
-    val dbCodeCount = toolsVm?.qualCodes?.collectAsState()?.value?.size ?: 0
+    val dbParticipantCount = toolsVm?.qualParticipants?.collectAsStateWithLifecycle()?.value?.size ?: 0
+    val dbCodeCount = toolsVm?.qualCodes?.collectAsStateWithLifecycle()?.value?.size ?: 0
 
     var isSampleActive by remember { mutableStateOf(false) }
 
@@ -591,7 +592,7 @@ fun QualitativeToolsContent(
                             Button(onClick = { if (newQ.isNotBlank()) { questions.add(newQ.trim()); newQ = "" } }, shape = RoundedCornerShape(10.dp)) { Text("Tambah Pertanyaan") }
                         }
                     }
-                    items(questions.size) { i ->
+                    items(questions.size, key = { i -> "q_${i}_${questions[i].hashCode()}" }) { i ->
                         Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
                             Text("${i + 1}. ${questions[i]}", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(12.dp))
                         }

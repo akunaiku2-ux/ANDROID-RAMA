@@ -61,7 +61,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldColors
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -146,7 +146,7 @@ fun JournalMultiSourceView(
 
     // Saved offline bookmarks backed by Room v3 (with local prefs fallback in standalone previews/tests)
     val toolsVm = LocalResearchToolsViewModel.current
-    val dbBookmarks = toolsVm?.journalBookmarks?.collectAsState()?.value
+    val dbBookmarks = toolsVm?.journalBookmarks?.collectAsStateWithLifecycle()?.value
     val prefs = remember { context.getSharedPreferences("unimal_journal_bookmarks", Context.MODE_PRIVATE) }
     val localSavedIds = remember { mutableStateListOf<String>().apply { addAll(prefs.getStringSet("ids", emptySet()).orEmpty()) } }
     val savedIds = if (dbBookmarks != null) dbBookmarks.map { it.id }.toSet() else localSavedIds.toSet()

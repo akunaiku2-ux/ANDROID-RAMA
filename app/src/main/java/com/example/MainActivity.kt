@@ -60,9 +60,13 @@ class MainActivity : FragmentActivity() {
                 }
             )
         }
+        window.decorView.post {
+            runCatching { reportFullyDrawn() }
+        }
     }
 
     private fun promptBiometricUnlock(onUnlocked: () -> Unit) {
+        if (isFinishing || isDestroyed) return
         val manager = BiometricManager.from(this)
         val authenticators = BiometricManager.Authenticators.BIOMETRIC_STRONG or
             BiometricManager.Authenticators.DEVICE_CREDENTIAL

@@ -14,6 +14,7 @@ import id.ac.unimal.unimalone.core.AppError
 import id.ac.unimal.unimalone.security.LogRedactor
 import id.ac.unimal.unimalone.security.UrlSecurityValidator
 import id.ac.unimal.unimalone.security.UrlValidationResult
+import okhttp3.Cache
 import okhttp3.Cookie
 import okhttp3.CookieJar
 import okhttp3.HttpUrl
@@ -21,6 +22,7 @@ import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import okhttp3.Response
 import okhttp3.ResponseBody
+import java.io.File
 import java.io.IOException
 import java.io.InputStream
 import java.util.concurrent.ConcurrentHashMap
@@ -102,9 +104,17 @@ class IsolatedSessionCookieJar : CookieJar {
 
 class HttpClientFactory(
     private val allowPortalHttpProvider: () -> Boolean = { false },
-    private val onDiagnosticLog: (severity: String, subsystem: String, message: String) -> Unit = { _, _, _ -> }
+    private val onDiagnosticLog: (severity: String, subsystem: String, message: String) -> Unit = { _, _, _ -> },
+    httpCacheDir: File? = null
 ) {
     val cookieJar = IsolatedSessionCookieJar()
+
+    private val httpCache: Cache? = httpCacheDir?.let { dir ->
+        runCatching {
+            if (!dir.exists()) dir.mkdirs()
+            Cache(dir, HTTP_CACHE_SIZE_BYTES)
+        }.getOrNull()
+    }
 
     val client: OkHttpClient by lazy {
         OkHttpClient.Builder()
@@ -115,6 +125,7 @@ class HttpClientFactory(
             .followRedirects(false)
             .followSslRedirects(false)
             .cookieJar(cookieJar)
+            .apply { httpCache?.let { cache(it) } }
             .addInterceptor(UserAgentInterceptor())
             .addInterceptor(SecurityPolicyInterceptor(allowPortalHttpProvider, onDiagnosticLog))
             .build()
@@ -122,6 +133,11 @@ class HttpClientFactory(
 
     fun clearPortalSession() {
         cookieJar.clearAll()
+        runCatching { httpCache?.evictAll() }
+    }
+
+    companion object {
+        private const val HTTP_CACHE_SIZE_BYTES = 10L * 1024L * 1024L // 10 MB
     }
 }
 

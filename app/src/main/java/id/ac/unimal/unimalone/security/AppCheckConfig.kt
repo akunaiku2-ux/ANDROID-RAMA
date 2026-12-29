@@ -32,7 +32,9 @@ fun configureAppCheck(context: Context, intent: Intent?) {
             FirebaseApp.getInstance()
         }
         if (firebaseApp == null) {
-            Log.w(TAG, "FirebaseApp is not configured (missing google-services.json); skipping App Check initialization.")
+            if (BuildConfig.DEBUG) {
+                Log.w(TAG, "FirebaseApp is not configured (missing google-services.json); skipping App Check initialization.")
+            }
             return
         }
 
@@ -64,15 +66,12 @@ fun configureAppCheck(context: Context, intent: Intent?) {
                     FirebaseAppCheck.getInstance(firebaseApp).installAppCheckProviderFactory(
                         RecaptchaAppCheckProviderFactory.getInstance(siteKey)
                     )
-                    Log.d(TAG, "RecaptchaAppCheckProviderFactory installed.")
-                } else {
-                    Log.e(TAG, "recaptcha_site_key resource string is blank.")
                 }
-            } else {
-                Log.e(TAG, "recaptcha_site_key resource not found.")
             }
         }
     } catch (e: Exception) {
-        Log.e(TAG, "Failed to initialize Firebase App Check", e)
+        if (BuildConfig.DEBUG) {
+            Log.e(TAG, "Failed to initialize Firebase App Check", e)
+        }
     }
 }

@@ -63,6 +63,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -517,15 +518,32 @@ private fun InteractiveNetworkCanvas(
     onExport: () -> Unit
 ) {
     val semantic = LocalSemanticColors.current
+    val canvasSurface = MaterialTheme.colorScheme.surfaceContainerLowest
+    val edgeColor = MaterialTheme.colorScheme.outlineVariant
+    val labelColor = MaterialTheme.colorScheme.onSurface
+    val hintColor = MaterialTheme.colorScheme.onSurfaceVariant
     var scale by remember { mutableFloatStateOf(1f) }
     var offset by remember { mutableStateOf(Offset.Zero) }
-    val palette = listOf(
-        Color(0xFF0072B2),
-        Color(0xFFE69F00),
-        Color(0xFF009E73),
-        Color(0xFFD55E00),
-        Color(0xFFCC79A7)
-    )
+    val palette = remember {
+        listOf(
+            Color(0xFF0072B2),
+            Color(0xFFE69F00),
+            Color(0xFF009E73),
+            Color(0xFFD55E00),
+            Color(0xFFCC79A7)
+        )
+    }
+    val byId = remember(nodes) { nodes.associateBy { it.id } }
+    val maxC = remember(nodes) { max(1, nodes.maxOfOrNull { it.citations } ?: 1) }
+    val labelColorArgb = labelColor.toArgb()
+    val labelPaint = remember(labelColorArgb) {
+        android.graphics.Paint().apply {
+            isAntiAlias = true
+            color = labelColorArgb
+            textSize = 22f
+            textAlign = android.graphics.Paint.Align.CENTER
+        }
+    }
 
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Row(
@@ -548,7 +566,7 @@ private fun InteractiveNetworkCanvas(
                 .fillMaxWidth()
                 .height(260.dp)
                 .clip(RoundedCornerShape(14.dp))
-                .background(Color.White)
+                .background(canvasSurface)
                 .border(0.75.dp, semantic.hairline, RoundedCornerShape(14.dp))
                 .pointerInput(Unit) {
                     detectTransformGestures { _, pan, zoom, _ ->
@@ -558,7 +576,6 @@ private fun InteractiveNetworkCanvas(
                 }
         ) {
             Canvas(modifier = Modifier.fillMaxSize()) {
-                val byId = nodes.associateBy { it.id }
                 val pad = 28f
                 val w = size.width - pad * 2
                 val h = size.height - pad * 2
@@ -573,20 +590,13 @@ private fun InteractiveNetworkCanvas(
                     val a = byId[e.fromId] ?: return@forEach
                     val b = byId[e.toId] ?: return@forEach
                     drawLine(
-                        color = Color(0xFFB0B7C3),
+                        color = edgeColor,
                         start = mapPt(a.x, a.y),
                         end = mapPt(b.x, b.y),
                         strokeWidth = (1.2f * scale).coerceAtMost(3.5f)
                     )
                 }
 
-                val maxC = max(1, nodes.maxOfOrNull { it.citations } ?: 1)
-                val paint = android.graphics.Paint().apply {
-                    isAntiAlias = true
-                    color = android.graphics.Color.parseColor("#1A1C1E")
-                    textSize = 22f
-                    textAlign = android.graphics.Paint.Align.CENTER
-                }
                 nodes.forEach { n ->
                     val p = mapPt(n.x, n.y)
                     val r = ((9f + 16f * sqrt(ln(n.citations + 1.0) / ln(maxC + 2.0)).toFloat()) * scale.coerceAtMost(1.8f))
@@ -596,13 +606,13 @@ private fun InteractiveNetworkCanvas(
                         center = p
                     )
                     val shortLbl = if (n.title.length > 18) n.title.take(17) + "…" else n.title
-                    drawContext.canvas.nativeCanvas.drawText(shortLbl, p.x, p.y + r + 20f, paint)
+                    drawContext.canvas.nativeCanvas.drawText(shortLbl, p.x, p.y + r + 20f, labelPaint)
                 }
             }
             Text(
                 "Cubit untuk zoom · Geser untuk pan",
                 style = MaterialTheme.typography.labelSmall,
-                color = Color(0xFF5A6068),
+                color = hintColor,
                 modifier = Modifier.align(Alignment.BottomEnd).padding(8.dp)
             )
         }

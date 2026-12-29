@@ -382,7 +382,7 @@ fun SettingsScreen(
                                             .border(
                                                 width = if (selected) 2.5.dp else 1.dp,
                                                 color = if (selected) MaterialTheme.colorScheme.onSurface
-                                                else Color.Black.copy(alpha = 0.08f),
+                                                else MaterialTheme.colorScheme.outlineVariant,
                                                 shape = CircleShape
                                             ),
                                         contentAlignment = Alignment.Center

@@ -608,20 +608,21 @@ fun ResearchNewsRssView(
             }
         }
 
+        val currentErr = err
         if (loading) {
             Row(modifier = Modifier.fillMaxWidth().padding(24.dp), horizontalArrangement = Arrangement.Center) {
                 CircularProgressIndicator(modifier = Modifier.size(28.dp))
             }
-        } else if (err != null) {
+        } else if (currentErr != null) {
             Surface(color = MaterialTheme.colorScheme.errorContainer, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(err!!, style = MaterialTheme.typography.bodySmall)
+                    Text(currentErr, style = MaterialTheme.typography.bodySmall)
                     Button(onClick = { load(selectedFeed) }) { Text("Coba Ulang") }
                 }
             }
         } else {
             LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                items(items) { article ->
+                items(items, key = { "${it.sourceName}_${it.link.ifBlank { it.title }}" }) { article ->
                     Surface(
                         color = MaterialTheme.colorScheme.surfaceContainerLow,
                         border = BorderStroke(0.75.dp, semantic.hairline),

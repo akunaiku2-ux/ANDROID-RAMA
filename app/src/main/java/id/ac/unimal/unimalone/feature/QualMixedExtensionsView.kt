@@ -39,7 +39,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldColors
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -78,7 +78,7 @@ fun ParticipantAnonymizerSection(
     onShowMessage: (String) -> Unit
 ) {
     val toolsVm = LocalResearchToolsViewModel.current
-    val participants = toolsVm?.qualParticipants?.collectAsState()?.value.orEmpty()
+    val participants = toolsVm?.qualParticipants?.collectAsStateWithLifecycle()?.value.orEmpty()
     val semantic = LocalSemanticColors.current
 
     var realName by remember { mutableStateOf("") }

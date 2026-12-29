@@ -44,7 +44,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldColors
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
@@ -89,7 +89,7 @@ fun QualitativeL1ToL8View(
     val accent = ToolAccentDomain.QUALITATIVE.accentColor()
     val semantic = LocalSemanticColors.current
     val toolsVm = LocalResearchToolsViewModel.current
-    val savedCodes = toolsVm?.qualCodes?.collectAsState()?.value.orEmpty()
+    val savedCodes = toolsVm?.qualCodes?.collectAsStateWithLifecycle()?.value.orEmpty()
     var tab by remember { mutableIntStateOf(0) }
     val tabs = listOf("Saturasi (L1)", "Fleiss/Kripp (L2)", "Trust & Braun (L3–L4)", "Framework/Triang (L5–L6)", "Anonim (L7)", "Codebook (L8)")
     var exportScene by remember { mutableStateOf<ExportFigureScene?>(null) }
@@ -308,7 +308,7 @@ fun MixedMethodsSuiteView(
     val accent = ToolAccentDomain.MIXED_METHODS.accentColor()
     val semantic = LocalSemanticColors.current
     val toolsVm = LocalResearchToolsViewModel.current
-    val savedJointEntities = toolsVm?.jointDisplayRows?.collectAsState()?.value.orEmpty()
+    val savedJointEntities = toolsVm?.jointDisplayRows?.collectAsStateWithLifecycle()?.value.orEmpty()
     val savedJointRows = remember(savedJointEntities) {
         savedJointEntities.map { JointDisplayRow(it.construct, it.quantResult, it.qualQuote, it.metaInference, it.status) }
     }

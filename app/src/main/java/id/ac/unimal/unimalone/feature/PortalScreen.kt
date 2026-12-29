@@ -331,7 +331,7 @@ fun PortalScreen(
 
             // Clean horizontal pill tabs (zero M3 underline bloat, zero truncation)
             LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                itemsIndexed(tabs) { idx, title ->
+                itemsIndexed(tabs, key = { idx, title -> "${idx}_$title" }) { idx, title ->
                     MinimalFilterPill(
                         label = title,
                         selected = selectedTab == idx,

@@ -54,7 +54,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldColors
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -102,7 +102,7 @@ fun MobileThesisUtilsView(
     val semantic = LocalSemanticColors.current
     val scope = rememberCoroutineScope()
     val toolsVm = LocalResearchToolsViewModel.current
-    val dbChecklist = toolsVm?.thesisChecklist?.collectAsState()?.value.orEmpty()
+    val dbChecklist = toolsVm?.thesisChecklist?.collectAsStateWithLifecycle()?.value.orEmpty()
     val prefs = remember(context) { context.getSharedPreferences("unimal_skripsi_checklist", Context.MODE_PRIVATE) }
 
     var activeTab by remember(initialTab) { mutableStateOf(initialTab) }

@@ -276,7 +276,7 @@ fun RamaListScreen(
                             }
                         )
                     }
-                    items(listOf(QualificationLevel.D3, QualificationLevel.S1, QualificationLevel.S2, QualificationLevel.S3)) { lvl ->
+                    items(listOf(QualificationLevel.D3, QualificationLevel.S1, QualificationLevel.S2, QualificationLevel.S3), key = { it.name }) { lvl ->
                         MinimalFilterPill(
                             label = lvl.name,
                             selected = query.level == lvl,
