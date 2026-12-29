@@ -103,14 +103,17 @@ private data class PaletteAccentTokens(
     val swatch: Color
 )
 
+val QuietCarbonInk = Color(0xFF111113)
+val UnimalEmeraldBrand = Color(0xFF0B6E4F)
+
 private val QuietLightCanvas = Color(0xFFFFFFFF)
 private val QuietLightWell = Color(0xFFF4F4F5)
 private val QuietLightWellHigh = Color(0xFFEAEAEF)
 private val QuietLightWellHighest = Color(0xFFE0E0E6)
 private val QuietLightHairline = Color(0xFFEAEAEF)
-private val QuietLightInk = Color(0xFF111113)
+private val QuietLightInk = QuietCarbonInk
 private val QuietLightSecondary = Color(0xFF52525B)
-private val QuietLightMuted = Color(0xFF6E6E77) // 5.05:1 on white, 4.59:1 on #F4F4F5
+private val QuietLightMuted = Color(0xFF61616A) // 6.13:1 on white, 5.58:1 on #F4F4F5, 5.11:1 on #EAEAEF, 4.66:1 on #E0E0E6
 
 private val QuietDarkCanvas = Color(0xFF09090B)
 private val QuietDarkWell = Color(0xFF141417)
@@ -171,7 +174,7 @@ private val PaletteMap: Map<ColorPalette, PaletteAccentTokens> = mapOf(
         lightOnPrimary = Color(0xFFFFFFFF),
         lightPrimaryContainer = Color(0xFFD7ECFA),
         lightOnPrimaryContainer = Color(0xFF082F49),
-        lightSecondary = Color(0xFF0284C7),
+        lightSecondary = Color(0xFF0369A1), // 5.93:1 on white, 5.40:1 on #F4F4F5
         lightOnSecondary = Color(0xFFFFFFFF),
         lightSecondaryContainer = Color(0xFFE0F2FE),
         lightOnSecondaryContainer = Color(0xFF075985),
@@ -203,7 +206,7 @@ private val PaletteMap: Map<ColorPalette, PaletteAccentTokens> = mapOf(
         darkSurfaceHigh = Color(0xFF1F2D38),
         darkSurfaceHighest = Color(0xFF273744),
         darkHairline = Color(0xFF22303B),
-        swatch = Color(0xFF0284C7)
+        swatch = Color(0xFF0369A1)
     ),
     ColorPalette.INDIGO to PaletteAccentTokens(
         lightPrimary = Color(0xFF3730A3),
@@ -327,7 +330,7 @@ private val PaletteMap: Map<ColorPalette, PaletteAccentTokens> = mapOf(
         lightOnPrimary = Color(0xFFFFFFFF),
         lightPrimaryContainer = Color(0xFFDDE8DF),
         lightOnPrimaryContainer = Color(0xFF17271F),
-        lightSecondary = Color(0xFF588157),
+        lightSecondary = Color(0xFF466945), // 6.24:1 on white, 5.67:1 on #F4F4F5
         lightOnSecondary = Color(0xFFFFFFFF),
         lightSecondaryContainer = Color(0xFFE9F0E6),
         lightOnSecondaryContainer = Color(0xFF263B27),
@@ -359,7 +362,7 @@ private val PaletteMap: Map<ColorPalette, PaletteAccentTokens> = mapOf(
         darkSurfaceHigh = Color(0xFF242E25),
         darkSurfaceHighest = Color(0xFF2E3A2F),
         darkHairline = Color(0xFF273228),
-        swatch = Color(0xFF588157)
+        swatch = Color(0xFF466945)
     ),
     ColorPalette.PLUM to PaletteAccentTokens(
         lightPrimary = Color(0xFF6B21A8),

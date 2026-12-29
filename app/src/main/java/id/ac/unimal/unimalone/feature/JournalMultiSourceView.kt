@@ -159,7 +159,7 @@ fun JournalMultiSourceView(
             val curIdx = presets.journals.indexOf(query)
             val nextQuery = presets.journals[(curIdx + 1) % presets.journals.size]
             query = nextQuery
-            onShowMessage("Contoh kueri asli dimuat: \"$nextQuery\" — tekan Cari untuk memanggil API jurnal live.")
+            onShowMessage("Contoh kueri asli dimuat: \"$nextQuery\". Tekan Cari untuk memanggil API jurnal live.")
         },
         onClearSample = {
             query = ""
@@ -434,7 +434,7 @@ fun JournalMultiSourceView(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "Hasil Web Grounding — verifikasi DOI sebelum disitir",
+                            text = "Hasil Web Grounding: verifikasi DOI sebelum disitir",
                             style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
                             color = MaterialTheme.colorScheme.onSecondaryContainer,
                             modifier = Modifier.weight(1f)

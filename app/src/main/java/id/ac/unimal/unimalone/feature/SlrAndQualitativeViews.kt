@@ -443,7 +443,7 @@ fun SlrScreeningToolView(
                                 Text(row.studyLabel, style = MaterialTheme.typography.titleSmall)
                                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                     row.domainJudgments.forEachIndexed { dIdx, j ->
-                                        val chipTextColor = if (j == RobJudgment.SOME_CONCERNS) Color(0xFF1A1C1E) else Color.White
+                                        val chipTextColor = id.ac.unimal.unimalone.design.QuietCarbonInk
                                         Surface(
                                             onClick = {
                                                 val next = RobJudgment.entries[(j.ordinal + 1) % RobJudgment.entries.size]

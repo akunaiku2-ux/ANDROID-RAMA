@@ -501,7 +501,7 @@ fun StatisticsStudioView(
                                             table = table,
                                             xCol = safeX,
                                             yCol = yIdx,
-                                            title = "Coefficient Plot (OLS) — ${table.headers[yIdx]}",
+                                            title = "Coefficient Plot (OLS): ${table.headers[yIdx]}",
                                             sourceFootnote = "OLS QR Householder · β ± 95% CI"
                                         )
                                     },
@@ -561,7 +561,7 @@ fun StatisticsStudioView(
                         table = table,
                         xCol = safeX,
                         yCol = safeY,
-                        title = "${chartType.label} — ${table.headers.getOrNull(safeX) ?: "Data"}",
+                        title = "${chartType.label}: ${table.headers.getOrNull(safeX) ?: "Data"}",
                         sourceFootnote = "Sumber: data riset lokal · Diakses ${OpenDataExtendedClient.todayIso()}"
                     )
                 }

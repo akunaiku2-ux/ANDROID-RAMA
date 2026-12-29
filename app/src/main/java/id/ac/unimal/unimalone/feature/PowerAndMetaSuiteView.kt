@@ -185,7 +185,7 @@ fun PowerAndMetaSuiteView(
                             TextField(value = nTotalText, onValueChange = { nTotalText = it }, label = { Text("N total (post-hoc)") }, singleLine = true, colors = fieldColors, modifier = Modifier.weight(1f))
                         }
                     }
-                    MetricHeroCard("A Priori Total N — ${apriori.testLabel}", "${apriori.sampleSizeN}", apriori.note, accent, assumptionOk = true)
+                    MetricHeroCard("A Priori Total N: ${apriori.testLabel}", "${apriori.sampleSizeN}", apriori.note, accent, assumptionOk = true)
                     if (powerMode == 0) {
                         MetricHeroCard("Post-Hoc Power", QuantitativeSuiteEngine.fmt(postHoc.power), postHoc.note, accent, assumptionOk = postHoc.power >= 0.80)
                         MetricHeroCard("Sensitivity MDE (d)", QuantitativeSuiteEngine.fmt(sens.effectSize), sens.note, accent)

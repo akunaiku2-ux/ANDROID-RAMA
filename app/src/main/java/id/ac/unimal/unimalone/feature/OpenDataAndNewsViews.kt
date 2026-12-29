@@ -467,7 +467,7 @@ fun OpenDataExtendedHubView(
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Text("AI Indicator Assistant (Anti-Halusinasi)", style = MaterialTheme.typography.titleSmall)
-                            Text("AI hanya mengusulkan kandidat kata kunci/kode indikator World Bank, BPS, atau WHO — angka aktual wajib diambil ulang dari API resmi.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text("AI hanya mengusulkan kandidat kata kunci/kode indikator World Bank, BPS, atau WHO. Angka aktual wajib diambil ulang dari API resmi.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             TextField(value = prompt, onValueChange = { prompt = it }, label = { Text("Kebutuhan data Anda") }, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.fillMaxWidth())
                             Button(
                                 enabled = !loading && prompt.isNotBlank(),

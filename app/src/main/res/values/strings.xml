@@ -8,7 +8,7 @@
 <resources>
     <string name="app_name">Unimal One</string>
     <string name="app_subtitle">Pendamping Akademik Tidak Resmi</string>
-    <string name="disclaimer_text">Unimal One — Aplikasi Tidak Resmi Pendamping Mahasiswa Universitas Malikussaleh. Aplikasi ini dikembangkan secara independen dan tidak berafiliasi, tidak dikelola, serta tidak mewakili Universitas Malikussaleh atau unit pengelola sistem akademik kampus.</string>
+    <string name="disclaimer_text">Unimal One: Aplikasi Tidak Resmi Pendamping Mahasiswa Universitas Malikussaleh. Aplikasi ini dikembangkan secara independen dan tidak berafiliasi, tidak dikelola, serta tidak mewakili Universitas Malikussaleh atau unit pengelola sistem akademik kampus.</string>
 
     <!-- Navigation -->
     <string name="nav_home">Beranda</string>
@@ -140,7 +140,7 @@
     <string name="portal_import_selector_btn">Impor Profil Selector (TOML)</string>
     <string name="portal_selector_status_label">Status Parser: %1$s</string>
     <string name="portal_schedule_conflict_warning">Terdeteksi %1$d potensi bentrok jadwal!</string>
-    <string name="portal_schedule_incomplete">Data waktu belum lengkap — tidak dapat dipastikan bebas bentrok.</string>
+    <string name="portal_schedule_incomplete">Data waktu belum lengkap, tidak dapat dipastikan bebas bentrok.</string>
     <string name="portal_add_schedule">Tambah Jadwal Manual</string>
     <string name="portal_services_note">Pengajuan cuti dan bimbingan akademik hanya diarahkan ke Portal resmi kampus (tanpa automasi).</string>
 
@@ -411,7 +411,7 @@
 
     <!-- P5: AI Tool Bottom Sheet -->
     <string name="ai_sheet_title">Asisten AI · %1$s</string>
-    <string name="ai_sheet_disclaimer">Output AI adalah alat bantu — verifikasi angka &amp; rujukan asli.</string>
+    <string name="ai_sheet_disclaimer">Output AI adalah alat bantu. Verifikasi angka &amp; rujukan asli.</string>
     <string name="ai_sheet_clear">Hapus percakapan</string>
     <string name="ai_sheet_include_raw">Sertakan teks kutipan/data mentah</string>
     <string name="ai_sheet_include_raw_desc">Default mati demi privasi data penelitian.</string>
@@ -483,11 +483,11 @@
     <string name="sample_try_button">Coba Data Contoh</string>
     <string name="sample_live_preset_button">Contoh Kueri Asli</string>
     <string name="sample_clear_button">Kosongkan / Pakai Data Sendiri</string>
-    <string name="sample_banner_text">Mode Data Contoh (Sintetis) — bukan data riset nyata</string>
+    <string name="sample_banner_text">Mode Data Contoh (Sintetis), bukan data riset nyata</string>
     <string name="sample_export_watermark_toggle">Watermark \"Data Contoh Sintetis\"</string>
     <string name="sample_export_watermark_text">Data Contoh Sintetis</string>
     <string name="tool_more_menu">Menu alat</string>
-    <string name="sample_loaded_msg">Data contoh sintetis dimuat — seluruh hasil dihitung langsung oleh mesin lokal.</string>
+    <string name="sample_loaded_msg">Data contoh sintetis dimuat. Seluruh hasil dihitung langsung oleh mesin lokal.</string>
     <string name="sample_cleared_msg">Data contoh dikosongkan.</string>
     <string name="sample_ai_badge">Konteks data contoh sintetis</string>
 </resources>

@@ -8,7 +8,7 @@
 <resources>
     <string name="app_name">Unimal One</string>
     <string name="app_subtitle">Unofficial Academic Companion</string>
-    <string name="disclaimer_text">Unimal One — Unofficial Student Companion App for Universitas Malikussaleh. This app is independently developed and is not affiliated with, managed by, or representing Universitas Malikussaleh or its academic system units.</string>
+    <string name="disclaimer_text">Unimal One: Unofficial Student Companion App for Universitas Malikussaleh. This app is independently developed and is not affiliated with, managed by, or representing Universitas Malikussaleh or its academic system units.</string>
 
     <!-- Navigation -->
     <string name="nav_home">Home</string>
@@ -140,7 +140,7 @@
     <string name="portal_import_selector_btn">Import Selector Profile (TOML)</string>
     <string name="portal_selector_status_label">Parser Status: %1$s</string>
     <string name="portal_schedule_conflict_warning">%1$d potential schedule conflict(s) detected!</string>
-    <string name="portal_schedule_incomplete">Incomplete time data — cannot guarantee conflict-free.</string>
+    <string name="portal_schedule_incomplete">Incomplete time data, cannot guarantee conflict-free.</string>
     <string name="portal_add_schedule">Add Manual Class</string>
     <string name="portal_services_note">Leave requests and academic advising redirect only to the official Portal (no automation).</string>
 
@@ -411,7 +411,7 @@
 
     <!-- P5: AI Tool Bottom Sheet -->
     <string name="ai_sheet_title">AI Assistant · %1$s</string>
-    <string name="ai_sheet_disclaimer">AI output is an aid — verify numbers &amp; primary sources.</string>
+    <string name="ai_sheet_disclaimer">AI output is an aid. Verify numbers &amp; primary sources.</string>
     <string name="ai_sheet_clear">Clear conversation</string>
     <string name="ai_sheet_include_raw">Include raw excerpt / data snippet</string>
     <string name="ai_sheet_include_raw_desc">Off by default to protect research data privacy.</string>
@@ -483,11 +483,11 @@
     <string name="sample_try_button">Try Sample Data</string>
     <string name="sample_live_preset_button">Sample Live Query</string>
     <string name="sample_clear_button">Clear / Use My Data</string>
-    <string name="sample_banner_text">Sample Data Mode (Synthetic) — not real research data</string>
+    <string name="sample_banner_text">Sample Data Mode (Synthetic), not real research data</string>
     <string name="sample_export_watermark_toggle">Watermark \"Synthetic Sample Data\"</string>
     <string name="sample_export_watermark_text">Synthetic Sample Data</string>
     <string name="tool_more_menu">Tool menu</string>
-    <string name="sample_loaded_msg">Synthetic sample data loaded — all results computed live locally.</string>
+    <string name="sample_loaded_msg">Synthetic sample data loaded. All results computed live locally.</string>
     <string name="sample_cleared_msg">Sample data cleared.</string>
     <string name="sample_ai_badge">Synthetic sample data context</string>
 </resources>

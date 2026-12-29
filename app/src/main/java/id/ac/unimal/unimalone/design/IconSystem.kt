@@ -131,7 +131,7 @@ fun UnimalBrandMark(
     modifier: Modifier = Modifier,
     size: Dp = UnimalIconSize.Hero,
     showTile: Boolean = true,
-    tileColor: Color = Color(0xFF0B6E4F),
+    tileColor: Color = UnimalEmeraldBrand,
     tint: Color = if (showTile) Color.White else LocalContentColor.current,
     contentDescription: String? = null
 ) {

@@ -323,7 +323,7 @@ fun SettingsScreen(
                             ColorPalette.entries.forEach { palette ->
                                 val selected = settings.colorPalette == palette && !dynamicActive
                                 val swatchColor = paletteSwatchColor(palette)
-                                val checkTint = if (swatchColor.luminance() > 0.45f) Color(0xFF111113) else Color.White
+                                val checkTint = if (swatchColor.luminance() > 0.45f) id.ac.unimal.unimalone.design.QuietCarbonInk else Color.White
                                 Column(
                                     horizontalAlignment = Alignment.CenterHorizontally,
                                     verticalArrangement = Arrangement.spacedBy(4.dp),
@@ -603,13 +603,13 @@ fun SettingsScreen(
                 Text(
                     modifier = Modifier.verticalScroll(rememberScrollState()),
                     text = """
-                        Unimal One — Lisensi Target: Apache-2.0
+                        Unimal One · Lisensi Target: Apache-2.0
                         
                         Komponen utama:
                         • Kotlin & Coroutines (Apache-2.0)
                         • AndroidX Compose Material 3, Navigation, Room, WorkManager, DataStore, Browser, Biometric (Apache-2.0)
                         • OkHttp & Moshi (Apache-2.0)
-                        • Firebase AI Logic & App Check (Apache-2.0) — opsional, khusus data akademik publik non-pribadi
+                        • Firebase AI Logic & App Check (Apache-2.0): opsional, khusus data akademik publik non-pribadi
                         • Fonts: Lora, Plus Jakarta Sans, JetBrains Mono (SIL OFL)
                         
                         Sumber data publik: RAMA Repository Universitas Malikussaleh (OAI-PMH 2.0, format uketd_dc). Hak cipta karya tetap milik penulis/institusi.

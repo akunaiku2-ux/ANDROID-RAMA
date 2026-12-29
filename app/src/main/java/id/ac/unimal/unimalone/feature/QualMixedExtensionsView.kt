@@ -345,7 +345,7 @@ fun AlignmentAndNarrativeSection(
         alignRows.forEach { a ->
             Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(10.dp)) {
-                    Text("${a.researchQuestion} — ${a.construct}", style = MaterialTheme.typography.labelLarge)
+                    Text("${a.researchQuestion} · ${a.construct}", style = MaterialTheme.typography.labelLarge)
                     Text("QUAN: ${a.quantItem} · QUAL: ${a.interviewPrompt}", style = MaterialTheme.typography.bodySmall)
                 }
             }

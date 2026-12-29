@@ -178,7 +178,7 @@ fun MobileThesisUtilsView(
                     appendLine("Audit Skripsi: ${it.wordCount} kata, estimasi ${it.estimatedPagesDoubleSpaced} hlm, Bab=${it.babHeadingsFound.joinToString(", ")}")
                 }
                 isbnResult?.let {
-                    appendLine("ISBN: ${it.title} — ${it.authors} (${it.year})")
+                    appendLine("ISBN: ${it.title} · ${it.authors} (${it.year})")
                 }
             }.trim(),
             warnings = doctorReport?.issues?.take(4)?.map { "${it.severity}: ${it.message}" }.orEmpty(),
