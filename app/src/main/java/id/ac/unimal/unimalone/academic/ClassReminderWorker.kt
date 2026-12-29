@@ -113,7 +113,7 @@ class ClassReminderWorker(
             ClassReminderScheduler.ensureNotificationChannel(applicationContext)
             val first = upcoming.first()
             val notif = NotificationCompat.Builder(applicationContext, ClassReminderScheduler.CHANNEL_ID)
-                .setSmallIcon(R.mipmap.ic_launcher)
+                .setSmallIcon(R.drawable.ic_notification_unimal)
                 .setContentTitle("Kelas Sebentar Lagi: ${first.courseName}")
                 .setContentText("${first.startTime ?: ""} WIB${first.room?.let { " • Ruang $it" } ?: ""}")
                 .setPriority(NotificationCompat.PRIORITY_DEFAULT)

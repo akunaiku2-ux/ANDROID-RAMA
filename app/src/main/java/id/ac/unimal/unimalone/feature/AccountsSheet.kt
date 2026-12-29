@@ -42,7 +42,8 @@ import androidx.compose.material.icons.automirrored.outlined.Logout
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.Visibility
 import androidx.compose.material.icons.outlined.VisibilityOff
-import androidx.compose.material.icons.rounded.Check
+import id.ac.unimal.unimalone.design.UnimalIconSize
+import id.ac.unimal.unimalone.design.UnimalIcons
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Button
@@ -298,10 +299,10 @@ fun AccountsManagerSheet(
                                         )
                                         if (account.isActive) {
                                             Icon(
-                                                imageVector = Icons.Rounded.Check,
+                                                imageVector = UnimalIcons.Check,
                                                 contentDescription = stringResource(R.string.accounts_active_badge),
                                                 tint = semantic.success,
-                                                modifier = Modifier.size(15.dp)
+                                                modifier = Modifier.size(UnimalIconSize.Sm)
                                             )
                                         }
                                     }
@@ -485,7 +486,7 @@ private fun ServiceSegmentTab(
     )
     Box(
         modifier = modifier
-            .heightIn(min = 38.dp)
+            .heightIn(min = 48.dp)
             .clip(RoundedCornerShape(8.dp))
             .background(bg)
             .clickable(onClick = onClick)

@@ -126,7 +126,11 @@
     <string name="portal_tab_krs">KRS</string>
     <string name="portal_tab_khs">KHS</string>
     <string name="portal_tab_transcript">Transcript</string>
-    <string name="portal_tab_web">Web Mode</string>
+    <string name="portal_tab_web">Portal Web</string>
+    <string name="portal_status_connected">Connected</string>
+    <string name="portal_status_browser_access">Official Browser Access</string>
+    <string name="portal_view_list">List</string>
+    <string name="portal_view_weekly">Weekly Grid</string>
     <string name="portal_unverified_banner">The Portal data parser is unverified because post-login HTML structure is not yet available as a safe sample. You can still open the Portal in your browser and use all other features.</string>
     <string name="portal_http_warning_title">Unencrypted Connection Warning (HTTP)</string>
     <string name="portal_http_warning_body">The Academic Portal may use unencrypted HTTP. Avoid signing in on public Wi-Fi. Do not reuse passwords from email, banking, or critical services. Continue only if you understand the risk.</string>
@@ -249,6 +253,12 @@
     <string name="rama_filter_all_years">All Years</string>
     <string name="rama_filter_all_short">All</string>
     <string name="rama_refresh_live_years">Reload years from RAMA</string>
+    <string name="rama_refresh_years_short">Refresh</string>
+    <string name="rama_live_fetching_records">Fetching from rama.unimal.ac.id…</string>
+    <string name="rama_live_loading_years">Loading years from rama.unimal.ac.id…</string>
+    <string name="rama_years_live_fmt">%1$d years live from RAMA</string>
+    <string name="rama_years_local_fmt">%1$d years from local archive</string>
+    <string name="rama_years_waiting">Waiting for RAMA year index</string>
     <string name="rama_select_empty_pane">Select a paper from the list to view its abstract, attachments, and citation exports.</string>
     <string name="rama_source_footer">Source: RAMA Universitas Malikussaleh.</string>
     <string name="rama_no_abstract">No abstract available in this metadata record.</string>
@@ -263,12 +273,14 @@
     <!-- P5: Tools Hub & Common Tool Design System -->
     <string name="tools_hub_title">Research Tools</string>
     <string name="tools_hub_summary">%1$d active tools · 6 categories · AI connected</string>
+    <string name="tools_hub_count_fmt">%1$d tools in 6 categories</string>
+    <string name="tools_ai_connected">AI connected</string>
     <string name="tools_search_hint">Search tools, statistical tests, formulas, or sources…</string>
     <string name="tools_filter_all">All</string>
     <string name="tools_filter_favorites">Filter favorites</string>
     <string name="tools_key_short">Key</string>
-    <string name="tools_featured_eyebrow">FEATURED</string>
-    <string name="tools_analysis_eyebrow">ANALYSIS</string>
+    <string name="tools_featured_eyebrow">Featured</string>
+    <string name="tools_analysis_eyebrow">Analysis</string>
     <string name="tools_select_empty_pane">Select a research tool on the left to begin analysis.</string>
     <string name="tools_added_to_slr">Added to SLR screening list (%1$d).</string>
     <string name="tool_back_to_list">Back to tools list</string>
@@ -300,11 +312,11 @@
 
     <!-- P5: 22 StudentTools -->
     <string name="tool_journals_title">Journal Articles</string>
-    <string name="tool_journals_sub">OpenAlex, Crossref, DOAJ, arXiv, PubMed &amp; AI Web</string>
+    <string name="tool_journals_sub">OpenAlex, Crossref, DOAJ, arXiv, PubMed</string>
     <string name="tool_journals_guide">Search scholarly articles across open APIs (no scraping). Filter major publishers, inspect Crossref retraction status, and send directly to Citation or SLR.</string>
 
     <string name="tool_citation_title">Citation Generator</string>
-    <string name="tool_citation_sub">8 academic styles, 4 quote modes &amp; batch export</string>
+    <string name="tool_citation_sub">8 styles, 4 modes, batch export</string>
     <string name="tool_citation_guide">Supports APA 7, IEEE, Chicago, Harvard, MLA 9, Vancouver, BibTeX, and RIS. Handles institutional authors and missing years (n.d.) automatically.</string>
 
     <string name="tool_boolean_title">Boolean Translator</string>
@@ -312,7 +324,7 @@
     <string name="tool_boolean_guide">Write one Boolean query (AND, OR, NOT, quotes, wildcard *) and copy ready-to-use syntax for Scopus, WoS, PubMed, Dimensions, OpenAlex OQL, DOAJ, and arXiv.</string>
 
     <string name="tool_writing_title">Academic Writing</string>
-    <string name="tool_writing_sub">Style check, KWIC, ID↔EN glossary &amp; captions</string>
+    <string name="tool_writing_sub">Style check, KWIC, ID↔EN, captions</string>
     <string name="tool_writing_guide">Detect passive voice/clichés, local KWIC concordance (±N words), ID↔EN methodology glossary, and deterministic caption &amp; methods paragraph generator.</string>
 
     <string name="tool_sample_size_title">Sample Size</string>
@@ -324,7 +336,7 @@
     <string name="tool_power_meta_guide">Statistical power analysis (a priori, post-hoc, sensitivity MDE), effect size converter, Bonferroni/Holm/BH FDR correction, Wilson/Clopper-Pearson CI, Fisher/McNemar/Mann-Kendall, and DerSimonian-Laird Meta-Analysis.</string>
 
     <string name="tool_stats_studio_title">Statistics Studio</string>
-    <string name="tool_stats_studio_sub">CSV/XLSX, Assumptions, t/ANOVA/OLS, α &amp; plots</string>
+    <string name="tool_stats_studio_sub">CSV/XLSX, t/ANOVA/OLS, α &amp; plots</string>
     <string name="tool_stats_studio_guide">Verified parametric &amp; non-parametric tests (exact incomplete beta p-values for t/F), QR OLS + VIF/DW/Glejser/RESET, Table-1, Welch ANOVA, ROC/AUC, α/KR-20/ICC reliability, and vector publication plots.</string>
 
     <string name="tool_stats_quick_title">Descriptive Statistics</string>

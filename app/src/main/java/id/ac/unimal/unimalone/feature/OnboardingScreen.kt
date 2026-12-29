@@ -38,9 +38,10 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material3.Button
+import id.ac.unimal.unimalone.design.UnimalBrandMark
+import id.ac.unimal.unimalone.design.UnimalIconSize
+import id.ac.unimal.unimalone.design.UnimalIcons
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -158,6 +159,11 @@ fun OnboardingScreen(
 
                         when (currentStep) {
                             0 -> {
+                                UnimalBrandMark(
+                                    size = UnimalIconSize.Hero,
+                                    showTile = true,
+                                    contentDescription = stringResource(R.string.app_name)
+                                )
                                 Text(
                                     text = stringResource(R.string.onboarding_step1_title),
                                     style = MaterialTheme.typography.displaySmall,
@@ -249,10 +255,10 @@ fun OnboardingScreen(
                                             )
                                             if (selected) {
                                                 Icon(
-                                                    imageVector = Icons.Rounded.Check,
+                                                    imageVector = UnimalIcons.Check,
                                                     contentDescription = null,
                                                     tint = MaterialTheme.colorScheme.secondary,
-                                                    modifier = Modifier.size(18.dp)
+                                                    modifier = Modifier.size(UnimalIconSize.Sm)
                                                 )
                                             }
                                         }

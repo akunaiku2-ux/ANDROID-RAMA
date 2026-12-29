@@ -35,7 +35,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
-import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.BookmarkAdd
 import androidx.compose.material.icons.outlined.BookmarkAdded
 import androidx.compose.material.icons.outlined.ContentCopy
@@ -45,6 +44,7 @@ import androidx.compose.material.icons.outlined.LockOpen
 import androidx.compose.material.icons.outlined.PictureAsPdf
 import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.outlined.Search
+import androidx.compose.material.icons.outlined.Summarize
 import androidx.compose.material.icons.outlined.VerifiedUser
 import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material3.AlertDialog
@@ -401,7 +401,7 @@ fun JournalMultiSourceView(
                                 },
                                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
                                 shape = RoundedCornerShape(8.dp),
-                                modifier = Modifier.heightIn(min = 36.dp)
+                                modifier = Modifier.heightIn(min = 48.dp)
                             ) {
                                 Row(
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),
@@ -807,7 +807,7 @@ private fun ArticleMultiCard(
             }
 
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                SmallActionChip(Icons.Outlined.AutoAwesome, "Ringkas AI", onSummarizeAi)
+                SmallActionChip(Icons.Outlined.Summarize, "Ringkas AI", onSummarizeAi)
                 SmallActionChip(Icons.Outlined.FormatQuote, "Sitasi", onSendCitation)
                 SmallActionChip(Icons.Outlined.ContentCopy, ".bib", onCopyBib)
                 SmallActionChip(Icons.Outlined.ContentCopy, ".ris", onCopyRis)
@@ -836,7 +836,7 @@ private fun SmallActionChip(
         onClick = onClick,
         shape = RoundedCornerShape(8.dp),
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        modifier = Modifier.heightIn(min = 36.dp)
+        modifier = Modifier.heightIn(min = 48.dp)
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 6.dp),

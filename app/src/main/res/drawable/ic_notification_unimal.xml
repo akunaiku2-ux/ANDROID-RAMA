@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  @license
+  Copyright 2027 Sikik AAAA x CPPxCBBxADB
+  SPDX-License-Identifier: Apache-2.0
+
+  Ikon notifikasi monokrom putih 24dp (siluet U-1) buat pengingat kelas — menggantikan mipmap penuh warna yang bikin kotak putih polos di status bar Android.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <group
+        android:scaleX="0.41"
+        android:scaleY="0.41"
+        android:pivotX="0"
+        android:pivotY="0"
+        android:translateX="-10.14"
+        android:translateY="-9.6">
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M31,36 L41,36 L41,54 A13,13 0 0,0 67,54 L67,39 L59.5,39 L59.5,33.5 L66.5,28 L77,28 L77,54 A23,23 0 0,1 31,54 Z" />
+    </group>
+</vector>

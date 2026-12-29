@@ -103,44 +103,67 @@ private data class PaletteAccentTokens(
     val swatch: Color
 )
 
+private val QuietLightCanvas = Color(0xFFFFFFFF)
+private val QuietLightWell = Color(0xFFF4F4F5)
+private val QuietLightWellHigh = Color(0xFFEAEAEF)
+private val QuietLightWellHighest = Color(0xFFE0E0E6)
+private val QuietLightHairline = Color(0xFFEAEAEF)
+private val QuietLightInk = Color(0xFF111113)
+private val QuietLightSecondary = Color(0xFF52525B)
+private val QuietLightMuted = Color(0xFF6E6E77) // 5.05:1 on white, 4.59:1 on #F4F4F5
+
+private val QuietDarkCanvas = Color(0xFF09090B)
+private val QuietDarkWell = Color(0xFF141417)
+private val QuietDarkWellHigh = Color(0xFF232329)
+private val QuietDarkWellHighest = Color(0xFF2C2C34)
+private val QuietDarkHairline = Color(0xFF232329)
+private val QuietDarkInk = Color(0xFFFAFAFA)
+private val QuietDarkSecondary = Color(0xFFA1A1AA)
+private val QuietDarkMuted = Color(0xFF8E8E98) // 6.08:1 on #09090B, 5.67:1 on #141417 (WCAG AA pass)
+
+private val QuietAmoledCanvas = Color(0xFF000000)
+private val QuietAmoledWell = Color(0xFF0E0E11)
+private val QuietAmoledElevated = Color(0xFF16161A)
+private val QuietAmoledHairline = Color(0xFF222227)
+
 private val PaletteMap: Map<ColorPalette, PaletteAccentTokens> = mapOf(
     ColorPalette.EMERALD to PaletteAccentTokens(
-        lightPrimary = Color(0xFF0E4D36),
+        lightPrimary = QuietLightInk,
         lightOnPrimary = Color(0xFFFFFFFF),
-        lightPrimaryContainer = Color(0xFFD7F0E4),
-        lightOnPrimaryContainer = Color(0xFF062C1E),
+        lightPrimaryContainer = QuietLightWell,
+        lightOnPrimaryContainer = QuietLightInk,
         lightSecondary = Color(0xFF0B6E4F),
         lightOnSecondary = Color(0xFFFFFFFF),
         lightSecondaryContainer = Color(0xFFE6F4EF),
         lightOnSecondaryContainer = Color(0xFF06402E),
-        lightTertiary = Color(0xFF9A6518),
+        lightTertiary = Color(0xFF9A6700),
         lightOnTertiary = Color(0xFFFFFFFF),
         lightTertiaryContainer = Color(0xFFFBF1DF),
-        lightOnTertiaryContainer = Color(0xFF472C04),
-        darkPrimary = Color(0xFF5EEAD4),
-        darkOnPrimary = Color(0xFF052920),
-        darkPrimaryContainer = Color(0xFF0E392C),
-        darkOnPrimaryContainer = Color(0xFFCFFAF0),
+        lightOnTertiaryContainer = Color(0xFF5A3908),
+        darkPrimary = QuietDarkInk,
+        darkOnPrimary = QuietDarkCanvas,
+        darkPrimaryContainer = QuietDarkWellHigh,
+        darkOnPrimaryContainer = QuietDarkInk,
         darkSecondary = Color(0xFF34D399),
-        darkOnSecondary = Color(0xFF042F21),
+        darkOnSecondary = QuietDarkCanvas,
         darkSecondaryContainer = Color(0xFF0C2E22),
         darkOnSecondaryContainer = Color(0xFFA7F3D0),
         darkTertiary = Color(0xFFFBBF24),
-        darkOnTertiary = Color(0xFF422006),
+        darkOnTertiary = QuietDarkCanvas,
         darkTertiaryContainer = Color(0xFF362409),
         darkOnTertiaryContainer = Color(0xFFFDE68A),
-        lightBgTint = Color(0xFFFAFBF9),
-        lightSurfaceLow = Color(0xFFF3F6F4),
-        lightSurface = Color(0xFFECF1EE),
-        lightSurfaceHigh = Color(0xFFE3EAE6),
-        lightSurfaceHighest = Color(0xFFD9E2DD),
-        lightHairline = Color(0xFFE0E7E3),
-        darkBgTint = Color(0xFF0B100E),
-        darkSurfaceLow = Color(0xFF121A16),
-        darkSurface = Color(0xFF18221D),
-        darkSurfaceHigh = Color(0xFF212D27),
-        darkSurfaceHighest = Color(0xFF2A3831),
-        darkHairline = Color(0xFF23302A),
+        lightBgTint = QuietLightCanvas,
+        lightSurfaceLow = QuietLightWell,
+        lightSurface = QuietLightWell,
+        lightSurfaceHigh = QuietLightWellHigh,
+        lightSurfaceHighest = QuietLightWellHighest,
+        lightHairline = QuietLightHairline,
+        darkBgTint = QuietDarkCanvas,
+        darkSurfaceLow = QuietDarkWell,
+        darkSurface = QuietDarkWell,
+        darkSurfaceHigh = QuietDarkWellHigh,
+        darkSurfaceHighest = QuietDarkWellHighest,
+        darkHairline = QuietDarkHairline,
         swatch = Color(0xFF0B6E4F)
     ),
     ColorPalette.OCEAN to PaletteAccentTokens(
@@ -427,65 +450,65 @@ fun paletteSecondarySwatchColor(palette: ColorPalette): Color {
 }
 
 private fun buildLightScheme(tokens: PaletteAccentTokens): ColorScheme = lightColorScheme(
-    primary = tokens.lightPrimary,
-    onPrimary = tokens.lightOnPrimary,
-    primaryContainer = tokens.lightPrimaryContainer,
-    onPrimaryContainer = tokens.lightOnPrimaryContainer,
+    primary = QuietLightInk,
+    onPrimary = Color(0xFFFFFFFF),
+    primaryContainer = QuietLightWell,
+    onPrimaryContainer = QuietLightInk,
     secondary = tokens.lightSecondary,
-    onSecondary = tokens.lightOnSecondary,
+    onSecondary = Color(0xFFFFFFFF),
     secondaryContainer = tokens.lightSecondaryContainer,
     onSecondaryContainer = tokens.lightOnSecondaryContainer,
-    tertiary = tokens.lightTertiary,
-    onTertiary = tokens.lightOnTertiary,
-    tertiaryContainer = tokens.lightTertiaryContainer,
-    onTertiaryContainer = tokens.lightOnTertiaryContainer,
-    background = tokens.lightBgTint,
-    onBackground = Color(0xFF0F1114),
-    surface = tokens.lightBgTint,
-    onSurface = Color(0xFF0F1114),
-    surfaceVariant = tokens.lightSurface,
-    onSurfaceVariant = Color(0xFF474C54),
-    surfaceContainerLowest = Color(0xFFFFFFFF),
-    surfaceContainerLow = tokens.lightSurfaceLow,
-    surfaceContainer = tokens.lightSurface,
-    surfaceContainerHigh = tokens.lightSurfaceHigh,
-    surfaceContainerHighest = tokens.lightSurfaceHighest,
-    outline = Color(0xFF646B75),
-    outlineVariant = tokens.lightHairline,
-    error = Color(0xFFDC2626),
+    tertiary = Color(0xFF9A6700),
+    onTertiary = Color(0xFFFFFFFF),
+    tertiaryContainer = Color(0xFFFBF1DF),
+    onTertiaryContainer = Color(0xFF5A3908),
+    background = QuietLightCanvas,
+    onBackground = QuietLightInk,
+    surface = QuietLightCanvas,
+    onSurface = QuietLightInk,
+    surfaceVariant = QuietLightWell,
+    onSurfaceVariant = QuietLightSecondary,
+    surfaceContainerLowest = QuietLightCanvas,
+    surfaceContainerLow = QuietLightWell,
+    surfaceContainer = QuietLightWell,
+    surfaceContainerHigh = QuietLightWellHigh,
+    surfaceContainerHighest = QuietLightWellHighest,
+    outline = QuietLightMuted,
+    outlineVariant = QuietLightHairline,
+    error = Color(0xFFB42318),
     onError = Color(0xFFFFFFFF),
-    errorContainer = Color(0xFFFEE2E2),
-    onErrorContainer = Color(0xFF7F1D1D)
+    errorContainer = Color(0xFFFEE4E2),
+    onErrorContainer = Color(0xFF7A271A)
 )
 
 private fun buildDarkScheme(tokens: PaletteAccentTokens, amoled: Boolean): ColorScheme = darkColorScheme(
-    primary = tokens.darkPrimary,
-    onPrimary = tokens.darkOnPrimary,
-    primaryContainer = tokens.darkPrimaryContainer,
-    onPrimaryContainer = tokens.darkOnPrimaryContainer,
+    primary = QuietDarkInk,
+    onPrimary = QuietDarkCanvas,
+    primaryContainer = if (amoled) QuietAmoledElevated else QuietDarkWellHigh,
+    onPrimaryContainer = QuietDarkInk,
     secondary = tokens.darkSecondary,
-    onSecondary = tokens.darkOnSecondary,
+    onSecondary = QuietDarkCanvas,
     secondaryContainer = tokens.darkSecondaryContainer,
     onSecondaryContainer = tokens.darkOnSecondaryContainer,
-    tertiary = tokens.darkTertiary,
-    onTertiary = tokens.darkOnTertiary,
-    tertiaryContainer = tokens.darkTertiaryContainer,
-    onTertiaryContainer = tokens.darkOnTertiaryContainer,
-    background = if (amoled) Color(0xFF000000) else tokens.darkBgTint,
-    onBackground = Color(0xFFF5F6F7),
-    surface = if (amoled) Color(0xFF000000) else tokens.darkBgTint,
-    onSurface = Color(0xFFF5F6F7),
-    surfaceVariant = if (amoled) Color(0xFF101013) else tokens.darkSurface,
-    onSurfaceVariant = Color(0xFFB4B9C2),
-    surfaceContainerLowest = if (amoled) Color(0xFF000000) else tokens.darkBgTint,
-    surfaceContainerLow = if (amoled) Color(0xFF0A0A0D) else tokens.darkSurfaceLow,
-    surfaceContainer = if (amoled) Color(0xFF121216) else tokens.darkSurface,
-    surfaceContainerHigh = if (amoled) Color(0xFF1A1A20) else tokens.darkSurfaceHigh,
-    surfaceContainerHighest = if (amoled) Color(0xFF23232A) else tokens.darkSurfaceHighest,
-    outline = Color(0xFF8C939E),
-    outlineVariant = if (amoled) Color(0xFF1F1F26) else tokens.darkHairline,
+    tertiary = Color(0xFFFBBF24),
+    onTertiary = QuietDarkCanvas,
+    tertiaryContainer = Color(0xFF362409),
+    onTertiaryContainer = Color(0xFFFDE68A),
+    background = if (amoled) QuietAmoledCanvas else QuietDarkCanvas,
+    onBackground = QuietDarkInk,
+    surface = if (amoled) QuietAmoledCanvas else QuietDarkCanvas,
+    onSurface = QuietDarkInk,
+    surfaceVariant = if (amoled) QuietAmoledWell else QuietDarkWell,
+    onSurfaceVariant = QuietDarkSecondary,
+    surfaceContainerLowest = if (amoled) QuietAmoledCanvas else QuietDarkCanvas,
+    surfaceContainerLow = if (amoled) QuietAmoledWell else QuietDarkWell,
+    surfaceContainer = if (amoled) QuietAmoledWell else QuietDarkWell,
+    surfaceContainerHigh = if (amoled) QuietAmoledElevated else QuietDarkWellHigh,
+    surfaceContainerHighest = if (amoled) QuietAmoledHairline else QuietDarkWellHighest,
+    outline = QuietDarkMuted,
+    outlineVariant = if (amoled) QuietAmoledHairline else QuietDarkHairline,
     error = Color(0xFFF87171),
-    onError = Color(0xFF450A0A),
+    onError = QuietDarkCanvas,
     errorContainer = Color(0xFF3F1313),
     onErrorContainer = Color(0xFFFECACA)
 )
@@ -494,15 +517,15 @@ private val DefaultLightSemantic = SemanticColors(
     success = Color(0xFF0B6E4F),
     successContainer = Color(0xFFE6F4EF),
     onSuccessContainer = Color(0xFF06402E),
-    warning = Color(0xFF9A6518),
+    warning = Color(0xFF9A6700),
     warningContainer = Color(0xFFFBF1DF),
     onWarningContainer = Color(0xFF5A3908),
     infoBlue = Color(0xFF2563EB),
     infoBlueContainer = Color(0xFFEFF6FF),
     onInfoBlueContainer = Color(0xFF1E3A8A),
-    neutralBadge = Color(0xFFF4F4F5),
-    onNeutralBadge = Color(0xFF3F3F46),
-    hairline = Color(0xFFE0E7E3)
+    neutralBadge = QuietLightWell,
+    onNeutralBadge = QuietLightSecondary,
+    hairline = QuietLightHairline
 )
 
 private fun buildSemanticColors(colorScheme: ColorScheme, useDark: Boolean, amoled: Boolean): SemanticColors {
@@ -517,24 +540,24 @@ private fun buildSemanticColors(colorScheme: ColorScheme, useDark: Boolean, amol
             infoBlue = Color(0xFF60A5FA),
             infoBlueContainer = Color(0xFF11213D),
             onInfoBlueContainer = Color(0xFFBFDBFE),
-            neutralBadge = colorScheme.surfaceContainer,
-            onNeutralBadge = colorScheme.onSurfaceVariant,
-            hairline = if (amoled) Color(0xFF1F1F26) else colorScheme.outlineVariant
+            neutralBadge = if (amoled) QuietAmoledWell else QuietDarkWell,
+            onNeutralBadge = QuietDarkSecondary,
+            hairline = if (amoled) QuietAmoledHairline else QuietDarkHairline
         )
     } else {
         SemanticColors(
             success = Color(0xFF0B6E4F),
             successContainer = Color(0xFFE6F4EF),
             onSuccessContainer = Color(0xFF06402E),
-            warning = Color(0xFF9A6518),
+            warning = Color(0xFF9A6700),
             warningContainer = Color(0xFFFBF1DF),
             onWarningContainer = Color(0xFF5A3908),
             infoBlue = Color(0xFF2563EB),
             infoBlueContainer = Color(0xFFEFF6FF),
             onInfoBlueContainer = Color(0xFF1E3A8A),
-            neutralBadge = colorScheme.surfaceContainer,
-            onNeutralBadge = colorScheme.onSurfaceVariant,
-            hairline = colorScheme.outlineVariant
+            neutralBadge = QuietLightWell,
+            onNeutralBadge = QuietLightSecondary,
+            hairline = QuietLightHairline
         )
     }
 }
@@ -678,18 +701,34 @@ private fun buildAdaptiveTypography(screenWidthDp: Int): Typography {
 private val UnimalShapes = Shapes(
     extraSmall = RoundedCornerShape(6.dp),
     small = RoundedCornerShape(8.dp),
-    medium = RoundedCornerShape(12.dp),
-    large = RoundedCornerShape(16.dp),
-    extraLarge = RoundedCornerShape(22.dp)
+    medium = RoundedCornerShape(10.dp),
+    large = RoundedCornerShape(12.dp),
+    extraLarge = RoundedCornerShape(20.dp)
 )
 
 object UnimalMotion {
-    const val SpatialFastDamping = 0.88f
-    const val SpatialDefaultDamping = 0.90f
-    const val SpatialStiffness = 440f
-    const val SpatialFastStiffness = 580f
-    const val EnterDurationMs = 200
+    const val SpatialFastDamping = 0.96f
+    const val SpatialDefaultDamping = 1.0f
+    const val SpatialStiffness = 500f
+    const val SpatialFastStiffness = 650f
+    const val EnterDurationMs = 190
     const val ExitDurationMs = 150
+}
+
+/**
+ * Clamp fontScale (0.85..1.30) strictly for tight chrome (nav bar/rail, segmented controls, badges).
+ * Body and reading content stay unclamped so accessibility scaling works naturally.
+ */
+@Composable
+fun ClampedChromeDensity(content: @Composable () -> Unit) {
+    val density = LocalDensity.current
+    val safeDensity = remember(density.density, density.fontScale) {
+        Density(
+            density = density.density,
+            fontScale = density.fontScale.coerceIn(0.85f, 1.30f)
+        )
+    }
+    CompositionLocalProvider(LocalDensity provides safeDensity, content = content)
 }
 
 private tailrec fun Context.findActivity(): Activity? = when (this) {
@@ -716,13 +755,6 @@ fun UnimalOneTheme(
     val context = LocalContext.current
     val view = LocalView.current
     val config = LocalConfiguration.current
-    val density = LocalDensity.current
-    val safeDensity = remember(density.density, density.fontScale) {
-        Density(
-            density = density.density,
-            fontScale = density.fontScale.coerceIn(0.85f, 1.30f)
-        )
-    }
     val adaptiveTypography = remember(config.screenWidthDp) {
         buildAdaptiveTypography(config.screenWidthDp)
     }
@@ -741,14 +773,14 @@ fun UnimalOneTheme(
         }
         when {
             dynamicBase != null && useAmoled -> dynamicBase.copy(
-                background = Color(0xFF000000),
-                surface = Color(0xFF000000),
-                surfaceContainerLowest = Color(0xFF000000),
-                surfaceContainerLow = Color(0xFF0A0A0D),
-                surfaceContainer = Color(0xFF121216),
-                surfaceContainerHigh = Color(0xFF1A1A20),
-                surfaceContainerHighest = Color(0xFF23232A),
-                outlineVariant = Color(0xFF1F1F26)
+                background = QuietAmoledCanvas,
+                surface = QuietAmoledCanvas,
+                surfaceContainerLowest = QuietAmoledCanvas,
+                surfaceContainerLow = QuietAmoledWell,
+                surfaceContainer = QuietAmoledWell,
+                surfaceContainerHigh = QuietAmoledElevated,
+                surfaceContainerHighest = QuietAmoledHairline,
+                outlineVariant = QuietAmoledHairline
             )
             dynamicBase != null -> dynamicBase
             useDark -> buildDarkScheme(paletteTokens, amoled = useAmoled)
@@ -770,8 +802,7 @@ fun UnimalOneTheme(
     }
 
     CompositionLocalProvider(
-        LocalSemanticColors provides semantic,
-        LocalDensity provides safeDensity
+        LocalSemanticColors provides semantic
     ) {
         MaterialTheme(
             colorScheme = colorScheme,

@@ -4,31 +4,14 @@
   Copyright 2027 Sikik AAAA x CPPxCBBxADB
   SPDX-License-Identifier: Apache-2.0
 
-  Siluet perisai akademik dan buku terbuka di zona aman 66dp buat foreground icon — biar gak kepotong bulat atau squircle di HP mana pun.
+  Monogram geometris U-1 (Unimal One) solid putih di dalam zona aman 66dp — satu bentuk bersih, tanpa clipart atau bayangan, kebaca jelas sampai ukuran kecil.
 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- Subtle inner scholarly shield ring -->
-    <path
-        android:fillColor="#22CBEED9"
-        android:pathData="M54,24 C67,24 78,28 80,30 L80,55 C80,70 67,81 54,86 C41,81 28,70 28,55 L28,30 C30,28 41,24 54,24 Z" />
-    <!-- Bold stylized academic arch + open book silhouette centered inside 66dp safe zone -->
-    <path
-        android:fillColor="#E9F7EF"
-        android:pathData="M54,30 L74,40 L74,45 L54,35 L34,45 L34,40 Z" />
-    <!-- Open book left page -->
     <path
         android:fillColor="#FFFFFF"
-        android:pathData="M34,49 C41,47 48,48.5 52.5,52 L52.5,73 C48,69.5 41,68 34,70 Z" />
-    <!-- Open book right page -->
-    <path
-        android:fillColor="#CBEED9"
-        android:pathData="M74,49 C67,47 60,48.5 55.5,52 L55.5,73 C60,69.5 67,68 74,70 Z" />
-    <!-- Central pillar / numeral '1' accent -->
-    <path
-        android:fillColor="#86D9AF"
-        android:pathData="M52,39 L56,39 L56,50 L52,50 Z" />
+        android:pathData="M31,36 L41,36 L41,54 A13,13 0 0,0 67,54 L67,39 L59.5,39 L59.5,33.5 L66.5,28 L77,28 L77,54 A23,23 0 0,1 31,54 Z" />
 </vector>

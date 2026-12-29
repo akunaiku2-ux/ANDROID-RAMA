@@ -359,8 +359,7 @@ private fun AiHistoryRowCard(
                     Text(
                         text = if (isSummary) "Ringkasan" else "Percakapan",
                         style = MaterialTheme.typography.labelSmall.copy(
-                            fontWeight = FontWeight.SemiBold,
-                            fontSize = 11.sp
+                            fontWeight = FontWeight.SemiBold
                         ),
                         color = if (isSummary) {
                             MaterialTheme.colorScheme.primary
@@ -370,15 +369,14 @@ private fun AiHistoryRowCard(
                     )
                     Text(
                         text = "• ${formatRelativeTimeId(item.updatedAtMs)}",
-                        style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp),
-                        color = MaterialTheme.colorScheme.outline
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     if (isActive) {
                         Text(
                             text = "• Aktif",
                             style = MaterialTheme.typography.labelSmall.copy(
-                                fontWeight = FontWeight.SemiBold,
-                                fontSize = 11.sp
+                                fontWeight = FontWeight.SemiBold
                             ),
                             color = MaterialTheme.colorScheme.primary
                         )

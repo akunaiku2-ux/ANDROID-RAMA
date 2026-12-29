@@ -32,16 +32,17 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.foundation.border
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.rounded.Check
+import id.ac.unimal.unimalone.design.UnimalBrandMark
+import id.ac.unimal.unimalone.design.UnimalIconSize
+import id.ac.unimal.unimalone.design.UnimalIcons
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -52,23 +53,24 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.example.BuildConfig
 import com.example.R
 import id.ac.unimal.unimalone.core.AppConstants
 import id.ac.unimal.unimalone.database.DiagnosticEventEntity
+import id.ac.unimal.unimalone.design.GroupedHairlineList
 import id.ac.unimal.unimalone.design.LocalSemanticColors
 import id.ac.unimal.unimalone.design.MinimalFilterPill
+import id.ac.unimal.unimalone.design.QuietSwitch
+import id.ac.unimal.unimalone.design.SwissSegmentedControl
 import id.ac.unimal.unimalone.design.TabularNumericStyle
-import androidx.compose.material3.Surface
-import androidx.compose.ui.draw.alpha
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.text.font.FontWeight
-import id.ac.unimal.unimalone.design.paletteSecondarySwatchColor
 import id.ac.unimal.unimalone.design.paletteSwatchColor
 import id.ac.unimal.unimalone.domain.AppLanguage
 import id.ac.unimal.unimalone.domain.AppSettings
@@ -122,9 +124,9 @@ fun SettingsScreen(
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         LazyColumn(
             modifier = Modifier
-                .widthIn(max = 640.dp)
+                .widthIn(max = 680.dp)
                 .fillMaxSize(),
-            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 20.dp),
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 20.dp),
             verticalArrangement = Arrangement.spacedBy(22.dp)
         ) {
             item(key = "header") {
@@ -140,15 +142,15 @@ fun SettingsScreen(
                 val dynamicActive = settings.dynamicColorEnabled && supportsDynamicColor
 
                 SettingsGroup(title = stringResource(R.string.settings_appearance)) {
-                    // Live theme preview strip
+                    // Flat inline theme preview strip (no card-in-card border)
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 14.dp, vertical = 12.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                            .padding(horizontal = 14.dp, vertical = 14.dp),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         val activeLabel = when {
-                            dynamicActive -> if (isEnglish) "Dynamic (Wallpaper)" else "Dinamis (Wallpaper)"
+                            dynamicActive -> if (isEnglish) "Dynamic" else "Dinamis"
                             isEnglish -> settings.colorPalette.labelEn
                             else -> settings.colorPalette.labelId
                         }
@@ -158,84 +160,72 @@ fun SettingsScreen(
                             ThemeMode.DARK -> if (isEnglish) "Dark" else "Gelap"
                             ThemeMode.AMOLED -> "AMOLED"
                         }
-                        Surface(
-                            color = MaterialTheme.colorScheme.background,
-                            shape = RoundedCornerShape(14.dp),
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .border(1.dp, semantic.hairline, RoundedCornerShape(14.dp))
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
                         ) {
-                            Column(
-                                modifier = Modifier.padding(12.dp),
-                                verticalArrangement = Arrangement.spacedBy(8.dp)
+                            Text(
+                                text = if (isEnglish) "Preview" else "Pratinjau",
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Text(
+                                text = "$themeLabel · $activeLabel",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.outline
+                            )
+                        }
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .background(MaterialTheme.colorScheme.primary)
+                                    .padding(horizontal = 10.dp, vertical = 8.dp),
+                                contentAlignment = Alignment.Center
                             ) {
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.SpaceBetween,
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Text(
-                                        text = if (isEnglish) "Live preview" else "Pratinjau langsung",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.outline
-                                    )
-                                    Surface(
-                                        color = MaterialTheme.colorScheme.primaryContainer,
-                                        shape = RoundedCornerShape(8.dp)
-                                    ) {
-                                        Text(
-                                            text = "$themeLabel · $activeLabel",
-                                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
-                                            color = MaterialTheme.colorScheme.onPrimaryContainer,
-                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
-                                        )
-                                    }
-                                }
-                                Row(
-                                    modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                                    verticalAlignment = Alignment.CenterVertically
-                                ) {
-                                    Box(
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .clip(RoundedCornerShape(10.dp))
-                                            .background(MaterialTheme.colorScheme.primary)
-                                            .padding(horizontal = 10.dp, vertical = 8.dp)
-                                    ) {
-                                        Text(
-                                            text = if (isEnglish) "Primary" else "Utama",
-                                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
-                                            color = MaterialTheme.colorScheme.onPrimary
-                                        )
-                                    }
-                                    Box(
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .clip(RoundedCornerShape(10.dp))
-                                            .background(MaterialTheme.colorScheme.secondary)
-                                            .padding(horizontal = 10.dp, vertical = 8.dp)
-                                    ) {
-                                        Text(
-                                            text = if (isEnglish) "Accent" else "Aksen",
-                                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
-                                            color = MaterialTheme.colorScheme.onSecondary
-                                        )
-                                    }
-                                    Box(
-                                        modifier = Modifier
-                                            .weight(1f)
-                                            .clip(RoundedCornerShape(10.dp))
-                                            .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                                            .padding(horizontal = 10.dp, vertical = 8.dp)
-                                    ) {
-                                        Text(
-                                            text = if (isEnglish) "Surface" else "Latar",
-                                            style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
-                                            color = MaterialTheme.colorScheme.onSurface
-                                        )
-                                    }
-                                }
+                                Text(
+                                    text = if (isEnglish) "Primary" else "Utama",
+                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+                                    color = MaterialTheme.colorScheme.onPrimary,
+                                    maxLines = 1
+                                )
+                            }
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .background(MaterialTheme.colorScheme.secondary)
+                                    .padding(horizontal = 10.dp, vertical = 8.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = if (isEnglish) "Signal" else "Aksen",
+                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+                                    color = MaterialTheme.colorScheme.onSecondary,
+                                    maxLines = 1
+                                )
+                            }
+                            Box(
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .clip(RoundedCornerShape(8.dp))
+                                    .background(MaterialTheme.colorScheme.background)
+                                    .border(0.5.dp, semantic.hairline, RoundedCornerShape(8.dp))
+                                    .padding(horizontal = 10.dp, vertical = 8.dp),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Text(
+                                    text = if (isEnglish) "Canvas" else "Kanvas",
+                                    style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                    maxLines = 1
+                                )
                             }
                         }
                     }
@@ -247,68 +237,60 @@ fun SettingsScreen(
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Text(stringResource(R.string.settings_theme), style = MaterialTheme.typography.bodyMedium)
-                        FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            verticalArrangement = Arrangement.spacedBy(6.dp)
-                        ) {
-                            ThemeMode.entries.forEach { mode ->
-                                val label = when (mode) {
-                                    ThemeMode.SYSTEM -> if (isEnglish) "System" else "Sistem"
-                                    ThemeMode.LIGHT -> if (isEnglish) "Light" else "Terang"
-                                    ThemeMode.DARK -> if (isEnglish) "Dark" else "Gelap"
-                                    ThemeMode.AMOLED -> "AMOLED"
-                                }
-                                MinimalFilterPill(
-                                    label = label,
-                                    selected = settings.themeMode == mode,
-                                    onClick = { onThemeChange(mode) }
-                                )
+                        val themeOptions = ThemeMode.entries
+                        val themeLabels = themeOptions.map { mode ->
+                            when (mode) {
+                                ThemeMode.SYSTEM -> if (isEnglish) "System" else "Sistem"
+                                ThemeMode.LIGHT -> if (isEnglish) "Light" else "Terang"
+                                ThemeMode.DARK -> if (isEnglish) "Dark" else "Gelap"
+                                ThemeMode.AMOLED -> "AMOLED"
                             }
                         }
+                        SwissSegmentedControl(
+                            options = themeLabels,
+                            selectedIndex = themeOptions.indexOf(settings.themeMode).coerceAtLeast(0),
+                            onSelect = { idx -> onThemeChange(themeOptions[idx]) },
+                            modifier = Modifier.testTag("settings_theme_segmented")
+                        )
                     }
 
                     GroupDivider(semantic.hairline)
 
-                    Column(
+                    Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 14.dp, vertical = 12.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp)
+                            .padding(horizontal = 14.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.SpaceBetween
-                        ) {
-                            Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
-                                Text(
-                                    text = stringResource(R.string.settings_dynamic_color),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurface
-                                )
-                                Text(
-                                    text = when {
-                                        !supportsDynamicColor ->
-                                            if (isEnglish) "Requires Android 12 or newer."
-                                            else "Memerlukan Android 12 ke atas."
-                                        dynamicActive ->
-                                            if (isEnglish) "Active: follows device wallpaper. Tap any palette below to switch manually."
-                                            else "Aktif: mengikuti warna wallpaper. Ketuk palet di bawah untuk memakai warna manual."
-                                        else ->
-                                            if (isEnglish) "When enabled, wallpaper colors replace custom palettes."
-                                            else "Jika aktif, warna wallpaper menggantikan pilihan palet manual."
-                                    },
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = if (dynamicActive) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
-                                )
-                            }
-                            Switch(
-                                checked = dynamicActive,
-                                enabled = supportsDynamicColor,
-                                onCheckedChange = onDynamicColorChange,
-                                modifier = Modifier.testTag("settings_dynamic_color_switch")
+                        Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+                            Text(
+                                text = stringResource(R.string.settings_dynamic_color),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = when {
+                                    !supportsDynamicColor ->
+                                        if (isEnglish) "Requires Android 12 or newer."
+                                        else "Memerlukan Android 12 ke atas."
+                                    dynamicActive ->
+                                        if (isEnglish) "Active: follows device wallpaper. Tap a dot below to switch manually."
+                                        else "Aktif: mengikuti warna wallpaper. Ketuk warna di bawah untuk manual."
+                                    else ->
+                                        if (isEnglish) "Off by default to keep Quiet Swiss contrast."
+                                        else "Nonaktif bawaan agar kontras Quiet Swiss tetap konsisten."
+                                },
+                                style = MaterialTheme.typography.labelSmall,
+                                color = if (dynamicActive) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.outline
                             )
                         }
+                        QuietSwitch(
+                            checked = dynamicActive,
+                            enabled = supportsDynamicColor,
+                            onCheckedChange = onDynamicColorChange,
+                            modifier = Modifier.testTag("settings_dynamic_color_switch")
+                        )
                     }
 
                     GroupDivider(semantic.hairline)
@@ -323,21 +305,15 @@ fun SettingsScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = if (isEnglish) "Color palette" else "Palet warna",
+                                text = if (isEnglish) "Signal palette" else "Palet aksen",
                                 style = MaterialTheme.typography.bodyMedium
                             )
                             if (dynamicActive) {
-                                Surface(
-                                    color = MaterialTheme.colorScheme.secondaryContainer,
-                                    shape = RoundedCornerShape(8.dp)
-                                ) {
-                                    Text(
-                                        text = if (isEnglish) "Wallpaper mode" else "Diambil dari wallpaper",
-                                        style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSecondaryContainer,
-                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
-                                    )
-                                }
+                                Text(
+                                    text = if (isEnglish) "Wallpaper mode" else "Mode wallpaper",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.outline
+                                )
                             }
                         }
                         FlowRow(
@@ -346,18 +322,14 @@ fun SettingsScreen(
                         ) {
                             ColorPalette.entries.forEach { palette ->
                                 val selected = settings.colorPalette == palette && !dynamicActive
-                                val primarySwatch = paletteSwatchColor(palette)
-                                val accentSwatch = paletteSecondarySwatchColor(palette)
+                                val swatchColor = paletteSwatchColor(palette)
+                                val checkTint = if (swatchColor.luminance() > 0.45f) Color(0xFF111113) else Color.White
                                 Column(
                                     horizontalAlignment = Alignment.CenterHorizontally,
                                     verticalArrangement = Arrangement.spacedBy(4.dp),
                                     modifier = Modifier
-                                        .alpha(if (dynamicActive) 0.72f else 1f)
-                                        .clip(RoundedCornerShape(12.dp))
-                                        .background(
-                                            if (selected) MaterialTheme.colorScheme.surfaceContainerHigh
-                                            else Color.Transparent
-                                        )
+                                        .alpha(if (dynamicActive) 0.65f else 1f)
+                                        .clip(RoundedCornerShape(8.dp))
                                         .clickable {
                                             onColorPaletteChange(palette)
                                             if (dynamicActive) {
@@ -367,32 +339,29 @@ fun SettingsScreen(
                                                 )
                                             }
                                         }
-                                        .padding(horizontal = 8.dp, vertical = 8.dp)
+                                        .padding(horizontal = 6.dp, vertical = 6.dp)
                                         .testTag("palette_${palette.name.lowercase()}")
                                 ) {
+                                    // Crisp solid circular swatch + 1.5dp Carbon Ink selection ring (zero gradient)
                                     Box(
                                         modifier = Modifier
                                             .size(44.dp)
-                                            .clip(CircleShape)
-                                            .background(
-                                                Brush.linearGradient(
-                                                    colors = listOf(primarySwatch, primarySwatch, accentSwatch)
-                                                )
-                                            )
                                             .border(
-                                                width = if (selected) 2.5.dp else 1.dp,
-                                                color = if (selected) MaterialTheme.colorScheme.onSurface
-                                                else MaterialTheme.colorScheme.outlineVariant,
+                                                width = if (selected) 1.5.dp else 0.dp,
+                                                color = if (selected) MaterialTheme.colorScheme.onSurface else Color.Transparent,
                                                 shape = CircleShape
-                                            ),
+                                            )
+                                            .padding(if (selected) 4.dp else 2.dp)
+                                            .clip(CircleShape)
+                                            .background(swatchColor),
                                         contentAlignment = Alignment.Center
                                     ) {
                                         if (selected) {
                                             Icon(
-                                                imageVector = Icons.Rounded.Check,
+                                                imageVector = UnimalIcons.Check,
                                                 contentDescription = if (isEnglish) palette.labelEn else palette.labelId,
-                                                tint = Color.White,
-                                                modifier = Modifier.size(18.dp)
+                                                tint = checkTint,
+                                                modifier = Modifier.size(UnimalIconSize.Sm)
                                             )
                                         }
                                     }
@@ -401,7 +370,8 @@ fun SettingsScreen(
                                         style = MaterialTheme.typography.labelSmall.copy(
                                             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal
                                         ),
-                                        color = if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant
+                                        color = if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                                        maxLines = 1
                                     )
                                 }
                             }
@@ -415,18 +385,13 @@ fun SettingsScreen(
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Text(stringResource(R.string.settings_language), style = MaterialTheme.typography.bodyMedium)
-                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            MinimalFilterPill(
-                                label = "Indonesia",
-                                selected = settings.language == AppLanguage.INDONESIAN,
-                                onClick = { onLanguageChange(AppLanguage.INDONESIAN) }
-                            )
-                            MinimalFilterPill(
-                                label = "English",
-                                selected = settings.language == AppLanguage.ENGLISH,
-                                onClick = { onLanguageChange(AppLanguage.ENGLISH) }
-                            )
-                        }
+                        val langOptions = listOf(AppLanguage.INDONESIAN, AppLanguage.ENGLISH)
+                        SwissSegmentedControl(
+                            options = listOf("Indonesia", "English"),
+                            selectedIndex = langOptions.indexOf(settings.language).coerceAtLeast(0),
+                            onSelect = { idx -> onLanguageChange(langOptions[idx]) },
+                            modifier = Modifier.testTag("settings_language_segmented")
+                        )
                     }
                 }
             }
@@ -597,10 +562,20 @@ fun SettingsScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(
-                            text = if (isEnglish) "Version" else "Versi",
-                            style = MaterialTheme.typography.bodyMedium
-                        )
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            UnimalBrandMark(
+                                size = 28.dp,
+                                showTile = true,
+                                contentDescription = null
+                            )
+                            Text(
+                                text = stringResource(R.string.app_name),
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+                        }
                         Text(
                             text = "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
                             style = MaterialTheme.typography.bodySmall.merge(TabularNumericStyle),
@@ -664,12 +639,7 @@ private fun SettingsGroup(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(start = 4.dp)
         )
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(14.dp))
-                .background(MaterialTheme.colorScheme.surfaceContainerLow)
-        ) {
+        GroupedHairlineList {
             content()
         }
         if (!footnote.isNullOrBlank()) {
@@ -701,6 +671,7 @@ private fun SettingsToggleRow(
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .heightIn(min = 52.dp)
             .padding(horizontal = 14.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
@@ -712,7 +683,7 @@ private fun SettingsToggleRow(
                 .weight(1f)
                 .padding(end = 12.dp)
         )
-        Switch(checked = checked, onCheckedChange = onCheckedChange)
+        QuietSwitch(checked = checked, onCheckedChange = onCheckedChange)
     }
 }
 
@@ -726,6 +697,7 @@ private fun SettingsChevronRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
+            .heightIn(min = 52.dp)
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp, vertical = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -740,15 +712,15 @@ private fun SettingsChevronRow(
         if (!trailing.isNullOrBlank()) {
             Text(
                 text = trailing,
-                style = MaterialTheme.typography.bodySmall,
+                style = MaterialTheme.typography.bodySmall.merge(TabularNumericStyle),
                 color = MaterialTheme.colorScheme.outline
             )
         }
         Icon(
-            imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+            imageVector = UnimalIcons.ChevronRight,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.outline,
-            modifier = Modifier.size(18.dp)
+            modifier = Modifier.size(UnimalIconSize.Md)
         )
     }
 }

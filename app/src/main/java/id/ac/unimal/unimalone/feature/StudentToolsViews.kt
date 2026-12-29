@@ -41,15 +41,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Share
-import androidx.compose.material.icons.rounded.ArrowDropDown
-import androidx.compose.material.icons.rounded.Pause
-import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.icons.rounded.Search
-import androidx.compose.material.icons.rounded.SkipNext
-import androidx.compose.material.icons.automirrored.rounded.TrendingDown
-import androidx.compose.material.icons.automirrored.rounded.TrendingFlat
-import androidx.compose.material.icons.automirrored.rounded.TrendingUp
+import id.ac.unimal.unimalone.design.UnimalIconSize
+import id.ac.unimal.unimalone.design.UnimalIcons
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
@@ -211,7 +204,7 @@ fun JournalSearchToolView(
                                     color = MaterialTheme.colorScheme.onPrimary
                                 )
                             } else {
-                                Icon(Icons.Rounded.Search, contentDescription = "Cari artikel")
+                                Icon(UnimalIcons.Search, contentDescription = "Cari artikel", modifier = Modifier.size(UnimalIconSize.Md))
                             }
                         }
                     }
@@ -964,7 +957,7 @@ private fun CompactOptionDropdown(
                         overflow = TextOverflow.Ellipsis
                     )
                 }
-                Icon(Icons.Rounded.ArrowDropDown, contentDescription = null, modifier = Modifier.size(20.dp))
+                Icon(UnimalIcons.ArrowDropDown, contentDescription = null, modifier = Modifier.size(UnimalIconSize.Md))
             }
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
@@ -1013,13 +1006,13 @@ private fun StatMiniCard(
             if (trend != 0) {
                 Icon(
                     imageVector = when {
-                        trend > 0 -> Icons.AutoMirrored.Rounded.TrendingUp
-                        trend < 0 -> Icons.AutoMirrored.Rounded.TrendingDown
-                        else -> Icons.AutoMirrored.Rounded.TrendingFlat
+                        trend > 0 -> UnimalIcons.TrendingUp
+                        trend < 0 -> UnimalIcons.TrendingDown
+                        else -> UnimalIcons.TrendingFlat
                     },
                     contentDescription = null,
                     tint = if (trend > 0) semantic.success else MaterialTheme.colorScheme.error,
-                    modifier = Modifier.size(16.dp)
+                    modifier = Modifier.size(UnimalIconSize.Sm)
                 )
             }
         }
@@ -1409,7 +1402,7 @@ fun PomodoroTimerToolView() {
                     .background(MaterialTheme.colorScheme.surfaceContainer, CircleShape)
                     .testTag("pomodoro_reset_button")
             ) {
-                Icon(Icons.Rounded.Refresh, contentDescription = "Reset timer")
+                Icon(UnimalIcons.Refresh, contentDescription = "Reset timer", modifier = Modifier.size(UnimalIconSize.Md))
             }
             Button(
                 onClick = { isRunning = !isRunning },
@@ -1419,8 +1412,9 @@ fun PomodoroTimerToolView() {
                     .testTag("pomodoro_toggle_button")
             ) {
                 Icon(
-                    if (isRunning) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                    contentDescription = null
+                    if (isRunning) UnimalIcons.Pause else UnimalIcons.Play,
+                    contentDescription = null,
+                    modifier = Modifier.size(UnimalIconSize.Md)
                 )
                 Spacer(Modifier.width(6.dp))
                 Text(if (isRunning) "Jeda" else "Mulai")
@@ -1437,7 +1431,7 @@ fun PomodoroTimerToolView() {
                     .background(MaterialTheme.colorScheme.surfaceContainer, CircleShape)
                     .testTag("pomodoro_skip_button")
             ) {
-                Icon(Icons.Rounded.SkipNext, contentDescription = "Lewati fase")
+                Icon(UnimalIcons.SkipNext, contentDescription = "Lewati fase", modifier = Modifier.size(UnimalIconSize.Md))
             }
         }
     }

@@ -22,48 +22,43 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.AutoStories
-import androidx.compose.material.icons.outlined.GridView
-import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Lock
-import androidx.compose.material.icons.outlined.School
-import androidx.compose.material.icons.outlined.Tune
-import androidx.compose.material.icons.rounded.AutoStories
-import androidx.compose.material.icons.rounded.GridView
-import androidx.compose.material.icons.rounded.Home
-import androidx.compose.material.icons.rounded.School
-import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material3.Button
+import id.ac.unimal.unimalone.design.UnimalBrandMark
+import id.ac.unimal.unimalone.design.UnimalIconSize
+import id.ac.unimal.unimalone.design.UnimalIcons
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.NavigationBarItemDefaults
-import androidx.compose.material3.NavigationRail
-import androidx.compose.material3.NavigationRailItem
-import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
+import androidx.compose.ui.semantics.Role
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -92,6 +87,7 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.BuildConfig
 import com.example.R
+import id.ac.unimal.unimalone.design.ClampedChromeDensity
 import id.ac.unimal.unimalone.design.LocalSemanticColors
 import id.ac.unimal.unimalone.design.SecureWarningBanner
 import id.ac.unimal.unimalone.design.UnimalMotion
@@ -130,11 +126,11 @@ private data class NavDestination(
 )
 
 private val topDestinations = listOf(
-    NavDestination(Routes.HOME, R.string.nav_home, Icons.Outlined.Home, Icons.Rounded.Home),
-    NavDestination(Routes.RAMA, R.string.nav_rama, Icons.Outlined.AutoStories, Icons.Rounded.AutoStories),
-    NavDestination(Routes.PORTAL, R.string.nav_portal, Icons.Outlined.School, Icons.Rounded.School),
-    NavDestination(Routes.TOOLS, R.string.nav_tools, Icons.Outlined.GridView, Icons.Rounded.GridView),
-    NavDestination(Routes.SETTINGS, R.string.nav_settings, Icons.Outlined.Tune, Icons.Rounded.Tune)
+    NavDestination(Routes.HOME, R.string.nav_home, UnimalIcons.NavHome, UnimalIcons.NavHomeActive),
+    NavDestination(Routes.RAMA, R.string.nav_rama, UnimalIcons.NavRama, UnimalIcons.NavRamaActive),
+    NavDestination(Routes.PORTAL, R.string.nav_portal, UnimalIcons.NavPortal, UnimalIcons.NavPortalActive),
+    NavDestination(Routes.TOOLS, R.string.nav_tools, UnimalIcons.NavTools, UnimalIcons.NavToolsActive),
+    NavDestination(Routes.SETTINGS, R.string.nav_settings, UnimalIcons.NavSettings, UnimalIcons.NavSettingsActive)
 )
 
 private val topLevelRouteSet = topDestinations.map { it.route }.toSet()
@@ -284,11 +280,16 @@ fun UnimalOneApp(
                         verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
+                        UnimalBrandMark(
+                            size = UnimalIconSize.Hero,
+                            showTile = true,
+                            contentDescription = stringResource(R.string.app_name)
+                        )
                         Icon(
                             imageVector = Icons.Outlined.Lock,
                             contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.size(28.dp)
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(UnimalIconSize.Md)
                         )
                         Text(stringResource(R.string.settings_lock_title), style = MaterialTheme.typography.headlineSmall)
                         Button(
@@ -335,7 +336,7 @@ fun UnimalOneApp(
             }
 
             BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-                val useRail = maxWidth >= 600.dp
+                val useRail = maxWidth >= 600.dp || maxHeight < 480.dp
                 val isExpanded = maxWidth >= 840.dp
 
                 Scaffold(
@@ -343,44 +344,71 @@ fun UnimalOneApp(
                     snackbarHost = { SnackbarHost(snackbarHostState) },
                     bottomBar = {
                         if (showChrome && !useRail) {
-                            Column(modifier = Modifier.fillMaxWidth()) {
-                                HorizontalDivider(thickness = 0.5.dp, color = semantic.hairline)
-                                NavigationBar(
-                                    containerColor = MaterialTheme.colorScheme.background,
-                                    tonalElevation = 0.dp,
-                                    windowInsets = WindowInsets.navigationBars
+                            ClampedChromeDensity {
+                                Column(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .background(MaterialTheme.colorScheme.background)
+                                        .windowInsetsPadding(WindowInsets.navigationBars)
                                 ) {
-                                    topDestinations.forEach { dest ->
-                                        val selected = currentRoute == dest.route
-                                        NavigationBarItem(
-                                            selected = selected,
-                                            onClick = { navigateTopLevel(dest.route) },
-                                            icon = {
-                                                Icon(
-                                                    imageVector = if (selected) dest.iconFilled else dest.iconOutlined,
-                                                    contentDescription = stringResource(dest.labelRes),
-                                                    modifier = Modifier.size(22.dp)
-                                                )
-                                            },
-                                            label = {
-                                                Text(
-                                                    text = stringResource(dest.labelRes),
-                                                    maxLines = 1,
-                                                    overflow = TextOverflow.Ellipsis,
-                                                    style = MaterialTheme.typography.labelMedium.copy(
-                                                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium
+                                    HorizontalDivider(thickness = 0.5.dp, color = semantic.hairline)
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .height(60.dp)
+                                            .selectableGroup(),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        topDestinations.forEach { dest ->
+                                            val selected = currentRoute == dest.route
+                                            val label = stringResource(dest.labelRes)
+                                            val tint = if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outline
+                                            Box(
+                                                modifier = Modifier
+                                                    .weight(1f)
+                                                    .fillMaxHeight()
+                                                    .heightIn(min = 48.dp)
+                                                    .selectable(
+                                                        selected = selected,
+                                                        role = Role.Tab,
+                                                        onClick = { navigateTopLevel(dest.route) }
                                                     )
-                                                )
-                                            },
-                                            colors = NavigationBarItemDefaults.colors(
-                                                selectedIconColor = MaterialTheme.colorScheme.primary,
-                                                selectedTextColor = MaterialTheme.colorScheme.primary,
-                                                indicatorColor = Color.Transparent,
-                                                unselectedIconColor = MaterialTheme.colorScheme.outline,
-                                                unselectedTextColor = MaterialTheme.colorScheme.outline
-                                            ),
-                                            modifier = Modifier.testTag("nav_${dest.route}")
-                                        )
+                                                    .testTag("nav_${dest.route}")
+                                            ) {
+                                                if (selected) {
+                                                    Box(
+                                                        modifier = Modifier
+                                                            .align(Alignment.TopCenter)
+                                                            .width(24.dp)
+                                                            .height(1.5.dp)
+                                                            .background(MaterialTheme.colorScheme.onSurface)
+                                                    )
+                                                }
+                                                Column(
+                                                    modifier = Modifier
+                                                        .align(Alignment.Center)
+                                                        .padding(horizontal = 2.dp),
+                                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                                    verticalArrangement = Arrangement.spacedBy(3.dp)
+                                                ) {
+                                                    Icon(
+                                                        imageVector = if (selected) dest.iconFilled else dest.iconOutlined,
+                                                        contentDescription = label,
+                                                        tint = tint,
+                                                        modifier = Modifier.size(UnimalIconSize.Md)
+                                                    )
+                                                    Text(
+                                                        text = label,
+                                                        maxLines = 1,
+                                                        overflow = TextOverflow.Ellipsis,
+                                                        color = tint,
+                                                        style = MaterialTheme.typography.labelMedium.copy(
+                                                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium
+                                                        )
+                                                    )
+                                                }
+                                            }
+                                        }
                                     }
                                 }
                             }
@@ -393,39 +421,66 @@ fun UnimalOneApp(
                             .padding(innerPadding)
                     ) {
                         if (showChrome && useRail) {
-                            NavigationRail(
-                                containerColor = MaterialTheme.colorScheme.background
-                            ) {
-                                topDestinations.forEach { dest ->
-                                    val selected = currentRoute == dest.route
-                                    NavigationRailItem(
-                                        selected = selected,
-                                        onClick = { navigateTopLevel(dest.route) },
-                                        icon = {
-                                            Icon(
-                                                imageVector = if (selected) dest.iconFilled else dest.iconOutlined,
-                                                contentDescription = stringResource(dest.labelRes),
-                                                modifier = Modifier.size(22.dp)
-                                            )
-                                        },
-                                        label = {
-                                            Text(
-                                                text = stringResource(dest.labelRes),
-                                                maxLines = 1,
-                                                style = MaterialTheme.typography.labelMedium.copy(
-                                                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium
+                            ClampedChromeDensity {
+                                Column(
+                                    modifier = Modifier
+                                        .width(76.dp)
+                                        .fillMaxHeight()
+                                        .background(MaterialTheme.colorScheme.background)
+                                        .padding(vertical = 12.dp)
+                                        .selectableGroup(),
+                                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                                    horizontalAlignment = Alignment.CenterHorizontally
+                                ) {
+                                    topDestinations.forEach { dest ->
+                                        val selected = currentRoute == dest.route
+                                        val label = stringResource(dest.labelRes)
+                                        val tint = if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outline
+                                        Box(
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .heightIn(min = 56.dp)
+                                                .selectable(
+                                                    selected = selected,
+                                                    role = Role.Tab,
+                                                    onClick = { navigateTopLevel(dest.route) }
                                                 )
-                                            )
-                                        },
-                                        colors = NavigationRailItemDefaults.colors(
-                                            selectedIconColor = MaterialTheme.colorScheme.primary,
-                                            selectedTextColor = MaterialTheme.colorScheme.primary,
-                                            indicatorColor = Color.Transparent,
-                                            unselectedIconColor = MaterialTheme.colorScheme.outline,
-                                            unselectedTextColor = MaterialTheme.colorScheme.outline
-                                        ),
-                                        modifier = Modifier.testTag("nav_rail_${dest.route}")
-                                    )
+                                                .testTag("nav_rail_${dest.route}")
+                                        ) {
+                                            if (selected) {
+                                                Box(
+                                                    modifier = Modifier
+                                                        .align(Alignment.CenterStart)
+                                                        .width(2.dp)
+                                                        .height(22.dp)
+                                                        .background(MaterialTheme.colorScheme.onSurface)
+                                                )
+                                            }
+                                            Column(
+                                                modifier = Modifier
+                                                    .align(Alignment.Center)
+                                                    .padding(horizontal = 4.dp, vertical = 6.dp),
+                                                horizontalAlignment = Alignment.CenterHorizontally,
+                                                verticalArrangement = Arrangement.spacedBy(3.dp)
+                                            ) {
+                                                Icon(
+                                                    imageVector = if (selected) dest.iconFilled else dest.iconOutlined,
+                                                    contentDescription = label,
+                                                    tint = tint,
+                                                    modifier = Modifier.size(UnimalIconSize.Md)
+                                                )
+                                                Text(
+                                                    text = label,
+                                                    maxLines = 1,
+                                                    overflow = TextOverflow.Ellipsis,
+                                                    color = tint,
+                                                    style = MaterialTheme.typography.labelMedium.copy(
+                                                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium
+                                                    )
+                                                )
+                                            }
+                                        }
+                                    }
                                 }
                             }
                             VerticalDivider(thickness = 0.5.dp, color = semantic.hairline)

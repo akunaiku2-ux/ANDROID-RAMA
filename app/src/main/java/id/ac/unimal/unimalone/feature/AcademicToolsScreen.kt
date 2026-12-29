@@ -114,15 +114,19 @@ import id.ac.unimal.unimalone.ai.LocalToolAiContextRegistry
 import id.ac.unimal.unimalone.ai.ToolAiContextRegistry
 import id.ac.unimal.unimalone.app.ExternalIntentHelper
 import id.ac.unimal.unimalone.app.UnimalOneApplication
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.IconButton
 import id.ac.unimal.unimalone.design.ConfirmationDialog
+import id.ac.unimal.unimalone.design.GroupedHairlineList
 import id.ac.unimal.unimalone.design.LocalSemanticColors
 import id.ac.unimal.unimalone.design.MinimalFilterPill
 import id.ac.unimal.unimalone.design.SwissSectionLabel
+import id.ac.unimal.unimalone.design.TabularNumericStyle
 import id.ac.unimal.unimalone.design.ToolAccentDomain
 import id.ac.unimal.unimalone.design.ToolBadgeKind
 import id.ac.unimal.unimalone.design.ToolScaffold
 import id.ac.unimal.unimalone.design.UnimalMotion
-import id.ac.unimal.unimalone.design.groupedCardShape
 import id.ac.unimal.unimalone.domain.AppLanguage
 import id.ac.unimal.unimalone.domain.AppSettings
 import id.ac.unimal.unimalone.domain.CampusLink
@@ -763,6 +767,7 @@ private fun ToolsHubExpressiveView(
     val resources = LocalResources.current
     val configuration = LocalConfiguration.current
     val q = searchQuery.trim().lowercase(Locale.ROOT)
+    val showFeaturedRow = q.isBlank() && selectedDomain == null && !showOnlyFavorites
     val filtered = remember(q, selectedDomain, showOnlyFavorites, favoriteIds, configuration, resources) {
         StudentTool.entries.filter { t ->
             val title = resources.getString(t.titleRes).lowercase(Locale.ROOT)
@@ -774,50 +779,85 @@ private fun ToolsHubExpressiveView(
             matchQ && matchDomain && matchFav
         }
     }
-    val grouped = remember(filtered) { filtered.groupBy { it.domain } }
+    // Deduplicate featured top cards strictly at render-layer when featured block is shown.
+    val featuredTools = remember(showFeaturedRow) {
+        if (showFeaturedRow) setOf(StudentTool.JOURNALS, StudentTool.STATS_STUDIO) else emptySet()
+    }
+    val grouped = remember(filtered, featuredTools) {
+        filtered.filterNot { it in featuredTools }.groupBy { it.domain }
+    }
 
     LazyColumn(
-        modifier = Modifier.fillMaxSize().padding(horizontal = 20.dp).testTag("tools_hub_grid"),
-        contentPadding = PaddingValues(top = 18.dp, bottom = 36.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
+        modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp).testTag("tools_hub_grid"),
+        contentPadding = PaddingValues(top = 16.dp, bottom = 36.dp),
+        verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
         item(key = "hub_hdr") {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                Row(modifier = Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                    Column(modifier = Modifier.weight(1f)) {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                         Text(
                             text = stringResource(R.string.tools_hub_title),
-                            style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold, letterSpacing = (-0.02).sp)
+                            style = MaterialTheme.typography.headlineMedium,
+                            color = MaterialTheme.colorScheme.onSurface
                         )
-                        Text(
-                            text = stringResource(R.string.tools_hub_summary, StudentTool.entries.size),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        Surface(
-                            onClick = onToggleOnlyFavorites,
-                            shape = RoundedCornerShape(12.dp),
-                            color = if (showOnlyFavorites) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLowest,
-                            border = BorderStroke(1.dp, semantic.hairline),
-                            modifier = Modifier.size(48.dp).testTag("tools_fav_filter_button")
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Box(contentAlignment = Alignment.Center) {
-                                Icon(Icons.Outlined.Star, contentDescription = stringResource(R.string.tools_filter_favorites), modifier = Modifier.size(20.dp))
+                            Text(
+                                text = stringResource(R.string.tools_hub_count_fmt, StudentTool.entries.size),
+                                style = MaterialTheme.typography.bodySmall.merge(TabularNumericStyle),
+                                color = MaterialTheme.colorScheme.outline
+                            )
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(5.dp)
+                            ) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(6.dp)
+                                        .clip(CircleShape)
+                                        .background(semantic.success)
+                                )
+                                Text(
+                                    text = stringResource(R.string.tools_ai_connected),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
                             }
                         }
-                        Surface(
-                            onClick = onOpenApiKeys,
-                            shape = RoundedCornerShape(12.dp),
-                            color = MaterialTheme.colorScheme.surfaceContainerLowest,
-                            border = BorderStroke(1.dp, semantic.hairline),
-                            modifier = Modifier.heightIn(min = 48.dp).testTag("tools_api_keys_button")
+                    }
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        IconButton(
+                            onClick = onToggleOnlyFavorites,
+                            modifier = Modifier
+                                .size(48.dp)
+                                .testTag("tools_fav_filter_button")
                         ) {
-                            Row(modifier = Modifier.padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                Icon(Icons.Outlined.Key, contentDescription = stringResource(R.string.apikeys_title), modifier = Modifier.size(18.dp))
-                                Text(stringResource(R.string.tools_key_short), style = MaterialTheme.typography.labelLarge)
-                            }
+                            Icon(
+                                imageVector = Icons.Outlined.Star,
+                                contentDescription = stringResource(R.string.tools_filter_favorites),
+                                tint = if (showOnlyFavorites) semantic.warning else MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(21.dp)
+                            )
+                        }
+                        IconButton(
+                            onClick = onOpenApiKeys,
+                            modifier = Modifier
+                                .size(48.dp)
+                                .testTag("tools_api_keys_button")
+                        ) {
+                            Icon(
+                                imageVector = Icons.Outlined.Key,
+                                contentDescription = stringResource(R.string.apikeys_title),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(21.dp)
+                            )
                         }
                     }
                 }
@@ -825,15 +865,32 @@ private fun ToolsHubExpressiveView(
                 TextField(
                     value = searchQuery,
                     onValueChange = onSearchChange,
-                    placeholder = { Text(stringResource(R.string.tools_search_hint)) },
-                    leadingIcon = { Icon(Icons.Outlined.Search, contentDescription = null) },
+                    placeholder = {
+                        Text(
+                            text = stringResource(R.string.tools_search_hint),
+                            color = MaterialTheme.colorScheme.outline,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis
+                        )
+                    },
+                    leadingIcon = {
+                        Icon(
+                            imageVector = Icons.Outlined.Search,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.outline,
+                            modifier = Modifier.size(19.dp)
+                        )
+                    },
                     singleLine = true,
-                    shape = RoundedCornerShape(16.dp),
+                    shape = RoundedCornerShape(8.dp),
                     colors = fieldColors,
                     modifier = Modifier.fillMaxWidth().testTag("tools_search_input")
                 )
 
-                Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
                     MinimalFilterPill(stringResource(R.string.tools_filter_all), selectedDomain == null, { onSelectDomain(null) })
                     ToolAccentDomain.entries.forEach { d ->
                         MinimalFilterPill(stringResource(d.shortLabelRes), selectedDomain == d, { onSelectDomain(if (selectedDomain == d) null else d) })
@@ -841,18 +898,34 @@ private fun ToolsHubExpressiveView(
                 }
 
                 if (recentTools.isNotEmpty() && q.isBlank() && selectedDomain == null) {
-                    Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                    ) {
                         recentTools.forEach { rt ->
                             Surface(
                                 onClick = { onSelectTool(rt) },
-                                shape = RoundedCornerShape(10.dp),
+                                shape = RoundedCornerShape(8.dp),
                                 color = MaterialTheme.colorScheme.surfaceContainerLow,
-                                border = BorderStroke(1.dp, semantic.hairline),
                                 modifier = Modifier.heightIn(min = 48.dp)
                             ) {
-                                Row(modifier = Modifier.padding(horizontal = 10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                    Icon(rt.icon, contentDescription = null, modifier = Modifier.size(15.dp), tint = rt.domain.accentColor())
-                                    Text(stringResource(rt.titleRes), style = MaterialTheme.typography.labelMedium)
+                                Row(
+                                    modifier = Modifier.padding(horizontal = 12.dp),
+                                    verticalAlignment = Alignment.CenterVertically,
+                                    horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                ) {
+                                    Icon(
+                                        imageVector = rt.icon,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(16.dp),
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                    Text(
+                                        text = stringResource(rt.titleRes),
+                                        style = MaterialTheme.typography.labelMedium,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                        maxLines = 1
+                                    )
                                 }
                             }
                         }
@@ -861,19 +934,20 @@ private fun ToolsHubExpressiveView(
             }
         }
 
-        // 2 Bento Hero Featured Cards (when showing unfiltered hub)
-        if (q.isBlank() && selectedDomain == null && !showOnlyFavorites) {
+        // 2 Quiet Featured Tiles (no ALL-CAPS badges, no colored icon boxes, deduplicated below)
+        if (showFeaturedRow) {
             item(key = "bento_featured") {
-                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
                     BentoHeroToolCard(
                         tool = StudentTool.JOURNALS,
-                        eyebrow = stringResource(R.string.tools_featured_eyebrow),
                         onClick = { onSelectTool(StudentTool.JOURNALS) },
                         modifier = Modifier.weight(1f)
                     )
                     BentoHeroToolCard(
                         tool = StudentTool.STATS_STUDIO,
-                        eyebrow = stringResource(R.string.tools_analysis_eyebrow),
                         onClick = { onSelectTool(StudentTool.STATS_STUDIO) },
                         modifier = Modifier.weight(1f)
                     )
@@ -886,8 +960,8 @@ private fun ToolsHubExpressiveView(
             if (items.isNotEmpty()) {
                 item(key = "group_${domain.name}") {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        SwissSectionLabel(text = stringResource(domain.titleRes), accent = domain.accentColor())
-                        Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                        SwissSectionLabel(text = stringResource(domain.titleRes), accent = MaterialTheme.colorScheme.onSurfaceVariant)
+                        GroupedHairlineList {
                             items.forEachIndexed { idx, tool ->
                                 val extraBadge = when (tool) {
                                     StudentTool.GPA -> gpaSummary
@@ -896,12 +970,18 @@ private fun ToolsHubExpressiveView(
                                 }
                                 GroupedToolRow(
                                     tool = tool,
-                                    shape = groupedCardShape(idx, items.size),
                                     isFavorite = favoriteIds.contains(tool.name),
                                     isSelected = selectedTool == tool,
                                     extraBadge = extraBadge,
                                     onClick = { onSelectTool(tool) }
                                 )
+                                if (idx < items.lastIndex) {
+                                    HorizontalDivider(
+                                        thickness = 0.5.dp,
+                                        color = semantic.hairline,
+                                        modifier = Modifier.padding(start = 48.dp)
+                                    )
+                                }
                             }
                         }
                     }
@@ -914,39 +994,42 @@ private fun ToolsHubExpressiveView(
 @Composable
 private fun BentoHeroToolCard(
     tool: StudentTool,
-    eyebrow: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val accent = tool.domain.accentColor()
-    val semantic = LocalSemanticColors.current
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(20.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerLowest,
-        border = BorderStroke(1.dp, semantic.hairline),
-        modifier = modifier.heightIn(min = 126.dp).testTag("bento_${tool.name.lowercase(Locale.ROOT)}")
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        modifier = modifier
+            .heightIn(min = 108.dp)
+            .testTag("bento_${tool.name.lowercase(Locale.ROOT)}")
     ) {
         Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
+            modifier = Modifier.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    modifier = Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(tool.domain.containerColor()),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(tool.icon, contentDescription = null, tint = accent, modifier = Modifier.size(20.dp))
-                }
-                Text(
-                    text = eyebrow,
-                    style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, letterSpacing = 0.08.sp, fontWeight = FontWeight.SemiBold),
-                    color = accent
-                )
-            }
+            Icon(
+                imageVector = tool.icon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(20.dp)
+            )
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(stringResource(tool.titleRes), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(stringResource(tool.subtitleRes), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(
+                    text = stringResource(tool.titleRes),
+                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = stringResource(tool.subtitleRes),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
         }
     }
@@ -955,45 +1038,71 @@ private fun BentoHeroToolCard(
 @Composable
 private fun GroupedToolRow(
     tool: StudentTool,
-    shape: RoundedCornerShape,
     isFavorite: Boolean,
     isSelected: Boolean,
     extraBadge: String?,
     onClick: () -> Unit
 ) {
-    val accent = tool.domain.accentColor()
     val semantic = LocalSemanticColors.current
-    Surface(
-        onClick = onClick,
-        shape = shape,
-        color = if (isSelected) MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.45f) else MaterialTheme.colorScheme.surfaceContainerLowest,
-        border = BorderStroke(1.dp, if (isSelected) accent else semantic.hairline),
-        modifier = Modifier.fillMaxWidth().heightIn(min = 68.dp).testTag("tool_card_${tool.name.lowercase(Locale.ROOT)}")
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 56.dp)
+            .background(if (isSelected) MaterialTheme.colorScheme.surfaceContainerHigh else Color.Transparent)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 12.dp)
+            .testTag("tool_card_${tool.name.lowercase(Locale.ROOT)}"),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            Box(
-                modifier = Modifier.size(40.dp).clip(RoundedCornerShape(12.dp)).background(tool.domain.containerColor()),
-                contentAlignment = Alignment.Center
+        Icon(
+            imageVector = tool.icon,
+            contentDescription = null,
+            tint = if (isSelected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(20.dp)
+        )
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                Icon(tool.icon, contentDescription = null, tint = accent, modifier = Modifier.size(20.dp))
-            }
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(stringResource(tool.titleRes), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    if (isFavorite) Icon(Icons.Outlined.Star, contentDescription = null, tint = accent, modifier = Modifier.size(14.dp))
+                Text(
+                    text = stringResource(tool.titleRes),
+                    style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold),
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                if (isFavorite) {
+                    Icon(
+                        imageVector = Icons.Outlined.Star,
+                        contentDescription = null,
+                        tint = semantic.warning,
+                        modifier = Modifier.size(14.dp)
+                    )
                 }
-                Text(stringResource(tool.subtitleRes), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            if (!extraBadge.isNullOrBlank()) {
-                Surface(color = tool.domain.containerColor(), shape = RoundedCornerShape(6.dp)) {
-                    Text(extraBadge, style = MaterialTheme.typography.labelSmall, color = accent, modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp))
-                }
-            }
-            Icon(Icons.Outlined.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.outline, modifier = Modifier.size(18.dp))
+            Text(
+                text = stringResource(tool.subtitleRes),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
         }
+        if (!extraBadge.isNullOrBlank()) {
+            Text(
+                text = extraBadge,
+                style = MaterialTheme.typography.labelSmall.merge(TabularNumericStyle),
+                color = MaterialTheme.colorScheme.secondary,
+                maxLines = 1
+            )
+        }
+        Icon(
+            imageVector = Icons.Outlined.ChevronRight,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.outline,
+            modifier = Modifier.size(18.dp)
+        )
     }
 }

@@ -58,11 +58,8 @@ import androidx.compose.material.icons.outlined.DarkMode
 import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material.icons.outlined.Print
 import androidx.compose.material.icons.outlined.Share
-import androidx.compose.material.icons.rounded.Add
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.FitScreen
-import androidx.compose.material.icons.rounded.Remove
-import androidx.compose.material.icons.rounded.Search
+import id.ac.unimal.unimalone.design.UnimalIconSize
+import id.ac.unimal.unimalone.design.UnimalIcons
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -424,7 +421,7 @@ fun PdfViewerDialog(
                                 .size(48.dp)
                                 .testTag("pdf_close_button")
                         ) {
-                            Icon(Icons.Rounded.Close, contentDescription = "Tutup pembaca PDF")
+                            Icon(UnimalIcons.Close, contentDescription = "Tutup pembaca PDF", modifier = Modifier.size(UnimalIconSize.Lg))
                         }
                     },
                     actions = {
@@ -434,7 +431,7 @@ fun PdfViewerDialog(
                                 .size(48.dp)
                                 .testTag("pdf_search_toggle_button")
                         ) {
-                            Icon(Icons.Rounded.Search, contentDescription = "Cari teks di PDF")
+                            Icon(UnimalIcons.Search, contentDescription = "Cari teks di PDF", modifier = Modifier.size(UnimalIconSize.Lg))
                         }
                         IconButton(
                             onClick = {
@@ -774,9 +771,9 @@ fun PdfViewerDialog(
                                                     .testTag("pdf_zoom_out_button")
                                             ) {
                                                 Icon(
-                                                    Icons.Rounded.Remove,
+                                                    UnimalIcons.Remove,
                                                     contentDescription = "Perkecil",
-                                                    modifier = Modifier.size(20.dp)
+                                                    modifier = Modifier.size(UnimalIconSize.Md)
                                                 )
                                             }
                                             Surface(
@@ -806,9 +803,9 @@ fun PdfViewerDialog(
                                                     .testTag("pdf_zoom_in_button")
                                             ) {
                                                 Icon(
-                                                    Icons.Rounded.Add,
+                                                    UnimalIcons.Add,
                                                     contentDescription = "Perbesar",
-                                                    modifier = Modifier.size(20.dp)
+                                                    modifier = Modifier.size(UnimalIconSize.Md)
                                                 )
                                             }
                                             if (scale > 1.05f) {
@@ -817,9 +814,9 @@ fun PdfViewerDialog(
                                                     modifier = Modifier.size(48.dp)
                                                 ) {
                                                     Icon(
-                                                        Icons.Rounded.FitScreen,
+                                                        UnimalIcons.FitScreen,
                                                         contentDescription = "Sesuaikan layar",
-                                                        modifier = Modifier.size(19.dp)
+                                                        modifier = Modifier.size(UnimalIconSize.Md)
                                                     )
                                                 }
                                             }
@@ -1053,7 +1050,7 @@ fun ImagePreviewDialog(
                     },
                     navigationIcon = {
                         IconButton(onClick = onDismiss, modifier = Modifier.size(48.dp)) {
-                            Icon(Icons.Rounded.Close, contentDescription = "Tutup pratinjau gambar")
+                            Icon(UnimalIcons.Close, contentDescription = "Tutup pratinjau gambar", modifier = Modifier.size(UnimalIconSize.Lg))
                         }
                     },
                     actions = {

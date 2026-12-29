@@ -22,23 +22,25 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
-import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
-import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.AutoStories
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.Calculate
+import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material.icons.outlined.ManageAccounts
 import androidx.compose.material.icons.outlined.School
 import androidx.compose.material.icons.automirrored.outlined.TrendingUp
 import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material.icons.rounded.Sync
+import id.ac.unimal.unimalone.design.UnimalIconSize
+import id.ac.unimal.unimalone.design.UnimalIcons
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -65,6 +67,7 @@ import com.example.R
 import id.ac.unimal.unimalone.academic.AcademicEngine
 import id.ac.unimal.unimalone.app.ExternalIntentHelper
 import id.ac.unimal.unimalone.design.AccountMonogram
+import id.ac.unimal.unimalone.design.GroupedHairlineList
 import id.ac.unimal.unimalone.design.LocalSemanticColors
 import id.ac.unimal.unimalone.design.ScrollToTopFab
 import id.ac.unimal.unimalone.design.SectionHeader
@@ -138,10 +141,10 @@ fun HomeScreen(
         LazyColumn(
             state = listState,
             modifier = Modifier
-                .widthIn(max = 640.dp)
+                .widthIn(max = 680.dp)
                 .fillMaxSize(),
-            contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(18.dp)
+            contentPadding = PaddingValues(horizontal = 16.dp, vertical = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
             // Pure bare porcelain/carbon header (zero colored hero slab)
             item(key = "header") {
@@ -158,7 +161,7 @@ fun HomeScreen(
                     ) {
                         Text(
                             text = dateLabel,
-                            style = MaterialTheme.typography.bodySmall,
+                            style = MaterialTheme.typography.bodySmall.merge(TabularNumericStyle),
                             color = MaterialTheme.colorScheme.outline
                         )
                         Text(
@@ -175,10 +178,10 @@ fun HomeScreen(
                                 .testTag("home_sync_button")
                         ) {
                             Icon(
-                                imageVector = Icons.Rounded.Sync,
+                                imageVector = UnimalIcons.Sync,
                                 contentDescription = stringResource(R.string.action_sync),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(21.dp)
+                                modifier = Modifier.size(UnimalIconSize.Md)
                             )
                         }
                         AccountMonogram(
@@ -197,7 +200,8 @@ fun HomeScreen(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
+                        .heightIn(min = 48.dp)
+                        .clip(RoundedCornerShape(10.dp))
                         .background(MaterialTheme.colorScheme.surfaceContainer)
                         .clickable(onClick = onOpenRama)
                         .padding(horizontal = 14.dp, vertical = 12.dp),
@@ -242,7 +246,8 @@ fun HomeScreen(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(14.dp))
+                                .heightIn(min = 48.dp)
+                                .clip(RoundedCornerShape(12.dp))
                                 .background(MaterialTheme.colorScheme.surfaceContainerLow)
                                 .clickable(onClick = onOpenPortal)
                                 .padding(horizontal = 14.dp, vertical = 14.dp),
@@ -257,10 +262,10 @@ fun HomeScreen(
                             )
                             Spacer(Modifier.width(8.dp))
                             Icon(
-                                imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+                                imageVector = UnimalIcons.ChevronRight,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.outline,
-                                modifier = Modifier.size(18.dp)
+                                modifier = Modifier.size(UnimalIconSize.Sm)
                             )
                         }
                     } else {
@@ -269,7 +274,8 @@ fun HomeScreen(
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(14.dp))
+                                .heightIn(min = 56.dp)
+                                .clip(RoundedCornerShape(12.dp))
                                 .background(MaterialTheme.colorScheme.surfaceContainerLow)
                                 .clickable(onClick = onOpenPortal)
                                 .padding(horizontal = 14.dp, vertical = 14.dp),
@@ -287,7 +293,7 @@ fun HomeScreen(
                                 )
                                 Text(
                                     text = upcoming.endTime ?: "—",
-                                    style = MaterialTheme.typography.labelSmall,
+                                    style = MaterialTheme.typography.labelSmall.merge(TabularNumericStyle),
                                     color = MaterialTheme.colorScheme.outline
                                 )
                             }
@@ -319,7 +325,7 @@ fun HomeScreen(
                 }
             }
 
-            // Apple Reminders 2x2 Summary Tile Grid (borderless tonal wells)
+            // Quiet Swiss 2x2 Summary Tile Grid (monochrome icons, zero colored icon boxes)
             item(key = "summary_grid") {
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(
@@ -328,19 +334,19 @@ fun HomeScreen(
                     ) {
                         SummaryTile(
                             icon = Icons.Outlined.AutoStories,
-                            iconTint = semantic.success,
                             value = "${syncState.totalLocalRecords}",
                             label = stringResource(R.string.home_rama_local_label),
                             footnote = syncState.lastSyncAtUtc?.take(10) ?: stringResource(R.string.home_last_sync_never),
+                            isActive = syncState.totalLocalRecords > 0,
                             onClick = onOpenRama,
                             modifier = Modifier.weight(1f)
                         )
                         SummaryTile(
                             icon = Icons.Outlined.Calculate,
-                            iconTint = MaterialTheme.colorScheme.onSurface,
                             value = if (gpaResult != null) String.format(Locale.US, "%.2f", gpaResult.gpa) else "—",
                             label = stringResource(R.string.home_gpa_sim_label),
                             footnote = if (gpaResult != null) "${gpaResult.totalCredits} SKS" else "Belum diisi",
+                            isActive = gpaResult != null,
                             onClick = onOpenTools,
                             modifier = Modifier.weight(1f)
                         )
@@ -351,19 +357,19 @@ fun HomeScreen(
                     ) {
                         SummaryTile(
                             icon = Icons.Outlined.BookmarkBorder,
-                            iconTint = semantic.warning,
                             value = "$bookmarkCount",
                             label = stringResource(R.string.quick_bookmarks),
                             footnote = if (bookmarkCount == 0) "Kosong" else "Tersimpan",
+                            isActive = bookmarkCount > 0,
                             onClick = onOpenBookmarks,
                             modifier = Modifier.weight(1f)
                         )
                         SummaryTile(
                             icon = Icons.Outlined.ManageAccounts,
-                            iconTint = semantic.infoBlue,
                             value = "${accounts.size}",
                             label = stringResource(R.string.quick_accounts),
                             footnote = primaryAccount?.label ?: "Belum ada",
+                            isActive = primaryAccount != null,
                             onClick = { onOpenAccounts(AccountService.PORTAL) },
                             modifier = Modifier.weight(1f)
                         )
@@ -371,19 +377,13 @@ fun HomeScreen(
                 }
             }
 
-            // Grouped Tools & Services list (pure iOS / Linear mobile rhythm)
+            // Canonical Grouped Hairline List — Alat & layanan
             item(key = "services_group") {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     SectionHeader(title = if (settings.language == AppLanguage.ENGLISH) "Tools & services" else "Alat & layanan")
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(MaterialTheme.colorScheme.surfaceContainerLow)
-                    ) {
+                    GroupedHairlineList {
                         GroupedActionRow(
-                            icon = Icons.Outlined.AutoAwesome,
-                            iconTint = semantic.success,
+                            icon = Icons.Outlined.Forum,
                             title = stringResource(R.string.home_ai_card_title),
                             subtitle = stringResource(R.string.home_ai_card_desc),
                             onClick = onOpenAiAssistant,
@@ -392,25 +392,23 @@ fun HomeScreen(
                         HorizontalDivider(
                             thickness = 0.5.dp,
                             color = semantic.hairline,
-                            modifier = Modifier.padding(start = 52.dp)
+                            modifier = Modifier.padding(start = 48.dp)
                         )
                         GroupedActionRow(
                             icon = Icons.Outlined.School,
-                            iconTint = MaterialTheme.colorScheme.onSurface,
                             title = stringResource(R.string.nav_portal),
                             subtitle = if (gradeCount > 0) "$gradeCount nilai tersimpan lokal" else stringResource(R.string.home_portal_unverified),
-                            trailingValue = if (portalProfile.status == PortalParseStatus.VERIFIED) "Terhubung" else "Web",
+                            trailingValue = if (portalProfile.status == PortalParseStatus.VERIFIED) "Terhubung" else "Browser",
                             trailingColor = if (portalProfile.status == PortalParseStatus.VERIFIED) semantic.success else MaterialTheme.colorScheme.outline,
                             onClick = onOpenPortal
                         )
                         HorizontalDivider(
                             thickness = 0.5.dp,
                             color = semantic.hairline,
-                            modifier = Modifier.padding(start = 52.dp)
+                            modifier = Modifier.padding(start = 48.dp)
                         )
                         GroupedActionRow(
                             icon = Icons.AutoMirrored.Outlined.TrendingUp,
-                            iconTint = MaterialTheme.colorScheme.onSurfaceVariant,
                             title = if (settings.language == AppLanguage.ENGLISH) "Target GPA & tools" else "Kalkulator target IPK",
                             subtitle = if (settings.language == AppLanguage.ENGLISH) "GPA scenarios, cache, and campus links" else "Skenario IPK, cache, dan utilitas kampus",
                             onClick = onOpenTools
@@ -423,12 +421,7 @@ fun HomeScreen(
             item(key = "directory_group") {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     SectionHeader(title = stringResource(R.string.home_shortcuts_title))
-                    Column(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .clip(RoundedCornerShape(14.dp))
-                            .background(MaterialTheme.colorScheme.surfaceContainerLow)
-                    ) {
+                    GroupedHairlineList {
                         campusDirectory.forEachIndexed { idx, link ->
                             Row(
                                 modifier = Modifier
@@ -497,20 +490,22 @@ fun HomeScreen(
 @Composable
 private fun SummaryTile(
     icon: ImageVector,
-    iconTint: Color,
     value: String,
     label: String,
     footnote: String,
+    isActive: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val semantic = LocalSemanticColors.current
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(16.dp))
+            .heightIn(min = 96.dp)
+            .clip(RoundedCornerShape(12.dp))
             .background(MaterialTheme.colorScheme.surfaceContainerLow)
             .clickable(onClick = onClick)
             .padding(14.dp),
-        verticalArrangement = Arrangement.spacedBy(10.dp)
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -520,20 +515,32 @@ private fun SummaryTile(
             Icon(
                 imageVector = icon,
                 contentDescription = null,
-                tint = iconTint,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(20.dp)
             )
-            Text(
-                text = value,
-                style = MaterialTheme.typography.headlineSmall.merge(TabularNumericStyle).copy(
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 22.sp
-                ),
-                color = MaterialTheme.colorScheme.onSurface,
-                maxLines = 1
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                if (isActive) {
+                    Box(
+                        modifier = Modifier
+                            .size(6.dp)
+                            .clip(CircleShape)
+                            .background(semantic.success)
+                    )
+                }
+                Text(
+                    text = value,
+                    style = MaterialTheme.typography.headlineSmall.merge(TabularNumericStyle).copy(
+                        fontWeight = FontWeight.Bold
+                    ),
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1
+                )
+            }
         }
-        Column(verticalArrangement = Arrangement.spacedBy(1.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
                 text = label,
                 style = MaterialTheme.typography.titleSmall,
@@ -543,8 +550,8 @@ private fun SummaryTile(
             )
             Text(
                 text = footnote,
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.outline,
+                style = MaterialTheme.typography.labelSmall.merge(TabularNumericStyle),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )
@@ -555,7 +562,6 @@ private fun SummaryTile(
 @Composable
 private fun GroupedActionRow(
     icon: ImageVector,
-    iconTint: Color,
     title: String,
     subtitle: String,
     onClick: () -> Unit,
@@ -566,16 +572,17 @@ private fun GroupedActionRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
+            .heightIn(min = 56.dp)
             .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 13.dp),
+            .padding(horizontal = 14.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         Icon(
             imageVector = icon,
             contentDescription = null,
-            tint = iconTint,
-            modifier = Modifier.size(21.dp)
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(20.dp)
         )
         Column(
             modifier = Modifier.weight(1f),
@@ -605,10 +612,10 @@ private fun GroupedActionRow(
             )
         }
         Icon(
-            imageVector = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
+            imageVector = UnimalIcons.ChevronRight,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.outline,
-            modifier = Modifier.size(18.dp)
+            modifier = Modifier.size(UnimalIconSize.Sm)
         )
     }
 }

@@ -76,6 +76,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.example.R
@@ -83,12 +84,15 @@ import id.ac.unimal.unimalone.academic.AcademicEngine
 import id.ac.unimal.unimalone.app.ExternalIntentHelper
 import id.ac.unimal.unimalone.core.AppConstants
 import id.ac.unimal.unimalone.design.AccountMonogram
+import id.ac.unimal.unimalone.design.ClampedChromeDensity
 import id.ac.unimal.unimalone.design.ConfirmationDialog
 import id.ac.unimal.unimalone.design.EmptyStateCard
+import id.ac.unimal.unimalone.design.GroupedHairlineList
 import id.ac.unimal.unimalone.design.LocalSemanticColors
 import id.ac.unimal.unimalone.design.MinimalFilterPill
 import id.ac.unimal.unimalone.design.SectionHeader
 import id.ac.unimal.unimalone.design.SecureWarningBanner
+import id.ac.unimal.unimalone.design.SwissSegmentedControl
 import id.ac.unimal.unimalone.design.TabularNumericStyle
 import id.ac.unimal.unimalone.design.UnimalMotion
 import id.ac.unimal.unimalone.domain.AppLanguage
@@ -208,9 +212,9 @@ fun PortalScreen(
     Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         Column(
             modifier = Modifier
-                .widthIn(max = 640.dp)
+                .widthIn(max = 680.dp)
                 .fillMaxSize()
-                .padding(horizontal = 20.dp)
+                .padding(horizontal = 16.dp)
         ) {
             // Flat clean Swiss header
             Row(
@@ -227,8 +231,8 @@ fun PortalScreen(
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        text = if (profile.status == PortalParseStatus.VERIFIED) "Terhubung"
-                        else "Mode Browser",
+                        text = if (profile.status == PortalParseStatus.VERIFIED) stringResource(R.string.portal_status_connected)
+                        else stringResource(R.string.portal_status_browser_access),
                         style = MaterialTheme.typography.bodySmall,
                         color = if (profile.status == PortalParseStatus.VERIFIED) semantic.success else MaterialTheme.colorScheme.outline
                     )
@@ -329,18 +333,47 @@ fun PortalScreen(
 
             Spacer(Modifier.height(14.dp))
 
-            // Clean horizontal pill tabs (zero M3 underline bloat, zero truncation)
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                itemsIndexed(tabs, key = { idx, title -> "${idx}_$title" }) { idx, title ->
-                    MinimalFilterPill(
-                        label = title,
-                        selected = selectedTab == idx,
-                        onClick = { selectedTab = idx }
-                    )
+            // Row 1: compact text-tab strip with crisp 1.5dp Carbon Ink active underline
+            ClampedChromeDensity {
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    LazyRow(
+                        horizontalArrangement = Arrangement.spacedBy(18.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        itemsIndexed(tabs, key = { idx, title -> "${idx}_$title" }) { idx, title ->
+                            val selected = selectedTab == idx
+                            Column(
+                                modifier = Modifier
+                                    .heightIn(min = 48.dp)
+                                    .clickable { selectedTab = idx }
+                                    .padding(horizontal = 2.dp),
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.Bottom
+                            ) {
+                                Text(
+                                    text = title,
+                                    style = MaterialTheme.typography.labelLarge.copy(
+                                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium
+                                    ),
+                                    color = if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.outline,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    modifier = Modifier.padding(vertical = 12.dp)
+                                )
+                                Box(
+                                    modifier = Modifier
+                                        .width(24.dp)
+                                        .height(1.5.dp)
+                                        .background(if (selected) MaterialTheme.colorScheme.onSurface else Color.Transparent)
+                                )
+                            }
+                        }
+                    }
+                    HorizontalDivider(thickness = 0.5.dp, color = semantic.hairline)
                 }
             }
 
-            Spacer(Modifier.height(14.dp))
+            Spacer(Modifier.height(12.dp))
 
             AnimatedContent(
                 targetState = selectedTab,
@@ -376,22 +409,21 @@ fun PortalScreen(
                                 }
                             }
                             item(key = "sched_controls") {
+                                // Row 2: distinct 2-way joined segmented control + quiet import link
                                 Row(
                                     modifier = Modifier.fillMaxWidth(),
-                                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(10.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    MinimalFilterPill(
-                                        label = "Daftar",
-                                        selected = !weeklyGridMode,
-                                        onClick = { weeklyGridMode = false }
+                                    SwissSegmentedControl(
+                                        options = listOf(
+                                            stringResource(R.string.portal_view_list),
+                                            stringResource(R.string.portal_view_weekly)
+                                        ),
+                                        selectedIndex = if (weeklyGridMode) 1 else 0,
+                                        onSelect = { idx -> weeklyGridMode = idx == 1 },
+                                        modifier = Modifier.weight(1f)
                                     )
-                                    MinimalFilterPill(
-                                        label = "Grid Mingguan",
-                                        selected = weeklyGridMode,
-                                        onClick = { weeklyGridMode = true }
-                                    )
-                                    Spacer(Modifier.weight(1f))
                                     TextButton(
                                         onClick = {
                                             schedulePicker.launch(
@@ -405,10 +437,15 @@ fun PortalScreen(
                                         Icon(
                                             imageVector = Icons.Outlined.UploadFile,
                                             contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.secondary,
                                             modifier = Modifier.size(16.dp)
                                         )
                                         Spacer(Modifier.width(4.dp))
-                                        Text("Impor CSV/.ics")
+                                        Text(
+                                            text = "CSV/.ics",
+                                            color = MaterialTheme.colorScheme.secondary,
+                                            style = MaterialTheme.typography.labelLarge
+                                        )
                                     }
                                 }
                             }
@@ -437,12 +474,7 @@ fun PortalScreen(
                                     SectionHeader(title = "Jadwal lokal (${schedules.size}) · ketuk untuk edit")
                                 }
                                 item(key = "sched_group") {
-                                    Column(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .clip(RoundedCornerShape(14.dp))
-                                            .background(MaterialTheme.colorScheme.surfaceContainerLow)
-                                    ) {
+                                    GroupedHairlineList {
                                         schedules.forEachIndexed { idx, entry ->
                                             val dayLabel = if (settings.language == AppLanguage.ENGLISH) entry.dayOfWeek.labelEn else entry.dayOfWeek.labelId
                                             Row(

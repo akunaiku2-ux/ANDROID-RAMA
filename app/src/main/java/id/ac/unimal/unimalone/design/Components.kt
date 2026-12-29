@@ -40,28 +40,21 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.outlined.AutoAwesome
-import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.Download
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.Image
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material.icons.outlined.LockOpen
+import androidx.compose.material.icons.outlined.Summarize
 import androidx.compose.material.icons.outlined.WarningAmber
-import androidx.compose.material.icons.rounded.Bookmark
-import androidx.compose.material.icons.rounded.CheckCircle
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.KeyboardArrowUp
-import androidx.compose.material.icons.rounded.Pause
-import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.Refresh
-import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -83,7 +76,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -99,7 +96,7 @@ import id.ac.unimal.unimalone.rama.RamaNormalizer
 import kotlinx.coroutines.delay
 
 /**
- * Tactile iOS-style Segmented Control (replaces dated M3 ScrollableTabRow underlines).
+ * Quiet Swiss Segmented Control with flat neutral track, raised thumb, clamped chrome density, and haptics.
  */
 @Composable
 fun SwissSegmentedControl(
@@ -108,47 +105,57 @@ fun SwissSegmentedControl(
     onSelect: (Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Row(
-        modifier = modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(10.dp))
-            .background(MaterialTheme.colorScheme.surfaceContainer)
-            .padding(3.dp),
-        horizontalArrangement = Arrangement.spacedBy(2.dp)
-    ) {
-        options.forEachIndexed { idx, label ->
-            val selected = idx == selectedIndex
-            val bg by animateColorAsState(
-                targetValue = if (selected) MaterialTheme.colorScheme.surfaceContainerLowest else Color.Transparent,
-                animationSpec = tween(160),
-                label = "seg_bg_$idx"
-            )
-            Box(
-                modifier = Modifier
-                    .weight(1f)
-                    .heightIn(min = 38.dp)
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(bg)
-                    .clickable { onSelect(idx) }
-                    .padding(horizontal = 4.dp, vertical = 8.dp),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(
-                    text = label,
-                    style = MaterialTheme.typography.labelLarge.copy(
-                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium
-                    ),
-                    color = if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+    val haptics = LocalHapticFeedback.current
+    val isDark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val thumbColor = if (isDark) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainerLowest
+    ClampedChromeDensity {
+        Row(
+            modifier = modifier
+                .fillMaxWidth()
+                .clip(RoundedCornerShape(10.dp))
+                .background(MaterialTheme.colorScheme.surfaceContainer)
+                .padding(3.dp),
+            horizontalArrangement = Arrangement.spacedBy(2.dp)
+        ) {
+            options.forEachIndexed { idx, label ->
+                val selected = idx == selectedIndex
+                val bg by animateColorAsState(
+                    targetValue = if (selected) thumbColor else Color.Transparent,
+                    animationSpec = tween(150),
+                    label = "seg_bg_$idx"
                 )
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(min = 48.dp)
+                        .clip(RoundedCornerShape(8.dp))
+                        .background(bg)
+                        .clickable {
+                            if (!selected) {
+                                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                onSelect(idx)
+                            }
+                        }
+                        .padding(horizontal = 6.dp, vertical = 8.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = label,
+                        style = MaterialTheme.typography.labelLarge.copy(
+                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium
+                        ),
+                        color = if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
             }
         }
     }
 }
 
 /**
- * Clean minimal borderless filter pill (Linear / App Store / GitHub Mobile style).
+ * Clean minimal borderless filter pill (Carbon Ink active, neutral well inactive) with 48dp touch target.
  */
 @Composable
 fun MinimalFilterPill(
@@ -157,29 +164,119 @@ fun MinimalFilterPill(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val haptics = LocalHapticFeedback.current
     val bg = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainer
     val fg = if (selected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurfaceVariant
-    Surface(
-        onClick = onClick,
-        color = bg,
-        contentColor = fg,
-        shape = RoundedCornerShape(9.dp),
-        modifier = modifier.heightIn(min = 36.dp)
-    ) {
+    ClampedChromeDensity {
         Box(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            modifier = modifier
+                .heightIn(min = 48.dp)
+                .clip(RoundedCornerShape(10.dp))
+                .clickable {
+                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                    onClick()
+                },
             contentAlignment = Alignment.Center
         ) {
-            Text(
-                text = label,
-                style = MaterialTheme.typography.labelMedium.copy(
-                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium
-                ),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
+            Surface(
+                color = bg,
+                contentColor = fg,
+                shape = RoundedCornerShape(8.dp)
+            ) {
+                Box(
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = label,
+                        style = MaterialTheme.typography.labelMedium.copy(
+                            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium
+                        ),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                }
+            }
         }
     }
+}
+
+/**
+ * Canonical flat Carbon Ink Primary CTA (10.dp radius, min 48.dp touch target).
+ */
+@Composable
+fun PrimaryInkButton(
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    icon: ImageVector? = null
+) {
+    Button(
+        onClick = onClick,
+        enabled = enabled,
+        shape = RoundedCornerShape(10.dp),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = MaterialTheme.colorScheme.primary,
+            contentColor = MaterialTheme.colorScheme.onPrimary
+        ),
+        elevation = ButtonDefaults.buttonElevation(0.dp, 0.dp, 0.dp, 0.dp, 0.dp),
+        modifier = modifier.heightIn(min = 48.dp)
+    ) {
+        if (icon != null) {
+            Icon(imageVector = icon, contentDescription = null, modifier = Modifier.size(17.dp))
+            Spacer(Modifier.width(8.dp))
+        }
+        Text(
+            text = label,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            style = MaterialTheme.typography.labelLarge
+        )
+    }
+}
+
+/**
+ * Canonical neutral grouped container with 12.dp outer radius (no card-in-card nesting).
+ */
+@Composable
+fun GroupedHairlineList(
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .background(MaterialTheme.colorScheme.surfaceContainerLow),
+        content = content
+    )
+}
+
+/**
+ * Quiet monochrome Switch honoring Material accessibility and Switch semantics.
+ */
+@Composable
+fun QuietSwitch(
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true
+) {
+    Switch(
+        checked = checked,
+        onCheckedChange = onCheckedChange,
+        enabled = enabled,
+        colors = SwitchDefaults.colors(
+            checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
+            checkedTrackColor = MaterialTheme.colorScheme.primary,
+            checkedBorderColor = Color.Transparent,
+            uncheckedThumbColor = MaterialTheme.colorScheme.surfaceContainerLowest,
+            uncheckedTrackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+            uncheckedBorderColor = Color.Transparent
+        ),
+        modifier = modifier
+    )
 }
 
 /**
@@ -255,10 +352,10 @@ fun ExpressiveBackButton(
         modifier = modifier.size(48.dp)
     ) {
         Icon(
-            imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+            imageVector = UnimalIcons.ArrowBack,
             contentDescription = contentDescription,
             tint = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.size(22.dp)
+            modifier = Modifier.size(UnimalIconSize.Lg)
         )
     }
 }
@@ -289,9 +386,9 @@ fun ScrollToTopFab(
             modifier = Modifier.testTag("scroll_to_top_fab")
         ) {
             Icon(
-                imageVector = Icons.Rounded.KeyboardArrowUp,
+                imageVector = UnimalIcons.ChevronUp,
                 contentDescription = contentDescription,
-                modifier = Modifier.size(20.dp)
+                modifier = Modifier.size(UnimalIconSize.Md)
             )
         }
     }
@@ -306,17 +403,24 @@ fun AnimatedBookmarkIconButton(
     inactiveTint: Color = MaterialTheme.colorScheme.outline
 ) {
     val semantic = LocalSemanticColors.current
+    val haptics = LocalHapticFeedback.current
     val scale by animateFloatAsState(
-        targetValue = if (isBookmarked) 1.12f else 1f,
+        targetValue = if (isBookmarked) 1.08f else 1f,
         animationSpec = spring(
-            dampingRatio = Spring.DampingRatioMediumBouncy,
-            stiffness = Spring.StiffnessMedium
+            dampingRatio = UnimalMotion.SpatialFastDamping,
+            stiffness = UnimalMotion.SpatialFastStiffness
         ),
         label = "bookmark_scale"
     )
-    IconButton(onClick = onClick, modifier = modifier) {
+    IconButton(
+        onClick = {
+            haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+            onClick()
+        },
+        modifier = modifier
+    ) {
         Icon(
-            imageVector = if (isBookmarked) Icons.Rounded.Bookmark else Icons.Outlined.BookmarkBorder,
+            imageVector = if (isBookmarked) UnimalIcons.BookmarkActive else UnimalIcons.BookmarkOutline,
             contentDescription = contentDescription,
             tint = if (isBookmarked) semantic.warning else inactiveTint,
             modifier = Modifier
@@ -601,7 +705,7 @@ fun SyncProgressCard(
                     )
                 }
                 if (progress.status == SyncStatus.COMPLETED) {
-                    Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = semantic.success, modifier = Modifier.size(18.dp))
+                    Icon(UnimalIcons.CheckCircle, contentDescription = null, tint = semantic.success, modifier = Modifier.size(UnimalIconSize.Sm))
                 }
             }
 
@@ -633,7 +737,7 @@ fun SyncProgressCard(
                             shape = MaterialTheme.shapes.small,
                             modifier = Modifier.testTag("sync_pause_button")
                         ) {
-                            Icon(Icons.Rounded.Pause, contentDescription = null, modifier = Modifier.size(15.dp))
+                            Icon(UnimalIcons.Pause, contentDescription = null, modifier = Modifier.size(UnimalIconSize.Sm))
                             Spacer(Modifier.width(4.dp))
                             Text("Jeda")
                         }
@@ -643,7 +747,7 @@ fun SyncProgressCard(
                             shape = MaterialTheme.shapes.small,
                             modifier = Modifier.testTag("sync_resume_button")
                         ) {
-                            Icon(Icons.Rounded.PlayArrow, contentDescription = null, modifier = Modifier.size(15.dp))
+                            Icon(UnimalIcons.Play, contentDescription = null, modifier = Modifier.size(UnimalIconSize.Sm))
                             Spacer(Modifier.width(4.dp))
                             Text("Lanjut")
                         }
@@ -653,7 +757,7 @@ fun SyncProgressCard(
                         shape = MaterialTheme.shapes.small,
                         modifier = Modifier.testTag("sync_cancel_button")
                     ) {
-                        Icon(Icons.Rounded.Stop, contentDescription = null, modifier = Modifier.size(15.dp))
+                        Icon(UnimalIcons.Stop, contentDescription = null, modifier = Modifier.size(UnimalIconSize.Sm))
                         Spacer(Modifier.width(4.dp))
                         Text("Batal")
                     }
@@ -876,9 +980,9 @@ fun AttachmentRow(
                     modifier = Modifier.size(48.dp)
                 ) {
                     Icon(
-                        imageVector = Icons.Outlined.AutoAwesome,
+                        imageVector = Icons.Outlined.Summarize,
                         contentDescription = "Ringkas dokumen ini",
-                        tint = MaterialTheme.colorScheme.primary,
+                        tint = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.size(19.dp)
                     )
                 }
@@ -891,10 +995,10 @@ fun AttachmentRow(
                         .testTag("attachment_cancel_button")
                 ) {
                     Icon(
-                        imageVector = Icons.Rounded.Close,
+                        imageVector = UnimalIcons.Close,
                         contentDescription = "Batalkan unduhan",
                         tint = MaterialTheme.colorScheme.error,
-                        modifier = Modifier.size(20.dp)
+                        modifier = Modifier.size(UnimalIconSize.Md)
                     )
                 }
             } else {
@@ -937,9 +1041,9 @@ fun AttachmentRow(
                             .testTag("attachment_retry_button")
                     ) {
                         Icon(
-                            imageVector = Icons.Rounded.Refresh,
+                            imageVector = UnimalIcons.Refresh,
                             contentDescription = null,
-                            modifier = Modifier.size(16.dp)
+                            modifier = Modifier.size(UnimalIconSize.Sm)
                         )
                         Spacer(Modifier.width(4.dp))
                         Text("Coba Lagi")

@@ -36,15 +36,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
-import androidx.compose.material.icons.outlined.AutoAwesome
 import androidx.compose.material.icons.outlined.AutoStories
 import androidx.compose.material.icons.outlined.CloudSync
 import androidx.compose.material.icons.outlined.LockOpen
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material.icons.rounded.ArrowDropDown
-import androidx.compose.material.icons.rounded.Close
-import androidx.compose.material.icons.rounded.Sync
+import androidx.compose.material.icons.outlined.Summarize
+import id.ac.unimal.unimalone.design.UnimalIconSize
+import id.ac.unimal.unimalone.design.UnimalIcons
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
@@ -93,7 +92,9 @@ import id.ac.unimal.unimalone.design.RamaRecordCard
 import id.ac.unimal.unimalone.design.ScrollToTopFab
 import id.ac.unimal.unimalone.design.SectionHeader
 import id.ac.unimal.unimalone.design.SecureWarningBanner
+import id.ac.unimal.unimalone.design.SwissSegmentedControl
 import id.ac.unimal.unimalone.design.SyncProgressCard
+import id.ac.unimal.unimalone.design.TabularNumericStyle
 import id.ac.unimal.unimalone.domain.AccessRights
 import id.ac.unimal.unimalone.domain.AttachmentTier
 import id.ac.unimal.unimalone.domain.QualificationLevel
@@ -148,9 +149,9 @@ fun RamaListScreen(
         LazyColumn(
             state = listState,
             modifier = Modifier
-                .widthIn(max = 640.dp)
+                .widthIn(max = 680.dp)
                 .fillMaxSize(),
-            contentPadding = PaddingValues(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 36.dp)
+            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 36.dp)
         ) {
             // Flat clean Readwise/Linear header
             item(key = "header") {
@@ -169,7 +170,7 @@ fun RamaListScreen(
                         )
                         Text(
                             text = stringResource(R.string.rama_results_count, result.totalCount),
-                            style = MaterialTheme.typography.bodySmall,
+                            style = MaterialTheme.typography.bodySmall.merge(TabularNumericStyle),
                             color = MaterialTheme.colorScheme.outline
                         )
                     }
@@ -181,10 +182,10 @@ fun RamaListScreen(
                                 .testTag("rama_sync_fab")
                         ) {
                             Icon(
-                                imageVector = Icons.Rounded.Sync,
+                                imageVector = UnimalIcons.Sync,
                                 contentDescription = stringResource(R.string.action_sync),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.size(21.dp)
+                                modifier = Modifier.size(UnimalIconSize.Md)
                             )
                         }
                         AccountMonogram(
@@ -224,16 +225,16 @@ fun RamaListScreen(
                         if (query.text.isNotEmpty()) {
                             IconButton(onClick = { onQueryChange { it.copy(text = "", offset = 0) } }) {
                                 Icon(
-                                    imageVector = Icons.Rounded.Close,
+                                    imageVector = UnimalIcons.Close,
                                     contentDescription = stringResource(R.string.rama_clear_search),
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.size(18.dp)
+                                    modifier = Modifier.size(UnimalIconSize.Sm)
                                 )
                             }
                         }
                     },
                     singleLine = true,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(8.dp),
                     colors = TextFieldDefaults.colors(
                         focusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
                         unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
@@ -248,62 +249,69 @@ fun RamaListScreen(
                 Spacer(Modifier.height(12.dp))
             }
 
-            // Minimal borderless filter pills
+            // Row 1: status/collection filter pills (Carbon Ink active, neutral well inactive)
             item(key = "filter_pills") {
-                LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    item {
-                        MinimalFilterPill(
-                            label = stringResource(if (query.publishedOnly) R.string.rama_filter_published else R.string.rama_filter_all_status),
-                            selected = query.publishedOnly,
-                            onClick = { onQueryChange { it.copy(publishedOnly = !it.publishedOnly) } }
-                        )
-                    }
-                    item {
-                        MinimalFilterPill(
-                            label = stringResource(R.string.rama_filter_bookmark),
-                            selected = query.bookmarkedOnly,
-                            onClick = { onQueryChange { it.copy(bookmarkedOnly = !it.bookmarkedOnly) } }
-                        )
-                    }
-                    item {
-                        MinimalFilterPill(
-                            label = stringResource(R.string.rama_filter_full_pdf),
-                            selected = query.tier == AttachmentTier.FULL_PDF,
-                            onClick = {
-                                onQueryChange {
-                                    it.copy(tier = if (it.tier == AttachmentTier.FULL_PDF) null else AttachmentTier.FULL_PDF)
-                                }
-                            }
-                        )
-                    }
-                    items(listOf(QualificationLevel.D3, QualificationLevel.S1, QualificationLevel.S2, QualificationLevel.S3), key = { it.name }) { lvl ->
-                        MinimalFilterPill(
-                            label = lvl.name,
-                            selected = query.level == lvl,
-                            onClick = { onQueryChange { it.copy(level = if (it.level == lvl) null else lvl) } }
-                        )
-                    }
-                    item {
-                        val nextSort = when (query.sort) {
-                            RamaSortOption.NEWEST_YEAR -> RamaSortOption.OLDEST_YEAR
-                            RamaSortOption.OLDEST_YEAR -> RamaSortOption.TITLE_ASC
-                            RamaSortOption.TITLE_ASC -> RamaSortOption.RECENTLY_UPDATED
-                            RamaSortOption.RECENTLY_UPDATED -> RamaSortOption.NEWEST_YEAR
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        item {
+                            MinimalFilterPill(
+                                label = stringResource(if (query.publishedOnly) R.string.rama_filter_published else R.string.rama_filter_all_status),
+                                selected = query.publishedOnly,
+                                onClick = { onQueryChange { it.copy(publishedOnly = !it.publishedOnly) } }
+                            )
                         }
-                        val sortLabel = stringResource(
-                            when (query.sort) {
-                                RamaSortOption.NEWEST_YEAR -> R.string.rama_sort_newest
-                                RamaSortOption.OLDEST_YEAR -> R.string.rama_sort_oldest
-                                RamaSortOption.TITLE_ASC -> R.string.rama_sort_title_asc
-                                RamaSortOption.RECENTLY_UPDATED -> R.string.rama_sort_updated
+                        item {
+                            MinimalFilterPill(
+                                label = stringResource(R.string.rama_filter_bookmark),
+                                selected = query.bookmarkedOnly,
+                                onClick = { onQueryChange { it.copy(bookmarkedOnly = !it.bookmarkedOnly) } }
+                            )
+                        }
+                        item {
+                            MinimalFilterPill(
+                                label = stringResource(R.string.rama_filter_full_pdf),
+                                selected = query.tier == AttachmentTier.FULL_PDF,
+                                onClick = {
+                                    onQueryChange {
+                                        it.copy(tier = if (it.tier == AttachmentTier.FULL_PDF) null else AttachmentTier.FULL_PDF)
+                                    }
+                                }
+                            )
+                        }
+                        item {
+                            val nextSort = when (query.sort) {
+                                RamaSortOption.NEWEST_YEAR -> RamaSortOption.OLDEST_YEAR
+                                RamaSortOption.OLDEST_YEAR -> RamaSortOption.TITLE_ASC
+                                RamaSortOption.TITLE_ASC -> RamaSortOption.RECENTLY_UPDATED
+                                RamaSortOption.RECENTLY_UPDATED -> RamaSortOption.NEWEST_YEAR
                             }
-                        )
-                        MinimalFilterPill(
-                            label = sortLabel,
-                            selected = query.sort != RamaSortOption.NEWEST_YEAR,
-                            onClick = { onQueryChange { it.copy(sort = nextSort) } }
-                        )
+                            val sortLabel = stringResource(
+                                when (query.sort) {
+                                    RamaSortOption.NEWEST_YEAR -> R.string.rama_sort_newest
+                                    RamaSortOption.OLDEST_YEAR -> R.string.rama_sort_oldest
+                                    RamaSortOption.TITLE_ASC -> R.string.rama_sort_title_asc
+                                    RamaSortOption.RECENTLY_UPDATED -> R.string.rama_sort_updated
+                                }
+                            )
+                            MinimalFilterPill(
+                                label = sortLabel,
+                                selected = query.sort != RamaSortOption.NEWEST_YEAR,
+                                onClick = { onQueryChange { it.copy(sort = nextSort) } }
+                            )
+                        }
                     }
+
+                    // Row 2: joined Segmented Control for degree level (Semua | D3 | S1 | S2 | S3)
+                    val levelOptions = listOf(null, QualificationLevel.D3, QualificationLevel.S1, QualificationLevel.S2, QualificationLevel.S3)
+                    val allShortLabel = stringResource(R.string.rama_filter_all_short)
+                    val levelLabels = levelOptions.map { it?.name ?: allShortLabel }
+                    val selectedLevelIndex = levelOptions.indexOf(query.level).coerceAtLeast(0)
+                    SwissSegmentedControl(
+                        options = levelLabels,
+                        selectedIndex = selectedLevelIndex,
+                        onSelect = { idx -> onQueryChange { it.copy(level = levelOptions[idx]) } },
+                        modifier = Modifier.testTag("rama_level_segmented")
+                    )
                 }
             }
 
@@ -687,13 +695,13 @@ fun RamaDetailScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Button(
                         onClick = { onSummarizeWithAi(record, null) },
-                        shape = RoundedCornerShape(12.dp),
+                        shape = RoundedCornerShape(10.dp),
                         modifier = Modifier
                             .fillMaxWidth()
                             .heightIn(min = 48.dp)
                             .testTag("detail_ai_summary_button")
                     ) {
-                        Icon(Icons.Outlined.AutoAwesome, contentDescription = null, modifier = Modifier.size(17.dp))
+                        Icon(Icons.Outlined.Summarize, contentDescription = null, modifier = Modifier.size(17.dp))
                         Spacer(Modifier.width(8.dp))
                         Text(stringResource(R.string.rama_detail_ai_summary))
                     }
@@ -1078,17 +1086,17 @@ private fun CascadingRamaFilters(
             verticalAlignment = Alignment.CenterVertically
         ) {
             val statusText = when {
-                isLoadingLiveRecords -> "Fetching from rama.unimal.ac.id…"
-                isLoadingLiveYears -> "Loading years from rama.unimal.ac.id…"
+                isLoadingLiveRecords -> stringResource(R.string.rama_live_fetching_records)
+                isLoadingLiveYears -> stringResource(R.string.rama_live_loading_years)
                 yearsFromWeb && availableYears.isNotEmpty() ->
-                    "${availableYears.size} years live from RAMA"
+                    stringResource(R.string.rama_years_live_fmt, availableYears.size)
                 availableYears.isNotEmpty() ->
-                    "${availableYears.size} years from local archive"
-                else -> "Waiting for RAMA year index"
+                    stringResource(R.string.rama_years_local_fmt, availableYears.size)
+                else -> stringResource(R.string.rama_years_waiting)
             }
             Text(
                 text = statusText,
-                style = MaterialTheme.typography.labelSmall,
+                style = MaterialTheme.typography.labelSmall.merge(TabularNumericStyle),
                 color = MaterialTheme.colorScheme.outline,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
@@ -1098,26 +1106,27 @@ private fun CascadingRamaFilters(
                 if (hasActive) {
                     TextButton(
                         onClick = onReset,
-                        modifier = Modifier.testTag("rama_reset_filters_button")
+                        modifier = Modifier
+                            .heightIn(min = 48.dp)
+                            .testTag("rama_reset_filters_button")
                     ) {
                         Text(
                             text = stringResource(R.string.action_reset),
                             style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.primary
+                            color = MaterialTheme.colorScheme.onSurface
                         )
                     }
                 }
-                IconButton(
+                TextButton(
                     onClick = onRefreshLive,
                     modifier = Modifier
-                        .size(48.dp)
+                        .heightIn(min = 48.dp)
                         .testTag("rama_refresh_live_years_button")
                 ) {
-                    Icon(
-                        imageVector = Icons.Rounded.Sync,
-                        contentDescription = stringResource(R.string.rama_refresh_live_years),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(18.dp)
+                    Text(
+                        text = stringResource(R.string.rama_refresh_years_short),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.secondary
                     )
                 }
             }
@@ -1139,9 +1148,9 @@ private fun <T> FilterDropdownBox(
     Box(modifier = modifier) {
         Surface(
             onClick = { if (options.size > 1) expanded = true },
-            color = if (isSelected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainer,
-            contentColor = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
-            shape = RoundedCornerShape(12.dp),
+            color = if (isSelected) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainer,
+            contentColor = MaterialTheme.colorScheme.onSurface,
+            shape = RoundedCornerShape(8.dp),
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 48.dp)
@@ -1155,8 +1164,7 @@ private fun <T> FilterDropdownBox(
                     Text(
                         text = label,
                         style = MaterialTheme.typography.labelSmall,
-                        color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.8f)
-                        else MaterialTheme.colorScheme.outline,
+                        color = MaterialTheme.colorScheme.outline,
                         maxLines = 1
                     )
                     Text(
@@ -1169,9 +1177,9 @@ private fun <T> FilterDropdownBox(
                     )
                 }
                 Icon(
-                    imageVector = Icons.Rounded.ArrowDropDown,
+                    imageVector = UnimalIcons.ArrowDropDown,
                     contentDescription = "Pilih $label",
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(UnimalIconSize.Md)
                 )
             }
         }

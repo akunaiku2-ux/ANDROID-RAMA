@@ -46,14 +46,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
-import androidx.compose.material.icons.automirrored.rounded.Send
 import androidx.compose.material.icons.outlined.AddComment
 import androidx.compose.material.icons.outlined.ContentCopy
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.History
-import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Stop
+import id.ac.unimal.unimalone.design.UnimalIcons
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -200,7 +198,7 @@ fun AiAssistantScreen(
                         .testTag("ai_new_chat_button")
                 ) {
                     Icon(
-                        imageVector = if (isBusy) Icons.Rounded.Stop else Icons.Outlined.AddComment,
+                        imageVector = if (isBusy) UnimalIcons.Stop else Icons.Outlined.AddComment,
                         contentDescription = if (isBusy) "Hentikan" else "Percakapan baru",
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(20.dp)
@@ -427,7 +425,7 @@ fun AiAssistantScreen(
                     ) {
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
-                                imageVector = if (isBusy) Icons.Rounded.Stop else Icons.AutoMirrored.Rounded.Send,
+                                imageVector = if (isBusy) UnimalIcons.Stop else UnimalIcons.Send,
                                 contentDescription = if (isBusy) "Hentikan" else stringResource(R.string.action_send),
                                 modifier = Modifier.size(20.dp)
                             )
@@ -722,7 +720,7 @@ private fun AssistantMessageBlock(
                         onClick = { onOpenSource(src.url) },
                         color = MaterialTheme.colorScheme.surfaceContainer,
                         shape = RoundedCornerShape(10.dp),
-                        modifier = Modifier.heightIn(min = 40.dp)
+                        modifier = Modifier.heightIn(min = 48.dp)
                     ) {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
@@ -791,7 +789,7 @@ private fun AssistantMessageBlock(
                         modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)
                     ) {
                         Icon(
-                            imageVector = if (copied) Icons.Rounded.Check else Icons.Outlined.ContentCopy,
+                            imageVector = if (copied) UnimalIcons.Check else Icons.Outlined.ContentCopy,
                             contentDescription = if (copied) "Tersalin" else "Salin",
                             tint = if (copied) semantic.success else MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.size(14.dp)
@@ -817,7 +815,7 @@ private fun SuggestionPill(
         onClick = onClick,
         color = MaterialTheme.colorScheme.surfaceContainer,
         shape = RoundedCornerShape(10.dp),
-        modifier = Modifier.heightIn(min = 40.dp)
+        modifier = Modifier.heightIn(min = 48.dp)
     ) {
         Box(
             contentAlignment = Alignment.Center,

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  @license
+  Copyright 2027 Sikik AAAA x CPPxCBBxADB
+  SPDX-License-Identifier: Apache-2.0
+
+  Monogram U-1 ukuran 24dp netral buat dipakai ulang di layar sambutan, kunci biometrik, dan bagian tentang — warnanya otomatis ikut tema aktif.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#000000"
+        android:pathData="M31,36 L41,36 L41,54 A13,13 0 0,0 67,54 L67,39 L59.5,39 L59.5,33.5 L66.5,28 L77,28 L77,54 A23,23 0 0,1 31,54 Z" />
+</vector>

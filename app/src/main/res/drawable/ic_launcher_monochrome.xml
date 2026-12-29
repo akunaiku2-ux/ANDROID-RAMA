@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  @license
+  Copyright 2027 Sikik AAAA x CPPxCBBxADB
+  SPDX-License-Identifier: Apache-2.0
+
+  Layer monokrom khusus themed icon Android 13+ pakai path monogram U-1 yang sama persis biar gak ada lapisan transparan berlumpur pas di-tint sistem.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#000000"
+        android:pathData="M31,36 L41,36 L41,54 A13,13 0 0,0 67,54 L67,39 L59.5,39 L59.5,33.5 L66.5,28 L77,28 L77,54 A23,23 0 0,1 31,54 Z" />
+</vector>

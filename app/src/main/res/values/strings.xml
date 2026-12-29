@@ -126,7 +126,11 @@
     <string name="portal_tab_krs">KRS</string>
     <string name="portal_tab_khs">KHS</string>
     <string name="portal_tab_transcript">Transkrip</string>
-    <string name="portal_tab_web">Mode Web</string>
+    <string name="portal_tab_web">Situs Portal</string>
+    <string name="portal_status_connected">Terhubung</string>
+    <string name="portal_status_browser_access">Akses Browser Resmi</string>
+    <string name="portal_view_list">Daftar</string>
+    <string name="portal_view_weekly">Grid Mingguan</string>
     <string name="portal_unverified_banner">Parser data Portal belum terverifikasi karena struktur halaman setelah login belum tersedia sebagai sampel yang aman. Anda tetap dapat membuka Portal melalui browser dan menggunakan fitur aplikasi lainnya.</string>
     <string name="portal_http_warning_title">Peringatan Koneksi Tidak Terenkripsi (HTTP)</string>
     <string name="portal_http_warning_body">Portal Akademik mungkin menggunakan koneksi HTTP yang tidak terenkripsi. Hindari masuk melalui Wi-Fi publik. Jangan gunakan password yang sama dengan email, mobile banking, atau layanan penting lainnya. Lanjutkan hanya jika Anda memahami risikonya.</string>
@@ -249,6 +253,12 @@
     <string name="rama_filter_all_years">Semua Tahun</string>
     <string name="rama_filter_all_short">Semua</string>
     <string name="rama_refresh_live_years">Muat ulang tahun dari RAMA</string>
+    <string name="rama_refresh_years_short">Muat ulang</string>
+    <string name="rama_live_fetching_records">Mengambil dari rama.unimal.ac.id…</string>
+    <string name="rama_live_loading_years">Memuat indeks tahun RAMA…</string>
+    <string name="rama_years_live_fmt">%1$d tahun langsung dari RAMA</string>
+    <string name="rama_years_local_fmt">%1$d tahun dari arsip lokal</string>
+    <string name="rama_years_waiting">Menunggu indeks tahun RAMA</string>
     <string name="rama_select_empty_pane">Pilih karya dari daftar untuk melihat abstrak, lampiran, dan ekspor sitasi.</string>
     <string name="rama_source_footer">Sumber: RAMA Universitas Malikussaleh.</string>
     <string name="rama_no_abstract">Abstrak tidak tersedia pada metadata ini.</string>
@@ -263,12 +273,14 @@
     <!-- P5: Tools Hub & Common Tool Design System -->
     <string name="tools_hub_title">Alat Riset</string>
     <string name="tools_hub_summary">%1$d alat aktif · 6 kategori · AI terhubung</string>
+    <string name="tools_hub_count_fmt">%1$d alat dalam 6 kategori</string>
+    <string name="tools_ai_connected">AI terhubung</string>
     <string name="tools_search_hint">Cari alat, uji statistik, rumus, atau sumber…</string>
     <string name="tools_filter_all">Semua</string>
     <string name="tools_filter_favorites">Filter favorit</string>
     <string name="tools_key_short">Key</string>
-    <string name="tools_featured_eyebrow">UNGGULAN</string>
-    <string name="tools_analysis_eyebrow">ANALISIS</string>
+    <string name="tools_featured_eyebrow">Unggulan</string>
+    <string name="tools_analysis_eyebrow">Analisis</string>
     <string name="tools_select_empty_pane">Pilih alat riset di panel kiri untuk memulai analisis.</string>
     <string name="tools_added_to_slr">Ditambahkan ke daftar SLR (%1$d).</string>
     <string name="tool_back_to_list">Kembali ke daftar alat</string>
@@ -300,11 +312,11 @@
 
     <!-- P5: 22 StudentTools -->
     <string name="tool_journals_title">Artikel Jurnal</string>
-    <string name="tool_journals_sub">OpenAlex, Crossref, DOAJ, arXiv, PubMed &amp; AI Web</string>
+    <string name="tool_journals_sub">OpenAlex, Crossref, DOAJ, arXiv, PubMed</string>
     <string name="tool_journals_guide">Cari artikel ilmiah lintas sumber terbuka (tanpa scraping). Gunakan filter penerbit besar, cek status retraksi Crossref, dan kirim langsung ke Sitasi atau SLR.</string>
 
     <string name="tool_citation_title">Generator Sitasi</string>
-    <string name="tool_citation_sub">8 gaya akademik, 4 mode kutipan &amp; ekspor batch</string>
+    <string name="tool_citation_sub">8 gaya sitasi, 4 mode, ekspor batch</string>
     <string name="tool_citation_guide">Mendukung APA 7, IEEE, Chicago, Harvard, MLA 9, Vancouver, BibTeX, dan RIS. Penulis institusi &amp; tahun kosong (t.t./n.d.) ditangani otomatis.</string>
 
     <string name="tool_boolean_title">Boolean Translator</string>
@@ -312,7 +324,7 @@
     <string name="tool_boolean_guide">Tulis satu kueri Boolean (AND, OR, NOT, tanda kutip, wildcard *) lalu salin versi Scopus, WoS, PubMed, Dimensions, OpenAlex OQL, DOAJ, dan arXiv.</string>
 
     <string name="tool_writing_title">Penulisan Akademik</string>
-    <string name="tool_writing_sub">Cek gaya, KWIC, kamus ID↔EN &amp; auto-caption</string>
+    <string name="tool_writing_sub">Cek gaya, KWIC, kamus ID↔EN, caption</string>
     <string name="tool_writing_guide">Deteksi kalimat pasif/klise, konkordansi KWIC lokal (±N kata), kamus istilah metodologi ID↔EN, dan generator caption &amp; paragraf metode deterministik.</string>
 
     <string name="tool_sample_size_title">Ukuran Sampel</string>
@@ -324,7 +336,7 @@
     <string name="tool_power_meta_guide">Analisis daya statistik (a priori, post-hoc, sensitivity MDE), konverter effect size, koreksi Bonferroni/Holm/BH FDR, Wilson/Clopper-Pearson CI, Fisher/McNemar/Mann-Kendall, dan Meta-Analisis DerSimonian-Laird.</string>
 
     <string name="tool_stats_studio_title">Studio Statistik</string>
-    <string name="tool_stats_studio_sub">CSV/XLSX, Asumsi, Uji t/ANOVA/OLS, α &amp; 12 grafik</string>
+    <string name="tool_stats_studio_sub">CSV/XLSX, t/ANOVA/OLS, α &amp; 12 grafik</string>
     <string name="tool_stats_studio_guide">Uji parametrik &amp; non-parametrik teruji (beta tidak lengkap eksak untuk p-value t/F), OLS QR + VIF/DW/Glejser/RESET, Table-1, Welch ANOVA, ROC/AUC, reliabilitas α/KR-20/ICC, serta grafik publikasi vektor.</string>
 
     <string name="tool_stats_quick_title">Statistik Deskriptif</string>
