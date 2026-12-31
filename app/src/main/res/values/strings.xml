@@ -204,6 +204,10 @@
     <string name="settings_licenses_title">Lisensi &amp; Atribusi Open Source</string>
     <string name="settings_lock_title">Unimal One Terkunci</string>
     <string name="settings_lock_unlock">Buka dengan Biometrik</string>
+    <string name="settings_lock_desc">Perangkat ini terkunci. Verifikasi dulu untuk membuka Unimal One.</string>
+    <string name="settings_lock_unavailable">Verifikasi perangkat belum tersedia. Atur kunci layar / biometrik di Pengaturan sistem, lalu coba lagi.</string>
+    <string name="settings_lock_failed">Verifikasi gagal. Coba lagi.</string>
+    <string name="settings_lock_cancelled">Verifikasi dibatalkan.</string>
 
     <!-- Multi-Account Login Vault (Portal & RAMA) -->
     <string name="accounts_title">Akun Portal &amp; RAMA</string>

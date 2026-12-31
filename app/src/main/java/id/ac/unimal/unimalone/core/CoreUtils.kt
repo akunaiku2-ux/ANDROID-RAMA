@@ -51,6 +51,23 @@ fun parseUtcIso(iso: String): Long? {
     return null
 }
 
+/**
+ * Memilih datestamp UTC yang lebih baru secara semantik (bukan leksikografis mentah),
+ * supaya checkpoint watermark tetap benar walau format OAI menyimpang sedikit
+ * (mis. ada milidetik atau hanya tanggal). Fallback terakhir baru perbandingan teks.
+ */
+fun maxUtcDatestamp(current: String?, candidate: String): String {
+    if (current.isNullOrBlank()) return candidate
+    val currentMs = parseUtcIso(current)
+    val candidateMs = parseUtcIso(candidate)
+    return when {
+        currentMs != null && candidateMs != null -> if (candidateMs > currentMs) candidate else current
+        candidateMs != null -> candidate
+        currentMs != null -> current
+        else -> maxOf(current, candidate)
+    }
+}
+
 object AppConstants {
     const val RAMA_OAI_ENDPOINT = "https://rama.unimal.ac.id/cgi/oai2"
     const val RAMA_BASE_URL = "https://rama.unimal.ac.id/"

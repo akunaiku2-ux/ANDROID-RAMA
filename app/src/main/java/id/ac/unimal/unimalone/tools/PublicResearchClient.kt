@@ -14,6 +14,7 @@ import id.ac.unimal.unimalone.core.AppResult
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import id.ac.unimal.unimalone.network.SecurityPolicyInterceptor
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONArray
@@ -173,7 +174,9 @@ object PublicResearchClient {
             .connectTimeout(15, TimeUnit.SECONDS)
             .readTimeout(25, TimeUnit.SECONDS)
             .callTimeout(30, TimeUnit.SECONDS)
-            .followRedirects(true)
+            .followRedirects(false)
+            .followSslRedirects(false)
+            .addInterceptor(SecurityPolicyInterceptor({ false }, { _, _, _ -> }))
             .build()
     }
 

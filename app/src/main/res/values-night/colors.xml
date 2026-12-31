@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  @license
+  Copyright 2027 Sikik AAAA x CPPxCBBxADB
+  SPDX-License-Identifier: Apache-2.0
+
+  Warna jendela mode malam biar first frame nggak kedip terang pas app dibuka di tema gelap/AMOLED, disamain sama kanvas carbon Compose-nya.
+-->
+<resources>
+    <color name="unimal_surface_dark">#09090B</color>
+</resources>

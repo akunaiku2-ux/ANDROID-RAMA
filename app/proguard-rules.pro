@@ -12,3 +12,13 @@
 # Keep Firebase AI & App Check
 -keep class com.google.firebase.** { *; }
 -dontwarn com.google.firebase.**
+
+# Enum valueOf safety (Room converters / domain enums survive R8 optimize)
+-keepclassmembers enum * {
+    public static **[] values();
+    public static ** valueOf(java.lang.String);
+}
+
+# OkHttp consumer rules are shipped with the library; silence reflective warnings.
+-dontwarn okhttp3.**
+-keepattributes Signature, InnerClasses, EnclosingMethod

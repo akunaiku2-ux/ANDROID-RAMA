@@ -18,6 +18,8 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import id.ac.unimal.unimalone.network.SecurityPolicyInterceptor
+import id.ac.unimal.unimalone.network.readBoundedBytes
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONObject
@@ -121,7 +123,9 @@ object MultiSourceJournalClient {
         OkHttpClient.Builder()
             .connectTimeout(12, TimeUnit.SECONDS)
             .readTimeout(20, TimeUnit.SECONDS)
-            .followRedirects(true)
+            .followRedirects(false)
+            .followSslRedirects(false)
+            .addInterceptor(SecurityPolicyInterceptor({ false }, { _, _, _ -> }))
             .addInterceptor { chain ->
                 chain.proceed(
                     chain.request().newBuilder()
@@ -1022,7 +1026,7 @@ object MultiSourceJournalClient {
                 if (!resp.isSuccessful) {
                     return AppResult.Failure(AppError.HttpFailure(resp.code, "Server mengembalikan HTTP ${resp.code}."))
                 }
-                val bytes = resp.body?.bytes() ?: return AppResult.Failure(AppError.XmlParseFailure("Respons kosong."))
+                val bytes = resp.body?.let { readBoundedBytes(it, MAX_BYTES) } ?: return AppResult.Failure(AppError.XmlParseFailure("Respons kosong."))
                 if (bytes.size > MAX_BYTES) return AppResult.Failure(AppError.XmlParseFailure("Respons terlalu besar."))
                 AppResult.Success(parser(String(bytes, Charsets.UTF_8)))
             }

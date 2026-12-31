@@ -14,6 +14,8 @@ import id.ac.unimal.unimalone.core.AppError
 import id.ac.unimal.unimalone.core.AppResult
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import id.ac.unimal.unimalone.network.SecurityPolicyInterceptor
+import id.ac.unimal.unimalone.network.readBoundedBytes
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.xmlpull.v1.XmlPullParser
@@ -59,7 +61,9 @@ object RssFeedClient {
         OkHttpClient.Builder()
             .connectTimeout(12, TimeUnit.SECONDS)
             .readTimeout(18, TimeUnit.SECONDS)
-            .followRedirects(true)
+            .followRedirects(false)
+            .followSslRedirects(false)
+            .addInterceptor(SecurityPolicyInterceptor({ false }, { _, _, _ -> }))
             .addInterceptor { chain ->
                 chain.proceed(
                     chain.request().newBuilder()
@@ -81,7 +85,8 @@ object RssFeedClient {
                 if (!resp.isSuccessful) {
                     return@withContext AppResult.Failure(AppError.HttpFailure(resp.code, "Feed mengembalikan HTTP ${resp.code}."))
                 }
-                val bytes = resp.body?.bytes() ?: return@withContext AppResult.Failure(AppError.XmlParseFailure("Respons feed kosong."))
+                val respBody = resp.body ?: return@withContext AppResult.Failure(AppError.XmlParseFailure("Respons feed kosong."))
+                val bytes = readBoundedBytes(respBody, MAX_XML_BYTES)
                 if (bytes.size > MAX_XML_BYTES) return@withContext AppResult.Failure(AppError.XmlParseFailure("Ukuran feed terlalu besar."))
                 val items = parseFeedXml(String(bytes, Charsets.UTF_8), source.name)
                 AppResult.Success(items)

@@ -138,7 +138,7 @@ private val topLevelRouteSet = topDestinations.map { it.route }.toSet()
 @Composable
 fun UnimalOneApp(
     viewModel: UnimalViewModel,
-    onRequestBiometricUnlock: (() -> Unit) -> Unit
+    onRequestBiometricUnlock: ((onSuccess: () -> Unit, onFailure: (String) -> Unit) -> Unit)
 ) {
     val loadedSettings by viewModel.settingsOrNull.collectAsStateWithLifecycle()
     val syncState by viewModel.syncState.collectAsStateWithLifecycle()
@@ -198,6 +198,7 @@ fun UnimalOneApp(
 
     var lockInitialized by remember { mutableStateOf(false) }
     var isAppUnlocked by remember { mutableStateOf(!settings.appLockEnabled) }
+    var lockErrorMessage by remember { mutableStateOf<String?>(null) }
     var showAccountsSheet by remember { mutableStateOf(false) }
     var accountsInitialService by remember { mutableStateOf(AccountService.PORTAL) }
 
@@ -292,8 +293,30 @@ fun UnimalOneApp(
                             modifier = Modifier.size(UnimalIconSize.Md)
                         )
                         Text(stringResource(R.string.settings_lock_title), style = MaterialTheme.typography.headlineSmall)
+                        Text(
+                            stringResource(R.string.settings_lock_desc),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 12.dp)
+                        )
+                        if (lockErrorMessage != null) {
+                            Text(
+                                lockErrorMessage.orEmpty(),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.error,
+                                modifier = Modifier
+                                    .padding(horizontal = 12.dp)
+                                    .testTag("biometric_lock_error")
+                            )
+                        }
                         Button(
-                            onClick = { onRequestBiometricUnlock { isAppUnlocked = true } },
+                            onClick = {
+                                lockErrorMessage = null
+                                onRequestBiometricUnlock(
+                                    { isAppUnlocked = true },
+                                    { message -> lockErrorMessage = message }
+                                )
+                            },
                             shape = MaterialTheme.shapes.medium,
                             modifier = Modifier.testTag("biometric_unlock_button")
                         ) {

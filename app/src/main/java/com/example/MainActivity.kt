@@ -55,8 +55,8 @@ class MainActivity : FragmentActivity() {
         setContent {
             UnimalOneApp(
                 viewModel = viewModel,
-                onRequestBiometricUnlock = { onUnlocked ->
-                    promptBiometricUnlock(onUnlocked)
+                onRequestBiometricUnlock = { onUnlocked, onFailed ->
+                    promptBiometricUnlock(onUnlocked, onFailed)
                 }
             )
         }
@@ -65,13 +65,15 @@ class MainActivity : FragmentActivity() {
         }
     }
 
-    private fun promptBiometricUnlock(onUnlocked: () -> Unit) {
+    private fun promptBiometricUnlock(onUnlocked: () -> Unit, onFailed: (String) -> Unit) {
         if (isFinishing || isDestroyed) return
         val manager = BiometricManager.from(this)
         val authenticators = BiometricManager.Authenticators.BIOMETRIC_STRONG or
             BiometricManager.Authenticators.DEVICE_CREDENTIAL
+        // Fail-closed: an unavailable authenticator must NEVER silently unlock.
+        // The lock screen stays up and explains what to set up instead.
         if (manager.canAuthenticate(authenticators) != BiometricManager.BIOMETRIC_SUCCESS) {
-            onUnlocked()
+            onFailed(getString(R.string.settings_lock_unavailable))
             return
         }
         val executor = ContextCompat.getMainExecutor(this)
@@ -83,6 +85,21 @@ class MainActivity : FragmentActivity() {
                     super.onAuthenticationSucceeded(result)
                     onUnlocked()
                 }
+
+                override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
+                    super.onAuthenticationError(errorCode, errString)
+                    val message = if (errorCode == BiometricPrompt.ERROR_NEGATIVE_BUTTON ||
+                        errorCode == BiometricPrompt.ERROR_USER_CANCELED ||
+                        errorCode == BiometricPrompt.ERROR_CANCELED
+                    ) {
+                        getString(R.string.settings_lock_cancelled)
+                    } else {
+                        getString(R.string.settings_lock_failed)
+                    }
+                    onFailed(message)
+                }
+                // onAuthenticationFailed (single mismatch) is transient: the system
+                // prompt stays visible and shows its own hint — no callback needed.
             }
         )
         val info = BiometricPrompt.PromptInfo.Builder()

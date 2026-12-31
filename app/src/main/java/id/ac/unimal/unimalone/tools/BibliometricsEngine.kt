@@ -11,6 +11,8 @@ package id.ac.unimal.unimalone.tools
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import id.ac.unimal.unimalone.network.SecurityPolicyInterceptor
+import id.ac.unimal.unimalone.network.readBoundedUtf8
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONArray
@@ -92,9 +94,14 @@ data class VosNetwork(
 
 object BibliometricsEngine {
 
+    private const val MAX_RESPONSE_BYTES = 4L * 1024L * 1024L
+
     private val client = OkHttpClient.Builder()
         .connectTimeout(15, TimeUnit.SECONDS)
         .readTimeout(25, TimeUnit.SECONDS)
+        .followRedirects(false)
+        .followSslRedirects(false)
+        .addInterceptor(SecurityPolicyInterceptor({ false }, { _, _, _ -> }))
         .build()
 
     private fun enc(s: String): String = URLEncoder.encode(s, "UTF-8")
@@ -505,7 +512,7 @@ object BibliometricsEngine {
             if (!resp.isSuccessful) {
                 error("OpenAlex HTTP ${resp.code}: gagal memuat data (${resp.message}).")
             }
-            val body = resp.body?.string().orEmpty()
+            val body = resp.body?.readBoundedUtf8(MAX_RESPONSE_BYTES).orEmpty()
             return JSONObject(body)
         }
     }

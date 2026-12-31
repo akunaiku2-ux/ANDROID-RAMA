@@ -204,6 +204,10 @@
     <string name="settings_licenses_title">Open Source Licenses &amp; Attributions</string>
     <string name="settings_lock_title">Unimal One Locked</string>
     <string name="settings_lock_unlock">Unlock with Biometrics</string>
+    <string name="settings_lock_desc">This device is locked. Verify first to open Unimal One.</string>
+    <string name="settings_lock_unavailable">Device verification is not available yet. Set up a screen lock / biometrics in system Settings, then try again.</string>
+    <string name="settings_lock_failed">Verification failed. Please try again.</string>
+    <string name="settings_lock_cancelled">Verification cancelled.</string>
 
     <!-- Multi-Account Login Vault (Portal & RAMA) -->
     <string name="accounts_title">Portal &amp; RAMA Accounts</string>

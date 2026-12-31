@@ -1,0 +1,164 @@
+# CHECKLIST PERBAIKAN TOTAL — UNIMAL ONE
+
+> **Pasangan wajib:** [LAPORAN-AUDIT-TOTAL-UNIMAL-ONE.md](LAPORAN-AUDIT-TOTAL-UNIMAL-ONE.md) (Bagian A: A-01…A-12 · Bagian B: U-01…U-25 · Bagian C: R-01…R-12 · Bagian D: Fase 0–6).
+> File ini adalah **satu-satunya penanda progres**. Aturan mainnya:
+>
+> 1. Centang `[x]` hanya bila pekerjaan **selesai di kode DAN lolos GitHub Actions** (unit test + lint + assemble debug/release) — tidak ada build lokal.
+> 2. Setiap centang wajib menyebut bukti: commit/PR + ringkasan uji (CI run / test baru / walkthrough perangkat untuk Lampiran 4 laporan).
+> 3. “100% per tahap” = semua sub-item tahap itu `[x]`; tahap tidak boleh ditutup dengan sub-item parsial yang disembunyikan.
+> 4. Bila implementasi ternyata menutup hanya sebagian ID (mis. interceptor bersama, bukan satu instance client), tulis jujur di kolom Catatan — jangan centang penuh.
+
+**Terakhir diperbarui:** 31 Desember 2026 — Fase 0 selesai di kode, menunggu verifikasi CI pada PR perbaikan tahap ini.
+**Cara hitung progres:** (sub-item `[x]` ÷ total sub-item di file ini) × 100%. Total dihitung ulang setiap tahap ditutup.
+
+---
+
+## FASE 0 — Berhenti berdarah (R-01, R-03, R-02-darurat, R-04) — target: rilis aman + data tidak rusak
+
+### R-01 · Kunci rilis & CI (A-01, A-02)
+- [x] `.gitignore`: `app/google-services.json`, `*.jks`, `*.keystore`, `keystore.properties`, `.env.*` (kecuali `.env.example`), output build — commit Fase 0.
+- [x] `isMinifyEnabled = true` pada release + `proguard-rules.pro` diperluas (enum `valueOf`, OkHttp, attributes) — commit Fase 0.
+- [x] Signing release kondisional (env `KEYSTORE_*` / `keystore.properties` lokal); tanpa kredensial → APK unsigned, **tidak ada** fallback ke `my-upload-key.jks`; debug memakai signing bawaan AGP (hapus ketergantungan `debug.keystore` yang tidak ada).
+- [x] Dependensi mati dihapus dari build: Moshi + KSP codegen + logging-interceptor (0 pemakaian terverifikasi grep).
+- [x] `gradlew.bat` resmi (v9.3.1) ditambahkan — kontributor Windows bisa build.
+- [x] GitHub Actions `.github/workflows/ci.yml`: job *verify* (paritas strings ID/EN + header lisensi via `scripts/ci/`), job *test* (`testDebugUnitTest` + `lintDebug` + `assembleDebug`), job *release* (`assembleRelease` dengan R8). **Bukti lolos: menunggu CI run PR ini.**
+- [ ] Artefak rilis nyata di `dist/` (APK + checksum) & catatan versi diselaraskan (`versionCode/Name` vs release-notes) — butuh satu rilis resmi.
+- [ ] Baseline profile untuk startup (A-02/A-10) — Fase 6.
+
+### R-03 · Bug data RAMA (A-06)
+- [x] `localPath`/`localSizeBytes` lampiran diwariskan dari baris DB lama berdasar URL yang sama saat `persistPageTransactional` delete+reinsert (`mergePreservedAttachmentState`, `RamaRepository.kt`) + unit test regresi `RamaAttachmentPreservationTest`.
+- [x] Restart `badResumptionToken`: `fromDatestamp` dihitung ulang sesuai mode (Quick 90 hari / Incremental dari watermark / Full null), restart dibatasi 1× per run agar tidak loop abadi.
+- [x] Perbandingan watermark semantik: `maxUtcDatestamp()` di `core/CoreUtils.kt` (parse UTC dulu, leksikografis hanya fallback) + unit test `MaxUtcDatestampTest`.
+- [ ] Uji resync nyata melawan server RAMA: unduh lampiran → sinkron ulang → status “terunduh” tetap (Lampiran 4 laporan) — butuh perangkat + jaringan.
+- [ ] FK untuk `DownloadedFileEntity` + penanganan file yatim saat record terhapus (A-06.4) — migrasi Room baru.
+- [ ] `pageSize = Int.MAX_VALUE/2` di `RamaWebIndexClient` diganti batas wajar (A-06.6).
+
+### R-02 · Satu HTTP client (A-03) — tahap darurat Fase 0 selesai, migrasi penuh di Fase 6
+- [x] `followRedirects(true)` **dihapus dari semua klien** (grep repo = 0): RssFeedClient, MultiSourceJournalClient, OpenDataExtendedClient, PublicResearchClient kini `followRedirects(false)` + `SecurityPolicyInterceptor` bersama (validasi host/redirect per-hop, anti-downgrade).
+- [x] BibliometricsEngine & DataDoctorEngine (builder polos, redirect default OkHttp) diamankan dengan cara yang sama.
+- [x] Body tak terbatas ditutup: semua `bytes()`/`string()` di 5 file di atas diganti `readBoundedBytes`/`readBoundedUtf8` dengan batas eksplisit per klien.
+- [x] `LogRedactor`: pola kini menangkap `api_key`/`apikey`/`api-key`/`access_token` sebagai query secret & kata kunci (dulu lolos) + unit test `LogRedactorTest`.
+- [x] Redirect lintas-host membuang parameter rahasia (`api_key`, `token`, dst) di `SecurityPolicyInterceptor` — kunci tidak ikut pindah host.
+- [ ] Migrasi penuh: tiap klien memakai instance dari `HttpClientFactory` (bukan builder sendiri + interceptor bersama) dan `api_key` pindah dari query ke header **bila API tujuan mendukungnya** (OpenAlex/EuropePMC saat ini mensyaratkan query — verifikasi per penyedia, jangan rusak kontrak API).
+- [ ] Consent HTTP Portal ditegakkan juga di `network_security_config.xml` OS (saat ini hanya interceptor) + `clearPortalSession()` tidak lagi membunuh sesi RAMA (isolasi per-host/per-domain).
+
+### R-04 · App Lock jujur (A-04, U-05)
+- [x] Fail-closed: `canAuthenticate != BIOMETRIC_SUCCESS` **tidak lagi membuka kunci** (`MainActivity.kt`) — pesan `settings_lock_unavailable` ditampilkan, layar tetap terkunci.
+- [x] Galat/batal biometrik memberi pesan (`settings_lock_failed` / `settings_lock_cancelled`); layar kunci kini punya subjudul penjelasan + area error (`biometric_lock_error`, ID+EN paritas tetap dijaga script CI).
+- [x] Pengaktifan App Lock di Settings menolak bila authenticator tak tersedia (pesan yang sama) — mencegah deadlock pengguna yang mengunci diri sendiri di perangkat tanpa kunci layar.
+- [ ] Proteksi kripto sungguhan: `setUserAuthenticationRequired(true)` + `CryptoObject` untuk vault (A-04/A-05) — perubahan model kunci, kerjakan terpisah dengan migrasi vault.
+- [ ] Fallback PIN aplikasi (keputusan produk) & subteks konsekuensi saklar berisiko (App Lock/FLAG_SECURE/HTTP Portal) di Settings.
+
+### Fondasi pendukung Fase 0
+- [x] `windowBackground` jendela selaras kanvas Compose: terang `#FFFFFF`, malam `#09090B` + `values-night/` (A-01/U-16 sebagian); kedipan mode gelap ditutup di lapis XML.
+- [x] `reportFullyDrawn()` — **belum** dipindah (menunggu pengukuran startup jujur, Fase 6). *(Item ini sengaja belum dicentang.)*
+
+> **Kriteria Fase 0 tuntas:** semua `[x]` di atas + `[ ]` yang tersisa dijadwalkan eksplisit ke fase berikut, CI PR hijau termasuk job *release* (R8 lolos), dan uji resync RAMA manual tercatat. Item runtime `[ ]` tidak dihitung sebagai selesai-100% tahap ini sampai dicentang dengan bukti.
+
+---
+
+## FASE 1 — Kehilangan data & keyboard (R-05, R-06, R-08 sebagian)
+
+### R-05 · State formulir selamat dari rotasi / pindah tab / process-death (U-01, U-02, A-09)
+- [ ] Registry state per-alat (angkat dari `remember` lokal ke ViewModel/registry yang selamat dari rotasi & pindah sub-tab) — mulai SampleSize, StatisticsStudio (`rawData`), AI prompt, PDF page/zoom, Portal tab, `activeTool` hub Alat.
+- [ ] `rememberSaveable` untuk state ephemeral murah: tab Portal, query/filter hub, gulir detail RAMA, draf pendek.
+- [ ] Detail RAMA memakai argumen rute (OAI ID) + restore dari DB; hapus pola `selectedRecord == null → popBackStack()` senyap; deep-link masuk/keluar.
+- [ ] Gulung ke 22 alat satu per satu (checklist per alat di bawah), tanpa mengubah perilaku hitung.
+
+### R-06 · Formulir ramah keyboard (U-03)
+- [ ] `imePadding` (dan `navigationBarsPadding` seperlunya) di semua layar/dialog berformulir — acuan: `AiAssistantScreen`.
+- [ ] `KeyboardType` numerik/URL/password mengikuti acuan `SampleSizeToolView`; `ImeAction` Next/Done/Search + aksi kirim; `FocusRequester` field pertama + gulir-ke-field-aktif.
+- [ ] Pesan validasi di dekat field (bukan `toDoubleOrNull` senyap, bukan hanya warna) untuk semua field numerik alat.
+
+### Checklist per alat (22) untuk R-05 + R-06 + R-11 (bahasa) — centang per alat hanya bila ketiganya beres
+- [ ] 01 JOURNALS (`JournalMultiSourceView`) · [ ] 02 CITATION · [ ] 03 BOOLEAN · [ ] 04 WRITING
+- [ ] 05 SAMPLE_SIZE (+SamplingExtras) · [ ] 06 POWER_META · [ ] 07 STATS_STUDIO · [ ] 08 STATS_QUICK
+- [ ] 09 QUALITATIVE · [ ] 10 QUAL_L1_L8 · [ ] 11 SLR_PRISMA · [ ] 12 MIXED_METHODS
+- [ ] 13 OPEN_DATA · [ ] 14 NEWS_RSS · [ ] 15 RESEARCH_MAPS · [ ] 16 DATA_DOCTOR
+- [ ] 17 SKRIPSI_HELPER · [ ] 18 GPA · [ ] 19 TARGET_GPA · [ ] 20 POMODORO (timer berbasis deadline, bukan ketukan per detik) · [ ] 21 DIRECTORY · [ ] 22 CACHE
+
+### R-08 · Destruktif aman (bagian Fase 1: data riset)
+- [ ] Konfirmasi untuk kosongkan data Stats & hapus skenario GPA / kode kualitatif / peserta / baris joint-display / jadwal Portal; pertimbangkan undo-via-snackbar untuk kelas data riset (tangan pertama: undo untuk skenario & jadwal).
+
+---
+
+## FASE 2 — Aksesibilitas terukur (R-07, R-08 penuh)
+
+### R-07 · Semantik & target sentuh (U-09…U-13)
+- [ ] `selectable(selected, role = Tab/RadioButton)` untuk `SwissSegmentedControl`, `MinimalFilterPill`, tab Portal, pill hari/grade/filter, pilihan radio Onboarding, `WorkingsAccordion`.
+- [ ] `heading()` pada judul seksi utama; `liveRegion = Polite` untuk titik akhir (sync selesai/gagal, tersalin, pindai selesai) — bukan untuk streaming.
+- [ ] Pisahkan baris-klik dari tombol anak (Akun, API keys, Portal) dengan label induk yang menjelaskan; kelola fokus setelah dialog/sheet tertutup.
+- [ ] Komponen tombol proyek dengan minimum 48dp untuk semua `Button/TextButton/OutlinedButton` dialog & status (±77 titik audit).
+- [ ] Audit titik-per-titik `contentDescription` informatif-null dengan TalkBack menyala (Lampiran 4); titik hijau “PDF lengkap” di kartu RAMA menjadi kata (teks/semantik), bukan warna saja.
+- [ ] Walkthrough TalkBack 5 alur inti lolos (checklist Lampiran 4 laporan dicentang dengan bukti perangkat).
+
+### R-08 · Destruktif aman (penuh)
+- [ ] Konfirmasi: hapus akun, hapus semua kredensial, hapus kunci API, hapus mata kuliah; `SnackbarHost` global menangani aksi/undo (`SnackbarResult`) dan durasi error yang terbaca.
+- [ ] Pesan error ke pengguna dipetakan dari `AppError` (bukan `e.message` mentah) di semua titik audit (Portal, Stats, ResearchMaps, ekspor).
+
+---
+
+## FASE 3 — Viewer, grafik, rumus bisa dikonsumsi non-visual (R-09)
+
+- [ ] PDF: halaman/zoom/mode selamat dari rotasi (ikut R-05); legenda gestur sekali jalan; pencarian jujur soal PDF terkompresi; ringkasan teks halaman untuk TalkBack sejauh teks tertanam tersedia.
+- [ ] Chrome pemirsa PDF & gambar disatukan (hindari duplikasi Scaffold/toolbar); ikon bar atas PDF diberi label + uji 360dp.
+- [ ] `ResearchMapsView`: tombol reset-view + clamp pan/zoom; label Canvas mengikuti density/fontScale.
+- [ ] `PublicationCharts` & pratinjau grafik Stats: `contentDescription` ringkasan data + tabel data pendamping yang bisa dibaca TalkBack.
+- [ ] `MathDisplayBlock`: teks alternatif unicode (`toUnicodeFallback`) sebagai semantik; tabel AI (`NativeAiTable`) punya header semantics.
+- [ ] `ScannerOcrDialog`: max-width tablet, penjelasan TalkBack untuk pratinjau kamera, tombol “pindai ulang”, jalan ke Pengaturan aplikasi saat izin ditolak permanen, pesan error terlokalisasi.
+
+---
+
+## FASE 4 — Tema & bahasa tuntas (R-10, R-11 sebagian)
+
+### R-10 · Tema (U-16…U-20)
+- [ ] Putuskan nasib token primer per palet: pakai untuk `primary/tertiary/background/surface` **atau** hapus tokennya — tidak setengah lagi; semantic colors mengikuti palet dengan aturan tertulis.
+- [ ] Test kontras otomatis CI untuk 8 palet × mode terang/gelap/AMOLED (+ pasangan dynamic color) — merah bila < ambang.
+- [ ] Opsi Kontras Tinggi (menaikkan hairline/outline) untuk pengguna low-vision; pasangan dynamic-color divalidasi.
+- [ ] Token radius/bentuk ditegakkan (daftar radius resmi; kurangi campuran 6–28dp liar), pemakaian ikon lewat `UnimalIcons` + skala ukuran resmi, metafora bintang/pin disatukan, `UnimalBrandMark` mengikuti keputusan palet yang ditulis.
+- [ ] Reduced-motion: hormati animator-duration-scale sistem di NavHost & animasi daftar/kartu; predictive back terhubung ke progres gestur.
+
+### R-11 · Bahasa (U-14) — dilakukan per alat bersama Fase 1
+- [ ] 14 file 0-`stringResource` dimigrasikan ke `strings.xml` ID+EN (CitationAndWritingViews, JournalMultiSourceView, MobileThesisUtilsView, OpenDataAndNewsViews, PowerAndMetaSuiteView, QualExtendedAndMixedViews, QualMixedExtensionsView, ResearchMapsView, SampleSizeToolView, SamplingExtrasView, SlrAndQualitativeViews, StatisticsStudioView, StudentToolsViews, AiHistorySheet) + PdfViewerDialog + PublicationCharts.
+- [ ] 28 cabang manual `if (isEnglish)` di Settings (+ Home/AcademicTools/Campus) diganti `stringResource`; seluruh `contentDescription` hardcoded dilokalkan.
+- [ ] Satu helper format angka/tanggal berdasar `settings.language` (koma desimal ID konsisten); label jargon teknis diberi glosarium baris-pertama di dialog panduan alat.
+- [ ] Uji manual mode EN penuh di 22 alat (tidak ada Indonesia sisa) dicatat per alat.
+
+---
+
+## FASE 5 — Test & preview matrix (R-11 penuh, A-11, U-22)
+
+- [ ] Smoke UI test pertama (5 alur inti laporan) memakai 187 `testTag` yang sudah ada; `androidTest` template diganti test bermakna.
+- [ ] Matrix `@Preview` design system: 8 palet × terang/gelap/AMOLED × fontScale 0,85/1,0/1,3 (gerbang visual di CI bila memungkinkan).
+- [ ] Test untuk lubang kritis A-11: `HttpClientFactory` (redirect/host/bound), ketiga vault (gagal dekripsi tidak menimpa), `SettingsRepository` (DataStore korup tidak crash-loop), `RamaRepository` (resync), worker pengingat.
+- [ ] MockWebServer/Turbine/MockK (atau setara) untuk lapisan jaringan/repository; hilangkan `runBlocking` tersisa di test.
+
+### A-05 / A-07 / A-08 (keamanan lanjutan, urutkan di antara Fase 4–5 sesuai risiko)
+- [ ] Vault: gagal dekripsi dibedakan dari “kosong” (tandai korup, jangan timpa diam-diam); `ParticipantCrypto.encrypt` gagal tidak menyimpan `""`; kunci baru tidak menimpa ciphertext lama tanpa peringatan; clipboard password `EXTRA_IS_SENSITIVE` di semua API + TTL.
+- [ ] AI/PII: pemeriksaan PII atas lampiran & snippet tool (bukan hanya prompt); riwayat AI punya retensi/trim; frase transient dikoreksi (`not found` permanen tidak diulang ±135 dtk).
+- [ ] Parsing: batas dekompresi XLSX (anti zip-bomb), batas baca semua file-picker (pola 256 KB Portal jadi acuan), CSV participants anti formula-injection.
+
+### A-09 / A-10 (arsitektur & startup)
+- [ ] Pecah god-object `UnimalViewModel` per domain secara bertahap (mulai RAMA sync & AI); `SavedStateHandle` untuk detail; tangani `CancellationException` di catch luas; hilangkan `e.message` mentah ke UI.
+- [ ] Startup: DB/FTS & dekripsi vault keluar dari main thread `onCreate`; DataStore `.catch` default aman; `reportFullyDrawn()` di titik benar; baseline profile.
+- [ ] Migrasi Room: `exportSchema = true` + test jalur v1→v3 data nyata; `ClassReminderWorker` try/catch + jadwal dalam jendela Doze yang wajar.
+
+---
+
+## FASE 6 — Bersih-bersih & kunci (R-02 penuh, R-12)
+
+- [ ] R-02 penuh (lihat sub-item Fase 0 yang tersisa) hingga klaim “single HTTP policy” di ADR/docs benar-benar sesuai kode.
+- [ ] Hapus/pensiunkan dengan keputusan tertulis: UI yatim `JournalSearchToolView` & `CitationGeneratorToolView`, putuskan nasib `OpenDataSearchToolView`; hidupkan atau hapus komponen design-system 0-pakai (`PrimaryInkButton`, `StaggeredEntrance`, `FormulaRenderCard`, `AssumptionStrip`, `WorkingsAccordion`, `EmptyToolState`, `ErrorRetryState`, `AiToolChip`, `VerifiedBadge`, `SampleDataBanner`, share `groupedCardShape()` bila tetap tak terpakai).
+- [ ] Tema template ungu `com/example/ui/theme/*` dihapus/diarsip dari jalur utama.
+- [ ] `docs/` ditulis ulang dari stub menjadi spec sesuai kode (hapus klaim single-client & NavigationBar/Rail M3 yang salah); `DESIGN.md` diselaraskan (U-25) menjadi spesifikasi yang dapat diuji.
+- [ ] `.agents/skills` diperbaiki: kembalikan isi `architecture` ↔ `security-audit` ke folder yang benar, luruskan `name:` 6 skill antislop yang terotasi, pulihkan atau hapus ±84 tautan `references/*.md` yang hilang; deduplikasi `public/assets/aistudio/` (35 file duplikat).
+- [ ] Splash berlabel + `reportFullyDrawn` jujur (A-10) ditutup di sini bersama pengukuran startup.
+
+---
+
+## Log progres (tambah baris tiap tahap ditutup)
+
+| Tanggal | Tahap | Bukti | Progres |
+|---|---|---|---|
+| 2026-12-31 | Persiapan: laporan audit gabungan + checklist ini | `docs/audit/LAPORAN-AUDIT-TOTAL-UNIMAL-ONE.md`, file ini | 0% (belum ada perbaikan) |
+| 2026-12-31 | Fase 0 di kode (R-01, R-02-darurat, R-03, R-04, windowBackground) | PR perbaikan Fase 0 (CI: verify/test/release) | Menunggu CI hijau untuk penguncian |

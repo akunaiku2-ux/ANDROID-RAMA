@@ -141,7 +141,7 @@ class HttpClientFactory(
     }
 }
 
-private class UserAgentInterceptor : Interceptor {
+internal class UserAgentInterceptor : Interceptor {
     override fun intercept(chain: Interceptor.Chain): Response {
         val req = chain.request().newBuilder()
             .header("User-Agent", AppConstants.USER_AGENT)
@@ -150,7 +150,7 @@ private class UserAgentInterceptor : Interceptor {
     }
 }
 
-private class SecurityPolicyInterceptor(
+internal class SecurityPolicyInterceptor(
     private val allowPortalHttpProvider: () -> Boolean,
     private val onDiagnosticLog: (String, String, String) -> Unit
 ) : Interceptor {
@@ -186,8 +186,18 @@ private class SecurityPolicyInterceptor(
                 if (redirectCount > AppConstants.MAX_REDIRECTS) {
                     throw SecurityPolicyException(AppError.RedirectNotAllowed("Terlalu banyak pengalihan URL."))
                 }
-                val resolved = request.url.resolve(location)
+                val resolvedRaw = request.url.resolve(location)
                     ?: throw SecurityPolicyException(AppError.RedirectNotAllowed())
+                // Secrets in the query (e.g. api_key for APIs that require it) must never
+                // leak to a different host on redirect.
+                val resolved = if (resolvedRaw.host.equals(request.url.host, ignoreCase = true)) {
+                    resolvedRaw
+                } else {
+                    resolvedRaw.newBuilder().apply {
+                        listOf("api_key", "apikey", "api-key", "token", "access_token", "access-token")
+                            .forEach { removeQueryParameter(it) }
+                    }.build()
+                }
                 val redirectValidation = UrlSecurityValidator.validateUrl(
                     resolved.toString(),
                     allowPortalHttp = allowPortalHttpProvider()
@@ -222,6 +232,9 @@ private class SecurityPolicyInterceptor(
 }
 
 class SecurityPolicyException(val appError: AppError) : IOException(appError.userMessage)
+
+fun ResponseBody.readBoundedUtf8(maxBytes: Long): String =
+    readBoundedBytes(this, maxBytes).toString(Charsets.UTF_8)
 
 fun readBoundedBytes(body: ResponseBody, maxBytes: Long): ByteArray {
     val contentLength = body.contentLength()

@@ -57,6 +57,8 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.biometric.BiometricManager
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -103,6 +105,7 @@ fun SettingsScreen(
     onShowMessage: (String) -> Unit
 ) {
     val semantic = LocalSemanticColors.current
+    val context = LocalContext.current
     var showLicensesDialog by remember { mutableStateOf(false) }
     var rateLimitSlider by remember(settings.ramaRateLimitMs) { mutableFloatStateOf(settings.ramaRateLimitMs.toFloat()) }
     var cacheLimitSlider by remember(settings.cacheLimitMb) { mutableFloatStateOf(settings.cacheLimitMb.toFloat()) }
@@ -417,7 +420,19 @@ fun SettingsScreen(
                     SettingsToggleRow(
                         label = stringResource(R.string.settings_app_lock),
                         checked = settings.appLockEnabled,
-                        onCheckedChange = onAppLockChange
+                        onCheckedChange = { enabled ->
+                            if (enabled) {
+                                val authenticators = BiometricManager.Authenticators.BIOMETRIC_STRONG or
+                                    BiometricManager.Authenticators.DEVICE_CREDENTIAL
+                                if (BiometricManager.from(context).canAuthenticate(authenticators) != BiometricManager.BIOMETRIC_SUCCESS) {
+                                    onShowMessage(context.getString(R.string.settings_lock_unavailable))
+                                } else {
+                                    onAppLockChange(true)
+                                }
+                            } else {
+                                onAppLockChange(false)
+                            }
+                        }
                     )
                     GroupDivider(semantic.hairline)
                     SettingsToggleRow(
