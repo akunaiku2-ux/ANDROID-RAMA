@@ -195,7 +195,7 @@ internal class SecurityPolicyInterceptor(
                 } else {
                     resolvedRaw.newBuilder().apply {
                         listOf("api_key", "apikey", "api-key", "token", "access_token", "access-token")
-                            .forEach { removeQueryParameter(it) }
+                            .forEach { removeAllQueryParameters(it) }
                     }.build()
                 }
                 val redirectValidation = UrlSecurityValidator.validateUrl(
