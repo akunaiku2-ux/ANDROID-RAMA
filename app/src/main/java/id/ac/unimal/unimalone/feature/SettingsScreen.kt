@@ -110,6 +110,7 @@ fun SettingsScreen(
     var rateLimitSlider by remember(settings.ramaRateLimitMs) { mutableFloatStateOf(settings.ramaRateLimitMs.toFloat()) }
     var cacheLimitSlider by remember(settings.cacheLimitMb) { mutableFloatStateOf(settings.cacheLimitMb.toFloat()) }
     val isEnglish = settings.language == AppLanguage.ENGLISH
+    val lockUnavailableMessage = stringResource(R.string.settings_lock_unavailable)
 
     val notifPermissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -425,7 +426,7 @@ fun SettingsScreen(
                                 val authenticators = BiometricManager.Authenticators.BIOMETRIC_STRONG or
                                     BiometricManager.Authenticators.DEVICE_CREDENTIAL
                                 if (BiometricManager.from(context).canAuthenticate(authenticators) != BiometricManager.BIOMETRIC_SUCCESS) {
-                                    onShowMessage(context.getString(R.string.settings_lock_unavailable))
+                                    onShowMessage(lockUnavailableMessage)
                                 } else {
                                     onAppLockChange(true)
                                 }
