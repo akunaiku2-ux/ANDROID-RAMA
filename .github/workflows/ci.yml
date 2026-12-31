@@ -42,8 +42,35 @@ jobs:
           distribution: temurin
           java-version: "17"
           cache: gradle
-      - name: Unit tests, lint, assemble debug
-        run: ./gradlew testDebugUnitTest lintDebug assembleDebug --stacktrace
+      - name: Unit tests
+        run: ./gradlew testDebugUnitTest --stacktrace 2>&1 | tee gradle-test.log; exit ${PIPESTATUS[0]}
+      - name: Assemble debug APK
+        run: ./gradlew assembleDebug --stacktrace 2>&1 | tee gradle-assemble.log; exit ${PIPESTATUS[0]}
+      - name: Lint debug
+        run: ./gradlew lintDebug --stacktrace 2>&1 | tee gradle-lint.log; exit ${PIPESTATUS[0]}
+      - name: Surface build failures as annotations
+        if: failure()
+        run: |
+          for log in gradle-test.log gradle-assemble.log gradle-lint.log; do
+            if [ -f "$log" ]; then
+              grep -E "^e: |What went wrong|Execution failed|FAILED" "$log" | head -n 30 | while IFS= read -r line; do
+                msg=$(echo "$line" | sed 's/^e: //' | tr '\n' ' ' | cut -c1-400)
+                echo "::error::$msg"
+              done
+            fi
+          done
+          if [ -f app/build/reports/lint-results-debug.txt ]; then
+            grep -E ": Error: " app/build/reports/lint-results-debug.txt | head -n 40 | while IFS= read -r line; do
+              file=$(echo "$line" | cut -d: -f1)
+              ln=$(echo "$line" | cut -d: -f2)
+              msg=$(echo "$line" | cut -c1-400)
+              echo "::error file=$file,line=$ln::$msg"
+            done
+          fi
+          grep -h "FAILED" app/build/test-results/testDebugUnitTest/*.xml 2>/dev/null | head -n 20 | while IFS= read -r line; do
+            echo "::error::Unit test failure: $(echo "$line" | cut -c1-400)"
+          done
+          true
       - name: Upload test & lint reports on failure
         if: failure()
         uses: actions/upload-artifact@v4
@@ -52,6 +79,7 @@ jobs:
           path: |
             app/build/reports/tests/
             app/build/reports/lint-results-debug.*
+            gradle-*.log
           if-no-files-found: ignore
 
   release:
@@ -72,6 +100,17 @@ jobs:
           STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
-        run: ./gradlew assembleRelease --stacktrace
+        run: ./gradlew assembleRelease --stacktrace 2>&1 | tee gradle-release.log; exit ${PIPESTATUS[0]}
+      - name: Surface release failures as annotations
+        if: failure()
+        run: |
+          if [ -f gradle-release.log ]; then
+            grep -E "^e: |What went wrong|Execution failed|FAILED|Missing class|desugaring" gradle-release.log | head -n 40 | while IFS= read -r line; do
+              msg=$(echo "$line" | sed 's/^e: //' | tr '\n' ' ' | cut -c1-400)
+              echo "::error::$msg"
+            done
+          fi
+          ls app/build/outputs/apk/release/ 2>/dev/null || true
+          true
       - name: Show release outputs
         run: ls -lah app/build/outputs/apk/release/
