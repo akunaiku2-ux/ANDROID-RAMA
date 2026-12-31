@@ -8,7 +8,7 @@
 > 3. “100% per tahap” = semua sub-item tahap itu `[x]`; tahap tidak boleh ditutup dengan sub-item parsial yang disembunyikan.
 > 4. Bila implementasi ternyata menutup hanya sebagian ID (mis. interceptor bersama, bukan satu instance client), tulis jujur di kolom Catatan — jangan centang penuh.
 
-**Terakhir diperbarui:** 31 Desember 2026 — Fase 0 selesai di kode, menunggu verifikasi CI pada PR perbaikan tahap ini.
+**Terakhir diperbarui:** 31 Desember 2026 — Fase 0 **lolos GitHub Actions** (run 53045489773: verify + unit tests + lint + assemble debug + assemble release/R8, semua centang CI hijau di PR #1).
 **Cara hitung progres:** (sub-item `[x]` ÷ total sub-item di file ini) × 100%. Total dihitung ulang setiap tahap ditutup.
 
 ---
@@ -21,7 +21,7 @@
 - [x] Signing release kondisional (env `KEYSTORE_*` / `keystore.properties` lokal); tanpa kredensial → APK unsigned, **tidak ada** fallback ke `my-upload-key.jks`; debug memakai signing bawaan AGP (hapus ketergantungan `debug.keystore` yang tidak ada).
 - [x] Dependensi mati dihapus dari build: Moshi + KSP codegen + logging-interceptor (0 pemakaian terverifikasi grep).
 - [x] `gradlew.bat` resmi (v9.3.1) ditambahkan — kontributor Windows bisa build.
-- [x] GitHub Actions `.github/workflows/ci.yml`: job *verify* (paritas strings ID/EN + header lisensi via `scripts/ci/`), job *test* (`testDebugUnitTest` + `lintDebug` + `assembleDebug`), job *release* (`assembleRelease` dengan R8). **Bukti lolos: menunggu CI run PR ini.**
+- [x] GitHub Actions `.github/workflows/ci.yml`: job *verify* (paritas strings ID/EN + header lisensi via `scripts/ci/`), job *test* (unit test + lint + assemble debug sebagai step terpisah dengan error tersaji sebagai annotation), job *release* (`assembleRelease` + R8). **Bukti lolos: run 53045489773 di PR #1 (semua job hijau).**
 - [ ] Artefak rilis nyata di `dist/` (APK + checksum) & catatan versi diselaraskan (`versionCode/Name` vs release-notes) — butuh satu rilis resmi.
 - [ ] Baseline profile untuk startup (A-02/A-10) — Fase 6.
 
@@ -161,4 +161,4 @@
 | Tanggal | Tahap | Bukti | Progres |
 |---|---|---|---|
 | 2026-12-31 | Persiapan: laporan audit gabungan + checklist ini | `docs/audit/LAPORAN-AUDIT-TOTAL-UNIMAL-ONE.md`, file ini | 0% (belum ada perbaikan) |
-| 2026-12-31 | Fase 0 di kode (R-01, R-02-darurat, R-03, R-04, windowBackground) | PR perbaikan Fase 0 (CI: verify/test/release) | Menunggu CI hijau untuk penguncian |
+| 2026-12-31 | Fase 0 (R-01, R-02-darurat, R-03, R-04, windowBackground) | PR #1; CI run 53045489773 hijau (verify, unit test + lint + debug, release R8); kegagalan awal diperbaiki via annotation CI: `removeAllQueryParameters`, Robolectric API 34, pola `&`, lint `stringResource` | Fase 0 terkunci — lanjut Fase 1 |
