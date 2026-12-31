@@ -47,6 +47,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -493,6 +494,7 @@ fun PdfViewerDialog(
                         if (nightInvert) Color(0xFF141416)
                         else MaterialTheme.colorScheme.surfaceContainerHighest
                     )
+                    .imePadding()
                     .padding(padding)
             ) {
                 AnimatedVisibility(visible = showSearchBar) {
