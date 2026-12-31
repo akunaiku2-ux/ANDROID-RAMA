@@ -8,8 +8,8 @@
 > 3. “100% per tahap” = semua sub-item tahap itu `[x]`; tahap tidak boleh ditutup dengan sub-item parsial yang disembunyikan.
 > 4. Bila implementasi ternyata menutup hanya sebagian ID (mis. interceptor bersama, bukan satu instance client), tulis jujur di kolom Catatan — jangan centang penuh.
 
-**Terakhir diperbarui:** 31 Desember 2026 — Fase 0 **lolos GitHub Actions** (run 53045489773: verify + unit tests + lint + assemble debug + assemble release/R8, semua centang CI hijau di PR #1).
-**Cara hitung progres:** (sub-item `[x]` ÷ total sub-item di file ini) × 100%. Total dihitung ulang setiap tahap ditutup.
+**Terakhir diperbarui:** 31 Desember 2026 — Fase 1: mekanisme R-05/R-06 + konfirmasi destruktif R-08-sebagian **lolos GitHub Actions** (run 53048465390, 53049415232, 53050331853; PR #1). **Fase 1 belum ditutup** — sisa eksplisit: R-05#1 (registry/selamat pindah sub-tab), R-06#2–3 penuh, checklist 22 alat (+R-11 per alat). Progres: **23/97 sub-item (23,7%)**.
+**Cara hitung progres:** (sub-item `[x]` ÷ total sub-item di file ini) × 100%. Total dihitung **per token ceklis pada baris butir** (22 token alat pada checklist per-alat dihitung satu-satu): 97 sub-item. (Hitungan lama per baris = 80; diselaraskan 31 Des 2026 — 19/80 lama ≡ 19/97 token sebelum centang Fase 1 hari ini.)
 
 ---
 
@@ -59,16 +59,18 @@
 
 ## FASE 1 — Kehilangan data & keyboard (R-05, R-06, R-08 sebagian)
 
+> **Status 31 Des 2026:** mekanisme selesai & CI hijau (R-05#2, R-05#3, R-06#1, R-08-sebagian tercentang). **Belum ditutup** — sisa: R-05#1, R-06#2, R-06#3, checklist 22 alat (+R-11 per alat).
+
 ### R-05 · State formulir selamat dari rotasi / pindah tab / process-death (U-01, U-02, A-09)
-- [ ] Registry state per-alat (angkat dari `remember` lokal ke ViewModel/registry yang selamat dari rotasi & pindah sub-tab) — mulai SampleSize, StatisticsStudio (`rawData`), AI prompt, PDF page/zoom, Portal tab, `activeTool` hub Alat.
-- [ ] `rememberSaveable` untuk state ephemeral murah: tab Portal, query/filter hub, gulir detail RAMA, draf pendek.
-- [ ] Detail RAMA memakai argumen rute (OAI ID) + restore dari DB; hapus pola `selectedRecord == null → popBackStack()` senyap; deep-link masuk/keluar.
-- [ ] Gulung ke 22 alat satu per satu (checklist per alat di bawah), tanpa mengubah perilaku hitung.
+- [ ] Registry state per-alat (angkat dari `remember` lokal ke ViewModel/registry yang selamat dari rotasi & pindah sub-tab) — mulai SampleSize, StatisticsStudio (`rawData`), AI prompt, PDF page/zoom, Portal tab, `activeTool` hub Alat. *Catatan (belum centang):* mekanisme `rememberSaveable` sudah terpasang untuk himpunan awal itu (commit `dd63dba`, CI 53048465390) — selamat dari rotasi/process-death. Belum tuntas: pengangkatan ke ViewModel/registry agar selamat dari **pindah sub-tab** (komposibel detail keluar pohon komposisi saat ganti alat), dan di PDF `listState` halaman + `offset` pan masih `remember` biasa (halaman pulih via SharedPreferences saat dibuka ulang; zoom `scale` sudah saveable). Sisa pekerjaan ini adalah penyelesaian Fase 1 (bersama checklist per alat).
+- [x] `rememberSaveable` untuk state ephemeral murah: tab Portal, query/filter hub, gulir detail RAMA, draf pendek. — **Bukti:** commit `dd63dba` (PR #1), CI run 53048465390 hijau; terverifikasi grep: `selectedTab` PortalScreen:143, `searchQuery` AcademicToolsScreen:361, gulir detail RAMA `rememberSaveableScrollState()` RamaScreens:643/922.
+- [x] Detail RAMA memakai argumen rute (OAI ID) + restore dari DB; hapus pola `selectedRecord == null → popBackStack()` senyap; deep-link masuk/keluar. — **Bukti:** commit `dd63dba` (route `rama_detail/{oaiId}`, `restoreRecordByOaiId` + loading state, deep link `unimalone://rama/{oaiId}` di navigasi + manifest), CI run 53048465390 hijau.
+- [ ] Gulung ke 22 alat satu per satu (checklist per alat di bawah), tanpa mengubah perilaku hitung. *Catatan:* mekanisme R-05/R-06 sudah generik (`rememberSaveable` + `imePadding` ToolScaffold), tetapi centang per alat menunggu R-05#1 (selamat pindah sub-tab), R-06#2, R-06#3, dan R-11 bahasa per alat — Fase 1 **belum ditutup**.
 
 ### R-06 · Formulir ramah keyboard (U-03)
-- [ ] `imePadding` (dan `navigationBarsPadding` seperlunya) di semua layar/dialog berformulir — acuan: `AiAssistantScreen`.
-- [ ] `KeyboardType` numerik/URL/password mengikuti acuan `SampleSizeToolView`; `ImeAction` Next/Done/Search + aksi kirim; `FocusRequester` field pertama + gulir-ke-field-aktif.
-- [ ] Pesan validasi di dekat field (bukan `toDoubleOrNull` senyap, bukan hanya warna) untuk semua field numerik alat.
+- [x] `imePadding` (dan `navigationBarsPadding` seperlunya) di semua layar/dialog berformulir — acuan: `AiAssistantScreen`. — **Bukti:** `ToolScaffold` (pembungkus tunggal semua 22 alat, AcademicToolsScreen:461) + hub Alat, dialog panduan, AccountsSheet, AiToolBottomSheet, ApiKeysSettingsDialog, dialog jadwal Portal, daftar tab utama Portal (commit `f409cb3`), daftar pencarian RAMA, dialog Pemindai OCR, penampil PDF; commit `dd63dba`+`5bc342e`+`f409cb3`, CI run 53048465390, 53049415232, 53050331853 hijau. Dialog Material (AlertDialog) menyesuaikan IME lewat jendela platform.
+- [ ] `KeyboardType` numerik/URL/password mengikuti acuan `SampleSizeToolView`; `ImeAction` Next/Done/Search + aksi kirim; `FocusRequester` field pertama + gulir-ke-field-aktif. *Catatan (belum centang):* selesai di SampleSize (rantai Next/Done + autofocus field pertama), dialog jadwal Portal (rantai Next→Done), editor Akun (Done=simpan), dan `ImeAction.Send` di AiAssistantScreen + AiToolBottomSheet (commit `dd63dba`, CI 53048465390). Belum disapu ke semua formulir alat lain (audit `KeyboardType` per field, autofocus field pertama, gulir-ke-field-aktif) — bagian penyelesaian Fase 1 per alat.
+- [ ] Pesan validasi di dekat field (bukan `toDoubleOrNull` senyap, bukan hanya warna) untuk semua field numerik alat. *Catatan (belum centang):* tuntas di SampleSize (11 field numerik `isError` + `supportingText` `sample_field_must_be_number`, commit `dd63dba`). Alat lain (Stats Studio, PowerMeta, GPA, kualitatif, dst.) masih mem-parse senyap — disapu bersama checklist per alat Fase 1.
 
 ### Checklist per alat (22) untuk R-05 + R-06 + R-11 (bahasa) — centang per alat hanya bila ketiganya beres
 - [ ] 01 JOURNALS (`JournalMultiSourceView`) · [ ] 02 CITATION · [ ] 03 BOOLEAN · [ ] 04 WRITING
@@ -78,7 +80,7 @@
 - [ ] 17 SKRIPSI_HELPER · [ ] 18 GPA · [ ] 19 TARGET_GPA · [ ] 20 POMODORO (timer berbasis deadline, bukan ketukan per detik) · [ ] 21 DIRECTORY · [ ] 22 CACHE
 
 ### R-08 · Destruktif aman (bagian Fase 1: data riset)
-- [ ] Konfirmasi untuk kosongkan data Stats & hapus skenario GPA / kode kualitatif / peserta / baris joint-display / jadwal Portal; pertimbangkan undo-via-snackbar untuk kelas data riset (tangan pertama: undo untuk skenario & jadwal).
+- [x] Konfirmasi untuk kosongkan data Stats & hapus skenario GPA / kode kualitatif / peserta / baris joint-display / jadwal Portal; pertimbangkan undo-via-snackbar untuk kelas data riset (tangan pertama: undo untuk skenario & jadwal). — **Bukti:** commit `dd63dba` memasang `ConfirmationDialog` yang sama di Stats (kosongkan), GPA (hapus mata kuliah/skenario), kualitatif (hapus kode, baris joint-display, peserta), Portal (hapus jadwal); string `confirm_delete_*`/`stats_clear_*` ID+EN. CI run 53048465390 hijau. *Catatan:* undo-via-snackbar dipertimbangkan dan dijadwalkan eksplisit di R-08 penuh Fase 2 (`SnackbarHost` global) — bukan bagian centang ini.
 
 ---
 
@@ -162,3 +164,4 @@
 |---|---|---|---|
 | 2026-12-31 | Persiapan: laporan audit gabungan + checklist ini | `docs/audit/LAPORAN-AUDIT-TOTAL-UNIMAL-ONE.md`, file ini | 0% (belum ada perbaikan) |
 | 2026-12-31 | Fase 0 (R-01, R-02-darurat, R-03, R-04, windowBackground) | PR #1; CI run 53045489773 hijau (verify, unit test + lint + debug, release R8); kegagalan awal diperbaiki via annotation CI: `removeAllQueryParameters`, Robolectric API 34, pola `&`, lint `stringResource` | Fase 0 terkunci — lanjut Fase 1 |
+| 2026-12-31 | Fase 1 (sebagian): R-05#2, R-05#3, R-06#1, R-08-sebagian tercentang | PR #1; commit `dd63dba` + `5bc342e` + `f409cb3`; CI run 53048465390, 53049415232, 53050331853 hijau semua job. Skills dibaca per isi folder (MASVS di folder `architecture`, arsitektur di `security-audit`); sisa referensi skills masih dibaca sebelum Fase 2. | 23/97 (23,7%) — Fase 1 belum ditutup; lanjut R-05#1, R-06#2–3, R-11 per alat |
