@@ -42,6 +42,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import id.ac.unimal.unimalone.design.rememberSaveableScrollState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -71,11 +73,11 @@ fun PowerAndMetaSuiteView(
     val context = androidx.compose.ui.platform.LocalContext.current
     val accent = ToolAccentDomain.QUANTITATIVE.accentColor()
     val semantic = LocalSemanticColors.current
-    var tab by remember { mutableIntStateOf(0) }
+    var tab by rememberSaveable { mutableIntStateOf(0) }
     val tabs = listOf("Power & MDE", "Effect Size", "Koreksi p / CI", "Uji Lanjutan", "Meta-Analisis")
     var exportScene by remember { mutableStateOf<ExportFigureScene?>(null) }
-    var liveSummary by remember { mutableStateOf("") }
-    var isSampleActive by remember { mutableStateOf(false) }
+    var liveSummary by rememberSaveable { mutableStateOf("") }
+    var isSampleActive by rememberSaveable { mutableStateOf(false) }
 
     RegisterSampleHandler(
         toolId = "POWER_META",
@@ -113,7 +115,7 @@ fun PowerAndMetaSuiteView(
     ) {
         item(key = "pm_tabs") {
             Row(
-                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberSaveableScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 tabs.forEachIndexed { idx, label ->
@@ -124,13 +126,13 @@ fun PowerAndMetaSuiteView(
 
         when (tab) {
             0 -> item(key = "pm_power") {
-                var powerMode by remember { mutableIntStateOf(0) }
+                var powerMode by rememberSaveable { mutableIntStateOf(0) }
                 val powerModes = listOf("t-test", "ANOVA", "Korelasi r", "Chi-Square", "Regresi f²")
-                var dText by remember { mutableStateOf("0.50") }
-                var alphaText by remember { mutableStateOf("0.05") }
-                var powerText by remember { mutableStateOf("0.80") }
-                var nTotalText by remember { mutableStateOf("128") }
-                var paramText by remember { mutableStateOf("3") }
+                var dText by rememberSaveable { mutableStateOf("0.50") }
+                var alphaText by rememberSaveable { mutableStateOf("0.05") }
+                var powerText by rememberSaveable { mutableStateOf("0.80") }
+                var nTotalText by rememberSaveable { mutableStateOf("128") }
+                var paramText by rememberSaveable { mutableStateOf("3") }
 
                 val eff = dText.toDoubleOrNull() ?: 0.5
                 val alpha = alphaText.toDoubleOrNull() ?: 0.05
@@ -168,7 +170,7 @@ fun PowerAndMetaSuiteView(
                 }
 
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberSaveableScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         powerModes.forEachIndexed { i, lbl ->
                             MinimalFilterPill(lbl, powerMode == i, { powerMode = i })
                         }
@@ -194,8 +196,8 @@ fun PowerAndMetaSuiteView(
             }
 
             1 -> item(key = "pm_es") {
-                var dInput by remember { mutableStateOf("0.50") }
-                var nInput by remember { mutableStateOf("60") }
+                var dInput by rememberSaveable { mutableStateOf("0.50") }
+                var nInput by rememberSaveable { mutableStateOf("60") }
                 val conv = remember(dInput, nInput) {
                     QuantitativeSuiteEngine.convertFromCohensD(dInput.toDoubleOrNull() ?: 0.5, nInput.toIntOrNull() ?: 60)
                 }
@@ -219,9 +221,9 @@ fun PowerAndMetaSuiteView(
             }
 
             2 -> item(key = "pm_mtc") {
-                var pListText by remember { mutableStateOf("0.005, 0.02, 0.04, 0.12") }
-                var succText by remember { mutableStateOf("28") }
-                var totText by remember { mutableStateOf("50") }
+                var pListText by rememberSaveable { mutableStateOf("0.005, 0.02, 0.04, 0.12") }
+                var succText by rememberSaveable { mutableStateOf("28") }
+                var totText by rememberSaveable { mutableStateOf("50") }
                 val ps = pListText.split(',', ' ', ';').mapNotNull { it.trim().toDoubleOrNull() }
                 val rows = remember(ps) { QuantitativeSuiteEngine.correctMultipleTesting(ps) }
                 val ci = remember(succText, totText) {
@@ -249,8 +251,8 @@ fun PowerAndMetaSuiteView(
             }
 
             3 -> item(key = "pm_ext") {
-                var fisherText by remember { mutableStateOf("18,2,5,15") }
-                var trendText by remember { mutableStateOf("10, 12, 13, 16, 18, 21") }
+                var fisherText by rememberSaveable { mutableStateOf("18,2,5,15") }
+                var trendText by rememberSaveable { mutableStateOf("10, 12, 13, 16, 18, 21") }
                 val fNums = fisherText.split(',').mapNotNull { it.trim().toIntOrNull() }
                 val fisherP = if (fNums.size == 4) QuantitativeSuiteEngine.fisherExact2x2(fNums[0], fNums[1], fNums[2], fNums[3]) else null
                 val mcnemar = if (fNums.size == 4) QuantitativeSuiteEngine.mcnemarTest(fNums[1], fNums[2]) else null

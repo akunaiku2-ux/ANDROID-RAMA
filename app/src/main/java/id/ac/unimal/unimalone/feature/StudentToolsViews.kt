@@ -62,6 +62,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -117,14 +118,14 @@ fun JournalSearchToolView(
     val semantic = LocalSemanticColors.current
     val scope = rememberCoroutineScope()
 
-    var query by remember { mutableStateOf("") }
+    var query by rememberSaveable { mutableStateOf("") }
     var fromYear by remember { mutableStateOf<Int?>(null) }
-    var openAccessOnly by remember { mutableStateOf(false) }
+    var openAccessOnly by rememberSaveable { mutableStateOf(false) }
     var sortOption by remember { mutableStateOf(JournalSort.RELEVANCE) }
-    var isLoading by remember { mutableStateOf(false) }
+    var isLoading by rememberSaveable { mutableStateOf(false) }
     var errorMsg by remember { mutableStateOf<String?>(null) }
     var articles by remember { mutableStateOf<List<JournalArticle>>(emptyList()) }
-    var hasSearched by remember { mutableStateOf(false) }
+    var hasSearched by rememberSaveable { mutableStateOf(false) }
 
     fun runSearch() {
         val q = query.trim()
@@ -474,21 +475,21 @@ fun OpenDataSearchToolView(
     val categories = remember {
         listOf("Semua", "Ekonomi", "Sosial", "Pendidikan", "Lingkungan", "Pertanian", "Kesehatan", "Teknologi")
     }
-    var selectedCategory by remember { mutableStateOf("Ekonomi") }
-    var countryCode by remember { mutableStateOf("IDN") }
+    var selectedCategory by rememberSaveable { mutableStateOf("Ekonomi") }
+    var countryCode by rememberSaveable { mutableStateOf("IDN") }
     var compareCountryCode by remember { mutableStateOf<String?>("WLD") }
     var selectedIndicator by remember { mutableStateOf(PublicResearchClient.indicatorPresets.first()) }
-    var customCode by remember { mutableStateOf("") }
-    var catalogFilter by remember { mutableStateOf("") }
+    var customCode by rememberSaveable { mutableStateOf("") }
+    var catalogFilter by rememberSaveable { mutableStateOf("") }
     var chartMode by remember { mutableStateOf(PublicationChartMode.LINE) }
 
-    var isLoadingSeries by remember { mutableStateOf(false) }
+    var isLoadingSeries by rememberSaveable { mutableStateOf(false) }
     var errorMsg by remember { mutableStateOf<String?>(null) }
     var primarySeries by remember { mutableStateOf<DataSeriesResult?>(null) }
     var compareSeries by remember { mutableStateOf<DataSeriesResult?>(null) }
 
     var liveCatalog by remember { mutableStateOf<List<IndicatorPreset>>(emptyList()) }
-    var isLoadingCatalog by remember { mutableStateOf(false) }
+    var isLoadingCatalog by rememberSaveable { mutableStateOf(false) }
     var activeTopicId by remember { mutableStateOf<String?>(null) }
 
     fun loadSeries(indicatorCode: String, c1: String, c2: String?) {
@@ -930,7 +931,7 @@ private fun CompactOptionDropdown(
     onSelect: (String) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var expanded by remember { mutableStateOf(false) }
+    var expanded by rememberSaveable { mutableStateOf(false) }
     Box(modifier = modifier) {
         Surface(
             onClick = { expanded = true },
@@ -1052,8 +1053,8 @@ fun CitationGeneratorToolView(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
-    var doiInput by remember { mutableStateOf("") }
-    var isFetching by remember { mutableStateOf(false) }
+    var doiInput by rememberSaveable { mutableStateOf("") }
+    var isFetching by rememberSaveable { mutableStateOf(false) }
     var draft by remember { mutableStateOf(CitationDraft()) }
     var selectedStyle by remember { mutableStateOf(CitationStyle.APA7) }
 
@@ -1290,11 +1291,11 @@ fun PomodoroTimerToolView() {
         Triple("50 / 10", 50 * 60, 10 * 60),
         Triple("15 / 3", 15 * 60, 3 * 60)
     )
-    var selectedPreset by remember { mutableIntStateOf(0) }
-    var isBreak by remember { mutableStateOf(false) }
-    var remainingSeconds by remember { mutableIntStateOf(presets[0].second) }
-    var isRunning by remember { mutableStateOf(false) }
-    var completedSessions by remember { mutableIntStateOf(0) }
+    var selectedPreset by rememberSaveable { mutableIntStateOf(0) }
+    var isBreak by rememberSaveable { mutableStateOf(false) }
+    var remainingSeconds by rememberSaveable { mutableIntStateOf(presets[0].second) }
+    var isRunning by rememberSaveable { mutableStateOf(false) }
+    var completedSessions by rememberSaveable { mutableIntStateOf(0) }
 
     val totalSeconds = if (isBreak) presets[selectedPreset].third else presets[selectedPreset].second
     val progress = (1f - (remainingSeconds.toFloat() / totalSeconds.coerceAtLeast(1))).coerceIn(0f, 1f)
@@ -1444,7 +1445,7 @@ fun DescriptiveStatsToolView(
 ) {
     val context = LocalContext.current
     val semantic = LocalSemanticColors.current
-    var inputText by remember { mutableStateOf("") }
+    var inputText by rememberSaveable { mutableStateOf("") }
 
     val parsedValues = remember(inputText) {
         CitationAndStatsUtils.parseNumericInput(inputText)
@@ -1453,7 +1454,7 @@ fun DescriptiveStatsToolView(
         CitationAndStatsUtils.computeStats(parsedValues)
     }
 
-    var isSampleActive by remember { mutableStateOf(false) }
+    var isSampleActive by rememberSaveable { mutableStateOf(false) }
 
     RegisterSampleHandler(
         toolId = "STATS_QUICK",

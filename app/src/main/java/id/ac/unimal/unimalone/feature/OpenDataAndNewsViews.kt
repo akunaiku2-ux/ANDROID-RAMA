@@ -62,6 +62,8 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import id.ac.unimal.unimalone.design.rememberSaveableScrollState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -109,7 +111,7 @@ fun OpenDataExtendedHubView(
     val scope = rememberCoroutineScope()
     val aiService = remember { ResearchAiService() }
 
-    var sourceTab by remember { mutableIntStateOf(0) }
+    var sourceTab by rememberSaveable { mutableIntStateOf(0) }
     val sourceTabs = listOf("World Bank", "Cari WB", "BPS WebAPI", "WHO GHO", "data.go.id", "Open-Meteo", "AI Asisten")
 
     RegisterSampleHandler(
@@ -140,7 +142,7 @@ fun OpenDataExtendedHubView(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .horizontalScroll(rememberScrollState())
+                .horizontalScroll(rememberSaveableScrollState())
                 .padding(bottom = 10.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
@@ -153,8 +155,8 @@ fun OpenDataExtendedHubView(
             0 -> OpenDataSearchToolView(fieldColors = fieldColors, onShowMessage = onShowMessage)
 
             1 -> {
-                var kw by remember { mutableStateOf("poverty") }
-                var loading by remember { mutableStateOf(false) }
+                var kw by rememberSaveable { mutableStateOf("poverty") }
+                var loading by rememberSaveable { mutableStateOf(false) }
                 var err by remember { mutableStateOf<String?>(null) }
                 var results by remember { mutableStateOf<List<IndicatorPreset>>(emptyList()) }
 
@@ -204,10 +206,10 @@ fun OpenDataExtendedHubView(
             }
 
             2 -> {
-                var selectedDomain by remember { mutableStateOf("1100") }
-                var kw by remember { mutableStateOf("kemiskinan") }
-                var modeTable by remember { mutableStateOf(false) }
-                var loading by remember { mutableStateOf(false) }
+                var selectedDomain by rememberSaveable { mutableStateOf("1100") }
+                var kw by rememberSaveable { mutableStateOf("kemiskinan") }
+                var modeTable by rememberSaveable { mutableStateOf(false) }
+                var loading by rememberSaveable { mutableStateOf(false) }
                 var err by remember { mutableStateOf<String?>(null) }
                 var itemsList by remember { mutableStateOf<List<BpsItem>>(emptyList()) }
                 val hasKey = apiKeyVault.hasKey(ExternalApiKey.BPS_KEY)
@@ -226,7 +228,7 @@ fun OpenDataExtendedHubView(
                                     Text(if (hasKey) "Key Aktif" else "Atur Key")
                                 }
                             }
-                            Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Row(modifier = Modifier.horizontalScroll(rememberSaveableScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 OpenDataExtendedClient.bpsDomains.forEach { (code, name) ->
                                     MinimalFilterPill(label = "$code $name", selected = selectedDomain == code, onClick = { selectedDomain = code })
                                 }
@@ -284,8 +286,8 @@ fun OpenDataExtendedHubView(
             }
 
             3 -> {
-                var kw by remember { mutableStateOf("Malaria") }
-                var loading by remember { mutableStateOf(false) }
+                var kw by rememberSaveable { mutableStateOf("Malaria") }
+                var loading by rememberSaveable { mutableStateOf(false) }
                 var err by remember { mutableStateOf<String?>(null) }
                 var list by remember { mutableStateOf<List<WhoIndicatorEntry>>(emptyList()) }
 
@@ -323,8 +325,8 @@ fun OpenDataExtendedHubView(
             }
 
             4 -> {
-                var kw by remember { mutableStateOf("stunting aceh") }
-                var loading by remember { mutableStateOf(false) }
+                var kw by rememberSaveable { mutableStateOf("stunting aceh") }
+                var loading by rememberSaveable { mutableStateOf(false) }
                 var err by remember { mutableStateOf<String?>(null) }
                 var list by remember { mutableStateOf<List<OpenDatasetEntry>>(emptyList()) }
 
@@ -367,8 +369,8 @@ fun OpenDataExtendedHubView(
 
             5 -> {
                 var loc by remember { mutableStateOf(OpenDataExtendedClient.climateLocations.first()) }
-                var rain by remember { mutableStateOf(true) }
-                var loading by remember { mutableStateOf(false) }
+                var rain by rememberSaveable { mutableStateOf(true) }
+                var loading by rememberSaveable { mutableStateOf(false) }
                 var series by remember { mutableStateOf<DataSeriesResult?>(null) }
                 var err by remember { mutableStateOf<String?>(null) }
                 var exportScene by remember { mutableStateOf<ExportFigureScene?>(null) }
@@ -380,7 +382,7 @@ fun OpenDataExtendedHubView(
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Text("Open-Meteo Iklim Historis (2015–2024)", style = MaterialTheme.typography.titleSmall)
-                            Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Row(modifier = Modifier.horizontalScroll(rememberSaveableScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 OpenDataExtendedClient.climateLocations.forEach { l ->
                                     MinimalFilterPill(label = l.name, selected = loc == l, onClick = { loc = l })
                                 }
@@ -457,9 +459,9 @@ fun OpenDataExtendedHubView(
             }
 
             else -> {
-                var prompt by remember { mutableStateOf("data kemiskinan Aceh 5 tahun terakhir") }
-                var loading by remember { mutableStateOf(false) }
-                var output by remember { mutableStateOf("") }
+                var prompt by rememberSaveable { mutableStateOf("data kemiskinan Aceh 5 tahun terakhir") }
+                var loading by rememberSaveable { mutableStateOf(false) }
+                var output by rememberSaveable { mutableStateOf("") }
                 LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     item(key = "ai_ind") {
                         Column(
@@ -537,9 +539,9 @@ fun ResearchNewsRssView(
     val feeds = remember { mutableStateListOf<NewsFeedSource>().apply { addAll(RssFeedClient.defaultFeeds) } }
     var selectedFeed by remember { mutableStateOf(feeds.first()) }
     var items by remember { mutableStateOf<List<NewsFeedItem>>(emptyList()) }
-    var loading by remember { mutableStateOf(false) }
+    var loading by rememberSaveable { mutableStateOf(false) }
     var err by remember { mutableStateOf<String?>(null) }
-    var showAddDialog by remember { mutableStateOf(false) }
+    var showAddDialog by rememberSaveable { mutableStateOf(false) }
 
     fun load(feed: NewsFeedSource) {
         scope.launch {
@@ -592,7 +594,7 @@ fun ResearchNewsRssView(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .horizontalScroll(rememberScrollState())
+                .horizontalScroll(rememberSaveableScrollState())
                 .padding(bottom = 10.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically
@@ -648,8 +650,8 @@ fun ResearchNewsRssView(
     }
 
     if (showAddDialog) {
-        var name by remember { mutableStateOf("") }
-        var url by remember { mutableStateOf("https://") }
+        var name by rememberSaveable { mutableStateOf("") }
+        var url by rememberSaveable { mutableStateOf("https://") }
         AlertDialog(
             onDismissRequest = { showAddDialog = false },
             containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,

@@ -50,6 +50,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import id.ac.unimal.unimalone.design.rememberSaveableScrollState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -106,9 +108,9 @@ fun SettingsScreen(
 ) {
     val semantic = LocalSemanticColors.current
     val context = LocalContext.current
-    var showLicensesDialog by remember { mutableStateOf(false) }
-    var rateLimitSlider by remember(settings.ramaRateLimitMs) { mutableFloatStateOf(settings.ramaRateLimitMs.toFloat()) }
-    var cacheLimitSlider by remember(settings.cacheLimitMb) { mutableFloatStateOf(settings.cacheLimitMb.toFloat()) }
+    var showLicensesDialog by rememberSaveable { mutableStateOf(false) }
+    var rateLimitSlider by rememberSaveable(settings.ramaRateLimitMs) { mutableFloatStateOf(settings.ramaRateLimitMs.toFloat()) }
+    var cacheLimitSlider by rememberSaveable(settings.cacheLimitMb) { mutableFloatStateOf(settings.cacheLimitMb.toFloat()) }
     val isEnglish = settings.language == AppLanguage.ENGLISH
     val lockUnavailableMessage = stringResource(R.string.settings_lock_unavailable)
 
@@ -617,7 +619,7 @@ fun SettingsScreen(
             title = { Text(stringResource(R.string.settings_licenses_title), style = MaterialTheme.typography.titleLarge) },
             text = {
                 Text(
-                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                    modifier = Modifier.verticalScroll(rememberSaveableScrollState()),
                     text = """
                         Unimal One · Lisensi Target: Apache-2.0
                         

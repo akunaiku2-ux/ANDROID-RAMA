@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
@@ -45,6 +46,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import id.ac.unimal.unimalone.design.rememberSaveableScrollState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -73,7 +76,7 @@ fun ApiKeysSettingsDialog(
     val semantic = LocalSemanticColors.current
     val maskedMap = remember { mutableStateMapOf<ExternalApiKey, String>().apply { putAll(vault.getAllMasked()) } }
     var editingKey by remember { mutableStateOf<ExternalApiKey?>(null) }
-    var draftValue by remember { mutableStateOf("") }
+    var draftValue by remember { mutableStateOf("") } // rahasia: sengaja tidak saveable (draft hilang saat rotasi adalah harga yang benar)
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -99,7 +102,8 @@ fun ApiKeysSettingsDialog(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .verticalScroll(rememberScrollState()),
+                    .verticalScroll(rememberSaveableScrollState())
+                    .imePadding(),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text(
@@ -228,7 +232,10 @@ fun ApiKeysSettingsDialog(
             shape = RoundedCornerShape(20.dp),
             title = { Text(target.label, style = MaterialTheme.typography.titleMedium) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(
+                    modifier = Modifier.imePadding(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
                     Text(target.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(Modifier.height(2.dp))
                     TextField(

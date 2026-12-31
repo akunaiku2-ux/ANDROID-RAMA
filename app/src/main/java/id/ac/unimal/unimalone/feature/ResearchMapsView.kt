@@ -55,6 +55,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import id.ac.unimal.unimalone.design.rememberSaveableScrollState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -113,8 +115,8 @@ fun ResearchMapsView(
     val scope = rememberCoroutineScope()
 
     var activeTab by remember { mutableStateOf(ResearchMapTab.SEED_MAP) }
-    var query by remember { mutableStateOf("") }
-    var isLoading by remember { mutableStateOf(false) }
+    var query by rememberSaveable { mutableStateOf("") }
+    var isLoading by rememberSaveable { mutableStateOf(false) }
     var errorMsg by remember { mutableStateOf<String?>(null) }
 
     var seedMap by remember { mutableStateOf<SeedPaperMapResult?>(null) }
@@ -122,7 +124,7 @@ fun ResearchMapsView(
     var impactResult by remember { mutableStateOf<Pair<ImpactMetricsResult, List<BibWorkNode>>?>(null) }
     var vosNetwork by remember { mutableStateOf<VosNetwork?>(null) }
     var exportScene by remember { mutableStateOf<ExportFigureScene?>(null) }
-    var isSampleActive by remember { mutableStateOf(false) }
+    var isSampleActive by rememberSaveable { mutableStateOf(false) }
 
     RegisterSampleHandler(
         toolId = "RESEARCH_MAPS",
@@ -191,7 +193,7 @@ fun ResearchMapsView(
     ) {
         item(key = "rm_tabs") {
             Row(
-                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberSaveableScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 ResearchMapTab.entries.forEach { tab ->
@@ -522,7 +524,7 @@ private fun InteractiveNetworkCanvas(
     val edgeColor = MaterialTheme.colorScheme.outlineVariant
     val labelColor = MaterialTheme.colorScheme.onSurface
     val hintColor = MaterialTheme.colorScheme.onSurfaceVariant
-    var scale by remember { mutableFloatStateOf(1f) }
+    var scale by rememberSaveable { mutableFloatStateOf(1f) }
     var offset by remember { mutableStateOf(Offset.Zero) }
     val palette = remember {
         listOf(

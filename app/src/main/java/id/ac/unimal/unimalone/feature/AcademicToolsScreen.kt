@@ -37,6 +37,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -89,6 +90,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import id.ac.unimal.unimalone.design.rememberSaveableScrollState
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.ui.Alignment
@@ -354,10 +357,10 @@ fun AcademicToolsScreen(
         viewModel(factory = ResearchToolsViewModel.Factory(app.container.researchToolsRepository))
     } else null
 
-    var activeTool by remember { mutableStateOf<StudentTool?>(null) }
-    var searchQuery by remember { mutableStateOf("") }
-    var selectedDomainFilter by remember { mutableStateOf<ToolAccentDomain?>(null) }
-    var showOnlyFavorites by remember { mutableStateOf(false) }
+    var activeTool by rememberSaveable { mutableStateOf<StudentTool?>(null) }
+    var searchQuery by rememberSaveable { mutableStateOf("") }
+    var selectedDomainFilter by rememberSaveable { mutableStateOf<ToolAccentDomain?>(null) }
+    var showOnlyFavorites by rememberSaveable { mutableStateOf(false) }
     var favoriteIds by remember { mutableStateOf(prefs.getStringSet("fav_ids", emptySet()).orEmpty().toSet()) }
     var recentToolNames by remember {
         mutableStateOf(prefs.getString("recent_csv", "").orEmpty().split(',').filter { it.isNotBlank() })
@@ -372,10 +375,10 @@ fun AcademicToolsScreen(
     val pendingSlrRecords = remember { mutableStateListOf<SlrRecord>() }
     var pendingStatsText by remember { mutableStateOf<String?>(null) }
 
-    var showAddCourseDialog by remember { mutableStateOf(false) }
-    var showSaveScenarioDialog by remember { mutableStateOf(false) }
-    var showResetConfirm by remember { mutableStateOf(false) }
-    var showClearCacheConfirm by remember { mutableStateOf(false) }
+    var showAddCourseDialog by rememberSaveable { mutableStateOf(false) }
+    var showSaveScenarioDialog by rememberSaveable { mutableStateOf(false) }
+    var showResetConfirm by rememberSaveable { mutableStateOf(false) }
+    var showClearCacheConfirm by rememberSaveable { mutableStateOf(false) }
 
     BackHandler(enabled = activeTool != null) { activeTool = null }
 
@@ -674,11 +677,11 @@ fun AcademicToolsScreen(
     }
 
     if (showAddCourseDialog) {
-        var name by remember { mutableStateOf("") }
-        var code by remember { mutableStateOf("") }
-        var sksText by remember { mutableStateOf("3") }
-        var semester by remember { mutableStateOf("Semester 1") }
-        var selectedGrade by remember { mutableStateOf("A") }
+        var name by rememberSaveable { mutableStateOf("") }
+        var code by rememberSaveable { mutableStateOf("") }
+        var sksText by rememberSaveable { mutableStateOf("3") }
+        var semester by rememberSaveable { mutableStateOf("Semester 1") }
+        var selectedGrade by rememberSaveable { mutableStateOf("A") }
         val parsedSks = sksText.trim().toIntOrNull()
         val canSave = name.isNotBlank() && parsedSks != null && parsedSks in 1..24
         AlertDialog(
@@ -687,7 +690,7 @@ fun AcademicToolsScreen(
             shape = RoundedCornerShape(24.dp),
             title = { Text(stringResource(R.string.gpa_add_course)) },
             text = {
-                Column(modifier = Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(modifier = Modifier.verticalScroll(rememberSaveableScrollState()).imePadding(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     TextField(value = name, onValueChange = { name = it }, label = { Text(stringResource(R.string.gpa_course_name)) }, singleLine = true, colors = fieldColors, modifier = Modifier.fillMaxWidth())
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         TextField(value = sksText, onValueChange = { sksText = it }, label = { Text(stringResource(R.string.gpa_sks)) }, singleLine = true, colors = fieldColors, modifier = Modifier.weight(1f))
@@ -788,7 +791,7 @@ private fun ToolsHubExpressiveView(
     }
 
     LazyColumn(
-        modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp).testTag("tools_hub_grid"),
+        modifier = Modifier.fillMaxSize().imePadding().padding(horizontal = 16.dp).testTag("tools_hub_grid"),
         contentPadding = PaddingValues(top = 16.dp, bottom = 36.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
@@ -888,7 +891,7 @@ private fun ToolsHubExpressiveView(
                 )
 
                 Row(
-                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberSaveableScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     MinimalFilterPill(stringResource(R.string.tools_filter_all), selectedDomain == null, { onSelectDomain(null) })
@@ -899,7 +902,7 @@ private fun ToolsHubExpressiveView(
 
                 if (recentTools.isNotEmpty() && q.isBlank() && selectedDomain == null) {
                     Row(
-                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberSaveableScrollState()),
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         recentTools.forEach { rt ->

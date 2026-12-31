@@ -67,6 +67,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import id.ac.unimal.unimalone.design.rememberSaveableScrollState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -78,7 +80,10 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -122,8 +127,8 @@ fun AiAssistantScreen(
 ) {
     val context = LocalContext.current
     val semantic = LocalSemanticColors.current
-    var promptText by remember { mutableStateOf("") }
-    var showHistorySheet by remember { mutableStateOf(false) }
+    var promptText by rememberSaveable { mutableStateOf("") }
+    var showHistorySheet by rememberSaveable { mutableStateOf(false) }
     val isBusy = aiState is AiUiState.Loading || aiState is AiUiState.Streaming || messages.any { it.isStreaming }
     val listState = rememberLazyListState()
 
@@ -216,7 +221,7 @@ fun AiAssistantScreen(
             contentAlignment = Alignment.TopCenter
         ) {
             if (messages.isEmpty()) {
-                val emptyScroll = rememberScrollState()
+                val emptyScroll = rememberSaveableScrollState()
                 Column(
                     modifier = Modifier
                         .widthIn(max = 640.dp)
@@ -387,6 +392,18 @@ fun AiAssistantScreen(
                         },
                         minLines = 1,
                         maxLines = 4,
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
+                        keyboardActions = KeyboardActions(
+                            onSend = {
+                                if (!isBusy) {
+                                    val text = promptText.trim()
+                                    if (text.isNotEmpty()) {
+                                        promptText = ""
+                                        onSendPrompt(text)
+                                    }
+                                }
+                            }
+                        ),
                         shape = RoundedCornerShape(16.dp),
                         colors = TextFieldDefaults.colors(
                             focusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
@@ -493,7 +510,7 @@ private fun AssistantMessageBlock(
     val context = LocalContext.current
     val semantic = LocalSemanticColors.current
     val blocks = remember(message.displayText) { AiResponseFormatter.parseBlocks(message.displayText) }
-    var copied by remember(message.id) { mutableStateOf(false) }
+    var copied by rememberSaveable(message.id) { mutableStateOf(false) }
 
     LaunchedEffect(copied) {
         if (copied) {
@@ -922,7 +939,7 @@ private fun NativeAiTable(
     val headerBg = MaterialTheme.colorScheme.surfaceContainerHigh
     val evenBg = MaterialTheme.colorScheme.surfaceContainerLowest
     val oddBg = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.55f)
-    val scrollState = rememberScrollState()
+    val scrollState = rememberSaveableScrollState()
     val density = LocalDensity.current
     val textMeasurer = rememberTextMeasurer()
 

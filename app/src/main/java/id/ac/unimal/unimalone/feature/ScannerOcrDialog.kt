@@ -58,6 +58,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import id.ac.unimal.unimalone.design.rememberSaveableScrollState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -149,8 +151,8 @@ fun ScannerOcrDialog(
         )
     }
     var useLiveCamera by remember { mutableStateOf(hasCameraPerm) }
-    var isProcessing by remember { mutableStateOf(false) }
-    var detectedText by remember { mutableStateOf("") }
+    var isProcessing by rememberSaveable { mutableStateOf(false) }
+    var detectedText by rememberSaveable { mutableStateOf("") }
     var statusError by remember { mutableStateOf<String?>(null) }
     var cameraAvailableError by remember { mutableStateOf<String?>(null) }
 
@@ -247,7 +249,7 @@ fun ScannerOcrDialog(
         ) {
             Column(
                 modifier = Modifier
-                    .verticalScroll(rememberScrollState())
+                    .verticalScroll(rememberSaveableScrollState())
                     .padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {

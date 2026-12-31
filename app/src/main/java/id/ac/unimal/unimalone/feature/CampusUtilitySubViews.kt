@@ -49,6 +49,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -62,6 +63,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
 import id.ac.unimal.unimalone.academic.AcademicEngine
+import id.ac.unimal.unimalone.design.ConfirmationDialog
 import id.ac.unimal.unimalone.design.LocalSemanticColors
 import id.ac.unimal.unimalone.design.MinimalFilterPill
 import id.ac.unimal.unimalone.design.SectionHeader
@@ -93,6 +95,8 @@ internal fun GpaCalculatorSubView(
     onDeleteScenario: (Long) -> Unit
 ) {
     val semantic = LocalSemanticColors.current
+    var pendingRemoveCourse by remember { mutableStateOf<GpaCourseItem?>(null) }
+    var pendingDeleteScenario by remember { mutableStateOf<GpaScenario?>(null) }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -274,8 +278,19 @@ internal fun GpaCalculatorSubView(
                                         modifier = Modifier.padding(horizontal = 9.dp, vertical = 4.dp)
                                     )
                                 }
-                                IconButton(onClick = { onRemoveCourse(course.id) }, modifier = Modifier.size(48.dp)) {
+                                IconButton(onClick = { pendingRemoveCourse = course }, modifier = Modifier.size(48.dp)) {
                                     Icon(Icons.Outlined.DeleteOutline, contentDescription = "Hapus mata kuliah", tint = MaterialTheme.colorScheme.outline, modifier = Modifier.size(19.dp))
+                                }
+                                pendingRemoveCourse?.let { pending ->
+                                    ConfirmationDialog(
+                                        title = stringResource(R.string.confirm_delete_title),
+                                        body = stringResource(R.string.confirm_delete_named_body, pending.courseName),
+                                        confirmLabel = stringResource(R.string.action_delete),
+                                        dismissLabel = stringResource(R.string.action_cancel),
+                                        onConfirm = { pendingRemoveCourse = null; onRemoveCourse(pending.id) },
+                                        onDismiss = { pendingRemoveCourse = null },
+                                        isDestructive = true
+                                    )
                                 }
                             }
                             if (idx < activeCourses.lastIndex) {
@@ -312,8 +327,19 @@ internal fun GpaCalculatorSubView(
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
-                                IconButton(onClick = { onDeleteScenario(scenario.id) }, modifier = Modifier.size(48.dp)) {
+                                IconButton(onClick = { pendingDeleteScenario = scenario }, modifier = Modifier.size(48.dp)) {
                                     Icon(Icons.Outlined.DeleteOutline, contentDescription = "Hapus skenario", tint = MaterialTheme.colorScheme.outline, modifier = Modifier.size(19.dp))
+                                }
+                                pendingDeleteScenario?.let { pending ->
+                                    ConfirmationDialog(
+                                        title = stringResource(R.string.confirm_delete_title),
+                                        body = stringResource(R.string.confirm_delete_named_body, pending.name),
+                                        confirmLabel = stringResource(R.string.action_delete),
+                                        dismissLabel = stringResource(R.string.action_cancel),
+                                        onConfirm = { pendingDeleteScenario = null; onDeleteScenario(pending.id) },
+                                        onDismiss = { pendingDeleteScenario = null },
+                                        isDestructive = true
+                                    )
                                 }
                             }
                             if (idx < savedScenarios.lastIndex) {
@@ -346,8 +372,8 @@ internal fun TargetGpaSubView(
     val semantic = LocalSemanticColors.current
     var currentText by remember { mutableStateOf(if (gpaResult.totalCredits > 0) String.format(Locale.US, "%.2f", gpaResult.gpa) else "3.20") }
     var doneSksText by remember { mutableStateOf(if (gpaResult.totalCredits > 0) gpaResult.totalCredits.toString() else "80") }
-    var remSksText by remember { mutableStateOf("24") }
-    var targetText by remember { mutableStateOf("3.50") }
+    var remSksText by rememberSaveable { mutableStateOf("24") }
+    var targetText by rememberSaveable { mutableStateOf("3.50") }
 
     val parsedCurrent = currentText.replace(',', '.').toDoubleOrNull()
     val parsedDone = doneSksText.trim().toIntOrNull()

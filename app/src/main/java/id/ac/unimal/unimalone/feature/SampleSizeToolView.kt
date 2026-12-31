@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ContentCopy
@@ -40,19 +41,28 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldColors
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.sp
+import com.example.R
 import id.ac.unimal.unimalone.design.LocalSemanticColors
 import id.ac.unimal.unimalone.design.MinimalFilterPill
 import id.ac.unimal.unimalone.design.SectionHeader
@@ -71,26 +81,44 @@ fun SampleSizeToolView(
     val context = LocalContext.current
     val semantic = LocalSemanticColors.current
 
-    var category by remember { mutableStateOf(SampleMethodCategory.GENERAL) }
-    var method by remember { mutableStateOf(SampleMethod.SLOVIN) }
+    var category by rememberSaveable { mutableStateOf(SampleMethodCategory.GENERAL) }
+    var method by rememberSaveable { mutableStateOf(SampleMethod.SLOVIN) }
 
     // General survey inputs
-    var populationText by remember { mutableStateOf("1000") }
-    var marginErrorText by remember { mutableStateOf("5") }
-    var confidencePct by remember { mutableStateOf(95.0) }
-    var proportionText by remember { mutableStateOf("0.5") }
-    var dropoutText by remember { mutableStateOf("10") }
+    var populationText by rememberSaveable { mutableStateOf("1000") }
+    var marginErrorText by rememberSaveable { mutableStateOf("5") }
+    var confidencePct by rememberSaveable { mutableStateOf(95.0) }
+    var proportionText by rememberSaveable { mutableStateOf("0.5") }
+    var dropoutText by rememberSaveable { mutableStateOf("10") }
 
     // Inferential / G*Power inputs
-    var effectSizeText by remember { mutableStateOf("0.5") }
-    var alphaText by remember { mutableStateOf("0.05") }
-    var powerText by remember { mutableStateOf("0.80") }
-    var twoTailed by remember { mutableStateOf(true) }
-    var ratioText by remember { mutableStateOf("1.0") }
-    var groupsText by remember { mutableStateOf("3") }
-    var predictorsText by remember { mutableStateOf("3") }
-    var propP1Text by remember { mutableStateOf("0.50") }
-    var propP2Text by remember { mutableStateOf("0.30") }
+    var effectSizeText by rememberSaveable { mutableStateOf("0.5") }
+    var alphaText by rememberSaveable { mutableStateOf("0.05") }
+    var powerText by rememberSaveable { mutableStateOf("0.80") }
+    var twoTailed by rememberSaveable { mutableStateOf(true) }
+    var ratioText by rememberSaveable { mutableStateOf("1.0") }
+    var groupsText by rememberSaveable { mutableStateOf("3") }
+    var predictorsText by rememberSaveable { mutableStateOf("3") }
+    var propP1Text by rememberSaveable { mutableStateOf("0.50") }
+    var propP2Text by rememberSaveable { mutableStateOf("0.30") }
+
+    val focusManager = LocalFocusManager.current
+    val populationRequester = remember { FocusRequester() }
+    val marginRequester = remember { FocusRequester() }
+    val numberErrorText = stringResource(R.string.sample_field_must_be_number)
+    fun isInvalidDouble(value: String) = value.isNotBlank() && value.trim().replace(',', '.').toDoubleOrNull() == null
+    fun isInvalidInt(value: String) = value.isNotBlank() && value.trim().toIntOrNull() == null
+    val marginInvalid = isInvalidDouble(marginErrorText)
+    val proportionInvalid = isInvalidDouble(proportionText)
+    val dropoutInvalid = isInvalidDouble(dropoutText)
+    val effectInvalid = isInvalidDouble(effectSizeText)
+    val alphaInvalid = isInvalidDouble(alphaText)
+    val powerInvalid = isInvalidDouble(powerText)
+    val ratioInvalid = isInvalidDouble(ratioText)
+    val groupsInvalid = isInvalidInt(groupsText)
+    val predictorsInvalid = isInvalidInt(predictorsText)
+    val propP1Invalid = isInvalidDouble(propP1Text)
+    val propP2Invalid = isInvalidDouble(propP2Text)
 
     val availableMethods = remember(category) {
         SampleMethod.entries.filter { it.category == category }
@@ -221,6 +249,9 @@ fun SampleSizeToolView(
 
                 if (method.category == SampleMethodCategory.GENERAL) {
                     val needsPop = method != SampleMethod.LEMESHOW
+                    LaunchedEffect(method) {
+                        runCatching { (if (needsPop) populationRequester else marginRequester).requestFocus() }
+                    }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         if (needsPop) {
                             TextField(
@@ -228,25 +259,29 @@ fun SampleSizeToolView(
                                 onValueChange = { populationText = it.filter(Char::isDigit) },
                                 label = { Text(if (method == SampleMethod.COCHRAN) "Populasi N (opsional)" else "Populasi (N)") },
                                 singleLine = true,
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next),
+                                keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
                                 shape = RoundedCornerShape(10.dp),
                                 colors = fieldColors,
                                 modifier = Modifier
                                     .weight(1.2f)
-                                    .testTag("sample_population_input")
+                                    .focusRequester(populationRequester).testTag("sample_population_input")
                             )
                         }
                         TextField(
                             value = marginErrorText,
                             onValueChange = { marginErrorText = it },
                             label = { Text("Margin error (%)") },
+                            isError = marginInvalid,
+                            supportingText = { if (marginInvalid) Text(numberErrorText) },
                             singleLine = true,
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
+                            keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
                             shape = RoundedCornerShape(10.dp),
                             colors = fieldColors,
                             modifier = Modifier
                                 .weight(1f)
-                                .testTag("sample_margin_input")
+                                .focusRequester(marginRequester).testTag("sample_margin_input")
                         )
                     }
                     if (method != SampleMethod.SLOVIN) {
@@ -271,8 +306,11 @@ fun SampleSizeToolView(
                                 value = proportionText,
                                 onValueChange = { proportionText = it },
                                 label = { Text("Proporsi p (0–1)") },
+                                isError = proportionInvalid,
+                                supportingText = { if (proportionInvalid) Text(numberErrorText) },
                                 singleLine = true,
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
+                                keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
                                 shape = RoundedCornerShape(10.dp),
                                 colors = fieldColors,
                                 modifier = Modifier.weight(1f)
@@ -282,8 +320,11 @@ fun SampleSizeToolView(
                             value = dropoutText,
                             onValueChange = { dropoutText = it },
                             label = { Text("Antisipasi dropout (%)") },
+                            isError = dropoutInvalid,
+                            supportingText = { if (dropoutInvalid) Text(numberErrorText) },
                             singleLine = true,
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
+                            keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
                             shape = RoundedCornerShape(10.dp),
                             colors = fieldColors,
                             modifier = Modifier.weight(1f)
@@ -297,8 +338,11 @@ fun SampleSizeToolView(
                                 value = propP1Text,
                                 onValueChange = { propP1Text = it },
                                 label = { Text("Proporsi p₁") },
+                                isError = propP1Invalid,
+                                supportingText = { if (propP1Invalid) Text(numberErrorText) },
                                 singleLine = true,
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
+                                keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
                                 shape = RoundedCornerShape(10.dp),
                                 colors = fieldColors,
                                 modifier = Modifier.weight(1f)
@@ -307,8 +351,11 @@ fun SampleSizeToolView(
                                 value = propP2Text,
                                 onValueChange = { propP2Text = it },
                                 label = { Text("Proporsi p₂") },
+                                isError = propP2Invalid,
+                                supportingText = { if (propP2Invalid) Text(numberErrorText) },
                                 singleLine = true,
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
+                                keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
                                 shape = RoundedCornerShape(10.dp),
                                 colors = fieldColors,
                                 modifier = Modifier.weight(1f)
@@ -326,8 +373,11 @@ fun SampleSizeToolView(
                             value = effectSizeText,
                             onValueChange = { effectSizeText = it },
                             label = { Text(esLabel) },
+                            isError = effectInvalid,
+                            supportingText = { if (effectInvalid) Text(numberErrorText) },
                             singleLine = true,
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
+                            keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
                             shape = RoundedCornerShape(10.dp),
                             colors = fieldColors,
                             modifier = Modifier
@@ -357,8 +407,11 @@ fun SampleSizeToolView(
                             value = alphaText,
                             onValueChange = { alphaText = it },
                             label = { Text("Alpha (α)") },
+                            isError = alphaInvalid,
+                            supportingText = { if (alphaInvalid) Text(numberErrorText) },
                             singleLine = true,
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
+                            keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
                             shape = RoundedCornerShape(10.dp),
                             colors = fieldColors,
                             modifier = Modifier.weight(1f)
@@ -367,8 +420,11 @@ fun SampleSizeToolView(
                             value = powerText,
                             onValueChange = { powerText = it },
                             label = { Text("Power (1−β)") },
+                            isError = powerInvalid,
+                            supportingText = { if (powerInvalid) Text(numberErrorText) },
                             singleLine = true,
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
+                            keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
                             shape = RoundedCornerShape(10.dp),
                             colors = fieldColors,
                             modifier = Modifier.weight(1f)
@@ -381,8 +437,11 @@ fun SampleSizeToolView(
                                 value = ratioText,
                                 onValueChange = { ratioText = it },
                                 label = { Text("Rasio n₂/n₁") },
+                                isError = ratioInvalid,
+                                supportingText = { if (ratioInvalid) Text(numberErrorText) },
                                 singleLine = true,
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
+                                keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
                                 shape = RoundedCornerShape(10.dp),
                                 colors = fieldColors,
                                 modifier = Modifier.weight(1f)
@@ -392,8 +451,11 @@ fun SampleSizeToolView(
                                 value = groupsText,
                                 onValueChange = { groupsText = it.filter(Char::isDigit) },
                                 label = { Text("Jumlah kel. (k)") },
+                                isError = groupsInvalid,
+                                supportingText = { if (groupsInvalid) Text(numberErrorText) },
                                 singleLine = true,
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next),
+                                keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
                                 shape = RoundedCornerShape(10.dp),
                                 colors = fieldColors,
                                 modifier = Modifier.weight(1f)
@@ -403,8 +465,11 @@ fun SampleSizeToolView(
                                 value = predictorsText,
                                 onValueChange = { predictorsText = it.filter(Char::isDigit) },
                                 label = { Text("Prediktor (u)") },
+                                isError = predictorsInvalid,
+                                supportingText = { if (predictorsInvalid) Text(numberErrorText) },
                                 singleLine = true,
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next),
+                                keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
                                 shape = RoundedCornerShape(10.dp),
                                 colors = fieldColors,
                                 modifier = Modifier.weight(1f)
@@ -414,8 +479,11 @@ fun SampleSizeToolView(
                             value = dropoutText,
                             onValueChange = { dropoutText = it },
                             label = { Text("Dropout (%)") },
+                            isError = dropoutInvalid,
+                            supportingText = { if (dropoutInvalid) Text(numberErrorText) },
                             singleLine = true,
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
+                            keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
                             shape = RoundedCornerShape(10.dp),
                             colors = fieldColors,
                             modifier = Modifier.weight(1f)

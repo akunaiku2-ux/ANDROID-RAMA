@@ -54,6 +54,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import id.ac.unimal.unimalone.design.rememberSaveableScrollState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -71,9 +73,9 @@ fun OnboardingScreen(
     onComplete: (initialSyncMode: SyncMode?, publishedOnly: Boolean) -> Unit
 ) {
     val semantic = LocalSemanticColors.current
-    var step by remember { mutableIntStateOf(0) }
+    var step by rememberSaveable { mutableIntStateOf(0) }
     var selectedSync by remember { mutableStateOf<SyncMode?>(SyncMode.QUICK_90_DAYS) }
-    var publishedOnly by remember { mutableStateOf(true) }
+    var publishedOnly by rememberSaveable { mutableStateOf(true) }
 
     BackHandler(enabled = step > 0) {
         step--
@@ -139,7 +141,7 @@ fun OnboardingScreen(
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .verticalScroll(rememberScrollState()),
+                    .verticalScroll(rememberSaveableScrollState()),
                 verticalArrangement = Arrangement.Center
             ) {
                 AnimatedContent(

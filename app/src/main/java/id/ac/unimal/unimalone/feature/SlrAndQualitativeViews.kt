@@ -65,6 +65,8 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import id.ac.unimal.unimalone.design.rememberSaveableScrollState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -106,11 +108,11 @@ fun SlrScreeningToolView(
     val semantic = LocalSemanticColors.current
     val toolsVm = LocalResearchToolsViewModel.current
     val dbSlrRecords = toolsVm?.slrRecords?.collectAsStateWithLifecycle()?.value.orEmpty()
-    var tab by remember { mutableIntStateOf(0) }
+    var tab by rememberSaveable { mutableIntStateOf(0) }
     val tabs = listOf("Screening", "PRISMA 2020", "Cohen's κ", "RoB Plot")
     val records = remember { mutableStateListOf<SlrRecord>().apply { addAll(incomingRecords) } }
     var exportScene by remember { mutableStateOf<ExportFigureScene?>(null) }
-    var isSampleActive by remember { mutableStateOf(false) }
+    var isSampleActive by rememberSaveable { mutableStateOf(false) }
 
     // Hydrate from Room v3 and keep newly pushed items from multi-source journal search
     LaunchedEffect(dbSlrRecords) {
@@ -159,7 +161,7 @@ fun SlrScreeningToolView(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .horizontalScroll(rememberScrollState())
+                .horizontalScroll(rememberSaveableScrollState())
                 .padding(bottom = 10.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
@@ -170,8 +172,8 @@ fun SlrScreeningToolView(
 
         when (tab) {
             0 -> {
-                var risImport by remember { mutableStateOf("") }
-                var currentIdx by remember { mutableIntStateOf(0) }
+                var risImport by rememberSaveable { mutableStateOf("") }
+                var currentIdx by rememberSaveable { mutableIntStateOf(0) }
                 val incCount = records.count { it.decision == ScreeningDecision.INCLUDE }
                 val maybeCount = records.count { it.decision == ScreeningDecision.MAYBE }
                 val excCount = records.count { it.decision == ScreeningDecision.EXCLUDE }
@@ -289,16 +291,16 @@ fun SlrScreeningToolView(
             }
 
             1 -> {
-                var idDb by remember { mutableStateOf("240") }
-                var idOther by remember { mutableStateOf("18") }
-                var dup by remember { mutableStateOf("54") }
-                var scr by remember { mutableStateOf("204") }
-                var excScr by remember { mutableStateOf("142") }
-                var sought by remember { mutableStateOf("62") }
-                var notRet by remember { mutableStateOf("7") }
-                var elig by remember { mutableStateOf("55") }
-                var excFt by remember { mutableStateOf("38") }
-                var incl by remember { mutableStateOf("17") }
+                var idDb by rememberSaveable { mutableStateOf("240") }
+                var idOther by rememberSaveable { mutableStateOf("18") }
+                var dup by rememberSaveable { mutableStateOf("54") }
+                var scr by rememberSaveable { mutableStateOf("204") }
+                var excScr by rememberSaveable { mutableStateOf("142") }
+                var sought by rememberSaveable { mutableStateOf("62") }
+                var notRet by rememberSaveable { mutableStateOf("7") }
+                var elig by rememberSaveable { mutableStateOf("55") }
+                var excFt by rememberSaveable { mutableStateOf("38") }
+                var incl by rememberSaveable { mutableStateOf("17") }
 
                 val counts = PrismaCounts(
                     idDb.toIntOrNull() ?: 0, idOther.toIntOrNull() ?: 0, dup.toIntOrNull() ?: 0,
@@ -372,10 +374,10 @@ fun SlrScreeningToolView(
             }
 
             2 -> {
-                var a by remember { mutableStateOf("42") }
-                var b by remember { mutableStateOf("5") }
-                var c by remember { mutableStateOf("3") }
-                var d by remember { mutableStateOf("50") }
+                var a by rememberSaveable { mutableStateOf("42") }
+                var b by rememberSaveable { mutableStateOf("5") }
+                var c by rememberSaveable { mutableStateOf("3") }
+                var d by rememberSaveable { mutableStateOf("50") }
                 val res = remember(a, b, c, d) {
                     SlrAndQualitativeEngine.computeCohensKappa(a.toIntOrNull() ?: 0, b.toIntOrNull() ?: 0, c.toIntOrNull() ?: 0, d.toIntOrNull() ?: 0)
                 }
@@ -487,17 +489,17 @@ fun QualitativeToolsContent(
 ) {
     val context = LocalContext.current
     val semantic = LocalSemanticColors.current
-    var tab by remember { mutableIntStateOf(0) }
+    var tab by rememberSaveable { mutableIntStateOf(0) }
     val tabs = listOf("Informan", "Panduan & Memo", "Voice-to-Memo", "Coding & Matrix")
 
-    var memoText by remember { mutableStateOf("") }
-    var isListening by remember { mutableStateOf(false) }
+    var memoText by rememberSaveable { mutableStateOf("") }
+    var isListening by rememberSaveable { mutableStateOf(false) }
     val docs = remember { mutableStateListOf<CodedDocument>() }
     val toolsVm = LocalResearchToolsViewModel.current
     val dbParticipantCount = toolsVm?.qualParticipants?.collectAsStateWithLifecycle()?.value?.size ?: 0
     val dbCodeCount = toolsVm?.qualCodes?.collectAsStateWithLifecycle()?.value?.size ?: 0
 
-    var isSampleActive by remember { mutableStateOf(false) }
+    var isSampleActive by rememberSaveable { mutableStateOf(false) }
 
     RegisterSampleHandler(
         toolId = "QUALITATIVE",
@@ -554,7 +556,7 @@ fun QualitativeToolsContent(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .horizontalScroll(rememberScrollState())
+                .horizontalScroll(rememberSaveableScrollState())
                 .padding(bottom = 10.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
@@ -580,7 +582,7 @@ fun QualitativeToolsContent(
 
             1 -> {
                 val questions = remember { mutableStateListOf("Bagaimana pengalaman utama Anda terkait topik ini?", "Hambatan apa yang paling sering muncul di lapangan?") }
-                var newQ by remember { mutableStateOf("") }
+                var newQ by rememberSaveable { mutableStateOf("") }
                 LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     item(key = "q_builder") {
                         Column(
@@ -659,10 +661,10 @@ fun QualitativeToolsContent(
             }
 
             else -> {
-                var infId by remember { mutableStateOf("P01") }
-                var snippet by remember { mutableStateOf("") }
-                var codeLabel by remember { mutableStateOf("Kendala Biaya") }
-                var showOcrScanner by remember { mutableStateOf(false) }
+                var infId by rememberSaveable { mutableStateOf("P01") }
+                var snippet by rememberSaveable { mutableStateOf("") }
+                var codeLabel by rememberSaveable { mutableStateOf("Kendala Biaya") }
+                var showOcrScanner by rememberSaveable { mutableStateOf(false) }
                 val freq = remember(docs.toList()) { SlrAndQualitativeEngine.computeCodeFrequency(docs) }
                 val (codes, matrix) = remember(docs.toList()) { SlrAndQualitativeEngine.computeCodeMatrix(docs) }
 

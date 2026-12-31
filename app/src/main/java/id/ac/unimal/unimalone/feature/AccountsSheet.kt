@@ -28,6 +28,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -63,15 +65,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import id.ac.unimal.unimalone.design.rememberSaveableScrollState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -113,7 +120,7 @@ fun AccountsManagerSheet(
     val semantic = LocalSemanticColors.current
     var selectedService by remember { mutableStateOf(initialService) }
     var editingAccount by remember { mutableStateOf<AccountSummary?>(null) }
-    var showFormDialog by remember { mutableStateOf(false) }
+    var showFormDialog by rememberSaveable { mutableStateOf(false) }
 
     val serviceAccounts = remember(accounts, selectedService) {
         accounts.filter { it.service == selectedService }
@@ -131,7 +138,8 @@ fun AccountsManagerSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(rememberSaveableScrollState())
+                .imePadding()
                 .padding(horizontal = 20.dp, vertical = 6.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
@@ -547,9 +555,9 @@ private fun AccountEditorDialog(
     onDismiss: () -> Unit,
     onSave: (AccountService, String, String, String) -> Unit
 ) {
-    var service by remember { mutableStateOf(initialService) }
-    var label by remember { mutableStateOf(existingAccount?.label.orEmpty()) }
-    var username by remember { mutableStateOf(existingAccount?.username.orEmpty()) }
+    var service by rememberSaveable { mutableStateOf(initialService) }
+    var label by rememberSaveable { mutableStateOf(existingAccount?.label.orEmpty()) }
+    var username by rememberSaveable { mutableStateOf(existingAccount?.username.orEmpty()) }
     var password by remember { mutableStateOf("") }
     var passwordVisible by remember { mutableStateOf(false) }
 
@@ -579,7 +587,9 @@ private fun AccountEditorDialog(
         },
         text = {
             Column(
-                modifier = Modifier.verticalScroll(rememberScrollState()),
+                modifier = Modifier
+                    .verticalScroll(rememberSaveableScrollState())
+                    .imePadding(),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 if (!isEditing) {
@@ -596,11 +606,14 @@ private fun AccountEditorDialog(
                         )
                     }
                 }
+                val focusManager = LocalFocusManager.current
                 TextField(
                     value = label,
                     onValueChange = { label = it },
                     label = { Text(stringResource(R.string.accounts_label_hint)) },
                     singleLine = true,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                    keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
                     shape = RoundedCornerShape(10.dp),
                     colors = fieldColors,
                     modifier = Modifier.fillMaxWidth().testTag("account_label_input")
@@ -611,6 +624,8 @@ private fun AccountEditorDialog(
                     label = { Text(stringResource(R.string.accounts_username_hint)) },
                     isError = userInvalid,
                     singleLine = true,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                    keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
                     shape = RoundedCornerShape(10.dp),
                     colors = fieldColors,
                     modifier = Modifier.fillMaxWidth().testTag("account_username_input")
@@ -625,7 +640,10 @@ private fun AccountEditorDialog(
                     isError = passInvalid,
                     singleLine = true,
                     visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(
+                        onDone = { if (canSave) onSave(service, label.trim(), username.trim(), password) }
+                    ),
                     trailingIcon = {
                         IconButton(onClick = { passwordVisible = !passwordVisible }) {
                             Icon(

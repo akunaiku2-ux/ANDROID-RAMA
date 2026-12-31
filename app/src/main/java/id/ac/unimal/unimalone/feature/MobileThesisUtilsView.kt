@@ -58,6 +58,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import id.ac.unimal.unimalone.design.rememberSaveableScrollState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -106,12 +108,12 @@ fun MobileThesisUtilsView(
     val prefs = remember(context) { context.getSharedPreferences("unimal_skripsi_checklist", Context.MODE_PRIVATE) }
 
     var activeTab by remember(initialTab) { mutableStateOf(initialTab) }
-    var bibInput by remember { mutableStateOf("") }
+    var bibInput by rememberSaveable { mutableStateOf("") }
     var doctorReport by remember { mutableStateOf<DataDoctorReport?>(null) }
-    var convertedOutput by remember { mutableStateOf("") }
-    var convertTarget by remember { mutableStateOf("RIS") }
+    var convertedOutput by rememberSaveable { mutableStateOf("") }
+    var convertTarget by rememberSaveable { mutableStateOf("RIS") }
 
-    var skripsiDraft by remember { mutableStateOf("") }
+    var skripsiDraft by rememberSaveable { mutableStateOf("") }
     var formatAudit by remember { mutableStateOf<SkripsiFormatAudit?>(null) }
 
     var localCheckedIds by remember {
@@ -126,14 +128,14 @@ fun MobileThesisUtilsView(
         dbChecklist.filter { it.isDone }.map { it.id }.toSet()
     } else localCheckedIds
 
-    var isbnInput by remember { mutableStateOf("") }
-    var isbnLoading by remember { mutableStateOf(false) }
+    var isbnInput by rememberSaveable { mutableStateOf("") }
+    var isbnLoading by rememberSaveable { mutableStateOf(false) }
     var isbnResult by remember { mutableStateOf<CitationDraft?>(null) }
     var isbnError by remember { mutableStateOf<String?>(null) }
-    var showIsbnScanner by remember { mutableStateOf(false) }
+    var showIsbnScanner by rememberSaveable { mutableStateOf(false) }
 
     val toolId = if (initialTab == ThesisUtilTab.DATA_DOCTOR) "DATA_DOCTOR" else "SKRIPSI_HELPER"
-    var isSampleActive by remember { mutableStateOf(false) }
+    var isSampleActive by rememberSaveable { mutableStateOf(false) }
 
     RegisterSampleHandler(
         toolId = toolId,
@@ -214,7 +216,7 @@ fun MobileThesisUtilsView(
     ) {
         item(key = "mtu_tabs") {
             Row(
-                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberSaveableScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 ThesisUtilTab.entries.forEach { tab ->

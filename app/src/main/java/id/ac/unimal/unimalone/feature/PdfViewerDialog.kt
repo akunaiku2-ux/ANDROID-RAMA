@@ -85,6 +85,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -305,20 +306,20 @@ fun PdfViewerDialog(
     val listState = rememberLazyListState()
 
     var errorMsg by remember { mutableStateOf<String?>(null) }
-    var isOpening by remember { mutableStateOf(true) }
+    var isOpening by rememberSaveable { mutableStateOf(true) }
     var session by remember { mutableStateOf<PdfSession?>(null) }
-    var restoredInitialPage by remember(file) { mutableStateOf(false) }
+    var restoredInitialPage by rememberSaveable(file) { mutableStateOf(false) }
 
-    var scale by remember { mutableFloatStateOf(1f) }
+    var scale by rememberSaveable { mutableFloatStateOf(1f) }
     var offset by remember { mutableStateOf(Offset.Zero) }
-    var showJumpDialog by remember { mutableStateOf(false) }
-    var showSliderBar by remember { mutableStateOf(false) }
+    var showJumpDialog by rememberSaveable { mutableStateOf(false) }
+    var showSliderBar by rememberSaveable { mutableStateOf(false) }
     var nightInvert by remember { mutableStateOf(prefs.getBoolean(PDF_DARK_MODE_KEY, false)) }
 
-    var showSearchBar by remember { mutableStateOf(false) }
-    var searchQuery by remember { mutableStateOf("") }
+    var showSearchBar by rememberSaveable { mutableStateOf(false) }
+    var searchQuery by rememberSaveable { mutableStateOf("") }
     var searchStatus by remember { mutableStateOf<String?>(null) }
-    var isSearchingText by remember { mutableStateOf(false) }
+    var isSearchingText by rememberSaveable { mutableStateOf(false) }
 
     val currentPage by remember {
         derivedStateOf { (listState.firstVisibleItemIndex + 1).coerceAtLeast(1) }
@@ -857,7 +858,7 @@ fun PdfViewerDialog(
     if (showJumpDialog && session != null) {
         val total = session!!.pageCount
         var input by remember { mutableStateOf(currentPage.toString()) }
-        var sliderVal by remember { mutableFloatStateOf(currentPage.toFloat()) }
+        var sliderVal by rememberSaveable { mutableFloatStateOf(currentPage.toFloat()) }
         val parsed = input.trim().toIntOrNull()
         val isValid = parsed != null && parsed in 1..total
 
@@ -1009,7 +1010,7 @@ fun ImagePreviewDialog(
     val context = LocalContext.current
     var bitmap by remember(file) { mutableStateOf<Bitmap?>(null) }
     var errorMsg by remember(file) { mutableStateOf<String?>(null) }
-    var scale by remember { mutableFloatStateOf(1f) }
+    var scale by rememberSaveable { mutableFloatStateOf(1f) }
     var offset by remember { mutableStateOf(Offset.Zero) }
 
     val mime = remember(file.extension) {

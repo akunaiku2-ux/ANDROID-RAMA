@@ -44,6 +44,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -54,6 +55,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.content.FileProvider
 import id.ac.unimal.unimalone.design.LocalSemanticColors
+import id.ac.unimal.unimalone.design.ConfirmationDialog
+import androidx.compose.ui.res.stringResource
+import com.example.R
 import id.ac.unimal.unimalone.security.ParticipantCrypto
 import id.ac.unimal.unimalone.tools.AlignmentMatrixRow
 import id.ac.unimal.unimalone.tools.CodedDocument
@@ -78,16 +82,17 @@ fun ParticipantAnonymizerSection(
     onShowMessage: (String) -> Unit
 ) {
     val toolsVm = LocalResearchToolsViewModel.current
+    var pendingDeleteParticipant by remember { mutableStateOf<Pair<Long, String>?>(null) }
     val participants = toolsVm?.qualParticipants?.collectAsStateWithLifecycle()?.value.orEmpty()
     val semantic = LocalSemanticColors.current
 
-    var realName by remember { mutableStateOf("") }
-    var role by remember { mutableStateOf("") }
-    var date by remember { mutableStateOf("") }
-    var consent by remember { mutableStateOf(false) }
-    var revealRealNames by remember { mutableStateOf(false) }
-    var transcriptIn by remember { mutableStateOf("") }
-    var anonymizedOut by remember { mutableStateOf("") }
+    var realName by rememberSaveable { mutableStateOf("") }
+    var role by rememberSaveable { mutableStateOf("") }
+    var date by rememberSaveable { mutableStateOf("") }
+    var consent by rememberSaveable { mutableStateOf(false) }
+    var revealRealNames by rememberSaveable { mutableStateOf(false) }
+    var transcriptIn by rememberSaveable { mutableStateOf("") }
+    var anonymizedOut by rememberSaveable { mutableStateOf("") }
 
     onSummaryChanged("L7 Informan tersimpan: ${participants.size} (AES-256-GCM)")
 
@@ -157,8 +162,19 @@ fun ParticipantAnonymizerSection(
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
-                    IconButton(onClick = { toolsVm?.deleteQualParticipant(p.id) }) {
+                    IconButton(onClick = { pendingDeleteParticipant = p.id to p.aliasCode }) {
                         Icon(Icons.Outlined.Delete, contentDescription = "Hapus ${p.aliasCode}")
+                    }
+                    pendingDeleteParticipant?.let { pending ->
+                        ConfirmationDialog(
+                            title = stringResource(R.string.confirm_delete_title),
+                            body = stringResource(R.string.confirm_delete_named_body, pending.second),
+                            confirmLabel = stringResource(R.string.action_delete),
+                            dismissLabel = stringResource(R.string.action_cancel),
+                            onConfirm = { pendingDeleteParticipant = null; toolsVm?.deleteQualParticipant(pending.first) },
+                            onDismiss = { pendingDeleteParticipant = null },
+                            isDestructive = true
+                        )
                     }
                 }
             }
@@ -195,7 +211,7 @@ fun FrameworkAndTriangulationSection(
     val scope = rememberCoroutineScope()
     val semantic = LocalSemanticColors.current
 
-    var rawDocs by remember { mutableStateOf("P01|Biaya|Biaya operasional terlalu tinggi\nP01|Akses|Sinyal internet stabil di kampus\nP02|Biaya|Anggaran riset perlu subsidi\nP02|Akses|Akses jurnal terbatas di rumah") }
+    var rawDocs by rememberSaveable { mutableStateOf("P01|Biaya|Biaya operasional terlalu tinggi\nP01|Akses|Sinyal internet stabil di kampus\nP02|Biaya|Anggaran riset perlu subsidi\nP02|Akses|Akses jurnal terbatas di rumah") }
     val docs = remember(rawDocs) {
         rawDocs.lineSequence().filter { it.isNotBlank() }.groupBy { it.substringBefore('|').trim().ifBlank { "P01" } }.map { (pid, lines) ->
             val spans = lines.mapNotNull { ln ->
@@ -212,11 +228,11 @@ fun FrameworkAndTriangulationSection(
             TriangulationRow("Kemudahan Akses", "Informan menyebut cepat di HP", "Waktu tugas < 2 menit", "Log server 98% sukses", "Konvergen")
         )
     }
-    var triConstruct by remember { mutableStateOf("") }
-    var triInt by remember { mutableStateOf("") }
-    var triObs by remember { mutableStateOf("") }
-    var triDoc by remember { mutableStateOf("") }
-    var triStatus by remember { mutableStateOf("Konvergen") }
+    var triConstruct by rememberSaveable { mutableStateOf("") }
+    var triInt by rememberSaveable { mutableStateOf("") }
+    var triObs by rememberSaveable { mutableStateOf("") }
+    var triDoc by rememberSaveable { mutableStateOf("") }
+    var triStatus by rememberSaveable { mutableStateOf("Konvergen") }
 
     onSummaryChanged("L5: ${framework.rows.size} informan × ${framework.themes.size} tema; ${QualMixedExtensions.summarizeTriangulation(triRows)}")
 
@@ -319,10 +335,10 @@ fun AlignmentAndNarrativeSection(
             AlignmentMatrixRow("RQ1: Faktor adopsi?", "Kemudahan pakai", "Skala Likert Q1–Q4", "Ceritakan kendala saat pertama memakai sistem.")
         )
     }
-    var rq by remember { mutableStateOf("") }
-    var construct by remember { mutableStateOf("") }
-    var qItem by remember { mutableStateOf("") }
-    var iPrompt by remember { mutableStateOf("") }
+    var rq by rememberSaveable { mutableStateOf("") }
+    var construct by rememberSaveable { mutableStateOf("") }
+    var qItem by rememberSaveable { mutableStateOf("") }
+    var iPrompt by rememberSaveable { mutableStateOf("") }
     val narrative = remember(jointRows, design) { QualMixedExtensions.generateIntegrationNarrative(jointRows, design) }
 
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {

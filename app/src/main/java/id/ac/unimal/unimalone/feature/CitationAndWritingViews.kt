@@ -55,6 +55,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import id.ac.unimal.unimalone.design.rememberSaveableScrollState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -95,14 +97,14 @@ fun CitationBuilderEnhancedView(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
-    var doiLookup by remember { mutableStateOf("") }
-    var isFetching by remember { mutableStateOf(false) }
-    var showBarcodeScanner by remember { mutableStateOf(false) }
+    var doiLookup by rememberSaveable { mutableStateOf("") }
+    var isFetching by rememberSaveable { mutableStateOf(false) }
+    var showBarcodeScanner by rememberSaveable { mutableStateOf(false) }
 
     var docType by remember { mutableStateOf(CitationDocType.JOURNAL) }
     var style by remember { mutableStateOf(CitationStyle.APA7) }
     var outputMode by remember { mutableStateOf(CitationOutputMode.BIBLIOGRAPHY) }
-    var indonesian by remember { mutableStateOf(true) }
+    var indonesian by rememberSaveable { mutableStateOf(true) }
 
     var title by remember(initialDraft) { mutableStateOf(initialDraft?.title.orEmpty()) }
     var authors by remember(initialDraft) { mutableStateOf(initialDraft?.authors.orEmpty()) }
@@ -115,8 +117,8 @@ fun CitationBuilderEnhancedView(
     var doi by remember(initialDraft) { mutableStateOf(initialDraft?.doi.orEmpty()) }
     var url by remember(initialDraft) { mutableStateOf(initialDraft?.url.orEmpty()) }
 
-    var quoteText by remember { mutableStateOf("") }
-    var quotePage by remember { mutableStateOf("") }
+    var quoteText by rememberSaveable { mutableStateOf("") }
+    var quotePage by rememberSaveable { mutableStateOf("") }
 
     val savedDrafts = remember { mutableStateListOf<CitationDraft>() }
 
@@ -134,7 +136,7 @@ fun CitationBuilderEnhancedView(
         onShowMessage("$label disalin.")
     }
 
-    var isSampleActive by remember { mutableStateOf(false) }
+    var isSampleActive by rememberSaveable { mutableStateOf(false) }
 
     RegisterSampleHandler(
         toolId = "CITATION",
@@ -246,7 +248,7 @@ fun CitationBuilderEnhancedView(
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text("Jenis Sumber", style = MaterialTheme.typography.labelMedium)
-                Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(modifier = Modifier.horizontalScroll(rememberSaveableScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     CitationDocType.entries.forEach { t ->
                         MinimalFilterPill(label = t.label, selected = docType == t, onClick = { docType = t })
                     }
@@ -296,7 +298,7 @@ fun CitationBuilderEnhancedView(
                 }
 
                 if (outputMode == CitationOutputMode.BIBLIOGRAPHY) {
-                    Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Row(modifier = Modifier.horizontalScroll(rememberSaveableScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         CitationStyle.entries.forEach { s ->
                             MinimalFilterPill(label = s.label, selected = style == s, onClick = { style = s })
                         }
@@ -401,7 +403,7 @@ fun BooleanTranslatorView(
     }
     val results = remember(rawQuery) { BooleanSearchTranslator.translateAll(rawQuery) }
 
-    var isSampleActive by remember { mutableStateOf(false) }
+    var isSampleActive by rememberSaveable { mutableStateOf(false) }
 
     RegisterSampleHandler(
         toolId = "BOOLEAN",
@@ -518,11 +520,11 @@ fun AcademicWritingToolView(
     onShowMessage: (String) -> Unit
 ) {
     val context = LocalContext.current
-    var activeTab by remember { mutableStateOf(0) }
+    var activeTab by rememberSaveable { mutableStateOf(0) }
     val tabs = listOf("Cek Gaya & KWIC", "Kamus ID↔EN", "Auto-Caption & Metode")
-    var kwicText by remember { mutableStateOf("") }
-    var kwicKeyword by remember { mutableStateOf("") }
-    var isSampleActive by remember { mutableStateOf(false) }
+    var kwicText by rememberSaveable { mutableStateOf("") }
+    var kwicKeyword by rememberSaveable { mutableStateOf("") }
+    var isSampleActive by rememberSaveable { mutableStateOf(false) }
 
     RegisterSampleHandler(
         toolId = "WRITING",
@@ -558,7 +560,7 @@ fun AcademicWritingToolView(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item(key = "writing_tabs") {
-            Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(modifier = Modifier.horizontalScroll(rememberSaveableScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 tabs.forEachIndexed { i, label ->
                     MinimalFilterPill(label = label, selected = activeTab == i, onClick = { activeTab = i })
                 }
@@ -631,7 +633,7 @@ fun AcademicWritingToolView(
 
             1 -> {
                 item(key = "glossary_search") {
-                    var filter by remember { mutableStateOf("") }
+                    var filter by rememberSaveable { mutableStateOf("") }
                     val list = remember(filter) {
                         if (filter.isBlank()) AcademicWritingUtils.glossaryEntries
                         else AcademicWritingUtils.glossaryEntries.filter {
@@ -661,13 +663,13 @@ fun AcademicWritingToolView(
             }
 
             2 -> item(key = "auto_caption") {
-                var num by remember { mutableStateOf("1") }
-                var title by remember { mutableStateOf("Pertumbuhan PDB Indonesia") }
-                var source by remember { mutableStateOf("World Bank Open Data (NY.GDP.MKTP.KD.ZG)") }
-                var method by remember { mutableStateOf("Statistik deskriptif dan plot deret waktu") }
-                var sampleN by remember { mutableStateOf("") }
-                var seed by remember { mutableStateOf("42") }
-                var english by remember { mutableStateOf(false) }
+                var num by rememberSaveable { mutableStateOf("1") }
+                var title by rememberSaveable { mutableStateOf("Pertumbuhan PDB Indonesia") }
+                var source by rememberSaveable { mutableStateOf("World Bank Open Data (NY.GDP.MKTP.KD.ZG)") }
+                var method by rememberSaveable { mutableStateOf("Statistik deskriptif dan plot deret waktu") }
+                var sampleN by rememberSaveable { mutableStateOf("") }
+                var seed by rememberSaveable { mutableStateOf("42") }
+                var english by rememberSaveable { mutableStateOf(false) }
                 val (caption, altText, methodsPara) = remember(num, title, source, method, sampleN, seed, english) {
                     AcademicWritingUtils.generateAutoCaption(num, title, source, method, sampleN, seed, english)
                 }

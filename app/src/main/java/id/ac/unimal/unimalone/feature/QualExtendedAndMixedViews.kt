@@ -50,6 +50,11 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import id.ac.unimal.unimalone.design.rememberSaveableScrollState
+import id.ac.unimal.unimalone.design.ConfirmationDialog
+import androidx.compose.ui.res.stringResource
+import com.example.R
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -89,13 +94,14 @@ fun QualitativeL1ToL8View(
     val accent = ToolAccentDomain.QUALITATIVE.accentColor()
     val semantic = LocalSemanticColors.current
     val toolsVm = LocalResearchToolsViewModel.current
+    var pendingDeleteCode by remember { mutableStateOf<Pair<Long, String>?>(null) }
     val savedCodes = toolsVm?.qualCodes?.collectAsStateWithLifecycle()?.value.orEmpty()
-    var tab by remember { mutableIntStateOf(0) }
+    var tab by rememberSaveable { mutableIntStateOf(0) }
     val tabs = listOf("Saturasi (L1)", "Fleiss/Kripp (L2)", "Trust & Braun (L3–L4)", "Framework/Triang (L5–L6)", "Anonim (L7)", "Codebook (L8)")
     var exportScene by remember { mutableStateOf<ExportFigureScene?>(null) }
-    var liveQualOut by remember { mutableStateOf("") }
-    var isSampleActive by remember { mutableStateOf(false) }
-    var satInputRaw by remember { mutableStateOf("6, 4, 3, 2, 1, 0, 0, 1, 0") }
+    var liveQualOut by rememberSaveable { mutableStateOf("") }
+    var isSampleActive by rememberSaveable { mutableStateOf(false) }
+    var satInputRaw by rememberSaveable { mutableStateOf("6, 4, 3, 2, 1, 0, 0, 1, 0") }
 
     RegisterSampleHandler(
         toolId = "QUAL_L1_L8",
@@ -132,7 +138,7 @@ fun QualitativeL1ToL8View(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item(key = "ql_tabs") {
-            Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberSaveableScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 tabs.forEachIndexed { idx, l -> MinimalFilterPill(l, tab == idx, { tab = idx }) }
             }
         }
@@ -140,8 +146,8 @@ fun QualitativeL1ToL8View(
         when (tab) {
             0 -> item(key = "ql_sat") {
                 val raw = satInputRaw
-                var baseStr by remember { mutableStateOf("4") }
-                var runStr by remember { mutableStateOf("2") }
+                var baseStr by rememberSaveable { mutableStateOf("4") }
+                var runStr by rememberSaveable { mutableStateOf("2") }
                 val nums = raw.split(',', ' ').mapNotNull { it.trim().toIntOrNull() }
                 val sat = remember(nums, baseStr, runStr) {
                     QualMixedMethodsEngine.computeSaturation(nums, baseStr.toIntOrNull() ?: 4, runStr.toIntOrNull() ?: 2)
@@ -166,8 +172,8 @@ fun QualitativeL1ToL8View(
             }
 
             1 -> item(key = "ql_rel") {
-                var matrixText by remember { mutableStateOf("A,A,A\nB,B,B\nA,B,A\nC,C,C\nB,B,") }
-                var ordText by remember { mutableStateOf("1,1,2\n2,2,2\n3,4,4\n5,5,4") }
+                var matrixText by rememberSaveable { mutableStateOf("A,A,A\nB,B,B\nA,B,A\nC,C,C\nB,B,") }
+                var ordText by rememberSaveable { mutableStateOf("1,1,2\n2,2,2\n3,4,4\n5,5,4") }
                 val rows = remember(matrixText) {
                     matrixText.lineSequence().filter { it.isNotBlank() }.map { line ->
                         line.split(',').map { it.trim().ifBlank { null } }
@@ -239,11 +245,11 @@ fun QualitativeL1ToL8View(
             }
 
             else -> item(key = "ql_cb") {
-                var codeName by remember { mutableStateOf("") }
-                var definition by remember { mutableStateOf("") }
-                var inclusion by remember { mutableStateOf("") }
-                var example by remember { mutableStateOf("") }
-                var theme by remember { mutableStateOf("") }
+                var codeName by rememberSaveable { mutableStateOf("") }
+                var definition by rememberSaveable { mutableStateOf("") }
+                var inclusion by rememberSaveable { mutableStateOf("") }
+                var example by rememberSaveable { mutableStateOf("") }
+                var theme by rememberSaveable { mutableStateOf("") }
                 val entries = remember(savedCodes) {
                     savedCodes.map { CodebookEntry(it.codeName, it.definition, it.inclusionRule, it.example) }
                 }
@@ -281,8 +287,19 @@ fun QualitativeL1ToL8View(
                                     Text("${c.codeName}${if (c.theme.isNotBlank()) " · [${c.theme}]" else ""}", style = MaterialTheme.typography.labelLarge)
                                     Text(c.definition.ifBlank { "Belum ada definisi" }, style = MaterialTheme.typography.bodySmall)
                                 }
-                                IconButton(onClick = { toolsVm?.deleteQualCode(c.id) }) {
+                                IconButton(onClick = { pendingDeleteCode = c.id to c.codeName }) {
                                     Icon(Icons.Outlined.Delete, contentDescription = "Hapus kode ${c.codeName}")
+                                }
+                                pendingDeleteCode?.let { pending ->
+                                    ConfirmationDialog(
+                                        title = stringResource(R.string.confirm_delete_title),
+                                        body = stringResource(R.string.confirm_delete_named_body, pending.second),
+                                        confirmLabel = stringResource(R.string.action_delete),
+                                        dismissLabel = stringResource(R.string.action_cancel),
+                                        onConfirm = { pendingDeleteCode = null; toolsVm?.deleteQualCode(pending.first) },
+                                        onDismiss = { pendingDeleteCode = null },
+                                        isDestructive = true
+                                    )
                                 }
                             }
                         }
@@ -308,19 +325,20 @@ fun MixedMethodsSuiteView(
     val accent = ToolAccentDomain.MIXED_METHODS.accentColor()
     val semantic = LocalSemanticColors.current
     val toolsVm = LocalResearchToolsViewModel.current
+    var pendingDeleteJoint by remember { mutableStateOf<Pair<Long, String>?>(null) }
     val savedJointEntities = toolsVm?.jointDisplayRows?.collectAsStateWithLifecycle()?.value.orEmpty()
     val savedJointRows = remember(savedJointEntities) {
         savedJointEntities.map { JointDisplayRow(it.construct, it.quantResult, it.qualQuote, it.metaInference, it.status) }
     }
 
-    var tab by remember { mutableIntStateOf(0) }
+    var tab by rememberSaveable { mutableIntStateOf(0) }
     val tabs = listOf("Desain (M1)", "Joint Display (M2)", "Transform (M3)", "Outlier (M4)", "MMAT (M5)", "Kisi & Narasi (M6–M7)")
     var selectedDesign by remember { mutableStateOf(MixedMethodsDesign.EXPLANATORY_SEQ) }
     var exportScene by remember { mutableStateOf<ExportFigureScene?>(null) }
     val mmatChecks = remember { mutableStateMapOf<String, Boolean>() }
-    var liveMmOut by remember { mutableStateOf("") }
+    var liveMmOut by rememberSaveable { mutableStateOf("") }
 
-    var isSampleActive by remember { mutableStateOf(false) }
+    var isSampleActive by rememberSaveable { mutableStateOf(false) }
 
     RegisterSampleHandler(
         toolId = "MIXED_METHODS",
@@ -359,7 +377,7 @@ fun MixedMethodsSuiteView(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         item(key = "mm_tabs") {
-            Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberSaveableScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 tabs.forEachIndexed { idx, l -> MinimalFilterPill(l, tab == idx, { tab = idx }) }
             }
         }
@@ -387,11 +405,11 @@ fun MixedMethodsSuiteView(
             }
 
             1 -> item(key = "mm_m2") {
-                var construct by remember { mutableStateOf("") }
-                var quant by remember { mutableStateOf("") }
-                var qual by remember { mutableStateOf("") }
-                var meta by remember { mutableStateOf("") }
-                var status by remember { mutableStateOf("Konvergen") }
+                var construct by rememberSaveable { mutableStateOf("") }
+                var quant by rememberSaveable { mutableStateOf("") }
+                var qual by rememberSaveable { mutableStateOf("") }
+                var meta by rememberSaveable { mutableStateOf("") }
+                var status by rememberSaveable { mutableStateOf("Konvergen") }
                 liveMmOut = "Joint Display tersimpan: ${savedJointRows.size} baris."
 
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -464,8 +482,19 @@ fun MixedMethodsSuiteView(
                                     Text("QUAL: ${r.qualQuote}", style = MaterialTheme.typography.bodySmall)
                                     Text("Meta: ${r.metaInference}", style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium))
                                 }
-                                IconButton(onClick = { toolsVm?.deleteJointDisplayRow(r.id) }) {
+                                IconButton(onClick = { pendingDeleteJoint = r.id to r.construct }) {
                                     Icon(Icons.Outlined.Delete, contentDescription = "Hapus baris ${r.construct}")
+                                }
+                                pendingDeleteJoint?.let { pending ->
+                                    ConfirmationDialog(
+                                        title = stringResource(R.string.confirm_delete_title),
+                                        body = stringResource(R.string.confirm_delete_named_body, pending.second),
+                                        confirmLabel = stringResource(R.string.action_delete),
+                                        dismissLabel = stringResource(R.string.action_cancel),
+                                        onConfirm = { pendingDeleteJoint = null; toolsVm?.deleteJointDisplayRow(pending.first) },
+                                        onDismiss = { pendingDeleteJoint = null },
+                                        isDestructive = true
+                                    )
                                 }
                             }
                         }
@@ -474,8 +503,8 @@ fun MixedMethodsSuiteView(
             }
 
             2 -> item(key = "mm_m3") {
-                var tagsText by remember { mutableStateOf("biaya, akses, layanan\nbiaya, kecepatan\nlayanan, biaya") }
-                var scoresText by remember { mutableStateOf("2.1, 3.2, 4.5, 1.8, 3.9") }
+                var tagsText by rememberSaveable { mutableStateOf("biaya, akses, layanan\nbiaya, kecepatan\nlayanan, biaya") }
+                var scoresText by rememberSaveable { mutableStateOf("2.1, 3.2, 4.5, 1.8, 3.9") }
                 val freq = remember(tagsText) { QualMixedMethodsEngine.quantitizeThemes(tagsText.lines()) }
                 val numVals = remember(scoresText) { scoresText.split(',', ' ').mapNotNull { it.trim().toDoubleOrNull() } }
                 val qualitizing = remember(numVals) { QualMixedExtensions.qualitizeNumericScores(emptyList(), numVals) }
@@ -495,7 +524,7 @@ fun MixedMethodsSuiteView(
             }
 
             3 -> item(key = "mm_m4") {
-                var numsText by remember { mutableStateOf("10, 12, 11, 13, 35, 12, 2, 11") }
+                var numsText by rememberSaveable { mutableStateOf("10, 12, 11, 13, 35, 12, 2, 11") }
                 val vals = numsText.split(',', ' ').mapNotNull { it.trim().toDoubleOrNull() }
                 val extremes = remember(vals) { QualMixedMethodsEngine.selectExtremeCases(vals, 3) }
                 liveMmOut = "Kasus ekstrem terdeteksi: ${extremes.joinToString { "#${it.first + 1}(z=${QualMixedMethodsEngine.fmt(it.second)})" }}"

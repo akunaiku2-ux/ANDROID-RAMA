@@ -647,6 +647,13 @@ class UnimalViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
+    fun restoreRecordByOaiId(oaiId: String) {
+        if (_selectedRecord.value?.oaiIdentifier == oaiId) return
+        viewModelScope.launch {
+            _selectedRecord.value = container.ramaRepository.getRecordByOaiId(oaiId)
+        }
+    }
+
     fun loadAdvisorProfile(advisorName: String) {
         viewModelScope.launch {
             _advisorRecords.value = container.ramaRepository.getRecordsByAdvisor(advisorName)

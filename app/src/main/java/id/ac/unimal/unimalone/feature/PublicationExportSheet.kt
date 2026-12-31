@@ -51,6 +51,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import id.ac.unimal.unimalone.design.rememberSaveableScrollState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -89,7 +91,7 @@ fun PublicationExportDialog(
     var preset by remember { mutableStateOf(FigureColumnPreset.DOUBLE_174MM) }
     var palette by remember { mutableStateOf(ScientificPalette.OKABE_ITO) }
     var simulation by remember { mutableStateOf(ColorblindSimulation.NORMAL) }
-    var includeFootnote by remember { mutableStateOf(true) }
+    var includeFootnote by rememberSaveable { mutableStateOf(true) }
     val isSampleActive = LocalIsSampleDataActive.current
     var includeSampleWatermark by remember(isSampleActive) { mutableStateOf(isSampleActive) }
     val watermarkText = stringResource(R.string.sample_export_watermark_text)
@@ -118,7 +120,7 @@ fun PublicationExportDialog(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .verticalScroll(rememberScrollState()),
+                    .verticalScroll(rememberSaveableScrollState()),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 // Live preview with real-time Viénot colorblind transformation
@@ -149,7 +151,7 @@ fun PublicationExportDialog(
                 // Palette selector
                 Text(stringResource(R.string.export_pub_palette), style = MaterialTheme.typography.labelLarge)
                 Row(
-                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    modifier = Modifier.horizontalScroll(rememberSaveableScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     ScientificPalette.entries.forEach { pal ->
@@ -164,7 +166,7 @@ fun PublicationExportDialog(
                 // Colorblind simulator
                 Text(stringResource(R.string.export_pub_colorblind), style = MaterialTheme.typography.labelLarge)
                 Row(
-                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    modifier = Modifier.horizontalScroll(rememberSaveableScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     ColorblindSimulation.entries.forEach { sim ->

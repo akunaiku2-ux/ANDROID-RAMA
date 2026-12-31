@@ -53,6 +53,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import id.ac.unimal.unimalone.design.rememberSaveableScrollState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -65,6 +67,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import id.ac.unimal.unimalone.ai.AiContextPayload
 import id.ac.unimal.unimalone.ai.PublishAiContext
+import androidx.compose.ui.res.stringResource
+import com.example.R
+import id.ac.unimal.unimalone.design.ConfirmationDialog
 import id.ac.unimal.unimalone.design.LocalSemanticColors
 import id.ac.unimal.unimalone.design.MinimalFilterPill
 import id.ac.unimal.unimalone.design.TabularNumericStyle
@@ -108,16 +113,17 @@ fun StatisticsStudioView(
     val context = LocalContext.current
     val semantic = LocalSemanticColors.current
     val scope = rememberCoroutineScope()
-    var tab by remember { mutableIntStateOf(0) }
+    var tab by rememberSaveable { mutableIntStateOf(0) }
     val tabs = listOf("Data & Asumsi", "Uji Statistik", "Regresi OLS", "Likert α", "Grafik Kustom", "Power & Meta")
 
-    var rawData by remember(importedRawText) { mutableStateOf(importedRawText?.takeIf { it.isNotBlank() } ?: SAMPLE_CSV) }
-    var isSampleActive by remember(importedRawText) { mutableStateOf(importedRawText.isNullOrBlank()) }
+    var rawData by rememberSaveable(importedRawText) { mutableStateOf(importedRawText?.takeIf { it.isNotBlank() } ?: SAMPLE_CSV) }
+    var isSampleActive by rememberSaveable(importedRawText) { mutableStateOf(importedRawText.isNullOrBlank()) }
     var table by remember { mutableStateOf(StatisticsStudioEngine.parseTableText(rawData)) }
-    var xCol by remember { mutableIntStateOf(0) }
-    var yCol by remember { mutableIntStateOf(1) }
+    var xCol by rememberSaveable { mutableIntStateOf(0) }
+    var yCol by rememberSaveable { mutableIntStateOf(1) }
     var exportScene by remember { mutableStateOf<ExportFigureScene?>(null) }
-    var showOcrDialog by remember { mutableStateOf(false) }
+    var showOcrDialog by rememberSaveable { mutableStateOf(false) }
+    var showClearDataConfirm by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(rawData) {
         val parsed = withContext(Dispatchers.Default) {
@@ -221,7 +227,7 @@ fun StatisticsStudioView(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .horizontalScroll(rememberScrollState())
+                .horizontalScroll(rememberSaveableScrollState())
                 .padding(bottom = 10.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
@@ -274,15 +280,27 @@ fun StatisticsStudioView(
                                 Text("OCR")
                             }
                             OutlinedButton(
-                                onClick = {
-                                    rawData = ""
-                                    isSampleActive = false
-                                    onShowMessage("Data dikosongkan. Tempel atau impor dataset Anda.")
-                                },
+                                onClick = { showClearDataConfirm = true },
                                 shape = RoundedCornerShape(10.dp),
                                 modifier = Modifier.heightIn(min = 48.dp).testTag("stats_clear_data_button")
                             ) {
                                 Text("Kosongkan")
+                            }
+                            if (showClearDataConfirm) {
+                                ConfirmationDialog(
+                                    title = stringResource(R.string.stats_clear_title),
+                                    body = stringResource(R.string.stats_clear_body),
+                                    confirmLabel = stringResource(R.string.action_clear),
+                                    dismissLabel = stringResource(R.string.action_cancel),
+                                    onConfirm = {
+                                        showClearDataConfirm = false
+                                        rawData = ""
+                                        isSampleActive = false
+                                        onShowMessage("Data dikosongkan. Tempel atau impor dataset Anda.")
+                                    },
+                                    onDismiss = { showClearDataConfirm = false },
+                                    isDestructive = true
+                                )
                             }
                         }
                         TextField(
@@ -319,7 +337,7 @@ fun StatisticsStudioView(
                     }
                 }
                 item(key = "table_one_q10") {
-                    var groupCol by remember { mutableIntStateOf(-1) }
+                    var groupCol by rememberSaveable { mutableIntStateOf(-1) }
                     val t1 = remember(table, groupCol) {
                         QuantitativeExtensions.buildTableOne(table, groupCol.takeIf { it >= 0 })
                     }
@@ -330,7 +348,7 @@ fun StatisticsStudioView(
                     ) {
                         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             Text("Table-1 Generator (Karakteristik Data)", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
-                            Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Row(modifier = Modifier.horizontalScroll(rememberSaveableScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 MinimalFilterPill("Tanpa Grup", groupCol == -1, { groupCol = -1 })
                                 table.headers.forEachIndexed { idx, h ->
                                     MinimalFilterPill("Grup: $h", groupCol == idx, { groupCol = idx })
@@ -365,11 +383,11 @@ fun StatisticsStudioView(
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Text("Pilih Kolom X / Kelompok 1", style = MaterialTheme.typography.labelMedium)
-                        Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Row(modifier = Modifier.horizontalScroll(rememberSaveableScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             table.headers.forEachIndexed { i, h -> MinimalFilterPill(h, safeX == i, { xCol = i }) }
                         }
                         Text("Pilih Kolom Y / Kelompok 2", style = MaterialTheme.typography.labelMedium)
-                        Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Row(modifier = Modifier.horizontalScroll(rememberSaveableScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             table.headers.forEachIndexed { i, h -> MinimalFilterPill(h, safeY == i, { yCol = i }) }
                         }
                     }
@@ -429,8 +447,8 @@ fun StatisticsStudioView(
                     }
                 }
                 item(key = "roc_auc_q7") {
-                    var labelsInput by remember { mutableStateOf("1,1,1,0,1,0,0,0,1,0") }
-                    var scoresInput by remember { mutableStateOf("0.92,0.84,0.71,0.60,0.68,0.42,0.35,0.21,0.58,0.18") }
+                    var labelsInput by rememberSaveable { mutableStateOf("1,1,1,0,1,0,0,0,1,0") }
+                    var scoresInput by rememberSaveable { mutableStateOf("0.92,0.84,0.71,0.60,0.68,0.42,0.35,0.21,0.58,0.18") }
                     val labels = labelsInput.split(',', ' ', ';').mapNotNull { it.trim().toIntOrNull() }
                     val scores = scoresInput.split(',', ' ', ';').mapNotNull { it.trim().toDoubleOrNull() }
                     val roc = remember(labels, scores) { QuantitativeExtensions.computeRocCurve(labels, scores) }

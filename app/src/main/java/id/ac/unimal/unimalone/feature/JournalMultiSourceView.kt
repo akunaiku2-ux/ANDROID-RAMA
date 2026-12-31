@@ -66,6 +66,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import id.ac.unimal.unimalone.design.rememberSaveableScrollState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -116,33 +118,33 @@ fun JournalMultiSourceView(
     val scope = rememberCoroutineScope()
     val aiService = remember { ResearchAiService() }
 
-    var query by remember { mutableStateOf("") }
-    var yearFromText by remember { mutableStateOf("") }
-    var oaOnly by remember { mutableStateOf(false) }
+    var query by rememberSaveable { mutableStateOf("") }
+    var yearFromText by rememberSaveable { mutableStateOf("") }
+    var oaOnly by rememberSaveable { mutableStateOf(false) }
     var selectedPublisher by remember { mutableStateOf(PublisherFilter.ALL) }
     var selectedSources by remember {
         mutableStateOf(setOf(JournalSource.OPENALEX, JournalSource.CROSSREF, JournalSource.DOAJ))
     }
 
-    var isLoading by remember { mutableStateOf(false) }
+    var isLoading by rememberSaveable { mutableStateOf(false) }
     var report by remember { mutableStateOf<MultiSourceSearchReport?>(null) }
     var errorText by remember { mutableStateOf<String?>(null) }
 
     // AI Web Grounding state
-    var showAiWebGrounding by remember { mutableStateOf(false) }
-    var aiWebLoading by remember { mutableStateOf(false) }
-    var aiWebAnswer by remember { mutableStateOf("") }
+    var showAiWebGrounding by rememberSaveable { mutableStateOf(false) }
+    var aiWebLoading by rememberSaveable { mutableStateOf(false) }
+    var aiWebAnswer by rememberSaveable { mutableStateOf("") }
     var aiWebSources by remember { mutableStateOf<List<GroundingSource>>(emptyList()) }
     var aiWebError by remember { mutableStateOf<String?>(null) }
 
     // Abstract AI summary dialog state
     var summaryTitle by remember { mutableStateOf<String?>(null) }
-    var summaryContent by remember { mutableStateOf("") }
-    var summaryLoading by remember { mutableStateOf(false) }
+    var summaryContent by rememberSaveable { mutableStateOf("") }
+    var summaryLoading by rememberSaveable { mutableStateOf(false) }
 
     // ORCID Lookup dialog state
-    var showOrcidDialog by remember { mutableStateOf(false) }
-    var orcidInput by remember { mutableStateOf("") }
+    var showOrcidDialog by rememberSaveable { mutableStateOf(false) }
+    var orcidInput by rememberSaveable { mutableStateOf("") }
 
     // Saved offline bookmarks backed by Room v3 (with local prefs fallback in standalone previews/tests)
     val toolsVm = LocalResearchToolsViewModel.current
@@ -292,7 +294,7 @@ fun JournalMultiSourceView(
 
                 Text("Sumber API (multi-sumber & dedup DOI):", style = MaterialTheme.typography.labelMedium)
                 Row(
-                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    modifier = Modifier.horizontalScroll(rememberSaveableScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     JournalSource.entries.forEach { src ->
@@ -313,7 +315,7 @@ fun JournalMultiSourceView(
 
                 Text("Filter Penerbit Besar (Crossref Prefix):", style = MaterialTheme.typography.labelMedium)
                 Row(
-                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    modifier = Modifier.horizontalScroll(rememberSaveableScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     PublisherFilter.entries.forEach { pub ->

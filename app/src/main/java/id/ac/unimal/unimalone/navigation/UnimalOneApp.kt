@@ -66,6 +66,7 @@ import androidx.compose.runtime.ProvidedValue
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -80,7 +81,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NamedNavArgument
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
+import androidx.navigation.navDeepLink
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -111,7 +116,19 @@ import java.util.Locale
 object Routes {
     const val HOME = "home"
     const val RAMA = "rama"
-    const val RAMA_DETAIL = "rama_detail"
+    const val RAMA_DETAIL = "rama_detail/{oaiId}"
+    const val RAMA_DETAIL_ARG = "oaiId"
+
+    fun ramaDetail(oaiId: String): String =
+        "rama_detail/" + android.net.Uri.encode(oaiId)
+
+    val ramaDetailArguments: List<NamedNavArgument> = listOf(
+        navArgument(RAMA_DETAIL_ARG) { type = NavType.StringType }
+    )
+
+    val ramaDetailDeepLinks = listOf(
+        navDeepLink { uriPattern = "unimalone://rama/{oaiId}" }
+    )
     const val PORTAL = "portal"
     const val TOOLS = "tools"
     const val AI_ASSISTANT = "ai_assistant"
@@ -196,10 +213,10 @@ fun UnimalOneApp(
         return
     }
 
-    var lockInitialized by remember { mutableStateOf(false) }
+    var lockInitialized by rememberSaveable { mutableStateOf(false) }
     var isAppUnlocked by remember { mutableStateOf(!settings.appLockEnabled) }
     var lockErrorMessage by remember { mutableStateOf<String?>(null) }
-    var showAccountsSheet by remember { mutableStateOf(false) }
+    var showAccountsSheet by rememberSaveable { mutableStateOf(false) }
     var accountsInitialService by remember { mutableStateOf(AccountService.PORTAL) }
 
     if (!lockInitialized) {
@@ -691,7 +708,7 @@ fun UnimalOneApp(
                                             onLoadMore = { viewModel.loadMoreSearchResults() },
                                             onRecordClick = { rec ->
                                                 viewModel.selectRecord(rec)
-                                                navController.navigate(Routes.RAMA_DETAIL)
+                                                navController.navigate(Routes.ramaDetail(rec.oaiIdentifier))
                                             },
                                             onToggleBookmark = { viewModel.toggleBookmark(it) },
                                             onStartSync = { viewModel.startRamaSync(it) },
@@ -708,8 +725,18 @@ fun UnimalOneApp(
                                     }
                                 }
 
-                                composable(Routes.RAMA_DETAIL) {
-                                    val record = selectedRecord
+                                composable(
+                                    route = Routes.RAMA_DETAIL,
+                                    arguments = Routes.ramaDetailArguments,
+                                    deepLinks = Routes.ramaDetailDeepLinks
+                                ) { entry ->
+                                    val oaiId = entry.arguments?.getString(Routes.RAMA_DETAIL_ARG).orEmpty()
+                                    val record = selectedRecord?.takeIf { it.oaiIdentifier == oaiId }
+                                    if (record == null && oaiId.isNotBlank()) {
+                                        LaunchedEffect(oaiId) {
+                                            viewModel.restoreRecordByOaiId(oaiId)
+                                        }
+                                    }
                                     if (record != null) {
                                         RamaDetailScreen(
                                             record = record,
@@ -725,6 +752,9 @@ fun UnimalOneApp(
                                             onAdvisorClick = { viewModel.loadAdvisorProfile(it) },
                                             onAdvisorRecordClick = { related ->
                                                 viewModel.selectRecord(related)
+                                                navController.navigate(Routes.ramaDetail(related.oaiIdentifier)) {
+                                                    launchSingleTop = true
+                                                }
                                             },
                                             onDownloadOrOpen = { att -> viewModel.downloadOrOpenAttachment(record.oaiIdentifier, att) },
                                             onCancelDownload = { url -> viewModel.cancelAttachmentDownload(url) },
@@ -740,8 +770,23 @@ fun UnimalOneApp(
                                             onReconnectRama = { viewModel.signInRama() }
                                         )
                                     } else {
-                                        LaunchedEffect(Unit) {
-                                            navController.popBackStack()
+                                        Surface(modifier = Modifier.fillMaxSize()) {
+                                            Box(
+                                                modifier = Modifier.fillMaxSize(),
+                                                contentAlignment = Alignment.Center
+                                            ) {
+                                                Column(
+                                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                                                ) {
+                                                    CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+                                                    Text(
+                                                        text = stringResource(R.string.rama_detail_loading),
+                                                        style = MaterialTheme.typography.bodyMedium,
+                                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                    )
+                                                }
+                                            }
                                         }
                                     }
                                 }

@@ -64,11 +64,13 @@ import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.foundation.ScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -1098,3 +1100,12 @@ fun ConfirmationDialog(
         }
     )
 }
+
+/**
+ * Scroll state yang bertahan melewati rotasi dan process-death lewat
+ * SaveableStateRegistry (Fase 1 audit U-01): posisi gulir layar tidak lagi
+ * reset hanya karena layar diputar atau proses dibunuh sistem.
+ */
+@Composable
+fun rememberSaveableScrollState(initial: Int = 0): ScrollState =
+    rememberSaveable(saver = ScrollState.Saver) { ScrollState(initial) }

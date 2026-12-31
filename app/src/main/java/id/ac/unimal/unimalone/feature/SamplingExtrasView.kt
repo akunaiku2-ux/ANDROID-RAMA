@@ -51,6 +51,8 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import id.ac.unimal.unimalone.design.rememberSaveableScrollState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -77,11 +79,11 @@ fun SamplingEnhancedSuiteView(
 ) {
     val context = LocalContext.current
     val semantic = LocalSemanticColors.current
-    var subTab by remember { mutableIntStateOf(0) }
+    var subTab by rememberSaveable { mutableIntStateOf(0) }
     val subTabs = listOf("Rumus + LaTeX", "Power (G*Power)", "Stratified", "Random Picker", "Ensiklopedia")
-    var liveSamplingOutputs by remember { mutableStateOf("") }
-    var liveSamplingInputs by remember { mutableStateOf("") }
-    var isSampleActive by remember { mutableStateOf(false) }
+    var liveSamplingOutputs by rememberSaveable { mutableStateOf("") }
+    var liveSamplingInputs by rememberSaveable { mutableStateOf("") }
+    var isSampleActive by rememberSaveable { mutableStateOf(false) }
 
     RegisterSampleHandler(
         toolId = "SAMPLE_SIZE",
@@ -124,7 +126,7 @@ fun SamplingEnhancedSuiteView(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .horizontalScroll(rememberScrollState())
+                .horizontalScroll(rememberSaveableScrollState())
                 .padding(bottom = 10.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
@@ -138,13 +140,13 @@ fun SamplingEnhancedSuiteView(
 
             0 -> {
                 var selected by remember { mutableStateOf(ExtendedSampleFormula.SLOVIN) }
-                var popText by remember { mutableStateOf("1000") }
-                var errText by remember { mutableStateOf("5") }
-                var confPct by remember { mutableStateOf(95.0) }
-                var propText by remember { mutableStateOf("0.5") }
-                var sigmaText by remember { mutableStateOf("10") }
-                var predText by remember { mutableStateOf("4") }
-                var isaacErr by remember { mutableIntStateOf(5) }
+                var popText by rememberSaveable { mutableStateOf("1000") }
+                var errText by rememberSaveable { mutableStateOf("5") }
+                var confPct by rememberSaveable { mutableStateOf(95.0) }
+                var propText by rememberSaveable { mutableStateOf("0.5") }
+                var sigmaText by rememberSaveable { mutableStateOf("10") }
+                var predText by rememberSaveable { mutableStateOf("4") }
+                var isaacErr by rememberSaveable { mutableIntStateOf(5) }
 
                 val res = remember(selected, popText, errText, confPct, propText, sigmaText, predText, isaacErr) {
                     SamplingExtrasEngine.computeExtended(
@@ -273,7 +275,7 @@ fun SamplingEnhancedSuiteView(
                         "Hukum" to "230"
                     )
                 }
-                var totalSampleText by remember { mutableStateOf("286") }
+                var totalSampleText by rememberSaveable { mutableStateOf("286") }
                 val allocations = remember(strata.toList(), totalSampleText) {
                     SamplingExtrasEngine.computeStratifiedAllocation(
                         strata = strata.map { it.first to (it.second.toIntOrNull() ?: 0) },
@@ -343,10 +345,10 @@ fun SamplingEnhancedSuiteView(
             }
 
             3 -> {
-                var nPop by remember { mutableStateOf("200") }
-                var nSamp by remember { mutableStateOf("30") }
-                var seedText by remember { mutableStateOf("42") }
-                var systematic by remember { mutableStateOf(false) }
+                var nPop by rememberSaveable { mutableStateOf("200") }
+                var nSamp by rememberSaveable { mutableStateOf("30") }
+                var seedText by rememberSaveable { mutableStateOf("42") }
+                var systematic by rememberSaveable { mutableStateOf(false) }
                 var ids by remember { mutableStateOf(SamplingExtrasEngine.generateRandomSampleIds(200, 30, 42L, false)) }
 
                 LazyColumn(

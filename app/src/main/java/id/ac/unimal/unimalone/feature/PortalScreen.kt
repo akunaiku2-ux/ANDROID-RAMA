@@ -42,6 +42,9 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
@@ -68,12 +71,17 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import id.ac.unimal.unimalone.design.rememberSaveableScrollState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -132,10 +140,11 @@ fun PortalScreen(
 ) {
     val context = LocalContext.current
     val semantic = LocalSemanticColors.current
-    var selectedTab by remember { mutableIntStateOf(0) }
-    var showAddScheduleDialog by remember { mutableStateOf(false) }
+    var selectedTab by rememberSaveable { mutableIntStateOf(0) }
+    var showAddScheduleDialog by rememberSaveable { mutableStateOf(false) }
     var editingSchedule by remember { mutableStateOf<ScheduleEntry?>(null) }
-    var weeklyGridMode by remember { mutableStateOf(false) }
+    var pendingDeleteSchedule by remember { mutableStateOf<ScheduleEntry?>(null) }
+    var weeklyGridMode by rememberSaveable { mutableStateOf(false) }
 
     BackHandler(enabled = selectedTab != 0) {
         selectedTab = 0
@@ -541,7 +550,7 @@ fun PortalScreen(
                                                     }
                                                 }
                                                 IconButton(
-                                                    onClick = { onDeleteSchedule(entry.id) },
+                                                    onClick = { pendingDeleteSchedule = entry },
                                                     modifier = Modifier
                                                         .size(48.dp)
                                                         .testTag("portal_delete_schedule_${entry.id}")
@@ -551,6 +560,17 @@ fun PortalScreen(
                                                         contentDescription = "Hapus jadwal",
                                                         tint = MaterialTheme.colorScheme.outline,
                                                         modifier = Modifier.size(19.dp)
+                                                    )
+                                                }
+                                                pendingDeleteSchedule?.let { pending ->
+                                                    ConfirmationDialog(
+                                                        title = stringResource(R.string.confirm_delete_title),
+                                                        body = stringResource(R.string.confirm_delete_named_body, pending.courseName),
+                                                        confirmLabel = stringResource(R.string.action_delete),
+                                                        dismissLabel = stringResource(R.string.action_cancel),
+                                                        onConfirm = { pendingDeleteSchedule = null; onDeleteSchedule(pending.id) },
+                                                        onDismiss = { pendingDeleteSchedule = null },
+                                                        isDestructive = true
                                                     )
                                                 }
                                             }
@@ -710,14 +730,15 @@ fun PortalScreen(
 
     if (showAddScheduleDialog || editingSchedule != null) {
         val editing = editingSchedule
-        var code by remember(editing) { mutableStateOf(editing?.courseCode.orEmpty()) }
-        var name by remember(editing) { mutableStateOf(editing?.courseName.orEmpty()) }
-        var day by remember(editing) { mutableStateOf(editing?.dayOfWeek ?: DayOfWeekId.MONDAY) }
-        var start by remember(editing) { mutableStateOf(editing?.startTime ?: "08:00") }
-        var end by remember(editing) { mutableStateOf(editing?.endTime ?: "09:40") }
-        var room by remember(editing) { mutableStateOf(editing?.room.orEmpty()) }
-        var lecturer by remember(editing) { mutableStateOf(editing?.lecturer.orEmpty()) }
+        var code by rememberSaveable(editing) { mutableStateOf(editing?.courseCode.orEmpty()) }
+        var name by rememberSaveable(editing) { mutableStateOf(editing?.courseName.orEmpty()) }
+        var day by rememberSaveable(editing) { mutableStateOf(editing?.dayOfWeek ?: DayOfWeekId.MONDAY) }
+        var start by rememberSaveable(editing) { mutableStateOf(editing?.startTime ?: "08:00") }
+        var end by rememberSaveable(editing) { mutableStateOf(editing?.endTime ?: "09:40") }
+        var room by rememberSaveable(editing) { mutableStateOf(editing?.room.orEmpty()) }
+        var lecturer by rememberSaveable(editing) { mutableStateOf(editing?.lecturer.orEmpty()) }
 
+        val focusManager = LocalFocusManager.current
         val trimmedStart = start.trim()
         val trimmedEnd = end.trim()
         val parsedStart = if (trimmedStart.isBlank()) null else AcademicEngine.parseTimeMinutes(trimmedStart)
@@ -751,13 +772,17 @@ fun PortalScreen(
             },
             text = {
                 Column(
-                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                    modifier = Modifier
+                        .verticalScroll(rememberSaveableScrollState())
+                        .imePadding(),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     TextField(
                         value = name,
                         onValueChange = { name = it },
                         label = { Text("Nama mata kuliah") },
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                        keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
                         isError = nameInvalid,
                         singleLine = true,
                         shape = RoundedCornerShape(10.dp),
@@ -768,6 +793,8 @@ fun PortalScreen(
                         value = code,
                         onValueChange = { code = it },
                         label = { Text("Kode (opsional)") },
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                        keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
                         singleLine = true,
                         shape = RoundedCornerShape(10.dp),
                         colors = fieldColors,
@@ -791,6 +818,8 @@ fun PortalScreen(
                             value = start,
                             onValueChange = { start = it },
                             label = { Text("Mulai") },
+                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                            keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
                             isError = startFormatInvalid,
                             singleLine = true,
                             shape = RoundedCornerShape(10.dp),
@@ -801,6 +830,8 @@ fun PortalScreen(
                             value = end,
                             onValueChange = { end = it },
                             label = { Text("Selesai") },
+                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                            keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
                             isError = endFormatInvalid || rangeInvalid,
                             singleLine = true,
                             shape = RoundedCornerShape(10.dp),
@@ -825,6 +856,8 @@ fun PortalScreen(
                         value = room,
                         onValueChange = { room = it },
                         label = { Text("Ruang (opsional)") },
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                        keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
                         singleLine = true,
                         shape = RoundedCornerShape(10.dp),
                         colors = fieldColors,
@@ -834,6 +867,8 @@ fun PortalScreen(
                         value = lecturer,
                         onValueChange = { lecturer = it },
                         label = { Text("Dosen (opsional)") },
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                        keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
                         singleLine = true,
                         shape = RoundedCornerShape(10.dp),
                         colors = fieldColors,

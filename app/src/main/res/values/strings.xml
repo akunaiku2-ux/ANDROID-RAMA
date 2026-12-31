@@ -23,6 +23,12 @@
     <string name="action_save">Simpan</string>
     <string name="action_cancel">Batal</string>
     <string name="action_delete">Hapus</string>
+    <string name="sample_field_must_be_number">Harus berupa angka (contoh: 0,5)</string>
+    <string name="rama_detail_loading">Memuat detail karya…</string>
+    <string name="confirm_delete_title">Hapus item?</string>
+    <string name="confirm_delete_named_body">Hapus %1$s? Tindakan ini tidak dapat dibatalkan.</string>
+    <string name="stats_clear_title">Kosongkan data?</string>
+    <string name="stats_clear_body">Seluruh data tabel saat ini akan dikosongkan. Tindakan ini tidak dapat dibatalkan.</string>
     <string name="action_edit">Ubah</string>
     <string name="action_reset">Reset</string>
     <string name="action_retry">Coba Lagi</string>

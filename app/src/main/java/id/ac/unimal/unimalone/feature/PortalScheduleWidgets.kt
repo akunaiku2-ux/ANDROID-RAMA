@@ -34,6 +34,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import id.ac.unimal.unimalone.design.rememberSaveableScrollState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -84,7 +86,7 @@ fun WeeklyScheduleGrid(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .horizontalScroll(rememberScrollState())
+            .horizontalScroll(rememberSaveableScrollState())
             .testTag("portal_weekly_grid"),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
@@ -185,8 +187,8 @@ fun PortalTomlDiagnosticCard(
     modifier: Modifier = Modifier
 ) {
     val semantic = LocalSemanticColors.current
-    var sampleHtml by remember { mutableStateOf("") }
-    var showHtmlTester by remember { mutableStateOf(false) }
+    var sampleHtml by rememberSaveable { mutableStateOf("") }
+    var showHtmlTester by rememberSaveable { mutableStateOf(false) }
 
     val (badgeBg, badgeFg) = when (diagnostic.profile.status) {
         PortalParseStatus.VERIFIED -> semantic.successContainer to semantic.onSuccessContainer
