@@ -67,9 +67,21 @@ jobs:
               echo "::error file=$file,line=$ln::$msg"
             done
           fi
-          grep -h "FAILED" app/build/test-results/testDebugUnitTest/*.xml 2>/dev/null | head -n 20 | while IFS= read -r line; do
-            echo "::error::Unit test failure: $(echo "$line" | cut -c1-400)"
-          done
+          python3 - <<'PYEOF'
+          import glob, xml.etree.ElementTree as ET
+          for path in sorted(glob.glob("app/build/test-results/testDebugUnitTest/*.xml")):
+              try:
+                  root = ET.parse(path).getroot()
+              except Exception:
+                  continue
+              for case in root.iter("testcase"):
+                  for child in list(case):
+                      if child.tag in ("failure", "error"):
+                          name = f"{case.get('classname','?')}#{case.get('name','?')}"
+                          body = (child.text or "").strip().replace("\n", " ")[:350]
+                          msg = child.get("message") or ""
+                          print(f"::error::Unit test failure {name}: {msg} | {body}")
+          PYEOF
           true
       - name: Upload test & lint reports on failure
         if: failure()

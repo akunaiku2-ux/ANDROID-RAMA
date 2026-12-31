@@ -12,7 +12,7 @@ package id.ac.unimal.unimalone.security
 import java.util.UUID
 
 object LogRedactor {
-    private val passwordPattern = Regex("(?i)(password|passwd|pwd|secret|token|csrf|cookie|authorization|bearer|api[_\\-]?key|access[_\\-]?token)\\s*[:=]\\s*['\"]?[^\\s,;'\"]+['\"]?")
+    private val passwordPattern = Regex("(?i)(password|passwd|pwd|secret|token|csrf|cookie|authorization|bearer|api[_\\-]?key|access[_\\-]?token)\\s*[:=]\\s*['\"]?[^\\s,;&'\"]+['\"]?")
     private val nimPattern = Regex("(?i)\\bnim\\s*[:\\-]?\\s*\\d{7,15}\\b")
     private val longDigitPattern = Regex("\\b\\d{9,15}\\b")
     private val emailPattern = Regex("[a-zA-Z0-9._%+\\-]+@[a-zA-Z0-9.\\-]+\\.[a-zA-Z]{2,}")
