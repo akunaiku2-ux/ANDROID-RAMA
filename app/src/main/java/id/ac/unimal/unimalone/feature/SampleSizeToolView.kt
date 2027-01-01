@@ -142,6 +142,8 @@ fun SampleSizeToolView(
     val populationRequester = remember { FocusRequester() }
     val marginRequester = remember { FocusRequester() }
     val numberErrorText = stringResource(R.string.sample_field_must_be_number)
+    val apaClipLabel = stringResource(R.string.sfx_apa_clip_label)
+    val apaCopiedMsg = stringResource(R.string.sfx_apa_copied_msg)
     fun isInvalidDouble(value: String) = value.isNotBlank() && value.trim().replace(',', '.').toDoubleOrNull() == null
     fun isInvalidInt(value: String) = value.isNotBlank() && value.trim().toIntOrNull() == null
     val marginInvalid = isInvalidDouble(formState.marginErrorText)
@@ -206,7 +208,7 @@ fun SampleSizeToolView(
                     .padding(14.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                SectionHeader(title = "Kategori & Metode Sampel")
+                SectionHeader(title = stringResource(R.string.sfx_section_methods))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     SampleMethodCategory.entries.forEach { cat ->
                         MinimalFilterPill(
@@ -281,7 +283,7 @@ fun SampleSizeToolView(
                     .padding(14.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                SectionHeader(title = "Parameter Perhitungan")
+                SectionHeader(title = stringResource(R.string.sfx_section_params))
 
                 if (formState.method.category == SampleMethodCategory.GENERAL) {
                     val needsPop = formState.method != SampleMethod.LEMESHOW
@@ -293,7 +295,7 @@ fun SampleSizeToolView(
                             TextField(
                                 value = formState.populationText,
                                 onValueChange = { formState.populationText = it.filter(Char::isDigit) },
-                                label = { Text(if (formState.method == SampleMethod.COCHRAN) "Populasi N (opsional)" else "Populasi (N)") },
+                                label = { Text(stringResource(if (formState.method == SampleMethod.COCHRAN) R.string.sfx_population_optional else R.string.ssx_population_n)) },
                                 singleLine = true,
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next),
                                 keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
@@ -307,7 +309,7 @@ fun SampleSizeToolView(
                         TextField(
                             value = formState.marginErrorText,
                             onValueChange = { formState.marginErrorText = it },
-                            label = { Text("Margin error (%)") },
+                            label = { Text(stringResource(R.string.ssx_margin_error)) },
                             isError = marginInvalid,
                             supportingText = { if (marginInvalid) Text(numberErrorText) },
                             singleLine = true,
@@ -322,14 +324,14 @@ fun SampleSizeToolView(
                     }
                     if (formState.method != SampleMethod.SLOVIN) {
                         Text(
-                            text = "Tingkat kepercayaan",
+                            text = stringResource(R.string.sfx_confidence_level),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             listOf(90.0, 95.0, 99.0).forEach { lvl ->
                                 MinimalFilterPill(
-                                    label = "${lvl.toInt()}%",
+                                    label = stringResource(R.string.ssx_conf_pct, lvl.toInt()),
                                     selected = formState.confidencePct == lvl,
                                     onClick = { formState.confidencePct = lvl }
                                 )
@@ -341,7 +343,7 @@ fun SampleSizeToolView(
                             TextField(
                                 value = formState.proportionText,
                                 onValueChange = { formState.proportionText = it },
-                                label = { Text("Proporsi p (0–1)") },
+                                label = { Text(stringResource(R.string.sfx_proportion_p_range)) },
                                 isError = proportionInvalid,
                                 supportingText = { if (proportionInvalid) Text(numberErrorText) },
                                 singleLine = true,
@@ -355,7 +357,7 @@ fun SampleSizeToolView(
                         TextField(
                             value = formState.dropoutText,
                             onValueChange = { formState.dropoutText = it },
-                            label = { Text("Antisipasi dropout (%)") },
+                            label = { Text(stringResource(R.string.sfx_dropout_anticipation)) },
                             isError = dropoutInvalid,
                             supportingText = { if (dropoutInvalid) Text(numberErrorText) },
                             singleLine = true,
@@ -373,7 +375,7 @@ fun SampleSizeToolView(
                             TextField(
                                 value = formState.propP1Text,
                                 onValueChange = { formState.propP1Text = it },
-                                label = { Text("Proporsi p₁") },
+                                label = { Text(stringResource(R.string.sfx_proportion_p1)) },
                                 isError = propP1Invalid,
                                 supportingText = { if (propP1Invalid) Text(numberErrorText) },
                                 singleLine = true,
@@ -386,7 +388,7 @@ fun SampleSizeToolView(
                             TextField(
                                 value = formState.propP2Text,
                                 onValueChange = { formState.propP2Text = it },
-                                label = { Text("Proporsi p₂") },
+                                label = { Text(stringResource(R.string.sfx_proportion_p2)) },
                                 isError = propP2Invalid,
                                 supportingText = { if (propP2Invalid) Text(numberErrorText) },
                                 singleLine = true,
@@ -399,11 +401,11 @@ fun SampleSizeToolView(
                         }
                     } else {
                         val esLabel = when (formState.method) {
-                            SampleMethod.ANOVA_ONE_WAY -> "Effect size (Cohen's f)"
-                            SampleMethod.PEARSON_CORRELATION -> "Korelasi harapan (r)"
-                            SampleMethod.MULTIPLE_REGRESSION -> "Effect size (Cohen's f²)"
-                            SampleMethod.T_TEST_PAIRED -> "Effect size (Cohen's dz)"
-                            else -> "Effect size (Cohen's d)"
+                            SampleMethod.ANOVA_ONE_WAY -> stringResource(R.string.sfx_effect_cohens_f)
+                            SampleMethod.PEARSON_CORRELATION -> stringResource(R.string.sfx_expected_correlation_r)
+                            SampleMethod.MULTIPLE_REGRESSION -> stringResource(R.string.sfx_effect_cohens_f2)
+                            SampleMethod.T_TEST_PAIRED -> stringResource(R.string.sfx_effect_cohens_dz)
+                            else -> stringResource(R.string.sfx_effect_cohens_d)
                         }
                         TextField(
                             value = formState.effectSizeText,
@@ -421,16 +423,17 @@ fun SampleSizeToolView(
                                 .testTag("sample_effect_size_input")
                         )
                         // Quick Cohen convention pills
-                        val quickPresets: List<Pair<String, String>> = when (formState.method) {
-                            SampleMethod.ANOVA_ONE_WAY -> listOf("Kecil (0.10)" to "0.10", "Sedang (0.25)" to "0.25", "Besar (0.40)" to "0.40")
-                            SampleMethod.PEARSON_CORRELATION -> listOf("Kecil (0.10)" to "0.10", "Sedang (0.30)" to "0.30", "Besar (0.50)" to "0.50")
-                            SampleMethod.MULTIPLE_REGRESSION -> listOf("Kecil (0.02)" to "0.02", "Sedang (0.15)" to "0.15", "Besar (0.35)" to "0.35")
-                            else -> listOf("Kecil (0.20)" to "0.20", "Sedang (0.50)" to "0.50", "Besar (0.80)" to "0.80")
+                        val quickValues: List<String> = when (formState.method) {
+                            SampleMethod.ANOVA_ONE_WAY -> listOf("0.10", "0.25", "0.40")
+                            SampleMethod.PEARSON_CORRELATION -> listOf("0.10", "0.30", "0.50")
+                            SampleMethod.MULTIPLE_REGRESSION -> listOf("0.02", "0.15", "0.35")
+                            else -> listOf("0.20", "0.50", "0.80")
                         }
+                        val quickLabelRes = listOf(R.string.sfx_cohen_small, R.string.sfx_cohen_medium, R.string.sfx_cohen_large)
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            quickPresets.forEach { (lbl, valStr) ->
+                            quickValues.forEachIndexed { qi, valStr ->
                                 MinimalFilterPill(
-                                    label = lbl,
+                                    label = stringResource(quickLabelRes[qi], valStr),
                                     selected = formState.effectSizeText.trim() == valStr,
                                     onClick = { formState.effectSizeText = valStr }
                                 )
@@ -442,7 +445,7 @@ fun SampleSizeToolView(
                         TextField(
                             value = formState.alphaText,
                             onValueChange = { formState.alphaText = it },
-                            label = { Text("Alpha (α)") },
+                            label = { Text(stringResource(R.string.sfx_alpha)) },
                             isError = alphaInvalid,
                             supportingText = { if (alphaInvalid) Text(numberErrorText) },
                             singleLine = true,
@@ -455,7 +458,7 @@ fun SampleSizeToolView(
                         TextField(
                             value = formState.powerText,
                             onValueChange = { formState.powerText = it },
-                            label = { Text("Power (1−β)") },
+                            label = { Text(stringResource(R.string.sfx_power)) },
                             isError = powerInvalid,
                             supportingText = { if (powerInvalid) Text(numberErrorText) },
                             singleLine = true,
@@ -472,7 +475,7 @@ fun SampleSizeToolView(
                             TextField(
                                 value = formState.ratioText,
                                 onValueChange = { formState.ratioText = it },
-                                label = { Text("Rasio n₂/n₁") },
+                                label = { Text(stringResource(R.string.sfx_ratio_n2n1)) },
                                 isError = ratioInvalid,
                                 supportingText = { if (ratioInvalid) Text(numberErrorText) },
                                 singleLine = true,
@@ -486,7 +489,7 @@ fun SampleSizeToolView(
                             TextField(
                                 value = formState.groupsText,
                                 onValueChange = { formState.groupsText = it.filter(Char::isDigit) },
-                                label = { Text("Jumlah kel. (k)") },
+                                label = { Text(stringResource(R.string.sfx_groups_k)) },
                                 isError = groupsInvalid,
                                 supportingText = { if (groupsInvalid) Text(numberErrorText) },
                                 singleLine = true,
@@ -500,7 +503,7 @@ fun SampleSizeToolView(
                             TextField(
                                 value = formState.predictorsText,
                                 onValueChange = { formState.predictorsText = it.filter(Char::isDigit) },
-                                label = { Text("Prediktor (u)") },
+                                label = { Text(stringResource(R.string.sfx_predictors_u)) },
                                 isError = predictorsInvalid,
                                 supportingText = { if (predictorsInvalid) Text(numberErrorText) },
                                 singleLine = true,
@@ -514,7 +517,7 @@ fun SampleSizeToolView(
                         TextField(
                             value = formState.dropoutText,
                             onValueChange = { formState.dropoutText = it },
-                            label = { Text("Dropout (%)") },
+                            label = { Text(stringResource(R.string.sfx_dropout_pct)) },
                             isError = dropoutInvalid,
                             supportingText = { if (dropoutInvalid) Text(numberErrorText) },
                             singleLine = true,
@@ -529,12 +532,12 @@ fun SampleSizeToolView(
                     if (formState.method != SampleMethod.ANOVA_ONE_WAY && formState.method != SampleMethod.MULTIPLE_REGRESSION) {
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             MinimalFilterPill(
-                                label = "Dua arah (two-tailed)",
+                                label = stringResource(R.string.sfx_two_tailed),
                                 selected = formState.twoTailed,
                                 onClick = { formState.twoTailed = true }
                             )
                             MinimalFilterPill(
-                                label = "Satu arah (one-tailed)",
+                                label = stringResource(R.string.sfx_one_tailed),
                                 selected = !formState.twoTailed,
                                 onClick = { formState.twoTailed = false }
                             )
@@ -555,7 +558,7 @@ fun SampleSizeToolView(
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Text(
-                        text = "Ukuran Sampel Minimum (${result.method.label})",
+                        text = stringResource(R.string.sfx_min_sample_title, result.method.label),
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
                     )
@@ -573,7 +576,7 @@ fun SampleSizeToolView(
                             color = MaterialTheme.colorScheme.onPrimaryContainer
                         )
                         Text(
-                            text = if (result.method == SampleMethod.T_TEST_PAIRED) "pasang" else "sampel / responden",
+                            text = stringResource(if (result.method == SampleMethod.T_TEST_PAIRED) R.string.sfx_unit_pairs else R.string.sfx_unit_respondents),
                             style = MaterialTheme.typography.titleSmall,
                             color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f),
                             modifier = Modifier.padding(bottom = 8.dp)
@@ -592,7 +595,7 @@ fun SampleSizeToolView(
                             shape = RoundedCornerShape(10.dp)
                         ) {
                             Text(
-                                text = "Dengan koreksi dropout ${String.format(Locale.US, "%.0f%%", result.dropoutPercent)}: ${result.adjustedWithDropout} sampel",
+                                text = stringResource(R.string.sfx_dropout_adjusted, String.format(Locale.US, "%.0f%%", result.dropoutPercent), result.adjustedWithDropout),
                                 style = MaterialTheme.typography.labelMedium.merge(TabularNumericStyle).copy(fontWeight = FontWeight.SemiBold),
                                 color = MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
@@ -621,7 +624,7 @@ fun SampleSizeToolView(
                         .padding(14.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    SectionHeader(title = "Rincian Parameter")
+                    SectionHeader(title = stringResource(R.string.sfx_section_breakdown))
                     result.parameterSummary.forEach { (k, v) ->
                         Row(
                             modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp),
@@ -641,7 +644,7 @@ fun SampleSizeToolView(
                         }
                         HorizontalDivider(thickness = 0.5.dp, color = semantic.hairline)
                     }
-                    SectionHeader(title = "Draf Kalimat Metodologi (APA)")
+                    SectionHeader(title = stringResource(R.string.sfx_apa_draft_title))
                     Surface(
                         color = MaterialTheme.colorScheme.surfaceContainerLowest,
                         shape = RoundedCornerShape(10.dp),
@@ -657,8 +660,8 @@ fun SampleSizeToolView(
                     OutlinedButton(
                         onClick = {
                             val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                            cm?.setPrimaryClip(ClipData.newPlainText("Metodologi Sampel", result.apaSummaryParagraph))
-                            onShowMessage("Paragraf metodologi sampel disalin.")
+                            cm?.setPrimaryClip(ClipData.newPlainText(apaClipLabel, result.apaSummaryParagraph))
+                            onShowMessage(apaCopiedMsg)
                         },
                         shape = RoundedCornerShape(12.dp),
                         modifier = Modifier
@@ -668,7 +671,7 @@ fun SampleSizeToolView(
                     ) {
                         Icon(Icons.Outlined.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Salin Paragraf Metodologi")
+                        Text(stringResource(R.string.sfx_copy_apa_button))
                     }
                 }
             }
