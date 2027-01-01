@@ -18,13 +18,18 @@
     @keyframes bead { 0% { transform: translateX(0); opacity: 0; } 6% { opacity: 1; } 92% { opacity: 1; } 100% { transform: translateX(906px); opacity: 0; } }
     .basepulse { animation: basep 4s ease-in-out infinite; }
     @keyframes basep { 0%,100% { opacity: .55; } 50% { opacity: 1; } }
+    .spark { animation: spark 5s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    @keyframes spark { 0%,100% { opacity: .15; transform: scale(.7); } 50% { opacity: .85; transform: scale(1.15); } }
     @media (prefers-reduced-motion: reduce) {
-      .pkt, .ring, .glow, .drift, .bead, .bead2, .bead3, .beadR, .breathe, .tw, .halo, .mote, .drawL, .drawR, .drawS, .wirepulse, .entrydot, .uline, .nodeanim, .basepulse { animation: none !important; }
+      .pkt, .ring, .glow, .drift, .bead, .bead2, .bead3, .beadR, .breathe, .tw, .halo, .mote, .drawL, .drawR, .drawS, .wirepulse, .entrydot, .uline, .nodeanim, .basepulse, .spark{ animation: none !important; }
       .pkt, .ring, .glow, .wirepulse { visibility: hidden; }
       .bead, .bead2, .bead3, .beadR { opacity: 0; }
     }
   </style>
   <line x1="24" y1="12" x2="936" y2="12" class="rule"/>
+  <path d="M300,4 L303,12 L300,20 L297,12 Z" class="acc spark" style="animation-delay:0s"/>
+  <path d="M520,4 L523,12 L520,20 L517,12 Z" class="acc spark" style="animation-delay:-1.6s"/>
+  <path d="M740,4 L743,12 L740,20 L737,12 Z" class="acc spark" style="animation-delay:-3.2s"/>
   <rect x="24" y="11" width="16" height="2" rx="1" class="acc basepulse"/>
   <rect x="24" y="11" width="6" height="2" rx="1" class="bead3"/>
   <rect x="24" y="11" width="6" height="2" rx="1" class="bead2"/>

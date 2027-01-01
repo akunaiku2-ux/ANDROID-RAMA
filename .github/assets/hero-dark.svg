@@ -30,9 +30,15 @@
     @keyframes beadR { 0% { transform: translateX(0); opacity: 0; } 8% { opacity: 1; } 88% { opacity: 1; } 100% { transform: translateX(-492px); opacity: 0; } }
     .tw { animation: twinkle 4.5s ease-in-out infinite; }
     @keyframes twinkle { 0%,100% { opacity: .25; } 50% { opacity: 1; } }
+    .orbit { animation: orbit 28s linear infinite; transform-box: fill-box; transform-origin: center; }
+    @keyframes orbit { to { transform: rotate(360deg); } }
+    .wuline { transform-box: fill-box; transform-origin: center; animation: wuline 12s ease-in-out infinite; }
+    @keyframes wuline { 0%,26% { transform: scaleX(0); opacity: 0; } 36% { opacity: 1; } 52%,92% { transform: scaleX(1); opacity: 1; } 97%,100% { transform: scaleX(1); opacity: 0; } }
+    .bead2h { fill: #A9D9BC; fill-opacity: .45; animation: bead 9s cubic-bezier(0.37, 0, 0.63, 1) infinite; animation-delay: -.7s; transform-box: fill-box; transform-origin: center; }
+    .bead3h { fill: #A9D9BC; fill-opacity: .22; animation: bead 9s cubic-bezier(0.37, 0, 0.63, 1) infinite; animation-delay: -1.4s; transform-box: fill-box; transform-origin: center; }
     @media (prefers-reduced-motion: reduce) {
-      .pkt, .ring, .glow, .drift, .bead, .bead2, .bead3, .beadR, .breathe, .tw, .halo, .mote, .drawL, .drawR, .drawS, .wirepulse, .entrydot, .uline, .nodeanim, .basepulse { animation: none !important; }
-      .pkt, .ring, .glow, .wirepulse { visibility: hidden; }
+      .pkt, .ring, .glow, .drift, .bead, .bead2, .bead3, .beadR, .breathe, .tw, .halo, .mote, .drawL, .drawR, .drawS, .wirepulse, .entrydot, .uline, .nodeanim, .basepulse, .orbit, .wuline, .bead2h, .bead3h{ animation: none !important; }
+      .pkt, .ring, .glow, .wirepulse, .bead2h, .bead3h{ visibility: hidden; }
       .bead, .bead2, .bead3, .beadR { opacity: 0; }
     }
   </style>
@@ -43,6 +49,14 @@
   <circle cx="660" cy="180" r="3.5" class="mote" style="animation-delay:1.5s"/>
   <circle cx="322" cy="322" r="3" class="mote" style="animation-delay:3s"/>
   <circle cx="648" cy="332" r="4" class="mote" style="animation-delay:4.5s"/>
+  <g class="orbit">
+    <circle cx="676" cy="214" r="4" class="acc"/>
+    <circle cx="578" cy="384" r="3" class="acc"/>
+    <circle cx="382" cy="384" r="4" class="acc"/>
+    <circle cx="284" cy="214" r="3" class="acc"/>
+    <circle cx="382" cy="44" r="4" class="acc"/>
+    <circle cx="578" cy="44" r="3" class="acc"/>
+  </g>
   <g transform="translate(350, 84)">
     <rect x="0" y="0" width="260" height="260" rx="40" class="node"/>
     <path d="M52,56 L120,56 L120,204 L52,204 Z" pathLength="100" class="wire drawL"/>
@@ -57,9 +71,12 @@
     <path d="M176,38 L200,38 L200,196 L188,182 L176,196 Z" class="acc drift"/>
   </g>
   <text x="480" y="510" text-anchor="middle" class="sans ink" font-size="76" font-weight="700" letter-spacing="1">UNIMAL ONE</text>
+  <rect x="380" y="526" width="200" height="5" rx="2.5" class="acc wuline"/>
   <text x="480" y="568" text-anchor="middle" class="sans sec" font-size="30">Rak skripsi yang ikut pulang saat wifi mati</text>
   <line x1="210" y1="640" x2="750" y2="640" class="rule"/>
-  <rect x="210" y="639" width="48" height="2" rx="1" class="acc bead"/>
+    <rect x="210" y="639" width="28" height="2" rx="1" class="acc bead3h"/>
+  <rect x="210" y="639" width="38" height="2" rx="1" class="acc bead2h"/>
+<rect x="210" y="639" width="48" height="2" rx="1" class="acc bead"/>
   <line x1="210" y1="684" x2="750" y2="684" class="rule"/>
   <rect x="702" y="683" width="48" height="2" rx="1" class="acc beadR"/>
   <line x1="210" y1="728" x2="750" y2="728" class="rule"/>

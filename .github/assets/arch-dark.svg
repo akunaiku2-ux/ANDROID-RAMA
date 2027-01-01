@@ -217,9 +217,104 @@
       89% { stroke: #A9D9BC; }
       97%,100% { stroke: #475358; }
     }
+    .pkt2 { fill: #A9D9BC; fill-opacity: .55; animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); animation-iteration-count: infinite; transform-box: fill-box; transform-origin: center; }
+    .pkt3 { fill: #A9D9BC; fill-opacity: .3; animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); animation-iteration-count: infinite; transform-box: fill-box; transform-origin: center; }
+    .pkt2, .pkt3 { animation-duration: 8s; }
+    .rail { stroke: #A9D9BC; stroke-opacity: .3; stroke-width: 1.5; fill: none; }
+    .railbead { fill: #A9D9BC; animation: rail 18s cubic-bezier(0.37, 0, 0.63, 1) infinite; transform-box: fill-box; transform-origin: center; }
+    .railbead2 { fill: #A9D9BC; fill-opacity: .45; animation: rail 18s cubic-bezier(0.37, 0, 0.63, 1) infinite; animation-delay: -.8s; transform-box: fill-box; transform-origin: center; }
+    @keyframes rail { 0% { transform: translateY(0); opacity: 0; } 5% { opacity: .9; } 95% { opacity: .9; } 100% { transform: translateY(892px); opacity: 0; } }
+    .headsweep { fill: #A9D9BC; animation: sweep 9s cubic-bezier(0.37, 0, 0.63, 1) infinite; transform-box: fill-box; transform-origin: center; }
+    @keyframes sweep { 0% { transform: translateX(0); opacity: 0; } 8% { opacity: .9; } 92% { opacity: .9; } 100% { transform: translateX(712px); opacity: 0; } }
+    .idxanim { animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); animation-iteration-count: infinite; animation-duration: 8s; }
+    @keyframes pt1 {
+      0%,6% { transform: translate(0px, 0px); opacity: 0; }
+      7% { transform: translate(0px, 3px); opacity: .55; }
+      15% { transform: translate(0px, 28px); opacity: .55; }
+      17%,100% { transform: translate(0px, 28px); opacity: 0; }
+    }
+    @keyframes ptt1 {
+      0%,9% { transform: translate(0px, 0px); opacity: 0; }
+      10% { transform: translate(0px, 4px); opacity: .3; }
+      16% { transform: translate(0px, 14px); opacity: .3; }
+      18%,100% { transform: translate(0px, 14px); opacity: 0; }
+    }
+    @keyframes n1 {
+      0%,15% { fill-opacity: .85; }
+      17% { fill: #A9D9BC; fill-opacity: 1; }
+      25%,100% { fill-opacity: .85; }
+    }
+    @keyframes pt2 {
+      0%,24% { transform: translate(0px, 0px); opacity: 0; }
+      25% { transform: translate(0px, 3px); opacity: .55; }
+      33% { transform: translate(0px, 28px); opacity: .55; }
+      35%,100% { transform: translate(0px, 28px); opacity: 0; }
+    }
+    @keyframes ptt2 {
+      0%,27% { transform: translate(0px, 0px); opacity: 0; }
+      28% { transform: translate(0px, 4px); opacity: .3; }
+      34% { transform: translate(0px, 14px); opacity: .3; }
+      36%,100% { transform: translate(0px, 14px); opacity: 0; }
+    }
+    @keyframes n2 {
+      0%,33% { fill-opacity: .85; }
+      35% { fill: #A9D9BC; fill-opacity: 1; }
+      43%,100% { fill-opacity: .85; }
+    }
+    @keyframes pt3 {
+      0%,42% { transform: translate(0px, 0px); opacity: 0; }
+      43% { transform: translate(0px, 3px); opacity: .55; }
+      51% { transform: translate(0px, 28px); opacity: .55; }
+      53%,100% { transform: translate(0px, 28px); opacity: 0; }
+    }
+    @keyframes ptt3 {
+      0%,45% { transform: translate(0px, 0px); opacity: 0; }
+      46% { transform: translate(0px, 4px); opacity: .3; }
+      52% { transform: translate(0px, 14px); opacity: .3; }
+      54%,100% { transform: translate(0px, 14px); opacity: 0; }
+    }
+    @keyframes n3 {
+      0%,51% { fill-opacity: .85; }
+      53% { fill: #A9D9BC; fill-opacity: 1; }
+      61%,100% { fill-opacity: .85; }
+    }
+    @keyframes pt4 {
+      0%,60% { transform: translate(0px, 0px); opacity: 0; }
+      61% { transform: translate(0px, 3px); opacity: .55; }
+      69% { transform: translate(0px, 28px); opacity: .55; }
+      71%,100% { transform: translate(0px, 28px); opacity: 0; }
+    }
+    @keyframes ptt4 {
+      0%,63% { transform: translate(0px, 0px); opacity: 0; }
+      64% { transform: translate(0px, 4px); opacity: .3; }
+      70% { transform: translate(0px, 14px); opacity: .3; }
+      72%,100% { transform: translate(0px, 14px); opacity: 0; }
+    }
+    @keyframes n4 {
+      0%,69% { fill-opacity: .85; }
+      71% { fill: #A9D9BC; fill-opacity: 1; }
+      79%,100% { fill-opacity: .85; }
+    }
+    @keyframes pt5 {
+      0%,78% { transform: translate(0px, 0px); opacity: 0; }
+      79% { transform: translate(0px, 3px); opacity: .55; }
+      87% { transform: translate(0px, 28px); opacity: .55; }
+      89%,100% { transform: translate(0px, 28px); opacity: 0; }
+    }
+    @keyframes ptt5 {
+      0%,81% { transform: translate(0px, 0px); opacity: 0; }
+      82% { transform: translate(0px, 4px); opacity: .3; }
+      88% { transform: translate(0px, 14px); opacity: .3; }
+      90%,100% { transform: translate(0px, 14px); opacity: 0; }
+    }
+    @keyframes n5 {
+      0%,87% { fill-opacity: .85; }
+      89% { fill: #A9D9BC; fill-opacity: 1; }
+      97%,100% { fill-opacity: .85; }
+    }
     @media (prefers-reduced-motion: reduce) {
-      .pkt, .ring, .glow, .drift, .bead, .bead2, .bead3, .beadR, .breathe, .tw, .halo, .mote, .drawL, .drawR, .drawS, .wirepulse, .entrydot, .uline, .nodeanim, .basepulse { animation: none !important; }
-      .pkt, .ring, .glow, .wirepulse { visibility: hidden; }
+      .pkt, .ring, .glow, .drift, .bead, .bead2, .bead3, .beadR, .breathe, .tw, .halo, .mote, .drawL, .drawR, .drawS, .wirepulse, .entrydot, .uline, .nodeanim, .basepulse, .pkt2, .pkt3, .railbead, .railbead2, .headsweep, .idxanim{ animation: none !important; }
+      .pkt, .ring, .glow, .wirepulse, .pkt2, .pkt3{ visibility: hidden; }
       .bead, .bead2, .bead3, .beadR { opacity: 0; }
     }
   </style>
@@ -228,6 +323,10 @@
   <text x="64" y="80" class="mono ink" font-size="27" font-weight="700" letter-spacing="2.5">RAK SKRIPSI DI SAKU</text>
   <text x="64" y="118" class="sans sec" font-size="19">OAI-PMH 2.0 berhenti di perangkat, bukan di server</text>
   <line x1="64" y1="152" x2="896" y2="152" class="rule"/>
+  <line x1="128" y1="192" x2="128" y2="1092" class="rail"/>
+  <circle cx="128" cy="198" r="3" class="railbead2"/>
+  <circle cx="128" cy="198" r="4.5" class="railbead"/>
+  <rect x="64" y="151" width="120" height="2" rx="1" class="headsweep"/>
   <circle cx="106" cy="310" r="3.5" class="mote" style="animation-delay:0s"/>
   <circle cx="854" cy="560" r="3" class="mote" style="animation-delay:2s"/>
   <circle cx="106" cy="800" r="3" class="mote" style="animation-delay:4s"/>
@@ -240,48 +339,64 @@
   <path d="M480,296 L480,338" class="wirepulse" style="animation-name:w1"/>
   <polygon points="471,338 489,338 480,349" class="head"/>
   <circle cx="480" cy="300" r="6" class="pkt" style="animation-name:p1"/>
+    <circle cx="480" cy="300" r="4" class="pkt2" style="animation-name:pt1"/>
+    <circle cx="480" cy="300" r="2.5" class="pkt3" style="animation-name:ptt1"/>
   <circle cx="480" cy="352" r="11" class="ring" style="animation-name:r1"/>
   <path d="M480,452 L480,500" class="wire"/>
   <path d="M480,456 L480,498" class="wirepulse" style="animation-name:w2"/>
   <polygon points="471,498 489,498 480,509" class="head"/>
   <circle cx="480" cy="460" r="6" class="pkt" style="animation-name:p2"/>
+    <circle cx="480" cy="460" r="4" class="pkt2" style="animation-name:pt2"/>
+    <circle cx="480" cy="460" r="2.5" class="pkt3" style="animation-name:ptt2"/>
   <circle cx="480" cy="512" r="11" class="ring" style="animation-name:r2"/>
   <path d="M480,612 L480,660" class="wire"/>
   <path d="M480,616 L480,658" class="wirepulse" style="animation-name:w3"/>
   <polygon points="471,658 489,658 480,669" class="head"/>
   <circle cx="480" cy="620" r="6" class="pkt" style="animation-name:p3"/>
+    <circle cx="480" cy="620" r="4" class="pkt2" style="animation-name:pt3"/>
+    <circle cx="480" cy="620" r="2.5" class="pkt3" style="animation-name:ptt3"/>
   <circle cx="480" cy="672" r="11" class="ring" style="animation-name:r3"/>
   <path d="M480,772 L480,820" class="wire"/>
   <path d="M480,776 L480,818" class="wirepulse" style="animation-name:w4"/>
   <polygon points="471,818 489,818 480,829" class="head"/>
   <circle cx="480" cy="780" r="6" class="pkt" style="animation-name:p4"/>
+    <circle cx="480" cy="780" r="4" class="pkt2" style="animation-name:pt4"/>
+    <circle cx="480" cy="780" r="2.5" class="pkt3" style="animation-name:ptt4"/>
   <circle cx="480" cy="832" r="11" class="ring" style="animation-name:r4"/>
   <path d="M480,932 L480,980" class="wire"/>
   <path d="M480,936 L480,978" class="wirepulse" style="animation-name:w5"/>
   <polygon points="471,978 489,978 480,989" class="head"/>
   <circle cx="480" cy="940" r="6" class="pkt" style="animation-name:p5"/>
+    <circle cx="480" cy="940" r="4" class="pkt2" style="animation-name:pt5"/>
+    <circle cx="480" cy="940" r="2.5" class="pkt3" style="animation-name:ptt5"/>
   <circle cx="480" cy="992" r="11" class="ring" style="animation-name:r5"/>
   <rect x="170" y="192" width="620" height="100" rx="22" class="node"/>
+    <text x="754" y="226" text-anchor="end" class="mono sec" font-size="14" letter-spacing="1">01</text>
   <circle cx="198" cy="216" r="4" class="acc"/>
   <text x="480.0" y="238.0" text-anchor="middle" class="mono ink" font-size="25" font-weight="600" letter-spacing=".4">OAI-PMH 2.0</text>
   <text x="480.0" y="278.0" text-anchor="middle" class="sans sec" font-size="18">uketd_dc, oai_dc</text>
   <rect x="170" y="352" width="620" height="100" rx="22" class="node nodeanim" style="animation-name:b1"/>
+    <text x="754" y="386" text-anchor="end" class="mono sec idxanim" style="animation-name:n1" font-size="14" letter-spacing="1">02</text>
   <circle cx="198" cy="376" r="4" class="acc"/>
   <text x="480.0" y="398.0" text-anchor="middle" class="mono ink" font-size="25" font-weight="600" letter-spacing=".4">OkHttp TLS</text>
   <text x="480.0" y="438.0" text-anchor="middle" class="sans sec" font-size="18">allowlist host</text>
   <rect x="170" y="512" width="620" height="100" rx="22" class="node nodeanim" style="animation-name:b2"/>
+    <text x="754" y="546" text-anchor="end" class="mono sec idxanim" style="animation-name:n2" font-size="14" letter-spacing="1">03</text>
   <circle cx="198" cy="536" r="4" class="acc"/>
   <text x="480.0" y="558.0" text-anchor="middle" class="mono ink" font-size="25" font-weight="600" letter-spacing=".4">OaiXmlParser</text>
   <text x="480.0" y="598.0" text-anchor="middle" class="sans sec" font-size="18">kedalaman XML 32 level</text>
   <rect x="170" y="672" width="620" height="100" rx="22" class="node nodeanim" style="animation-name:b3"/>
+    <text x="754" y="706" text-anchor="end" class="mono sec idxanim" style="animation-name:n3" font-size="14" letter-spacing="1">04</text>
   <circle cx="198" cy="696" r="4" class="acc"/>
   <text x="480.0" y="718.0" text-anchor="middle" class="mono ink" font-size="25" font-weight="600" letter-spacing=".4">Room + FTS5</text>
   <text x="480.0" y="758.0" text-anchor="middle" class="sans sec" font-size="18">unicode61, FTS4/LIKE</text>
   <rect x="170" y="832" width="620" height="100" rx="22" class="node nodeanim" style="animation-name:b4"/>
+    <text x="754" y="866" text-anchor="end" class="mono sec idxanim" style="animation-name:n4" font-size="14" letter-spacing="1">05</text>
   <circle cx="198" cy="856" r="4" class="acc"/>
   <text x="480.0" y="878.0" text-anchor="middle" class="mono ink" font-size="25" font-weight="600" letter-spacing=".4">Pencarian</text>
   <text x="480.0" y="918.0" text-anchor="middle" class="sans sec" font-size="18">offline, bookmark</text>
   <rect x="170" y="992" width="620" height="100" rx="22" class="node nodeanim" style="animation-name:b5"/>
+    <text x="754" y="1026" text-anchor="end" class="mono sec idxanim" style="animation-name:n5" font-size="14" letter-spacing="1">06</text>
   <circle cx="198" cy="1016" r="4" class="acc"/>
   <text x="480.0" y="1038.0" text-anchor="middle" class="mono ink" font-size="25" font-weight="600" letter-spacing=".4">Sitasi &amp; Aset</text>
   <text x="480.0" y="1078.0" text-anchor="middle" class="sans sec" font-size="18">RIS, BibTeX, CSV</text>
