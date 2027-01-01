@@ -95,6 +95,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.asImageBitmap
@@ -305,6 +306,36 @@ private suspend fun searchUncompressedPdfText(file: File, query: String, labels:
         count to msg
     }
 
+@Composable
+private fun PreviewCloseButton(onClick: () -> Unit, contentDescription: String, testTag: String) {
+    IconButton(
+        onClick = onClick,
+        modifier = Modifier.size(48.dp).testTag(testTag)
+    ) {
+        Icon(UnimalIcons.Close, contentDescription = contentDescription, modifier = Modifier.size(UnimalIconSize.Lg))
+    }
+}
+
+@Composable
+private fun PreviewTopAction(
+    icon: ImageVector,
+    contentDescription: String,
+    testTag: String,
+    largeIcon: Boolean = false,
+    onClick: () -> Unit
+) {
+    IconButton(
+        onClick = onClick,
+        modifier = Modifier.size(48.dp).testTag(testTag)
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = contentDescription,
+            modifier = if (largeIcon) Modifier.size(UnimalIconSize.Lg) else Modifier
+        )
+    }
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PdfViewerDialog(
@@ -443,24 +474,20 @@ fun PdfViewerDialog(
                         }
                     },
                     navigationIcon = {
-                        IconButton(
+                        PreviewCloseButton(
                             onClick = onDismiss,
-                            modifier = Modifier
-                                .size(48.dp)
-                                .testTag("pdf_close_button")
-                        ) {
-                            Icon(UnimalIcons.Close, contentDescription = stringResource(R.string.pdf_close_cd), modifier = Modifier.size(UnimalIconSize.Lg))
-                        }
+                            contentDescription = stringResource(R.string.pdf_close_cd),
+                            testTag = "pdf_close_button"
+                        )
                     },
                     actions = {
-                        IconButton(
-                            onClick = { showSearchBar = !showSearchBar },
-                            modifier = Modifier
-                                .size(48.dp)
-                                .testTag("pdf_search_toggle_button")
-                        ) {
-                            Icon(UnimalIcons.Search, contentDescription = stringResource(R.string.pdf_search_cd), modifier = Modifier.size(UnimalIconSize.Lg))
-                        }
+                        PreviewTopAction(
+                            icon = UnimalIcons.Search,
+                            contentDescription = stringResource(R.string.pdf_search_cd),
+                            testTag = "pdf_search_toggle_button",
+                            largeIcon = true,
+                            onClick = { showSearchBar = !showSearchBar }
+                        )
                         IconButton(
                             onClick = {
                                 val next = !nightInvert
@@ -476,39 +503,30 @@ fun PdfViewerDialog(
                                 contentDescription = if (nightInvert) stringResource(R.string.pdf_light_mode_cd) else stringResource(R.string.pdf_dark_mode_cd)
                             )
                         }
-                        IconButton(
-                            onClick = { shareBinaryFile(context, file, "application/pdf") },
-                            modifier = Modifier
-                                .size(48.dp)
-                                .testTag("pdf_share_button")
-                        ) {
-                            Icon(Icons.Outlined.Share, contentDescription = stringResource(R.string.pdf_share_cd))
-                        }
-                        IconButton(
-                            onClick = { printPdfFile(context, file) },
-                            modifier = Modifier
-                                .size(48.dp)
-                                .testTag("pdf_print_button")
-                        ) {
-                            Icon(Icons.Outlined.Print, contentDescription = stringResource(R.string.pdf_print_cd))
-                        }
-                        IconButton(
+                        PreviewTopAction(
+                            icon = Icons.Outlined.Share,
+                            contentDescription = stringResource(R.string.pdf_share_cd),
+                            testTag = "pdf_share_button",
+                            onClick = { shareBinaryFile(context, file, "application/pdf") }
+                        )
+                        PreviewTopAction(
+                            icon = Icons.Outlined.Print,
+                            contentDescription = stringResource(R.string.pdf_print_cd),
+                            testTag = "pdf_print_button",
+                            onClick = { printPdfFile(context, file) }
+                        )
+                        PreviewTopAction(
+                            icon = Icons.AutoMirrored.Outlined.OpenInNew,
+                            contentDescription = stringResource(R.string.pdf_open_external_cd),
+                            testTag = "pdf_open_external_button",
                             onClick = {
                                 ExternalIntentHelper.openDocumentViaFileProvider(
                                     context,
                                     file,
                                     "application/pdf"
                                 )
-                            },
-                            modifier = Modifier
-                                .size(48.dp)
-                                .testTag("pdf_open_external_button")
-                        ) {
-                            Icon(
-                                Icons.AutoMirrored.Outlined.OpenInNew,
-                                contentDescription = stringResource(R.string.pdf_open_external_cd)
-                            )
-                        }
+                            }
+                        )
                     }
                 )
             }
@@ -1082,6 +1100,8 @@ fun ImagePreviewDialog(
         if (file.extension.equals("png", true)) "image/png" else "image/jpeg"
     }
 
+    val imgLoadFailedText = stringResource(R.string.img_load_failed)
+
     LaunchedEffect(file) {
         val loaded = withContext(Dispatchers.IO) {
             runCatching {
@@ -1096,7 +1116,7 @@ fun ImagePreviewDialog(
                     ?: error("Format gambar tidak dapat dibaca.")
             }
         }
-        loaded.onSuccess { bitmap = it }.onFailure { errorMsg = "Gagal memuat pratinjau gambar." }
+        loaded.onSuccess { bitmap = it }.onFailure { errorMsg = imgLoadFailedText }
     }
 
     Dialog(
@@ -1115,23 +1135,25 @@ fun ImagePreviewDialog(
                         )
                     },
                     navigationIcon = {
-                        IconButton(onClick = onDismiss, modifier = Modifier.size(48.dp)) {
-                            Icon(UnimalIcons.Close, contentDescription = stringResource(R.string.img_close_cd), modifier = Modifier.size(UnimalIconSize.Lg))
-                        }
+                        PreviewCloseButton(
+                            onClick = onDismiss,
+                            contentDescription = stringResource(R.string.img_close_cd),
+                            testTag = "img_close_button"
+                        )
                     },
                     actions = {
-                        IconButton(
-                            onClick = { shareBinaryFile(context, file, mime) },
-                            modifier = Modifier.size(48.dp)
-                        ) {
-                            Icon(Icons.Outlined.Share, contentDescription = stringResource(R.string.img_share_cd))
-                        }
-                        IconButton(
-                            onClick = { ExternalIntentHelper.openDocumentViaFileProvider(context, file, mime) },
-                            modifier = Modifier.size(48.dp)
-                        ) {
-                            Icon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = stringResource(R.string.img_open_gallery_cd))
-                        }
+                        PreviewTopAction(
+                            icon = Icons.Outlined.Share,
+                            contentDescription = stringResource(R.string.img_share_cd),
+                            testTag = "img_share_button",
+                            onClick = { shareBinaryFile(context, file, mime) }
+                        )
+                        PreviewTopAction(
+                            icon = Icons.AutoMirrored.Outlined.OpenInNew,
+                            contentDescription = stringResource(R.string.img_open_gallery_cd),
+                            testTag = "img_open_external_button",
+                            onClick = { ExternalIntentHelper.openDocumentViaFileProvider(context, file, mime) }
+                        )
                     }
                 )
             }

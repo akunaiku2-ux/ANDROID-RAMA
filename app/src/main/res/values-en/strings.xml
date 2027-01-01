@@ -1263,4 +1263,5 @@
     <string name="pdf_search_found">Found ~%1$d literal text matches for \"%2$s\".</string>
     <string name="pdf_search_not_found">No literal text matches found for \"%1$s\".</string>
     <string name="pdf_search_compressed_note"> (Part of the PDF is compressed/scanned; open externally for full search.)</string>
+    <string name="img_load_failed">Failed to load image preview.</string>
 </resources>

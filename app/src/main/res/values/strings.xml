@@ -1263,4 +1263,5 @@
     <string name="pdf_search_found">Ditemukan ~%1$d kecocokan teks literal untuk \"%2$s\".</string>
     <string name="pdf_search_not_found">Tidak ditemukan kecocokan teks literal untuk \"%1$s\".</string>
     <string name="pdf_search_compressed_note"> (Sebagian isi PDF terkompresi/scan; buka eksternal untuk pencarian penuh.)</string>
+    <string name="img_load_failed">Gagal memuat pratinjau gambar.</string>
 </resources>
