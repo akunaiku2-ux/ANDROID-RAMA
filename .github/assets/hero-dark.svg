@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="220" viewBox="0 0 960 220" role="img" aria-label="Unimal One, folio skripsi yang ikut pulang. Rak RAMA offline, Portal HTTPS-first, dan asisten riset berjaga NIM.">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="648" viewBox="0 0 960 648" role="img" aria-label="Unimal One, folio skripsi yang ikut pulang. Rak RAMA offline, Portal HTTPS-first, dan asisten riset penjaga NIM.">
   <title>Unimal One</title>
-  <desc>Folio skripsi yang ikut pulang. Rak RAMA offline, Portal HTTPS-first, dan asisten riset berjaga NIM.</desc>
+  <desc>Folio skripsi yang ikut pulang. Rak RAMA offline, Portal HTTPS-first, dan asisten riset penjaga NIM.</desc>
   <style>
     .sans { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
@@ -18,46 +18,45 @@
     .drift { animation: drift 6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
     .bead { animation: bead 9s cubic-bezier(0.37, 0, 0.63, 1) infinite; transform-box: fill-box; transform-origin: center; }
     .breathe { animation: breathe 4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
-    @keyframes drift { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
+    @keyframes drift { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(7px); } }
     @keyframes bead {
       0% { transform: translateX(0); opacity: 0; }
       8% { opacity: 1; }
       88% { opacity: 1; }
-      100% { transform: translateX(712px); opacity: 0; }
+      100% { transform: translateX(432px); opacity: 0; }
     }
     @keyframes breathe { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
+
     @media (prefers-reduced-motion: reduce) {
       .pkt, .ring, .glow, .drift, .bead, .breathe { animation: none !important; }
       .pkt, .ring, .glow { visibility: hidden; }
       .bead { opacity: 0; }
     }
   </style>
-  <rect x="0.5" y="0.5" width="959" height="219" rx="24" class="frame"/>
-  <!-- Folio emblem: two ruled pages, spine, and an emerald bookmark ribbon -->
-  <g transform="translate(44, 52)">
-    <rect x="0" y="0" width="116" height="116" rx="24" class="node"/>
-    <path d="M22,24 L54,24 L54,92 L22,92 Z" class="wire"/>
-    <path d="M62,24 L94,24 L94,92 L62,92 Z" class="wire"/>
-    <line x1="58" y1="20" x2="58" y2="96" class="wire"/>
-    <line x1="28" y1="40" x2="48" y2="40" class="rule"/>
-    <line x1="28" y1="52" x2="48" y2="52" class="rule"/>
-    <line x1="28" y1="64" x2="42" y2="64" class="rule"/>
-    <line x1="68" y1="40" x2="88" y2="40" class="rule"/>
-    <line x1="68" y1="52" x2="88" y2="52" class="rule"/>
-    <line x1="68" y1="64" x2="82" y2="64" class="rule"/>
-    <path d="M74,16 L86,16 L86,84 L80,78 L74,84 Z" class="acc drift"/>
+  <rect x="0.5" y="0.5" width="959" height="647" rx="32" class="frame"/>
+  <text x="912" y="52" text-anchor="end" class="mono sec" font-size="15" letter-spacing="1.6">TIDAK RESMI · ARM64</text>
+  <g transform="translate(370, 62)">
+    <rect x="0" y="0" width="220" height="220" rx="36" class="node"/>
+    <path d="M44,48 L96,48 L96,172 L44,172 Z" class="wire"/>
+    <path d="M124,48 L176,48 L176,172 L124,172 Z" class="wire"/>
+    <line x1="110" y1="40" x2="110" y2="180" class="wire"/>
+    <line x1="56" y1="76" x2="84" y2="76" class="rule"/>
+    <line x1="56" y1="100" x2="88" y2="100" class="rule"/>
+    <line x1="56" y1="124" x2="78" y2="124" class="rule"/>
+    <line x1="136" y1="76" x2="164" y2="76" class="rule"/>
+    <line x1="136" y1="100" x2="160" y2="100" class="rule"/>
+    <line x1="136" y1="124" x2="158" y2="124" class="rule"/>
+    <path d="M150,32 L170,32 L170,170 L160,159 L150,170 Z" class="acc drift"/>
   </g>
-  <text x="200" y="104" class="sans ink" font-size="54" font-weight="700" letter-spacing="1">UNIMAL ONE</text>
-  <text x="200" y="148" class="sans sec" font-size="22">Rak skripsi yang ikut pulang saat wifi mati</text>
-  <!-- Folio ruling lines and margin ticks -->
-  <line x1="200" y1="174" x2="920" y2="174" class="rule"/>
-  <rect x="200" y="173" width="80" height="2" rx="1" class="acc bead"/>
-  <line x1="200" y1="190" x2="920" y2="190" class="rule"/>
-  <line x1="200" y1="206" x2="920" y2="206" class="rule"/>
+  <text x="480" y="398" text-anchor="middle" class="sans ink" font-size="66" font-weight="700" letter-spacing="1">UNIMAL ONE</text>
+  <text x="480" y="450" text-anchor="middle" class="sans sec" font-size="27">Rak skripsi yang ikut pulang saat wifi mati</text>
+  <line x1="240" y1="508" x2="720" y2="508" class="rule"/>
+  <rect x="240" y="507" width="80" height="2" rx="1" class="acc bead"/>
+  <line x1="240" y1="548" x2="720" y2="548" class="rule"/>
+  <line x1="240" y1="588" x2="720" y2="588" class="rule"/>
   <g class="breathe">
-    <line x1="184" y1="174" x2="192" y2="174" class="wire"/>
-    <line x1="184" y1="190" x2="192" y2="190" class="wire"/>
-    <line x1="184" y1="206" x2="192" y2="206" class="wire"/>
+    <line x1="222" y1="508" x2="234" y2="508" class="wire"/>
+    <line x1="222" y1="548" x2="234" y2="548" class="wire"/>
+    <line x1="222" y1="588" x2="234" y2="588" class="wire"/>
   </g>
-  <text x="920" y="44" text-anchor="end" class="mono sec" font-size="13" letter-spacing="1.2">TIDAK RESMI · ARM64</text>
 </svg>
