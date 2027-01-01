@@ -46,6 +46,13 @@ jobs:
         run: ./gradlew testDebugUnitTest --stacktrace 2>&1 | tee gradle-test.log; exit ${PIPESTATUS[0]}
       - name: Assemble debug APK
         run: ./gradlew assembleDebug --stacktrace 2>&1 | tee gradle-assemble.log; exit ${PIPESTATUS[0]}
+      - name: Upload debug APK artifact
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: warn
       - name: Lint debug
         run: ./gradlew lintDebug --stacktrace 2>&1 | tee gradle-lint.log; exit ${PIPESTATUS[0]}
       - name: Surface build failures as annotations
@@ -114,6 +121,13 @@ jobs:
           KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: ./gradlew assembleRelease --stacktrace 2>&1 | tee gradle-release.log; exit ${PIPESTATUS[0]}
+      - name: Upload release APK artifact
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: release-apk
+          path: app/build/outputs/apk/release/*.apk
+          if-no-files-found: warn
       - name: Surface release failures as annotations
         if: failure()
         run: |
