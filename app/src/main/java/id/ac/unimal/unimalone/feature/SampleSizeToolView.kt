@@ -72,6 +72,7 @@ import id.ac.unimal.unimalone.tools.SampleMethod
 import id.ac.unimal.unimalone.tools.SampleMethodCategory
 import id.ac.unimal.unimalone.tools.SampleSizeCalculator
 import java.util.Locale
+import id.ac.unimal.unimalone.design.bringFieldIntoViewOnFocus
 
 @OptIn(ExperimentalLayoutApi::class)
 class SampleSizeFormState {
@@ -303,7 +304,7 @@ fun SampleSizeToolView(
                                 colors = fieldColors,
                                 modifier = Modifier
                                     .weight(1.2f)
-                                    .focusRequester(populationRequester).testTag("sample_population_input")
+                                    .focusRequester(populationRequester).testTag("sample_population_input").bringFieldIntoViewOnFocus()
                             )
                         }
                         TextField(
@@ -319,7 +320,7 @@ fun SampleSizeToolView(
                             colors = fieldColors,
                             modifier = Modifier
                                 .weight(1f)
-                                .focusRequester(marginRequester).testTag("sample_margin_input")
+                                .focusRequester(marginRequester).testTag("sample_margin_input").bringFieldIntoViewOnFocus()
                         )
                     }
                     if (formState.method != SampleMethod.SLOVIN) {
@@ -351,7 +352,7 @@ fun SampleSizeToolView(
                                 keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
                                 shape = RoundedCornerShape(10.dp),
                                 colors = fieldColors,
-                                modifier = Modifier.weight(1f)
+                                modifier = Modifier.weight(1f).bringFieldIntoViewOnFocus()
                             )
                         }
                         TextField(
@@ -365,7 +366,7 @@ fun SampleSizeToolView(
                             keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
                             shape = RoundedCornerShape(10.dp),
                             colors = fieldColors,
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier.weight(1f).bringFieldIntoViewOnFocus()
                         )
                     }
                 } else {
@@ -383,7 +384,7 @@ fun SampleSizeToolView(
                                 keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
                                 shape = RoundedCornerShape(10.dp),
                                 colors = fieldColors,
-                                modifier = Modifier.weight(1f)
+                                modifier = Modifier.weight(1f).bringFieldIntoViewOnFocus()
                             )
                             TextField(
                                 value = formState.propP2Text,
@@ -396,7 +397,7 @@ fun SampleSizeToolView(
                                 keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
                                 shape = RoundedCornerShape(10.dp),
                                 colors = fieldColors,
-                                modifier = Modifier.weight(1f)
+                                modifier = Modifier.weight(1f).bringFieldIntoViewOnFocus()
                             )
                         }
                     } else {
@@ -420,7 +421,7 @@ fun SampleSizeToolView(
                             colors = fieldColors,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .testTag("sample_effect_size_input")
+                                .testTag("sample_effect_size_input").bringFieldIntoViewOnFocus()
                         )
                         // Quick Cohen convention pills
                         val quickValues: List<String> = when (formState.method) {
@@ -453,7 +454,7 @@ fun SampleSizeToolView(
                             keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
                             shape = RoundedCornerShape(10.dp),
                             colors = fieldColors,
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier.weight(1f).bringFieldIntoViewOnFocus()
                         )
                         TextField(
                             value = formState.powerText,
@@ -466,7 +467,7 @@ fun SampleSizeToolView(
                             keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
                             shape = RoundedCornerShape(10.dp),
                             colors = fieldColors,
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier.weight(1f).bringFieldIntoViewOnFocus()
                         )
                     }
 
@@ -483,7 +484,7 @@ fun SampleSizeToolView(
                                 keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
                                 shape = RoundedCornerShape(10.dp),
                                 colors = fieldColors,
-                                modifier = Modifier.weight(1f)
+                                modifier = Modifier.weight(1f).bringFieldIntoViewOnFocus()
                             )
                         } else if (formState.method == SampleMethod.ANOVA_ONE_WAY) {
                             TextField(
@@ -497,7 +498,7 @@ fun SampleSizeToolView(
                                 keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
                                 shape = RoundedCornerShape(10.dp),
                                 colors = fieldColors,
-                                modifier = Modifier.weight(1f)
+                                modifier = Modifier.weight(1f).bringFieldIntoViewOnFocus()
                             )
                         } else if (formState.method == SampleMethod.MULTIPLE_REGRESSION) {
                             TextField(
@@ -511,7 +512,7 @@ fun SampleSizeToolView(
                                 keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
                                 shape = RoundedCornerShape(10.dp),
                                 colors = fieldColors,
-                                modifier = Modifier.weight(1f)
+                                modifier = Modifier.weight(1f).bringFieldIntoViewOnFocus()
                             )
                         }
                         TextField(
@@ -525,7 +526,7 @@ fun SampleSizeToolView(
                             keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
                             shape = RoundedCornerShape(10.dp),
                             colors = fieldColors,
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier.weight(1f).bringFieldIntoViewOnFocus()
                         )
                     }
 

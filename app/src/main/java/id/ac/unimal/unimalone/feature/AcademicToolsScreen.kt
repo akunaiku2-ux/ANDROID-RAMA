@@ -148,6 +148,9 @@ import id.ac.unimal.unimalone.tools.SampleAssetsLoader
 import id.ac.unimal.unimalone.tools.SampleModeRegistry
 import id.ac.unimal.unimalone.tools.SlrRecord
 import java.util.Locale
+import id.ac.unimal.unimalone.design.bringFieldIntoViewOnFocus
+import id.ac.unimal.unimalone.design.autoFocusFieldOnShow
+import androidx.compose.ui.focus.FocusRequester
 
 private enum class StudentTool(
     val domain: ToolAccentDomain,
@@ -355,6 +358,8 @@ fun AcademicToolsScreen(
     val apiKeyVault = remember(context) { ApiKeyVault(context) }
     val prefs = remember(context) { context.getSharedPreferences("unimal_tool_hub_v2", Context.MODE_PRIVATE) }
     val aiContextRegistry = remember { ToolAiContextRegistry() }
+    val gpaCourseNameFocusRequester = remember { FocusRequester() }
+    val gpaScenarioFocusRequester = remember { FocusRequester() }
     val app = context.applicationContext as? UnimalOneApplication
     val toolsViewModel: ResearchToolsViewModel? = if (app != null) {
         viewModel(factory = ResearchToolsViewModel.Factory(app.container.researchToolsRepository))
@@ -718,12 +723,12 @@ fun AcademicToolsScreen(
             title = { Text(stringResource(R.string.gpa_add_course)) },
             text = {
                 Column(modifier = Modifier.verticalScroll(rememberSaveableScrollState()).imePadding(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TextField(value = name, onValueChange = { name = it }, label = { Text(stringResource(R.string.gpa_course_name)) }, singleLine = true, colors = fieldColors, modifier = Modifier.fillMaxWidth())
+                    TextField(value = name, onValueChange = { name = it }, label = { Text(stringResource(R.string.gpa_course_name)) }, singleLine = true, colors = fieldColors, modifier = Modifier.fillMaxWidth().autoFocusFieldOnShow(gpaCourseNameFocusRequester))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TextField(value = sksText, onValueChange = { sksText = it }, label = { Text(stringResource(R.string.gpa_sks)) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), isError = parsedSks == null || parsedSks !in 1..24, supportingText = { when { parsedSks == null -> Text(stringResource(R.string.field_must_be_integer)); parsedSks !in 1..24 -> Text(stringResource(R.string.field_must_be_between, 1, 24)) } }, colors = fieldColors, modifier = Modifier.weight(1f))
-                        TextField(value = semester, onValueChange = { semester = it }, label = { Text(stringResource(R.string.gpa_semester)) }, singleLine = true, colors = fieldColors, modifier = Modifier.weight(1.4f))
+                        TextField(value = sksText, onValueChange = { sksText = it }, label = { Text(stringResource(R.string.gpa_sks)) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), isError = parsedSks == null || parsedSks !in 1..24, supportingText = { when { parsedSks == null -> Text(stringResource(R.string.field_must_be_integer)); parsedSks !in 1..24 -> Text(stringResource(R.string.field_must_be_between, 1, 24)) } }, colors = fieldColors, modifier = Modifier.weight(1f).bringFieldIntoViewOnFocus())
+                        TextField(value = semester, onValueChange = { semester = it }, label = { Text(stringResource(R.string.gpa_semester)) }, singleLine = true, colors = fieldColors, modifier = Modifier.weight(1.4f).bringFieldIntoViewOnFocus())
                     }
-                    TextField(value = code, onValueChange = { code = it }, label = { Text(stringResource(R.string.gpa_course_code_hint)) }, singleLine = true, colors = fieldColors, modifier = Modifier.fillMaxWidth())
+                    TextField(value = code, onValueChange = { code = it }, label = { Text(stringResource(R.string.gpa_course_code_hint)) }, singleLine = true, colors = fieldColors, modifier = Modifier.fillMaxWidth().bringFieldIntoViewOnFocus())
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                         AcademicEngine.defaultGradeScale.keys.forEach { g -> MinimalFilterPill(g, selectedGrade == g, { selectedGrade = g }) }
                     }
@@ -744,7 +749,7 @@ fun AcademicToolsScreen(
             containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
             shape = RoundedCornerShape(24.dp),
             title = { Text(stringResource(R.string.gpa_save_scenario_title)) },
-            text = { TextField(value = scenarioName, onValueChange = { scenarioName = it }, label = { Text(stringResource(R.string.gpa_scenario_name_label)) }, singleLine = true, colors = fieldColors, modifier = Modifier.fillMaxWidth()) },
+            text = { TextField(value = scenarioName, onValueChange = { scenarioName = it }, label = { Text(stringResource(R.string.gpa_scenario_name_label)) }, singleLine = true, colors = fieldColors, modifier = Modifier.fillMaxWidth().autoFocusFieldOnShow(gpaScenarioFocusRequester)) },
             confirmButton = { Button(enabled = scenarioName.isNotBlank(), onClick = { onSaveScenario(scenarioName.trim()); showSaveScenarioDialog = false }) { Text(stringResource(R.string.action_save)) } },
             dismissButton = { TextButton(onClick = { showSaveScenarioDialog = false }) { Text(stringResource(R.string.action_cancel)) } }
         )
@@ -914,7 +919,7 @@ private fun ToolsHubExpressiveView(
                     singleLine = true,
                     shape = RoundedCornerShape(8.dp),
                     colors = fieldColors,
-                    modifier = Modifier.fillMaxWidth().testTag("tools_search_input")
+                    modifier = Modifier.fillMaxWidth().testTag("tools_search_input").bringFieldIntoViewOnFocus()
                 )
 
                 Row(
@@ -1132,6 +1137,11 @@ private fun GroupedToolRow(
             imageVector = Icons.Outlined.ChevronRight,
             contentDescription = null,
             tint = MaterialTheme.colorScheme.outline,
+            modifier = Modifier.size(18.dp)
+        )
+    }
+}
+        tint = MaterialTheme.colorScheme.outline,
             modifier = Modifier.size(18.dp)
         )
     }

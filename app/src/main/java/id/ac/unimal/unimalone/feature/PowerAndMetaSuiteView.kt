@@ -38,6 +38,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldColors
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -70,6 +71,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import com.example.R
+import id.ac.unimal.unimalone.design.bringFieldIntoViewOnFocus
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -152,6 +154,7 @@ fun PowerAndMetaSuiteView(
                 val alphaFocus = remember { FocusRequester() }
                 val powerFocus = remember { FocusRequester() }
                 val paramFocus = remember { FocusRequester() }
+                LaunchedEffect(Unit) { runCatching { dFocus.requestFocus() } }
 
                 val eff = dText.toDoubleOrNull() ?: 0.5
                 val alpha = alphaText.toDoubleOrNull() ?: 0.05
@@ -195,15 +198,15 @@ fun PowerAndMetaSuiteView(
                         }
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TextField(value = dText, onValueChange = { dText = it }, label = { Text(effLabel) }, singleLine = true, colors = fieldColors, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next), keyboardActions = KeyboardActions(onNext = { alphaFocus.requestFocus() }), isError = dInvalid, supportingText = if (dInvalid) { { Text(numberErrorText) } } else null, modifier = Modifier.weight(1f).focusRequester(dFocus))
-                        TextField(value = alphaText, onValueChange = { alphaText = it }, label = { Text("α") }, singleLine = true, colors = fieldColors, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next), keyboardActions = KeyboardActions(onNext = { powerFocus.requestFocus() }), isError = alphaInvalid, supportingText = if (alphaInvalid) { { Text(numberErrorText) } } else null, modifier = Modifier.weight(1f).focusRequester(alphaFocus))
+                        TextField(value = dText, onValueChange = { dText = it }, label = { Text(effLabel) }, singleLine = true, colors = fieldColors, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next), keyboardActions = KeyboardActions(onNext = { alphaFocus.requestFocus() }), isError = dInvalid, supportingText = if (dInvalid) { { Text(numberErrorText) } } else null, modifier = Modifier.weight(1f).focusRequester(dFocus).bringFieldIntoViewOnFocus())
+                        TextField(value = alphaText, onValueChange = { alphaText = it }, label = { Text("α") }, singleLine = true, colors = fieldColors, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next), keyboardActions = KeyboardActions(onNext = { powerFocus.requestFocus() }), isError = alphaInvalid, supportingText = if (alphaInvalid) { { Text(numberErrorText) } } else null, modifier = Modifier.weight(1f).focusRequester(alphaFocus).bringFieldIntoViewOnFocus())
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TextField(value = powerText, onValueChange = { powerText = it }, label = { Text("Power") }, singleLine = true, colors = fieldColors, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next), keyboardActions = KeyboardActions(onNext = { paramFocus.requestFocus() }), isError = powerInvalid, supportingText = if (powerInvalid) { { Text(numberErrorText) } } else null, modifier = Modifier.weight(1f).focusRequester(powerFocus))
+                        TextField(value = powerText, onValueChange = { powerText = it }, label = { Text("Power") }, singleLine = true, colors = fieldColors, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next), keyboardActions = KeyboardActions(onNext = { paramFocus.requestFocus() }), isError = powerInvalid, supportingText = if (powerInvalid) { { Text(numberErrorText) } } else null, modifier = Modifier.weight(1f).focusRequester(powerFocus).bringFieldIntoViewOnFocus())
                         if (paramLabel.isNotEmpty()) {
-                            TextField(value = paramText, onValueChange = { paramText = it }, label = { Text(paramLabel) }, singleLine = true, colors = fieldColors, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done), isError = paramInvalid, supportingText = if (paramInvalid) { { Text(integerErrorText) } } else null, modifier = Modifier.weight(1f).focusRequester(paramFocus))
+                            TextField(value = paramText, onValueChange = { paramText = it }, label = { Text(paramLabel) }, singleLine = true, colors = fieldColors, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done), isError = paramInvalid, supportingText = if (paramInvalid) { { Text(integerErrorText) } } else null, modifier = Modifier.weight(1f).focusRequester(paramFocus).bringFieldIntoViewOnFocus())
                         } else {
-                            TextField(value = nTotalText, onValueChange = { nTotalText = it }, label = { Text(stringResource(R.string.pm_total_n_posthoc)) }, singleLine = true, colors = fieldColors, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done), isError = nTotalInvalid, supportingText = if (nTotalInvalid) { { Text(integerErrorText) } } else null, modifier = Modifier.weight(1f).focusRequester(paramFocus))
+                            TextField(value = nTotalText, onValueChange = { nTotalText = it }, label = { Text(stringResource(R.string.pm_total_n_posthoc)) }, singleLine = true, colors = fieldColors, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done), isError = nTotalInvalid, supportingText = if (nTotalInvalid) { { Text(integerErrorText) } } else null, modifier = Modifier.weight(1f).focusRequester(paramFocus).bringFieldIntoViewOnFocus())
                         }
                     }
                     MetricHeroCard(stringResource(R.string.pm_apriori_title, apriori.testLabel), "${apriori.sampleSizeN}", apriori.note, accent, assumptionOk = true)
@@ -229,8 +232,8 @@ fun PowerAndMetaSuiteView(
                 onResultSummaryChanged(s)
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TextField(value = dInput, onValueChange = { dInput = it }, label = { Text("Cohen's d") }, singleLine = true, colors = fieldColors, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next), keyboardActions = KeyboardActions(onNext = { nInputFocus.requestFocus() }), isError = dInputInvalid, supportingText = if (dInputInvalid) { { Text(numberErrorText) } } else null, modifier = Modifier.weight(1f).focusRequester(dInputFocus))
-                        TextField(value = nInput, onValueChange = { nInput = it }, label = { Text("Total N") }, singleLine = true, colors = fieldColors, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done), isError = nInputInvalid, supportingText = if (nInputInvalid) { { Text(integerErrorText) } } else null, modifier = Modifier.weight(1f).focusRequester(nInputFocus))
+                        TextField(value = dInput, onValueChange = { dInput = it }, label = { Text("Cohen's d") }, singleLine = true, colors = fieldColors, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next), keyboardActions = KeyboardActions(onNext = { nInputFocus.requestFocus() }), isError = dInputInvalid, supportingText = if (dInputInvalid) { { Text(numberErrorText) } } else null, modifier = Modifier.weight(1f).focusRequester(dInputFocus).bringFieldIntoViewOnFocus())
+                        TextField(value = nInput, onValueChange = { nInput = it }, label = { Text("Total N") }, singleLine = true, colors = fieldColors, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done), isError = nInputInvalid, supportingText = if (nInputInvalid) { { Text(integerErrorText) } } else null, modifier = Modifier.weight(1f).focusRequester(nInputFocus).bringFieldIntoViewOnFocus())
                     }
                     Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(16.dp), border = BorderStroke(1.dp, semantic.hairline), modifier = Modifier.fillMaxWidth()) {
                         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -259,13 +262,13 @@ fun PowerAndMetaSuiteView(
                 }
                 liveSummary = "Koreksi p (${rows.size} uji) · CI=${ci?.let { "${QuantitativeSuiteEngine.fmt(it.proportion)} CP[${QuantitativeSuiteEngine.fmt(it.clopperLower)}, ${QuantitativeSuiteEngine.fmt(it.clopperUpper)}]" } ?: "-"}"
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    TextField(value = pListText, onValueChange = { pListText = it }, label = { Text(stringResource(R.string.pm_plist_label)) }, singleLine = true, colors = fieldColors, isError = pListInvalid, supportingText = if (pListInvalid) { { Text(numberErrorText) } } else null, modifier = Modifier.fillMaxWidth())
+                    TextField(value = pListText, onValueChange = { pListText = it }, label = { Text(stringResource(R.string.pm_plist_label)) }, singleLine = true, colors = fieldColors, isError = pListInvalid, supportingText = if (pListInvalid) { { Text(numberErrorText) } } else null, modifier = Modifier.fillMaxWidth().bringFieldIntoViewOnFocus())
                     rows.forEach { r ->
                         Text(stringResource(R.string.pm_p_row, r.index, QuantitativeSuiteEngine.fmt(r.rawP), QuantitativeSuiteEngine.fmt(r.bonferroniP), QuantitativeSuiteEngine.fmt(r.holmP), QuantitativeSuiteEngine.fmt(r.bhFdrQ)), style = MaterialTheme.typography.bodySmall.merge(TabularNumericStyle))
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TextField(value = succText, onValueChange = { succText = it }, label = { Text(stringResource(R.string.pm_success_label)) }, singleLine = true, colors = fieldColors, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next), keyboardActions = KeyboardActions(onNext = { totFocus.requestFocus() }), isError = succInvalid, supportingText = if (succInvalid) { { Text(integerErrorText) } } else null, modifier = Modifier.weight(1f).focusRequester(succFocus))
-                        TextField(value = totText, onValueChange = { totText = it }, label = { Text(stringResource(R.string.pm_total_label)) }, singleLine = true, colors = fieldColors, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done), isError = totInvalid, supportingText = if (totInvalid) { { Text(integerErrorText) } } else null, modifier = Modifier.weight(1f).focusRequester(totFocus))
+                        TextField(value = succText, onValueChange = { succText = it }, label = { Text(stringResource(R.string.pm_success_label)) }, singleLine = true, colors = fieldColors, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next), keyboardActions = KeyboardActions(onNext = { totFocus.requestFocus() }), isError = succInvalid, supportingText = if (succInvalid) { { Text(integerErrorText) } } else null, modifier = Modifier.weight(1f).focusRequester(succFocus).bringFieldIntoViewOnFocus())
+                        TextField(value = totText, onValueChange = { totText = it }, label = { Text(stringResource(R.string.pm_total_label)) }, singleLine = true, colors = fieldColors, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done), isError = totInvalid, supportingText = if (totInvalid) { { Text(integerErrorText) } } else null, modifier = Modifier.weight(1f).focusRequester(totFocus).bringFieldIntoViewOnFocus())
                     }
                     ci?.let {
                         MetricHeroCard(
@@ -290,10 +293,10 @@ fun PowerAndMetaSuiteView(
                 liveSummary = "Fisher p=${fisherP?.let(QuantitativeSuiteEngine::fmt) ?: "-"} · McNemar χ²=${mcnemar?.let { QuantitativeSuiteEngine.fmt(it.primaryStatValue) } ?: "-"} · MK=${mk?.trend ?: "-"}"
 
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    TextField(value = fisherText, onValueChange = { fisherText = it }, label = { Text(stringResource(R.string.pm_table_label)) }, singleLine = true, colors = fieldColors, isError = fisherInvalid, supportingText = if (fisherInvalid) { { Text(integerErrorText) } } else null, modifier = Modifier.fillMaxWidth())
+                    TextField(value = fisherText, onValueChange = { fisherText = it }, label = { Text(stringResource(R.string.pm_table_label)) }, singleLine = true, colors = fieldColors, isError = fisherInvalid, supportingText = if (fisherInvalid) { { Text(integerErrorText) } } else null, modifier = Modifier.fillMaxWidth().bringFieldIntoViewOnFocus())
                     fisherP?.let { Text(stringResource(R.string.pm_fisher_line, QuantitativeSuiteEngine.fmt(it)), style = MaterialTheme.typography.bodyMedium.merge(TabularNumericStyle)) }
                     mcnemar?.let { Text(stringResource(R.string.pm_mcnemar_line, QuantitativeSuiteEngine.fmt(it.primaryStatValue), QuantitativeSuiteEngine.fmt(it.pValue ?: 1.0)), style = MaterialTheme.typography.bodyMedium.merge(TabularNumericStyle)) }
-                    TextField(value = trendText, onValueChange = { trendText = it }, label = { Text(stringResource(R.string.pm_trend_label)) }, singleLine = true, colors = fieldColors, isError = trendInvalid, supportingText = if (trendInvalid) { { Text(numberErrorText) } } else null, modifier = Modifier.fillMaxWidth())
+                    TextField(value = trendText, onValueChange = { trendText = it }, label = { Text(stringResource(R.string.pm_trend_label)) }, singleLine = true, colors = fieldColors, isError = trendInvalid, supportingText = if (trendInvalid) { { Text(numberErrorText) } } else null, modifier = Modifier.fillMaxWidth().bringFieldIntoViewOnFocus())
                     mk?.let {
                         MetricHeroCard(stringResource(R.string.pm_mk_title), it.trend, stringResource(R.string.pm_mk_sub, QuantitativeSuiteEngine.fmt(it.tau), QuantitativeSuiteEngine.fmt(it.z), QuantitativeSuiteEngine.fmt(it.pValue), QuantitativeSuiteEngine.fmt(it.sensSlope)), accent, assumptionOk = it.pValue < 0.05)
                     }
@@ -329,7 +332,7 @@ fun PowerAndMetaSuiteView(
                             parts.size < 3 || parts[1].trim().toDoubleOrNull() == null || parts[2].trim().toDoubleOrNull() == null
                         }
                     }
-                    TextField(value = rawStudies, onValueChange = { rawStudies = it }, minLines = 4, maxLines = 8, colors = fieldColors, isError = rawStudiesInvalid, supportingText = if (rawStudiesInvalid) { { Text(numberErrorText) } } else null, modifier = Modifier.fillMaxWidth())
+                    TextField(value = rawStudies, onValueChange = { rawStudies = it }, minLines = 4, maxLines = 8, colors = fieldColors, isError = rawStudiesInvalid, supportingText = if (rawStudiesInvalid) { { Text(numberErrorText) } } else null, modifier = Modifier.fillMaxWidth().bringFieldIntoViewOnFocus())
                     res?.let { r ->
                         MetricHeroCard(
                             stringResource(R.string.pm_random_effects_title),
