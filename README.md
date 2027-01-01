@@ -2,7 +2,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/assets/hero-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset=".github/assets/hero-light.svg">
-    <img src=".github/assets/hero-light.svg" alt="Unimal One, rak skripsi yang ikut pulang saat wifi mati" width="100%">
+    <img src=".github/assets/hero-light.svg" alt="Unimal One, rak skripsi yang ikut pulang saat wifi mati" width="820">
   </picture>
 </p>
 
@@ -40,11 +40,11 @@ Rak ini tidak menarik seluruh lemari sekaligus. Ia membaca RAMA halaman demi hal
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/assets/arch-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset=".github/assets/arch-light.svg">
-    <img src=".github/assets/arch-light.svg" alt="Alur OAI-PMH 2.0 lewat OkHttp TLS, OaiXmlParser, Room FTS5, pencarian offline, hingga ekspor sitasi dan aset lokal" width="100%">
+    <img src=".github/assets/arch-light.svg" alt="Alur vertikal OAI-PMH 2.0 dari atas ke bawah lewat OkHttp TLS, OaiXmlParser, Room FTS5, pencarian offline, hingga ekspor sitasi dan aset lokal" width="720">
   </picture>
 </p>
 
-<p align="center"><sub>Diagram ini membaca seperti halaman buku, dari kiri ke kanan lalu turun. Jalannya memang begitu, dari server kampus sampai ke rak di perangkatmu, dan semua pencarian berakhir di rak itu.</sub></p>
+<p align="center"><sub>Diagram ini dibaca dari atas ke bawah, seperti satu kolom halaman yang dibuka tegak. Jalannya memang begitu, dari server kampus sampai ke rak di perangkatmu, dan semua pencarian berakhir di rak itu.</sub></p>
 
 Parser XML membaca metadata sebagai aliran dan tidak mau tenggelam di dalamnya. Kedalaman XML dibatasi 32 level, dan prefix `rdf` ditolak. Hasilnya masuk ke tabel `rama_records` dengan foreign key yang aktif, lalu bisa dicari lewat `rama_records_fts`, indeks FTS5 dengan `unicode61 remove_diacritics 2`. Kalau FTS5 tidak tersedia, FTS4 atau LIKE menggantikannya. Uraian lengkapnya ada di [overview arsitektur](docs/architecture/overview.md), [alur data](docs/architecture/data-flow.md), dan [skema RAMA](docs/data-model/rama-schema.md).
 
@@ -70,7 +70,7 @@ Dua jalur boleh keluar dari perangkat, dan keduanya melewati satu pintu. Pintu p
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/assets/flow-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset=".github/assets/flow-light.svg">
-    <img src=".github/assets/flow-light.svg" alt="Jalur Portal HTTPS-first dengan persetujuan HTTP, dan jalur AI publik dengan gerbang PII sebelum prompt meninggalkan perangkat" width="100%">
+    <img src=".github/assets/flow-light.svg" alt="Jalur Portal HTTPS-first dengan persetujuan HTTP, dan jalur AI publik dengan gerbang PII sebelum prompt meninggalkan perangkat" width="720">
   </picture>
 </p>
 

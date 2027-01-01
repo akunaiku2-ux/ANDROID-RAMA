@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="16" viewBox="0 0 960 16" role="img" aria-label="Garis folio. Garis pemisah tipis dengan satu titik hijau yang berjalan perlahan.">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="24" viewBox="0 0 960 24" role="img" aria-label="Garis folio. Garis pemisah tipis dengan satu titik hijau yang berjalan perlahan.">
   <title>Garis folio</title>
   <desc>Garis pemisah tipis dengan satu titik hijau yang berjalan perlahan.</desc>
   <style>
@@ -20,15 +20,16 @@
       0% { transform: translateX(0); opacity: 0; }
       6% { opacity: 1; }
       92% { opacity: 1; }
-      100% { transform: translateX(912px); opacity: 0; }
+      100% { transform: translateX(906px); opacity: 0; }
     }
+
     @media (prefers-reduced-motion: reduce) {
       .pkt, .ring, .glow, .drift, .bead, .breathe { animation: none !important; }
       .pkt, .ring, .glow { visibility: hidden; }
       .bead { opacity: 0; }
     }
   </style>
-  <line x1="24" y1="8" x2="936" y2="8" class="rule"/>
-  <rect x="24" y="7" width="16" height="2" rx="1" class="acc"/>
-  <rect x="24" y="7" width="6" height="2" rx="1" class="acc bead"/>
+  <line x1="24" y1="12" x2="936" y2="12" class="rule"/>
+  <rect x="24" y="11" width="16" height="2" rx="1" class="acc"/>
+  <rect x="24" y="11" width="6" height="2" rx="1" class="acc bead"/>
 </svg>
