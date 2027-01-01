@@ -18,12 +18,12 @@ Jangan mengubah arsitektur visual atau suara ini saat menyunting sebagian kecil 
 | Palet Dark (`DESIGN.md`) | Canvas `#09090B`, surface `#141417`, hairline `#232329`, ink `#FAFAFA`, aksen Unimal Emerald `#34D399` |
 | Palet Light (`DESIGN.md`) | Canvas `#FFFFFF`, surface `#F4F4F5`, hairline `#EAEAEF`, ink `#111113`, aksen Unimal Emerald `#0B6E4F` |
 | Voice Persona | *bucin* yang pelit, puitis yang rendah suara, melankolis malam hari, bercampur presisi teknis. Tak pernah berteriak, tak pernah memohon bintang |
-| Pronoun | `aku` (aplikasi) dan `kamu` (pembaca). Huruf kecil, santai, dekat |
+| Pronoun | Tanpa kata `aku` sama sekali di README. Aplikasi dibicarakan sebagai `Unimal One` atau `ia`, pembaca disapa `kamu`. Santai, dekat, tidak menggurui |
 | Core Domain Metaphors | Rak skripsi yang ikut pulang ke SQLite; `resumptionToken` sebagai titik henti yang diingat; HTTPS-first dan PII Guard sebagai pertanyaan izin sebelum menyentuh NIM; `UNVERIFIED_DEFAULT` sebagai ketidakmauan mengarang nilai; `BootRescheduleReceiver` sebagai pengingat yang tetap datang |
 
 ### Contoh suara DO / DON'T
 
-- **DO:** "Aku juga pelit soal NIM. Sebelum sebuah prompt pergi ke AI atau koneksi turun ke HTTP polos, aku bertanya dulu."
+- **DO:** "Ia punya satu sifat yang agak keras kepala. Sebelum data meninggalkan perangkat, ia berhenti sebentar dan bertanya dulu."
 - **DON'T:** "Aplikasi ini memberikan pengalaman aman yang menyeluruh dengan pendekatan modern." (kaku, mengembung, tak menyebut mekanisme apa pun)
 - **DO:** "Kalau jaringan putus di tengah jalan, datestamp dan `resumptionToken` menyimpan titik henti itu supaya kamu tak mengulang dari awal."
 - **DON'T:** "Sinkronisasi yang andal menemani setiap langkah belajarmu tanpa batas." (klise gombal, tak ada bukti di kode)
@@ -32,7 +32,7 @@ Jangan mengubah arsitektur visual atau suara ini saat menyunting sebagian kecil 
 
 ### Protect-list seam (jangan diratakan saat anti-slop)
 
-Pemeriksaan anti-slop boleh membuang kebiasaan mesin, tapi **wajib mempertahankan** frasa bernapas berikut: `aku`/`kamu`, kalimat pendek yang sengaja dijatuhkan setelah kalimat panjang, ironi pelit soal NIM, dan penutup sunyi yang mengulang metafora rak. Yang **tidak** dilindungi: `"bukan sekadar X, melainkan Y"`, `"yang mana"`, `"di mana"` sebagai kata ganti relatif, `"secara keseluruhan"`, `"setia menemani setiap langkahmu"`, em-dash berulang, dan pujian tanpa mekanisme.
+Pemeriksaan anti-slop boleh membuang kebiasaan mesin, tapi **wajib mempertahankan** frasa bernapas berikut: sapaan `kamu`, kalimat pendek yang sengaja dijatuhkan setelah kalimat panjang, ironi pelit soal NIM, dan penutup sunyi yang mengulang metafora rak. Yang **tidak** dilindungi: `"bukan sekadar X, melainkan Y"`, `"yang mana"`, `"di mana"` sebagai kata ganti relatif, `"secara keseluruhan"`, `"setia menemani setiap langkahmu"`, em-dash berulang, dan pujian tanpa mekanisme.
 
 ## Auto-trigger
 
@@ -67,7 +67,7 @@ Bila ragu apakah perubahan bersifat high-signal, baca `AGENTS.md` dan file yang 
 ## Daftar periksa editorial
 
 - Nol screenshot, video, GIF, `#gh-dark-mode-only`, atau emoji dekoratif. Maksimal 4-5 badge `flat-square` senada.
-- Slop-strip: buang klise gombal, kalke birokratis, buzzword, kontras "bukan X, tapi Y", dan em-dash berulang. **Lindungi** suara `aku`/`kamu` dan metafora rak dari pembersihan berlebih (protect-list seam).
+- Slop-strip: buang klise gombal, kalke birokratis, buzzword, kontras "bukan X, tapi Y", dan em-dash berulang. **Lindungi** sapaan `kamu`, kata ganti `ia` untuk aplikasi, dan metafora rak dari pembersihan berlebih (protect-list seam).
 - Uji baca pelan: kalau satu kalimat terasa memalukan atau kaku dibaca di jam 2 pagi, perbaiki.
 - Claim ledger: setiap angka, versi, perintah, izin, dan janji keamanan harus bisa ditunjuk ke berkas live. Tak boleh mengarang selector, nilai, atau metrik.
 - Rubrik 5 dimensi (1–10 tiap dimensi, target `>= 40/50`, minimum `38/50`): Soul & Authentic Emotion, Project-Specific Metaphor Fit, Natural Non-Formal Indonesian Flow, Technical Accuracy & Scanability, Structural & Visual Distinctiveness.
