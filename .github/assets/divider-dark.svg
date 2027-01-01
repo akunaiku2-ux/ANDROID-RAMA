@@ -1,35 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="24" viewBox="0 0 960 24" role="img" aria-label="Garis folio. Garis pemisah tipis dengan satu titik hijau yang berjalan perlahan.">
-  <title>Garis folio</title>
-  <desc>Garis pemisah tipis dengan satu titik hijau yang berjalan perlahan.</desc>
-  <style>
-    .sans { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
-    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-    .ink { fill: #F3EEE3; }
-    .sec { fill: #F3EEE3; fill-opacity: .82; }
-    .acc { fill: #A9D9BC; }
-    .frame { fill: #272D30; stroke: #475358; stroke-width: 1; }
-    .node { fill: #333C40; stroke: #475358; stroke-width: 1; }
-    .rule { stroke: #475358; stroke-width: 1; fill: none; }
-    .wire { stroke: #F3EEE3; stroke-opacity: .55; stroke-width: 1.5; fill: none; }
-    .head { stroke: #F3EEE3; stroke-opacity: .55; stroke-width: 1.5; fill: #F3EEE3; fill-opacity: .55; }
-    .pkt { fill: #A9D9BC; animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); animation-iteration-count: infinite; transform-box: fill-box; transform-origin: center; }
-    .ring { fill: none; stroke: #A9D9BC; stroke-width: 1.5; opacity: 0; animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); animation-iteration-count: infinite; transform-box: fill-box; transform-origin: center; }
-    .glow { fill: #A9D9BC; opacity: 0; animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); animation-iteration-count: infinite; transform-box: fill-box; transform-origin: center; }
-    .bead { animation: bead 16s cubic-bezier(0.37, 0, 0.63, 1) infinite; transform-box: fill-box; transform-origin: center; }
-    @keyframes bead {
-      0% { transform: translateX(0); opacity: 0; }
-      6% { opacity: 1; }
-      92% { opacity: 1; }
-      100% { transform: translateX(906px); opacity: 0; }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .pkt, .ring, .glow, .drift, .bead, .breathe { animation: none !important; }
-      .pkt, .ring, .glow { visibility: hidden; }
-      .bead { opacity: 0; }
-    }
-  </style>
-  <line x1="24" y1="12" x2="936" y2="12" class="rule"/>
-  <rect x="24" y="11" width="16" height="2" rx="1" class="acc"/>
-  <rect x="24" y="11" width="6" height="2" rx="1" class="acc bead"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 44" width="720" height="44" role="img" aria-label="Pemisah folio pastel"><title>Pemisah folio pastel</title><desc>Garis pemisah bersusun warna pastel dengan manik sage yang berjalan pelan</desc><style>.sans{font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace}
+.tbox{transform-box: fill-box; transform-origin: center;}
+@keyframes bead{0%{transform:translateX(0);opacity:0}7%{opacity:1}93%{opacity:1}100%{transform:translateX(640px);opacity:0}}
+.bead{animation:bead 16s cubic-bezier(0.37, 0, 0.63, 1) infinite}
+@keyframes spark{0%,100%{opacity:.35;transform:scale(.75)}50%{opacity:1;transform:scale(1.2)}}
+.spark{animation:spark 5s ease-in-out infinite}@media (prefers-reduced-motion: reduce){.bead,.spark{animation:none !important;}.bead{visibility:hidden;}}</style><line x1="36.0" y1="22.0" x2="144.0" y2="22.0" stroke="#A5CDE8" stroke-width="5.0" stroke-linecap="round" opacity="1"/><path d="M144 15 L151 22 L144 29 L137 22 Z" fill="#A5CDE8" class="spark tbox" style="animation-delay:0.0s"/><line x1="144.0" y1="22.0" x2="252.0" y2="22.0" stroke="#EBCB8B" stroke-width="5.0" stroke-linecap="round" opacity="1"/><path d="M252 15 L259 22 L252 29 L245 22 Z" fill="#EBCB8B" class="spark tbox" style="animation-delay:-0.7s"/><line x1="252.0" y1="22.0" x2="360.0" y2="22.0" stroke="#EEB3C4" stroke-width="5.0" stroke-linecap="round" opacity="1"/><path d="M360 15 L367 22 L360 29 L353 22 Z" fill="#EEB3C4" class="spark tbox" style="animation-delay:-1.4s"/><line x1="360.0" y1="22.0" x2="468.0" y2="22.0" stroke="#A9D9BC" stroke-width="5.0" stroke-linecap="round" opacity="1"/><path d="M468 15 L475 22 L468 29 L461 22 Z" fill="#A9D9BC" class="spark tbox" style="animation-delay:-2.1s"/><line x1="468.0" y1="22.0" x2="576.0" y2="22.0" stroke="#C3B7EC" stroke-width="5.0" stroke-linecap="round" opacity="1"/><path d="M576 15 L583 22 L576 29 L569 22 Z" fill="#C3B7EC" class="spark tbox" style="animation-delay:-2.8s"/><line x1="576.0" y1="22.0" x2="684.0" y2="22.0" stroke="#F2BE9C" stroke-width="5.0" stroke-linecap="round" opacity="1"/><circle cx="36.0" cy="22.0" r="8.0" fill="#A9D9BC"/><circle cx="684.0" cy="22.0" r="8.0" fill="#A9D9BC"/><circle cx="40" cy="22" r="7" fill="#A9D9BC" class="bead tbox"/></svg>
