@@ -74,6 +74,26 @@ Setiap baris di bawah ini bisa kamu cek sendiri di kode atau di [catatan rilis v
 
 <p align="center"><sub>Setiap kartu adalah satu rak dengan warnanya sendiri, supaya mata bisa menunjuk satu per satu tanpa membaca ulang dari awal.</sub></p>
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/kompas-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset=".github/assets/kompas-light.svg">
+    <img src=".github/assets/kompas-light.svg" alt="Kompas riset dengan jarum berayun dan empat arah jurnal, open data, RSS, dan peta riset" width="740">
+  </picture>
+</p>
+
+<p align="center"><sub>Kompasnya tidak menunjuk utara, ia menunjuk sumber berikutnya yang ingin kamu baca malam ini juga.</sub></p>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/laci-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset=".github/assets/laci-light.svg">
+    <img src=".github/assets/laci-light.svg" alt="Bingkai ponsel berisi delapan ikon jalan pintas RAMA, Portal, Jadwal, IPK, Pindai, Bookmark, Sitasi, dan Asisten" width="680">
+  </picture>
+</p>
+
+<p align="center"><sub>Delapan jalan pintas di laci yang sama, berangkat dari bingkai ponsel yang sama setiap hari.</sub></p>
+
 ## Hal-hal yang dijaga
 
 Dua jalur boleh keluar dari perangkat, dan keduanya melewati satu pintu. Pintu pertama bertanya soal HTTP, pintu kedua bertanya soal NIM. Tanpa jawabanmu, tidak ada yang berangkat.
@@ -87,6 +107,16 @@ Dua jalur boleh keluar dari perangkat, dan keduanya melewati satu pintu. Pintu p
 </p>
 
 Bagian ini sengaja dibuat membosankan, karena angka-angka di bawahnya harus tetap bisa dipercaya.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/zona-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset=".github/assets/zona-light.svg">
+    <img src=".github/assets/zona-light.svg" alt="Peta tiga zona data, permintaan Portal dan RAMA di atas, penjagaan HTTPS dan PII di tengah, lalu data yang menetap di perangkat di bawah" width="720">
+  </picture>
+</p>
+
+<p align="center"><sub>Peta zonanya begini, permintaan di atas, penjagaan di tengah, dan semua yang lolos menetap di bawah dalam perangkatmu.</sub></p>
 
 | Hal | Yang tercatat |
 | --- | --- |
