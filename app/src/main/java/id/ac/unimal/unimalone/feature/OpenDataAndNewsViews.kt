@@ -144,7 +144,7 @@ fun OpenDataExtendedHubView(
             toolTitle = "Data Terbuka",
             category = "Data Terbuka, Berita & Peta Riset",
             structuredInputs = "Sumber aktif=${stringResource(tabResIds[sourceTab])}, BPS Key=${if (apiKeyVault.hasKey(ExternalApiKey.BPS_KEY)) "terpasang" else "belum diisi"}",
-            computedOutputs = "Tab sumber aktif: ${sourceTabs[sourceTab]}. Pastikan memverifikasi periode data dan sitasi resmi sumber."
+            computedOutputs = "Tab sumber aktif: ${stringResource(tabResIds[sourceTab])}. Pastikan memverifikasi periode data dan sitasi resmi sumber."
         )
     )
 
