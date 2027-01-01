@@ -132,7 +132,17 @@ jobs:
                   if not re.search(r'<img\b', block):
                       errors.append('README.md: <picture> dark source without <img> fallback')
 
-          # 7: reject accidental screenshot/video/GIF embeds in README
+          # 7: reject Markdown image syntax inside <p> HTML blocks (GitHub does not parse it)
+          in_p = False
+          for line in clean.splitlines():
+              if re.search(r'<p\b', line):
+                  in_p = True
+              if in_p and re.search(r'!\[', line):
+                  errors.append('README.md: Markdown ![alt](url) inside <p> block will not render; use <img>')
+              if re.search(r'</p>', line):
+                  in_p = False
+
+          # 8: reject accidental screenshot/video/GIF embeds in README
           # Owner note: change this rule if screenshots or video demos are ever wanted.
           if re.search(r'\.(?:mp4|mov|webm|gif)\b', clean, re.I):
               errors.append('README.md: video/GIF embed is not allowed by this design system')
