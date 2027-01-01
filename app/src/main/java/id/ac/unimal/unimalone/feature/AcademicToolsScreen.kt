@@ -1141,8 +1141,3 @@ private fun GroupedToolRow(
         )
     }
 }
-        tint = MaterialTheme.colorScheme.outline,
-            modifier = Modifier.size(18.dp)
-        )
-    }
-}
