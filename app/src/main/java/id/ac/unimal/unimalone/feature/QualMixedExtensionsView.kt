@@ -42,6 +42,8 @@ import androidx.compose.runtime.Composable
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.snapshots.SnapshotStateList
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -93,6 +95,10 @@ fun ParticipantAnonymizerSection(
     var revealRealNames by rememberSaveable { mutableStateOf(false) }
     var transcriptIn by rememberSaveable { mutableStateOf("") }
     var anonymizedOut by rememberSaveable { mutableStateOf("") }
+    val nameRequiredMsg = stringResource(R.string.qlx_name_required_msg)
+    val participantSavedEncryptedFormat = stringResource(R.string.qlx_participant_saved_encrypted_format)
+    val participantSavedPlainFormat = stringResource(R.string.qlx_participant_saved_plain_format)
+    val transcriptAnonymizedFormat = stringResource(R.string.qlx_transcript_anonymized_msg_format)
 
     onSummaryChanged("L7 Informan tersimpan: ${participants.size} (AES-256-GCM)")
 
@@ -101,25 +107,25 @@ fun ParticipantAnonymizerSection(
             Row(modifier = Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Icon(Icons.Outlined.Lock, contentDescription = null, modifier = Modifier.size(18.dp), tint = semantic.onSuccessContainer)
                 Text(
-                    "Nama asli informan dienkripsi AES-256-GCM via Android Keystore sebelum disimpan ke Room.",
+                    stringResource(R.string.qlx_encryption_banner),
                     style = MaterialTheme.typography.labelSmall,
                     color = semantic.onSuccessContainer
                 )
             }
         }
-        TextField(value = realName, onValueChange = { realName = it }, label = { Text("Nama asli (akan dienkripsi)") }, singleLine = true, colors = fieldColors, modifier = Modifier.fillMaxWidth().testTag("qual_l7_realname_input"))
+        TextField(value = realName, onValueChange = { realName = it }, label = { Text(stringResource(R.string.qlx_real_name_label)) }, singleLine = true, colors = fieldColors, modifier = Modifier.fillMaxWidth().testTag("qual_l7_realname_input"))
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            TextField(value = role, onValueChange = { role = it }, label = { Text("Peran / Jabatan") }, singleLine = true, colors = fieldColors, modifier = Modifier.weight(1f))
-            TextField(value = date, onValueChange = { date = it }, label = { Text("Tgl wawancara") }, singleLine = true, colors = fieldColors, modifier = Modifier.weight(1f))
+            TextField(value = role, onValueChange = { role = it }, label = { Text(stringResource(R.string.qlx_role_label)) }, singleLine = true, colors = fieldColors, modifier = Modifier.weight(1f))
+            TextField(value = date, onValueChange = { date = it }, label = { Text(stringResource(R.string.qlx_interview_date_label)) }, singleLine = true, colors = fieldColors, modifier = Modifier.weight(1f))
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Checkbox(checked = consent, onCheckedChange = { consent = it })
-            Text("Informed consent ditandatangani", style = MaterialTheme.typography.bodySmall)
+            Text(stringResource(R.string.qlx_consent_signed), style = MaterialTheme.typography.bodySmall)
         }
         Button(
             onClick = {
                 if (realName.isBlank()) {
-                    onShowMessage("Isi nama asli untuk membuat kode anonim.")
+                    onShowMessage(nameRequiredMsg)
                     return@Button
                 }
                 val nextAlias = QualMixedExtensions.nextParticipantAlias(participants.map { it.aliasCode })
@@ -131,21 +137,21 @@ fun ParticipantAnonymizerSection(
                     realNamePlain = realName,
                     notes = ""
                 ) { ok ->
-                    onShowMessage(if (ok) "Disimpan sebagai $nextAlias (terenkripsi)." else "Disimpan sebagai $nextAlias; Keystore tidak tersedia untuk enkripsi.")
+                    onShowMessage(if (ok) participantSavedEncryptedFormat.format(nextAlias) else participantSavedPlainFormat.format(nextAlias))
                 }
                 realName = ""
                 role = ""
             },
             shape = RoundedCornerShape(10.dp),
             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("qual_l7_save_participant_button")
-        ) { Text("Tambah Informan Anonim") }
+        ) { Text(stringResource(R.string.qlx_add_participant_button)) }
 
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-            Text("Daftar Informan (${participants.size})", style = MaterialTheme.typography.titleSmall)
+            Text(stringResource(R.string.qlx_participant_list_title_format, participants.size), style = MaterialTheme.typography.titleSmall)
             OutlinedButton(onClick = { revealRealNames = !revealRealNames }, modifier = Modifier.heightIn(min = 48.dp)) {
                 Icon(if (revealRealNames) Icons.Outlined.VisibilityOff else Icons.Outlined.Visibility, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(4.dp))
-                Text(if (revealRealNames) "Sembunyikan" else "Tampilkan")
+                Text(stringResource(if (revealRealNames) R.string.qlx_hide else R.string.qlx_show))
             }
         }
         participants.forEach { p ->
@@ -155,15 +161,15 @@ fun ParticipantAnonymizerSection(
             Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(12.dp), border = BorderStroke(1.dp, semantic.hairline), modifier = Modifier.fillMaxWidth()) {
                 Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(modifier = Modifier.weight(1f)) {
-                        Text("${p.aliasCode} · ${p.role.ifBlank { "Informan" }}", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
+                        Text("${p.aliasCode} · ${p.role.ifBlank { stringResource(R.string.qlx_default_role) }}", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
                         Text(
-                            if (revealRealNames) "Nama: ${decrypted ?: "(Terkunci/tidak tersedia)"}" else "Identitas terenkripsi (${if (p.consentSigned) "Consent ✓" else "Belum consent"})",
+                            if (revealRealNames) stringResource(R.string.qlx_real_name_format, decrypted ?: stringResource(R.string.qlx_name_locked)) else stringResource(R.string.qlx_identity_encrypted_format, stringResource(if (p.consentSigned) R.string.qlx_consent_signed_short else R.string.qlx_consent_unsigned_short)),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                     }
                     IconButton(onClick = { pendingDeleteParticipant = p.id to p.aliasCode }) {
-                        Icon(Icons.Outlined.Delete, contentDescription = "Hapus ${p.aliasCode}")
+                        Icon(Icons.Outlined.Delete, contentDescription = stringResource(R.string.qlx_delete_participant_cd_format, p.aliasCode))
                     }
                     pendingDeleteParticipant?.let { pending ->
                         ConfirmationDialog(
@@ -180,7 +186,7 @@ fun ParticipantAnonymizerSection(
             }
         }
 
-        TextField(value = transcriptIn, onValueChange = { transcriptIn = it }, minLines = 2, label = { Text("Tempel transkrip untuk anonimisasi otomatis") }, colors = fieldColors, modifier = Modifier.fillMaxWidth())
+        TextField(value = transcriptIn, onValueChange = { transcriptIn = it }, minLines = 2, label = { Text(stringResource(R.string.qlx_transcript_anonymize_label)) }, colors = fieldColors, modifier = Modifier.fillMaxWidth())
         OutlinedButton(
             onClick = {
                 val map = participants.mapNotNull { p ->
@@ -188,10 +194,10 @@ fun ParticipantAnonymizerSection(
                     if (!name.isNullOrBlank()) name to p.aliasCode else null
                 }.toMap()
                 anonymizedOut = QualMixedExtensions.anonymizeTranscript(transcriptIn, map)
-                onShowMessage("Transkrip dianonimkan terhadap ${map.size} entitas nama.")
+                onShowMessage(transcriptAnonymizedFormat.format(map.size))
             },
             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
-        ) { Text("Anonimkan Nama dalam Transkrip") }
+        ) { Text(stringResource(R.string.qlx_anonymize_button)) }
         if (anonymizedOut.isNotBlank()) {
             Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth()) {
                 Text(anonymizedOut, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(10.dp))
@@ -210,6 +216,8 @@ fun FrameworkAndTriangulationSection(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val semantic = LocalSemanticColors.current
+    val frameworkCsvChooserTitle = stringResource(R.string.qlx_export_framework_chooser)
+    val frameworkCsvReadyMsg = stringResource(R.string.qlx_framework_csv_ready_msg)
 
     var rawDocs by rememberSaveable { mutableStateOf("P01|Biaya|Biaya operasional terlalu tinggi\nP01|Akses|Sinyal internet stabil di kampus\nP02|Biaya|Anggaran riset perlu subsidi\nP02|Akses|Akses jurnal terbatas di rumah") }
     val docs = remember(rawDocs) {
@@ -223,7 +231,19 @@ fun FrameworkAndTriangulationSection(
     }
     val framework = remember(docs) { QualMixedExtensions.buildFrameworkMatrix(docs) }
 
-    val triRows = remember {
+    val triRows = rememberSaveable(
+        saver = listSaver<SnapshotStateList<TriangulationRow>, String>(
+            save = { list -> list.map { r -> listOf(r.construct, r.interviewEvidence, r.observationEvidence, r.documentEvidence, r.convergenceStatus).joinToString("\u0002") } },
+            restore = { saved ->
+                mutableStateListOf<TriangulationRow>().apply {
+                    addAll(saved.mapNotNull { entry ->
+                        val fld = entry.split("\u0002")
+                        if (fld.size == 5) TriangulationRow(fld[0], fld[1], fld[2], fld[3], fld[4]) else null
+                    })
+                }
+            }
+        )
+    ) {
         mutableStateListOf(
             TriangulationRow("Kemudahan Akses", "Informan menyebut cepat di HP", "Waktu tugas < 2 menit", "Log server 98% sukses", "Konvergen")
         )
@@ -237,14 +257,14 @@ fun FrameworkAndTriangulationSection(
     onSummaryChanged("L5: ${framework.rows.size} informan × ${framework.themes.size} tema; ${QualMixedExtensions.summarizeTriangulation(triRows)}")
 
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("L5 Framework Matrix (Ritchie & Spencer)", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
-        TextField(value = rawDocs, onValueChange = { rawDocs = it }, minLines = 3, label = { Text("Format: P01|Kode|Kutipan") }, colors = fieldColors, modifier = Modifier.fillMaxWidth())
+        Text(stringResource(R.string.qlx_framework_title), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
+        TextField(value = rawDocs, onValueChange = { rawDocs = it }, minLines = 3, label = { Text(stringResource(R.string.qlx_framework_format_label)) }, colors = fieldColors, modifier = Modifier.fillMaxWidth())
         framework.rows.forEach { r ->
             Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(10.dp)) {
                     Text(r.participantId, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
                     framework.themes.forEach { t ->
-                        Text("$t: ${r.summariesByTheme[t].orEmpty().ifBlank { "—" }}", style = MaterialTheme.typography.bodySmall)
+                        Text(stringResource(R.string.qlx_theme_value_format, t, r.summariesByTheme[t].orEmpty().ifBlank { "—" }), style = MaterialTheme.typography.bodySmall)
                     }
                 }
             }
@@ -256,11 +276,11 @@ fun FrameworkAndTriangulationSection(
                     onExportScene(QualMixedExtensions.buildDocumentPortraitScene("Document Portrait Strip", seq))
                 },
                 modifier = Modifier.weight(1f).heightIn(min = 48.dp)
-            ) { Text("Portrait Strip") }
+            ) { Text(stringResource(R.string.qlx_portrait_button)) }
             OutlinedButton(
                 onClick = { onExportScene(QualMixedExtensions.buildCodeCooccurrenceScene(docs)) },
                 modifier = Modifier.weight(1f).heightIn(min = 48.dp)
-            ) { Text("Ko-okurensi") }
+            ) { Text(stringResource(R.string.qlx_cooccurrence_button)) }
         }
         Button(
             onClick = {
@@ -276,29 +296,29 @@ fun FrameworkAndTriangulationSection(
                         putExtra(Intent.EXTRA_STREAM, uri)
                         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                     }
-                    context.startActivity(Intent.createChooser(share, "Ekspor Framework Matrix CSV"))
-                    onShowMessage("CSV Framework Matrix siap dibagikan.")
+                    context.startActivity(Intent.createChooser(share, frameworkCsvChooserTitle))
+                    onShowMessage(frameworkCsvReadyMsg)
                 }
             },
             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("qual_l5_export_csv_button")
         ) {
             Icon(Icons.Outlined.Download, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(6.dp))
-            Text("Ekspor Framework Matrix (CSV)")
+            Text(stringResource(R.string.qlx_export_framework_button))
         }
 
-        Text("L6 Matriks Triangulasi", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
+        Text(stringResource(R.string.qlx_triangulation_title), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
         Text(QualMixedExtensions.summarizeTriangulation(triRows), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
-        TextField(value = triConstruct, onValueChange = { triConstruct = it }, label = { Text("Konstruk") }, singleLine = true, colors = fieldColors, modifier = Modifier.fillMaxWidth())
-        TextField(value = triInt, onValueChange = { triInt = it }, label = { Text("Bukti Wawancara") }, singleLine = true, colors = fieldColors, modifier = Modifier.fillMaxWidth())
-        TextField(value = triObs, onValueChange = { triObs = it }, label = { Text("Bukti Observasi") }, singleLine = true, colors = fieldColors, modifier = Modifier.fillMaxWidth())
-        TextField(value = triDoc, onValueChange = { triDoc = it }, label = { Text("Bukti Dokumen") }, singleLine = true, colors = fieldColors, modifier = Modifier.fillMaxWidth())
+        TextField(value = triConstruct, onValueChange = { triConstruct = it }, label = { Text(stringResource(R.string.qlx_construct_label)) }, singleLine = true, colors = fieldColors, modifier = Modifier.fillMaxWidth())
+        TextField(value = triInt, onValueChange = { triInt = it }, label = { Text(stringResource(R.string.qlx_interview_evidence_label)) }, singleLine = true, colors = fieldColors, modifier = Modifier.fillMaxWidth())
+        TextField(value = triObs, onValueChange = { triObs = it }, label = { Text(stringResource(R.string.qlx_observation_evidence_label)) }, singleLine = true, colors = fieldColors, modifier = Modifier.fillMaxWidth())
+        TextField(value = triDoc, onValueChange = { triDoc = it }, label = { Text(stringResource(R.string.qlx_document_evidence_label)) }, singleLine = true, colors = fieldColors, modifier = Modifier.fillMaxWidth())
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-            listOf("Konvergen", "Komplementer", "Divergen").forEach { st ->
+            listOf("Konvergen" to R.string.qlx_status_convergent, "Komplementer" to R.string.qlx_status_complementary, "Divergen" to R.string.qlx_status_divergent).forEach { (st, stRes) ->
                 OutlinedButton(
                     onClick = { triStatus = st },
                     modifier = Modifier.weight(1f).heightIn(min = 48.dp)
-                ) { Text(if (triStatus == st) "• $st" else st, maxLines = 1, style = MaterialTheme.typography.labelSmall) }
+                ) { Text(if (triStatus == st) "• ${stringResource(stRes)}" else stringResource(stRes), maxLines = 1, style = MaterialTheme.typography.labelSmall) }
             }
         }
         Button(
@@ -309,12 +329,12 @@ fun FrameworkAndTriangulationSection(
                 }
             },
             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
-        ) { Text("Tambah Baris Triangulasi") }
+        ) { Text(stringResource(R.string.qlx_add_triangulation_button)) }
         triRows.forEach { tr ->
             Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(10.dp), border = BorderStroke(1.dp, semantic.hairline), modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(10.dp)) {
                     Text("${tr.construct} [${tr.convergenceStatus}]", style = MaterialTheme.typography.labelLarge)
-                    Text("W: ${tr.interviewEvidence} | O: ${tr.observationEvidence} | D: ${tr.documentEvidence}", style = MaterialTheme.typography.bodySmall)
+                    Text(stringResource(R.string.qlx_triangulation_row_format, tr.interviewEvidence, tr.observationEvidence, tr.documentEvidence), style = MaterialTheme.typography.bodySmall)
                 }
             }
         }
@@ -330,7 +350,19 @@ fun AlignmentAndNarrativeSection(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    val alignRows = remember {
+    val alignRows = rememberSaveable(
+        saver = listSaver<SnapshotStateList<AlignmentMatrixRow>, String>(
+            save = { list -> list.map { r -> listOf(r.researchQuestion, r.construct, r.quantItem, r.interviewPrompt).joinToString("\u0002") } },
+            restore = { saved ->
+                mutableStateListOf<AlignmentMatrixRow>().apply {
+                    addAll(saved.mapNotNull { entry ->
+                        val fld = entry.split("\u0002")
+                        if (fld.size == 4) AlignmentMatrixRow(fld[0], fld[1], fld[2], fld[3]) else null
+                    })
+                }
+            }
+        )
+    ) {
         mutableStateListOf(
             AlignmentMatrixRow("RQ1: Faktor adopsi?", "Kemudahan pakai", "Skala Likert Q1–Q4", "Ceritakan kendala saat pertama memakai sistem.")
         )
@@ -340,14 +372,16 @@ fun AlignmentAndNarrativeSection(
     var qItem by rememberSaveable { mutableStateOf("") }
     var iPrompt by rememberSaveable { mutableStateOf("") }
     val narrative = remember(jointRows, design) { QualMixedExtensions.generateIntegrationNarrative(jointRows, design) }
+    val shareNarrativeChooserTitle = stringResource(R.string.mmx_share_narrative_chooser)
+    val narrativeReadyMsg = stringResource(R.string.mmx_narrative_ready_msg)
 
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text("M6 Kisi-Kisi Alignment (Instrumen ↔ Wawancara)", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
-        TextField(value = rq, onValueChange = { rq = it }, label = { Text("Pertanyaan Riset (RQ)") }, singleLine = true, colors = fieldColors, modifier = Modifier.fillMaxWidth())
-        TextField(value = construct, onValueChange = { construct = it }, label = { Text("Konstruk / Dimensi") }, singleLine = true, colors = fieldColors, modifier = Modifier.fillMaxWidth())
+        Text(stringResource(R.string.mmx_alignment_title), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
+        TextField(value = rq, onValueChange = { rq = it }, label = { Text(stringResource(R.string.mmx_research_question_label)) }, singleLine = true, colors = fieldColors, modifier = Modifier.fillMaxWidth())
+        TextField(value = construct, onValueChange = { construct = it }, label = { Text(stringResource(R.string.mmx_construct_dimension_label)) }, singleLine = true, colors = fieldColors, modifier = Modifier.fillMaxWidth())
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            TextField(value = qItem, onValueChange = { qItem = it }, label = { Text("Item Kuanti") }, singleLine = true, colors = fieldColors, modifier = Modifier.weight(1f))
-            TextField(value = iPrompt, onValueChange = { iPrompt = it }, label = { Text("Pertanyaan Kuali") }, singleLine = true, colors = fieldColors, modifier = Modifier.weight(1f))
+            TextField(value = qItem, onValueChange = { qItem = it }, label = { Text(stringResource(R.string.mmx_quant_item_label)) }, singleLine = true, colors = fieldColors, modifier = Modifier.weight(1f))
+            TextField(value = iPrompt, onValueChange = { iPrompt = it }, label = { Text(stringResource(R.string.mmx_qual_question_label)) }, singleLine = true, colors = fieldColors, modifier = Modifier.weight(1f))
         }
         Button(
             onClick = {
@@ -357,7 +391,7 @@ fun AlignmentAndNarrativeSection(
                 }
             },
             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
-        ) { Text("Tambah Baris Kisi-Kisi") }
+        ) { Text(stringResource(R.string.mmx_add_alignment_button)) }
         alignRows.forEach { a ->
             Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(10.dp)) {
@@ -367,7 +401,7 @@ fun AlignmentAndNarrativeSection(
             }
         }
 
-        Text("M7 Narasi Integrasi & Log Divergensi", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
+        Text(stringResource(R.string.mmx_narrative_title), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
         Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
             Text(narrative, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(12.dp))
         }
@@ -384,15 +418,15 @@ fun AlignmentAndNarrativeSection(
                         putExtra(Intent.EXTRA_STREAM, uri)
                         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                     }
-                    context.startActivity(Intent.createChooser(share, "Bagikan Narasi Integrasi"))
-                    onShowMessage("Narasi integrasi siap dibagikan.")
+                    context.startActivity(Intent.createChooser(share, shareNarrativeChooserTitle))
+                    onShowMessage(narrativeReadyMsg)
                 }
             },
             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
         ) {
             Icon(Icons.Outlined.Share, contentDescription = null, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(6.dp))
-            Text("Bagikan Narasi Integrasi (M7)")
+            Text(stringResource(R.string.mmx_share_narrative_button))
         }
     }
 }

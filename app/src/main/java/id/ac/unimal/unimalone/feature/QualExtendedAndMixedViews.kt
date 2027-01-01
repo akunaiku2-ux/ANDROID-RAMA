@@ -51,6 +51,8 @@ import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.mapSaver
+import androidx.compose.runtime.snapshots.SnapshotStateMap
 import id.ac.unimal.unimalone.design.rememberSaveableScrollState
 import id.ac.unimal.unimalone.design.ConfirmationDialog
 import androidx.compose.foundation.text.KeyboardOptions
@@ -100,11 +102,12 @@ fun QualitativeL1ToL8View(
     var pendingDeleteCode by remember { mutableStateOf<Pair<Long, String>?>(null) }
     val savedCodes = toolsVm?.qualCodes?.collectAsStateWithLifecycle()?.value.orEmpty()
     var tab by rememberSaveable { mutableIntStateOf(0) }
-    val tabs = listOf("Saturasi (L1)", "Fleiss/Kripp (L2)", "Trust & Braun (L3–L4)", "Framework/Triang (L5–L6)", "Anonim (L7)", "Codebook (L8)")
+    val tabResIds = listOf(R.string.qlx_tab_saturation, R.string.qlx_tab_reliability, R.string.qlx_tab_trust_braun, R.string.qlx_tab_framework_triang, R.string.qlx_tab_anonym, R.string.qlx_tab_codebook)
     var exportScene by remember { mutableStateOf<ExportFigureScene?>(null) }
     var liveQualOut by rememberSaveable { mutableStateOf("") }
     var isSampleActive by rememberSaveable { mutableStateOf(false) }
     var satInputRaw by rememberSaveable { mutableStateOf("6, 4, 3, 2, 1, 0, 0, 1, 0") }
+    val codeSavedMsg = stringResource(R.string.qlx_code_saved_msg)
 
     RegisterSampleHandler(
         toolId = "QUAL_L1_L8",
@@ -129,7 +132,7 @@ fun QualitativeL1ToL8View(
             toolId = "QUAL_L1_L8",
             toolTitle = "Saturasi & Reliabilitas",
             category = "Kualitatif, Wawancara & SLR",
-            structuredInputs = "Sub-tab=${tabs[tab]}, Kode tersimpan=${savedCodes.size}",
+            structuredInputs = "Sub-tab=${stringResource(tabResIds[tab])}, Kode tersimpan=${savedCodes.size}",
             computedOutputs = liveQualOut,
             isSampleData = isSampleActive
         )
@@ -142,7 +145,7 @@ fun QualitativeL1ToL8View(
     ) {
         item(key = "ql_tabs") {
             Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberSaveableScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                tabs.forEachIndexed { idx, l -> MinimalFilterPill(l, tab == idx, { tab = idx }) }
+                tabResIds.forEachIndexed { idx, resId -> MinimalFilterPill(stringResource(resId), tab == idx, { tab = idx }) }
             }
         }
 
@@ -157,18 +160,18 @@ fun QualitativeL1ToL8View(
                 }
                 liveQualOut = sat?.let { "Saturasi: base=${it.baseUniqueThemes}, total=${it.cumulativeThemes.lastOrNull() ?: 0}, idx=${it.saturationReachedAtIndex?.plus(1) ?: "belum"}" }.orEmpty()
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    TextField(value = raw, onValueChange = { satInputRaw = it }, label = { Text("Tema unik baru per wawancara (pisah koma)") }, singleLine = true, colors = fieldColors, modifier = Modifier.fillMaxWidth())
+                    TextField(value = raw, onValueChange = { satInputRaw = it }, label = { Text(stringResource(R.string.qlx_saturation_input_label)) }, singleLine = true, isError = raw.isNotBlank() && raw.split(',', ' ').any { it.isNotBlank() && it.trim().toIntOrNull() == null }, supportingText = { if (raw.isNotBlank() && raw.split(',', ' ').any { it.isNotBlank() && it.trim().toIntOrNull() == null }) Text(stringResource(R.string.field_must_be_integer)) }, colors = fieldColors, modifier = Modifier.fillMaxWidth())
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TextField(value = baseStr, onValueChange = { baseStr = it }, label = { Text("Base Size") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next), isError = baseStr.isNotBlank() && baseStr.toIntOrNull() == null, supportingText = { if (baseStr.isNotBlank() && baseStr.toIntOrNull() == null) Text(stringResource(R.string.field_must_be_integer)) }, colors = fieldColors, modifier = Modifier.weight(1f))
-                        TextField(value = runStr, onValueChange = { runStr = it }, label = { Text("Run Length") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done), isError = runStr.isNotBlank() && runStr.toIntOrNull() == null, supportingText = { if (runStr.isNotBlank() && runStr.toIntOrNull() == null) Text(stringResource(R.string.field_must_be_integer)) }, colors = fieldColors, modifier = Modifier.weight(1f))
+                        TextField(value = baseStr, onValueChange = { baseStr = it }, label = { Text(stringResource(R.string.qlx_base_size)) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next), isError = baseStr.isNotBlank() && baseStr.toIntOrNull() == null, supportingText = { if (baseStr.isNotBlank() && baseStr.toIntOrNull() == null) Text(stringResource(R.string.field_must_be_integer)) }, colors = fieldColors, modifier = Modifier.weight(1f))
+                        TextField(value = runStr, onValueChange = { runStr = it }, label = { Text(stringResource(R.string.qlx_run_length)) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done), isError = runStr.isNotBlank() && runStr.toIntOrNull() == null, supportingText = { if (runStr.isNotBlank() && runStr.toIntOrNull() == null) Text(stringResource(R.string.field_must_be_integer)) }, colors = fieldColors, modifier = Modifier.weight(1f))
                     }
                     sat?.let { s ->
-                        val status = s.saturationReachedAtIndex?.let { "Tercapai pada wawancara #${it + 1}" } ?: "Belum mencapai ≤5%"
-                        MetricHeroCard("Status Saturasi (Guest 2020)", status, "Total tema unik = ${s.cumulativeThemes.lastOrNull() ?: 0} · Base = ${s.baseUniqueThemes}", accent, assumptionOk = s.saturationReachedAtIndex != null)
+                        val status = s.saturationReachedAtIndex?.let { stringResource(R.string.qlx_saturation_reached_format, it + 1) } ?: stringResource(R.string.qlx_saturation_not_reached)
+                        MetricHeroCard(stringResource(R.string.qlx_saturation_status_title), status, stringResource(R.string.qlx_saturation_total_format, s.cumulativeThemes.lastOrNull() ?: 0, s.baseUniqueThemes), accent, assumptionOk = s.saturationReachedAtIndex != null)
                         Button(onClick = { exportScene = QualMixedMethodsEngine.buildSaturationScene(s) }, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                             Icon(Icons.Outlined.Download, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text("Ekspor Kurva Saturasi (SVG/PDF/PNG)")
+                            Text(stringResource(R.string.qlx_export_saturation_button))
                         }
                     }
                 }
@@ -192,24 +195,24 @@ fun QualitativeL1ToL8View(
                 liveQualOut = "Nominal α=${rel?.let { QualMixedMethodsEngine.fmt(it.krippendorffAlpha) } ?: "-"}, Fleiss κ=${rel?.let { QualMixedMethodsEngine.fmt(it.fleissKappa) } ?: "-"}, Ordinal α=${ordAlpha?.let(QualMixedMethodsEngine::fmt) ?: "-"}"
 
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("Tiap baris = 1 unit teks; kolom = label koder (pisah koma; kosong = missing).", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    TextField(value = matrixText, onValueChange = { matrixText = it }, minLines = 4, label = { Text("Matriks Nominal (Fleiss' κ & Kripp α)") }, colors = fieldColors, modifier = Modifier.fillMaxWidth())
+                    Text(stringResource(R.string.qlx_reliability_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    TextField(value = matrixText, onValueChange = { matrixText = it }, minLines = 4, label = { Text(stringResource(R.string.qlx_nominal_matrix_label)) }, colors = fieldColors, modifier = Modifier.fillMaxWidth())
                     rel?.let { r ->
                         MetricHeroCard(
-                            "Krippendorff's α (Nominal)",
+                            stringResource(R.string.qlx_kripp_nominal_title),
                             QualMixedMethodsEngine.fmt(r.krippendorffAlpha),
-                            "Fleiss' κ = ${QualMixedMethodsEngine.fmt(r.fleissKappa)} · % Agree = ${QualMixedMethodsEngine.fmt(r.percentAgreement)}% · ${r.interpretation}",
+                            stringResource(R.string.qlx_fleiss_subtitle_format, QualMixedMethodsEngine.fmt(r.fleissKappa), QualMixedMethodsEngine.fmt(r.percentAgreement), r.interpretation),
                             accent,
                             assumptionOk = r.krippendorffAlpha >= 0.667
                         )
                     }
                     HorizontalDivider(color = semantic.hairline)
-                    TextField(value = ordText, onValueChange = { ordText = it }, minLines = 3, label = { Text("Matriks Ordinal (skala angka, mis. 1–5)") }, colors = fieldColors, modifier = Modifier.fillMaxWidth())
+                    TextField(value = ordText, onValueChange = { ordText = it }, minLines = 3, label = { Text(stringResource(R.string.qlx_ordinal_matrix_label)) }, isError = ordText.isNotBlank() && ordText.split(',', '\n', ' ').any { it.isNotBlank() && it.trim().toDoubleOrNull() == null }, supportingText = { if (ordText.isNotBlank() && ordText.split(',', '\n', ' ').any { it.isNotBlank() && it.trim().toDoubleOrNull() == null }) Text(stringResource(R.string.field_must_be_number)) }, colors = fieldColors, modifier = Modifier.fillMaxWidth())
                     ordAlpha?.let { oa ->
                         MetricHeroCard(
-                            "Krippendorff's α (Ordinal)",
+                            stringResource(R.string.qlx_kripp_ordinal_title),
                             QualMixedMethodsEngine.fmt(oa),
-                            "Jarak kuadrat mid-rank kumulatif (Krippendorff, 2011).",
+                            stringResource(R.string.qlx_kripp_ordinal_note),
                             accent,
                             assumptionOk = oa >= 0.667
                         )
@@ -219,7 +222,7 @@ fun QualitativeL1ToL8View(
 
             2 -> {
                 liveQualOut = "Checklist Trustworthiness (Lincoln & Guba) & 6 Fase Braun-Clarke aktif."
-                item(key = "ql_trust_hdr") { Text("Trustworthiness (Lincoln & Guba) & 6 Fase Braun-Clarke", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold)) }
+                item(key = "ql_trust_hdr") { Text(stringResource(R.string.qlx_trust_braun_title), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold)) }
                 items(QualMixedMethodsEngine.trustworthinessChecklist + QualMixedMethodsEngine.braunClarkePhases, key = { it.first }) { (k, v) ->
                     Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(12.dp), border = BorderStroke(1.dp, semantic.hairline), modifier = Modifier.fillMaxWidth()) {
                         Column(modifier = Modifier.padding(12.dp)) {
@@ -260,38 +263,38 @@ fun QualitativeL1ToL8View(
                 liveQualOut = "L8 Codebook: ${savedCodes.size} kode tersimpan, ${issues.size} isu validasi."
 
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Codebook Tersimpan Lokal (Room v3)", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
-                    TextField(value = codeName, onValueChange = { codeName = it }, label = { Text("Nama Kode") }, singleLine = true, colors = fieldColors, modifier = Modifier.fillMaxWidth().testTag("qual_l8_code_input"))
-                    TextField(value = definition, onValueChange = { definition = it }, label = { Text("Definisi") }, colors = fieldColors, modifier = Modifier.fillMaxWidth())
-                    TextField(value = inclusion, onValueChange = { inclusion = it }, label = { Text("Aturan inklusi/eksklusi") }, colors = fieldColors, modifier = Modifier.fillMaxWidth())
+                    Text(stringResource(R.string.qlx_codebook_saved_title), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
+                    TextField(value = codeName, onValueChange = { codeName = it }, label = { Text(stringResource(R.string.qlx_code_name_label)) }, singleLine = true, colors = fieldColors, modifier = Modifier.fillMaxWidth().testTag("qual_l8_code_input"))
+                    TextField(value = definition, onValueChange = { definition = it }, label = { Text(stringResource(R.string.qlx_definition_label)) }, colors = fieldColors, modifier = Modifier.fillMaxWidth())
+                    TextField(value = inclusion, onValueChange = { inclusion = it }, label = { Text(stringResource(R.string.qlx_inclusion_label)) }, colors = fieldColors, modifier = Modifier.fillMaxWidth())
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TextField(value = theme, onValueChange = { theme = it }, label = { Text("Tema") }, singleLine = true, colors = fieldColors, modifier = Modifier.weight(1f))
-                        TextField(value = example, onValueChange = { example = it }, label = { Text("Contoh") }, singleLine = true, colors = fieldColors, modifier = Modifier.weight(1f))
+                        TextField(value = theme, onValueChange = { theme = it }, label = { Text(stringResource(R.string.qlx_theme_label)) }, singleLine = true, colors = fieldColors, modifier = Modifier.weight(1f))
+                        TextField(value = example, onValueChange = { example = it }, label = { Text(stringResource(R.string.qlx_example_label)) }, singleLine = true, colors = fieldColors, modifier = Modifier.weight(1f))
                     }
                     Button(
                         onClick = {
                             if (codeName.isNotBlank()) {
                                 toolsVm?.saveQualCode(codeName = codeName, definition = definition, inclusionRule = inclusion, example = example, theme = theme)
                                 codeName = ""; definition = ""; inclusion = ""; example = ""; theme = ""
-                                onShowMessage("Kode disimpan ke codebook lokal.")
+                                onShowMessage(codeSavedMsg)
                             }
                         },
                         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("qual_l8_save_code_button")
-                    ) { Text("Simpan Kode") }
+                    ) { Text(stringResource(R.string.qlx_save_code_button)) }
 
-                    if (entries.isEmpty()) Text("Belum ada kode tersimpan.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    else if (issues.isEmpty()) Text("Codebook lengkap tanpa duplikat.", style = MaterialTheme.typography.bodySmall, color = semantic.success)
-                    else issues.forEach { Text("• $it", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
+                    if (entries.isEmpty()) Text(stringResource(R.string.qlx_no_codes_saved), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    else if (issues.isEmpty()) Text(stringResource(R.string.qlx_codebook_complete), style = MaterialTheme.typography.bodySmall, color = semantic.success)
+                    else issues.forEach { Text(stringResource(R.string.qlx_issue_row, it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
 
                     savedCodes.forEach { c ->
                         Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth()) {
                             Row(modifier = Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Column(modifier = Modifier.weight(1f)) {
-                                    Text("${c.codeName}${if (c.theme.isNotBlank()) " · [${c.theme}]" else ""}", style = MaterialTheme.typography.labelLarge)
-                                    Text(c.definition.ifBlank { "Belum ada definisi" }, style = MaterialTheme.typography.bodySmall)
+                                    Text(if (c.theme.isNotBlank()) stringResource(R.string.qlx_code_with_theme_format, c.codeName, c.theme) else c.codeName, style = MaterialTheme.typography.labelLarge)
+                                    Text(c.definition.ifBlank { stringResource(R.string.qlx_no_definition) }, style = MaterialTheme.typography.bodySmall)
                                 }
                                 IconButton(onClick = { pendingDeleteCode = c.id to c.codeName }) {
-                                    Icon(Icons.Outlined.Delete, contentDescription = "Hapus kode ${c.codeName}")
+                                    Icon(Icons.Outlined.Delete, contentDescription = stringResource(R.string.qlx_delete_code_cd_format, c.codeName))
                                 }
                                 pendingDeleteCode?.let { pending ->
                                     ConfirmationDialog(
@@ -335,11 +338,20 @@ fun MixedMethodsSuiteView(
     }
 
     var tab by rememberSaveable { mutableIntStateOf(0) }
-    val tabs = listOf("Desain (M1)", "Joint Display (M2)", "Transform (M3)", "Outlier (M4)", "MMAT (M5)", "Kisi & Narasi (M6–M7)")
-    var selectedDesign by remember { mutableStateOf(MixedMethodsDesign.EXPLANATORY_SEQ) }
+    val tabResIds = listOf(R.string.mmx_tab_design, R.string.mmx_tab_joint, R.string.mmx_tab_transform, R.string.mmx_tab_outlier, R.string.mmx_tab_mmat, R.string.mmx_tab_grid_narrative)
+    var selectedDesignOrdinal by rememberSaveable { mutableIntStateOf(MixedMethodsDesign.EXPLANATORY_SEQ.ordinal) }
+    val selectedDesign = MixedMethodsDesign.entries.getOrElse(selectedDesignOrdinal) { MixedMethodsDesign.EXPLANATORY_SEQ }
     var exportScene by remember { mutableStateOf<ExportFigureScene?>(null) }
-    val mmatChecks = remember { mutableStateMapOf<String, Boolean>() }
+    val mmatChecks = rememberSaveable(
+        saver = mapSaver<SnapshotStateMap<String, Boolean>, Boolean>(
+            save = { state -> state.entries.associate { (k, v) -> k to v } },
+            restore = { saved -> mutableStateMapOf<String, Boolean>().apply { putAll(saved) } }
+        )
+    ) { mutableStateMapOf<String, Boolean>() }
     var liveMmOut by rememberSaveable { mutableStateOf("") }
+    val jointSavedMsg = stringResource(R.string.mmx_joint_saved_msg)
+    val exportJointHtmlTitle = stringResource(R.string.mmx_export_joint_html_chooser)
+    val exportJointXlsxTitle = stringResource(R.string.mmx_export_joint_xlsx_chooser)
 
     var isSampleActive by rememberSaveable { mutableStateOf(false) }
 
@@ -348,7 +360,7 @@ fun MixedMethodsSuiteView(
         isSampleActive = isSampleActive,
         onLoadSample = {
             val demo = SampleAssetsLoader.parseMixedDemo(SampleAssetsLoader.readAsset(context, "mixed_methods_demo.json"))
-            selectedDesign = demo.design
+            selectedDesignOrdinal = demo.design.ordinal
             mmatChecks.clear()
             demo.mmatStudies.firstOrNull()?.second?.forEachIndexed { idx, ans ->
                 mmatChecks["5.${idx + 1}"] = ans == "YES"
@@ -368,7 +380,7 @@ fun MixedMethodsSuiteView(
             toolId = "MIXED_METHODS",
             toolTitle = "Mixed Methods Suite",
             category = "Mixed Methods (Integrasi)",
-            structuredInputs = "Sub-tab=${tabs[tab]}, Desain=${selectedDesign.label}, Baris M2=${savedJointRows.size}, MMAT=${mmatChecks.values.count { it }}",
+            structuredInputs = "Sub-tab=${stringResource(tabResIds[tab])}, Desain=${selectedDesign.label}, Baris M2=${savedJointRows.size}, MMAT=${mmatChecks.values.count { it }}",
             computedOutputs = liveMmOut.ifBlank { "Desain aktif: ${selectedDesign.label}" },
             isSampleData = isSampleActive
         )
@@ -381,7 +393,7 @@ fun MixedMethodsSuiteView(
     ) {
         item(key = "mm_tabs") {
             Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberSaveableScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                tabs.forEachIndexed { idx, l -> MinimalFilterPill(l, tab == idx, { tab = idx }) }
+                tabResIds.forEachIndexed { idx, resId -> MinimalFilterPill(stringResource(resId), tab == idx, { tab = idx }) }
             }
         }
 
@@ -391,7 +403,7 @@ fun MixedMethodsSuiteView(
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         MixedMethodsDesign.entries.forEach { d ->
-                            MinimalFilterPill(d.label, selectedDesign == d, { selectedDesign = d })
+                            MinimalFilterPill(d.label, selectedDesign == d, { selectedDesignOrdinal = d.ordinal })
                         }
                     }
                     MetricHeroCard(selectedDesign.label, selectedDesign.notation, selectedDesign.description, accent)
@@ -402,7 +414,7 @@ fun MixedMethodsSuiteView(
                     ) {
                         Icon(Icons.Outlined.Download, contentDescription = null, modifier = Modifier.size(18.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Ekspor Diagram Prosedural (SVG/PDF/PNG)")
+                        Text(stringResource(R.string.mmx_export_design_button))
                     }
                 }
             }
@@ -416,13 +428,13 @@ fun MixedMethodsSuiteView(
                 liveMmOut = "Joint Display tersimpan: ${savedJointRows.size} baris."
 
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TextField(value = construct, onValueChange = { construct = it }, label = { Text("Konstruk / Tema") }, colors = fieldColors, modifier = Modifier.fillMaxWidth().testTag("mm_m2_construct_input"))
-                    TextField(value = quant, onValueChange = { quant = it }, label = { Text("Temuan Kuantitatif (QUAN)") }, colors = fieldColors, modifier = Modifier.fillMaxWidth())
-                    TextField(value = qual, onValueChange = { qual = it }, label = { Text("Kutipan Kualitatif (QUAL)") }, colors = fieldColors, modifier = Modifier.fillMaxWidth())
-                    TextField(value = meta, onValueChange = { meta = it }, label = { Text("Meta-Inference") }, colors = fieldColors, modifier = Modifier.fillMaxWidth())
+                    TextField(value = construct, onValueChange = { construct = it }, label = { Text(stringResource(R.string.mmx_construct_theme_label)) }, colors = fieldColors, modifier = Modifier.fillMaxWidth().testTag("mm_m2_construct_input"))
+                    TextField(value = quant, onValueChange = { quant = it }, label = { Text(stringResource(R.string.mmx_quant_finding_label)) }, colors = fieldColors, modifier = Modifier.fillMaxWidth())
+                    TextField(value = qual, onValueChange = { qual = it }, label = { Text(stringResource(R.string.mmx_qual_quote_label)) }, colors = fieldColors, modifier = Modifier.fillMaxWidth())
+                    TextField(value = meta, onValueChange = { meta = it }, label = { Text(stringResource(R.string.mmx_meta_inference_label)) }, colors = fieldColors, modifier = Modifier.fillMaxWidth())
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        listOf("Konvergen", "Ekspansi", "Divergen").forEach { st ->
-                            MinimalFilterPill(st, status == st, { status = st })
+                        listOf("Konvergen" to R.string.mmx_status_convergent, "Ekspansi" to R.string.mmx_status_expansion, "Divergen" to R.string.mmx_status_divergent).forEach { (st, stRes) ->
+                            MinimalFilterPill(stringResource(stRes), status == st, { status = st })
                         }
                     }
                     Button(
@@ -430,11 +442,11 @@ fun MixedMethodsSuiteView(
                             if (construct.isNotBlank()) {
                                 toolsVm?.saveJointDisplayRow(construct = construct, quantResult = quant, qualQuote = qual, metaInference = meta, status = status, sortOrder = savedJointRows.size)
                                 construct = ""; quant = ""; qual = ""; meta = ""
-                                onShowMessage("Baris Joint Display disimpan ke Room.")
+                                onShowMessage(jointSavedMsg)
                             }
                         },
                         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("mm_m2_save_button")
-                    ) { Text("Tambah ke Joint Display Matrix") }
+                    ) { Text(stringResource(R.string.mmx_add_joint_button)) }
 
                     if (savedJointRows.isNotEmpty()) {
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
@@ -452,7 +464,7 @@ fun MixedMethodsSuiteView(
                                         val uri = FileProvider.getUriForFile(context, "${context.packageName}.fileprovider", file)
                                         context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply {
                                             type = "text/html"; putExtra(Intent.EXTRA_STREAM, uri); addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                                        }, "Ekspor Joint Display HTML"))
+                                        }, exportJointHtmlTitle))
                                     }
                                 },
                                 modifier = Modifier.weight(1f).heightIn(min = 48.dp)
@@ -468,7 +480,7 @@ fun MixedMethodsSuiteView(
                                         context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).apply {
                                             type = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
                                             putExtra(Intent.EXTRA_STREAM, uri); addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                                        }, "Ekspor Joint Display XLSX"))
+                                        }, exportJointXlsxTitle))
                                     }
                                 },
                                 modifier = Modifier.weight(1f).heightIn(min = 48.dp)
@@ -486,7 +498,7 @@ fun MixedMethodsSuiteView(
                                     Text("Meta: ${r.metaInference}", style = MaterialTheme.typography.bodySmall.copy(fontWeight = FontWeight.Medium))
                                 }
                                 IconButton(onClick = { pendingDeleteJoint = r.id to r.construct }) {
-                                    Icon(Icons.Outlined.Delete, contentDescription = "Hapus baris ${r.construct}")
+                                    Icon(Icons.Outlined.Delete, contentDescription = stringResource(R.string.mmx_delete_joint_cd_format, r.construct))
                                 }
                                 pendingDeleteJoint?.let { pending ->
                                     ConfirmationDialog(
@@ -514,11 +526,11 @@ fun MixedMethodsSuiteView(
                 liveMmOut = "Quantitizing: ${freq.size} tema; Qualitizing: ${numVals.size} skor."
 
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("Quantitizing: masukkan kode tema per responden (1 baris per informan, pisah koma).", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.mmx_quantitizing_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     TextField(value = tagsText, onValueChange = { tagsText = it }, minLines = 3, colors = fieldColors, modifier = Modifier.fillMaxWidth())
-                    freq.forEach { (k, v) -> Text("$k : $v kemunculan", style = MaterialTheme.typography.bodyMedium.merge(TabularNumericStyle)) }
+                    freq.forEach { (k, v) -> Text(stringResource(R.string.mmx_theme_occurrences_format, k, v), style = MaterialTheme.typography.bodyMedium.merge(TabularNumericStyle)) }
                     HorizontalDivider(color = semantic.hairline)
-                    Text("Qualitizing: ubah skor numerik menjadi tipologi (Rendah / Sedang / Tinggi).", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.mmx_qualitizing_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     TextField(value = scoresText, onValueChange = { scoresText = it }, singleLine = true, isError = scoresText.isNotBlank() && scoresText.split(',', ' ').any { it.isNotBlank() && it.trim().toDoubleOrNull() == null }, supportingText = { if (scoresText.isNotBlank() && scoresText.split(',', ' ').any { it.isNotBlank() && it.trim().toDoubleOrNull() == null }) Text(stringResource(R.string.field_must_be_number)) }, colors = fieldColors, modifier = Modifier.fillMaxWidth())
                     qualitizing.forEach { (bucket, items) ->
                         Text("$bucket: ${items.joinToString(", ").ifBlank { "—" }}", style = MaterialTheme.typography.bodySmall)
@@ -532,9 +544,9 @@ fun MixedMethodsSuiteView(
                 val extremes = remember(vals) { QualMixedMethodsEngine.selectExtremeCases(vals, 3) }
                 liveMmOut = "Kasus ekstrem terdeteksi: ${extremes.joinToString { "#${it.first + 1}(z=${QualMixedMethodsEngine.fmt(it.second)})" }}"
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TextField(value = numsText, onValueChange = { numsText = it }, label = { Text("Skor kuantitatif responden (pisah koma)") }, isError = numsText.isNotBlank() && numsText.split(',', ' ').any { it.isNotBlank() && it.trim().toDoubleOrNull() == null }, supportingText = { if (numsText.isNotBlank() && numsText.split(',', ' ').any { it.isNotBlank() && it.trim().toDoubleOrNull() == null }) Text(stringResource(R.string.field_must_be_number)) }, colors = fieldColors, modifier = Modifier.fillMaxWidth())
+                    TextField(value = numsText, onValueChange = { numsText = it }, label = { Text(stringResource(R.string.mmx_scores_label)) }, isError = numsText.isNotBlank() && numsText.split(',', ' ').any { it.isNotBlank() && it.trim().toDoubleOrNull() == null }, supportingText = { if (numsText.isNotBlank() && numsText.split(',', ' ').any { it.isNotBlank() && it.trim().toDoubleOrNull() == null }) Text(stringResource(R.string.field_must_be_number)) }, colors = fieldColors, modifier = Modifier.fillMaxWidth())
                     extremes.forEach { (idx, z) ->
-                        Text("Kasus #${idx + 1}: nilai=${vals[idx]} · z-score=${QualMixedMethodsEngine.fmt(z)}", style = MaterialTheme.typography.bodyMedium.merge(TabularNumericStyle))
+                        Text(stringResource(R.string.mmx_extreme_case_format, idx + 1, vals[idx].toString(), QualMixedMethodsEngine.fmt(z)), style = MaterialTheme.typography.bodyMedium.merge(TabularNumericStyle))
                     }
                 }
             }
@@ -544,14 +556,14 @@ fun MixedMethodsSuiteView(
                 liveMmOut = "MMAT 2018 terpenuhi: $done / ${QualMixedMethodsEngine.mmatMixedCriteria.size}."
                 item(key = "mm_m5_hdr") {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        MetricHeroCard("Skor MMAT 2018", "$done / ${QualMixedMethodsEngine.mmatMixedCriteria.size}", "Kriteria terpenuhi untuk studi mixed methods.", accent, assumptionOk = done >= 4)
+                        MetricHeroCard(stringResource(R.string.mmx_mmat_score_title), "$done / ${QualMixedMethodsEngine.mmatMixedCriteria.size}", stringResource(R.string.mmx_mmat_score_note), accent, assumptionOk = done >= 4)
                         Button(
                             onClick = { exportScene = QualMixedExtensions.buildMmatTrafficLightScene(mmatChecks) },
                             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("mm_m5_export_button")
                         ) {
                             Icon(Icons.Outlined.Download, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text("Ekspor Traffic-Light MMAT (SVG/PDF/PNG)")
+                            Text(stringResource(R.string.mmx_export_mmat_button))
                         }
                     }
                 }
