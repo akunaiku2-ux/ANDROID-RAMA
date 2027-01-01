@@ -66,6 +66,39 @@ import java.net.SocketTimeoutException
 import java.net.UnknownHostException
 import javax.net.ssl.SSLException
 
+internal data class RamaSyncStart(
+    val resumptionToken: String?,
+    val fromDatestamp: String?
+)
+
+/**
+ * Titik mulai sinkronisasi RAMA (A-11 resync): token resumption hanya dipakai mode
+ * INCREMENTAL dan hanya bila belum kedaluwarsa (margin 60 dtk); jendela datestamp
+ * dihitung dari mode + watermark tersimpan. Dipakai saat start awal dan saat restart
+ * badResumptionToken (dengan token null) agar kedua jalur konsisten.
+ */
+internal fun resolveRamaSyncStart(
+    mode: SyncMode,
+    savedToken: String?,
+    tokenExpiresAtMs: Long?,
+    savedWatermarkUtc: String?,
+    nowMs: Long
+): RamaSyncStart {
+    val tokenKept = savedToken != null && mode == SyncMode.INCREMENTAL &&
+        (tokenExpiresAtMs == null || tokenExpiresAtMs > nowMs + 60_000L)
+    val ninetyDaysAgoUtc = formatUtcIso(nowMs - 90L * 24L * 3600L * 1000L)
+    val fromDatestamp = when {
+        tokenKept -> null
+        mode == SyncMode.QUICK_90_DAYS -> ninetyDaysAgoUtc
+        mode == SyncMode.INCREMENTAL -> savedWatermarkUtc ?: ninetyDaysAgoUtc
+        else -> null
+    }
+    return RamaSyncStart(
+        resumptionToken = if (tokenKept) savedToken else null,
+        fromDatestamp = fromDatestamp
+    )
+}
+
 class RamaRepository(
     private val database: UnimalDatabase,
     private val httpFactory: HttpClientFactory,
@@ -393,21 +426,15 @@ class RamaRepository(
 
         try {
             val savedState = dao.getSyncState()
-            var resumptionToken: String? = null
-            if (savedState?.resumptionToken != null && mode == SyncMode.INCREMENTAL) {
-                val expires = savedState.resumptionExpiresAtUtc?.let { parseUtcIso(it) }
-                if (expires == null || expires > clock.nowMillis() + 60_000L) {
-                    resumptionToken = savedState.resumptionToken
-                }
-            }
-
-            var fromDatestamp: String? = when {
-                resumptionToken != null -> null
-                mode == SyncMode.QUICK_90_DAYS -> formatUtcIso(clock.nowMillis() - 90L * 24L * 3600L * 1000L)
-                mode == SyncMode.INCREMENTAL -> savedState?.watermarkDatestampUtc
-                    ?: formatUtcIso(clock.nowMillis() - 90L * 24L * 3600L * 1000L)
-                else -> null
-            }
+            val syncStart = resolveRamaSyncStart(
+                mode = mode,
+                savedToken = savedState?.resumptionToken,
+                tokenExpiresAtMs = savedState?.resumptionExpiresAtUtc?.let { parseUtcIso(it) },
+                savedWatermarkUtc = savedState?.watermarkDatestampUtc,
+                nowMs = clock.nowMillis()
+            )
+            var resumptionToken: String? = syncStart.resumptionToken
+            var fromDatestamp: String? = syncStart.fromDatestamp
 
             _syncProgress.value = RamaSyncProgress(
                 status = SyncStatus.RUNNING,
@@ -485,13 +512,15 @@ class RamaRepository(
                                 badResumptionRestartCount++
                                 // Drop stale token and restart from the correct window for this mode
                                 // (recomputed now — the initial fromDatestamp may point at a stale window).
-                                resumptionToken = null
-                                fromDatestamp = when (mode) {
-                                    SyncMode.QUICK_90_DAYS -> formatUtcIso(clock.nowMillis() - 90L * 24L * 3600L * 1000L)
-                                    SyncMode.INCREMENTAL -> savedState?.watermarkDatestampUtc
-                                        ?: formatUtcIso(clock.nowMillis() - 90L * 24L * 3600L * 1000L)
-                                    SyncMode.FULL -> null
-                                }
+                                val restartStart = resolveRamaSyncStart(
+                                    mode = mode,
+                                    savedToken = null,
+                                    tokenExpiresAtMs = null,
+                                    savedWatermarkUtc = savedState?.watermarkDatestampUtc,
+                                    nowMs = clock.nowMillis()
+                                )
+                                resumptionToken = restartStart.resumptionToken
+                                fromDatestamp = restartStart.fromDatestamp
                                 dao.saveSyncState(
                                     RamaSyncStateEntity(
                                         id = 1,
