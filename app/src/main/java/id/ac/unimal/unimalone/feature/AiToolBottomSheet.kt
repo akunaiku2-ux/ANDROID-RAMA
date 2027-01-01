@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 package id.ac.unimal.unimalone.feature
+import id.ac.unimal.unimalone.design.UnimalRadii
 
 /**
  * Sheet cepat 'Tanya AI' yang langsung muncul di atas alat riset aktif lengkap sama badge peringatan kalau payload masih pakai data contoh sintetis.
@@ -238,7 +239,7 @@ fun AiAssistantBottomSheet(
                     val isUser = msg.role == AiChatRole.USER
                     Surface(
                         color = if (isUser) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
-                        shape = RoundedCornerShape(14.dp),
+                        shape = UnimalRadii.dense,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -293,13 +294,13 @@ fun AiAssistantBottomSheet(
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
                     keyboardActions = KeyboardActions(onSend = { sendQuestion(input) }),
-                    shape = RoundedCornerShape(14.dp),
+                    shape = UnimalRadii.dense,
                     modifier = Modifier.weight(1f).testTag("ai_sheet_input")
                 )
                 Surface(
                     onClick = { sendQuestion(input) },
                     enabled = !isLoading && input.isNotBlank(),
-                    shape = RoundedCornerShape(14.dp),
+                    shape = UnimalRadii.dense,
                     color = MaterialTheme.colorScheme.primary,
                     contentColor = MaterialTheme.colorScheme.onPrimary,
                     modifier = Modifier.size(48.dp).testTag("ai_sheet_send_button")

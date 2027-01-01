@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 package id.ac.unimal.unimalone.feature
+import id.ac.unimal.unimalone.design.UnimalRadii
 
 /**
  * Dialog khusus buat masukin atau hapus API key eksternal kayak BPS/Springer/Elsevier yang langsung diamanin di Android Keystore vault.
@@ -102,7 +103,7 @@ fun ApiKeysSettingsDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-        shape = RoundedCornerShape(22.dp),
+        shape = UnimalRadii.dialog,
         title = {
             Row(
                 verticalAlignment = Alignment.CenterVertically,

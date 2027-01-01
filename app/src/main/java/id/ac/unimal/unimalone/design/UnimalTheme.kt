@@ -750,6 +750,24 @@ private val UnimalShapes = Shapes(
     extraLarge = RoundedCornerShape(20.dp)
 )
 
+/**
+ * G4: radius resmi tambahan di luar slot Shapes (skala resmi kini
+ * 6/8/10/12/14/16/20/24dp). Nilai identik dengan literal yang digantikan
+ * kolektif di seluruh UI (tanpa perubahan piksel pada migrasi 14/16/24);
+ * nilai ganjil 7/9/18/22dp dipetakan ke token terdekat (<=2dp).
+ * Satu-satunya literal tersisa yang disengaja: geometri puncak bar chart 2dp.
+ */
+object UnimalRadii {
+    /** Kartu padat / kontainer kecil. */
+    val dense = RoundedCornerShape(14.dp)
+
+    /** Kartu konten utama. */
+    val card = RoundedCornerShape(16.dp)
+
+    /** Dialog & sheet. */
+    val dialog = RoundedCornerShape(24.dp)
+}
+
 object UnimalMotion {
     const val SpatialFastDamping = 0.96f
     const val SpatialDefaultDamping = 1.0f

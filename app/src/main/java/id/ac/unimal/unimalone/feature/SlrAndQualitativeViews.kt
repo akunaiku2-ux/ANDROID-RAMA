@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 package id.ac.unimal.unimalone.feature
+import id.ac.unimal.unimalone.design.UnimalRadii
 
 /**
  * Workspace screening SLR PRISMA dan studio koding kualitatif interaktif — dua alat berat yang langsung nyambung ke penyimpanan lokal dan sampel uji.
@@ -210,7 +211,7 @@ fun SlrScreeningToolView(
                         val rec = records[safeIdx]
                         item(key = "active_card") {
                             Surface(
-                                shape = RoundedCornerShape(18.dp),
+                                shape = UnimalRadii.card,
                                 color = MaterialTheme.colorScheme.surfaceContainerLow,
                                 border = BorderStroke(0.75.dp, semantic.hairline),
                                 modifier = Modifier.fillMaxWidth()
@@ -268,7 +269,7 @@ fun SlrScreeningToolView(
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(16.dp))
+                                .clip(UnimalRadii.card)
                                 .background(MaterialTheme.colorScheme.surfaceContainerLow)
                                 .padding(14.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -333,7 +334,7 @@ fun SlrScreeningToolView(
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(16.dp))
+                                .clip(UnimalRadii.card)
                                 .background(MaterialTheme.colorScheme.surfaceContainerLow)
                                 .padding(12.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -373,7 +374,7 @@ fun SlrScreeningToolView(
 
                     item(key = "prisma_inputs") {
                         Column(
-                            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(12.dp),
+                            modifier = Modifier.fillMaxWidth().clip(UnimalRadii.card).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(12.dp),
                             verticalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
                             NumPairRow(stringResource(R.string.sqx_prisma_database), idDb, { idDb = it }, stringResource(R.string.sqx_prisma_other_sources), idOther, { idOther = it }, fieldColors)
@@ -398,7 +399,7 @@ fun SlrScreeningToolView(
                 LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     item(key = "kappa_card") {
                         Column(
-                            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(14.dp),
+                            modifier = Modifier.fillMaxWidth().clip(UnimalRadii.card).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(14.dp),
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             Text(stringResource(R.string.sqx_kappa_title), style = MaterialTheme.typography.titleSmall)
@@ -450,7 +451,7 @@ fun SlrScreeningToolView(
                 LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     item(key = "rob_preview") {
                         Column(
-                            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(12.dp),
+                            modifier = Modifier.fillMaxWidth().clip(UnimalRadii.card).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(12.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Box(modifier = Modifier.fillMaxWidth().aspectRatio(1.9f).clip(MaterialTheme.shapes.medium)) {
@@ -630,7 +631,7 @@ fun QualitativeToolsContent(
         when (tab) {
             0 -> LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 items(SlrAndQualitativeEngine.qualitativeGuides, key = { it.design }) { g ->
-                    Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
+                    Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = UnimalRadii.dense, modifier = Modifier.fillMaxWidth()) {
                         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(g.design, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
                             Text(stringResource(R.string.sqx_guide_range, g.typicalRange), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
@@ -655,7 +656,7 @@ fun QualitativeToolsContent(
                 LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     item(key = "q_builder") {
                         Column(
-                            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(14.dp),
+                            modifier = Modifier.fillMaxWidth().clip(UnimalRadii.card).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(14.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Text(stringResource(R.string.sqx_guide_title), style = MaterialTheme.typography.titleSmall)
@@ -674,7 +675,7 @@ fun QualitativeToolsContent(
             2 -> LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 item(key = "voice_memo") {
                     Column(
-                        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(14.dp),
+                        modifier = Modifier.fillMaxWidth().clip(UnimalRadii.card).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(14.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Surface(color = semantic.warningContainer, shape = MaterialTheme.shapes.small, modifier = Modifier.fillMaxWidth()) {
@@ -740,7 +741,7 @@ fun QualitativeToolsContent(
                 LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     item(key = "add_code") {
                         Column(
-                            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(14.dp),
+                            modifier = Modifier.fillMaxWidth().clip(UnimalRadii.card).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(14.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -777,7 +778,7 @@ fun QualitativeToolsContent(
                     if (freq.isNotEmpty()) {
                         item(key = "code_freq") {
                             Column(
-                                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(14.dp),
+                                modifier = Modifier.fillMaxWidth().clip(UnimalRadii.dense).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(14.dp),
                                 verticalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
                                 Text(stringResource(R.string.sqx_code_frequency_title), style = MaterialTheme.typography.titleSmall)
@@ -792,7 +793,7 @@ fun QualitativeToolsContent(
                                             modifier = Modifier
                                                 .fillMaxWidth(count.toFloat() / maxF.toFloat())
                                                 .height(8.dp)
-                                                .clip(RoundedCornerShape(4.dp))
+                                                .clip(MaterialTheme.shapes.extraSmall)
                                                 .background(MaterialTheme.colorScheme.primary)
                                         )
                                     }

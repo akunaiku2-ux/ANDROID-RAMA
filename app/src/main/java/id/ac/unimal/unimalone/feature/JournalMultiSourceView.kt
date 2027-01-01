@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 package id.ac.unimal.unimalone.feature
+import id.ac.unimal.unimalone.design.UnimalRadii
 
 /**
  * Layar pencarian jurnal multi-sumber real-time dari OpenAlex, Crossref, arXiv, sampai PubMed lengkap sama filter akses terbuka dan preset kueri asli.
@@ -292,7 +293,7 @@ fun JournalMultiSourceView(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
+                    .clip(UnimalRadii.card)
                     .background(MaterialTheme.colorScheme.surfaceContainerLow)
                     .padding(14.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -455,7 +456,7 @@ fun JournalMultiSourceView(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(14.dp))
+                        .clip(UnimalRadii.dense)
                         .background(MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.45f))
                         .padding(14.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -759,7 +760,7 @@ private fun ArticleMultiCard(
     val andOthersSuffix = stringResource(R.string.jou_and_others)
     val citationsFormat = stringResource(R.string.jou_citations_count_format)
     Surface(
-        shape = RoundedCornerShape(16.dp),
+        shape = UnimalRadii.card,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         border = BorderStroke(0.75.dp, if (article.isRetracted) MaterialTheme.colorScheme.error else semantic.hairline),
         modifier = Modifier.fillMaxWidth()

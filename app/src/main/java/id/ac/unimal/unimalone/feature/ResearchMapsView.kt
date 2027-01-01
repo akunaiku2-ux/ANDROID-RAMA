@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 package id.ac.unimal.unimalone.feature
+import id.ac.unimal.unimalone.design.UnimalRadii
 
 /**
  * Peta jaringan bibliometrik interaktif di Canvas ala VOSviewer buat visualisasi klaster sitasi dan hubungan topik penelitian langsung di layar HP.
@@ -437,7 +438,7 @@ fun ResearchMapsView(
                     item(key = "impact_grid") {
                         Surface(
                             color = MaterialTheme.colorScheme.surfaceContainerLow,
-                            shape = RoundedCornerShape(16.dp),
+                            shape = UnimalRadii.card,
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -608,9 +609,9 @@ private fun InteractiveNetworkCanvas(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(260.dp)
-                .clip(RoundedCornerShape(14.dp))
+                .clip(UnimalRadii.dense)
                 .background(canvasSurface)
-                .border(0.75.dp, semantic.hairline, RoundedCornerShape(14.dp))
+                .border(0.75.dp, semantic.hairline, UnimalRadii.dense)
                 .pointerInput(Unit) {
                     detectTransformGestures { _, pan, zoom, _ ->
                         scale = (scale * zoom).coerceIn(0.8f, 4.0f)

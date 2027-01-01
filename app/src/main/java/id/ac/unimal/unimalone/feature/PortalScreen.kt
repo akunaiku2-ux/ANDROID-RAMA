@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 package id.ac.unimal.unimalone.feature
+import id.ac.unimal.unimalone.design.UnimalRadii
 
 /**
  * Integrasi layar Portal Akademik lengkap sama manajemen sesi, peringatan keamanan HTTP kalau terpaksa, dan impor jadwal biar gak perlu buka browser terus.
@@ -629,7 +630,7 @@ fun PortalScreen(
                                     Column(
                                         modifier = Modifier
                                             .fillMaxWidth()
-                                            .clip(RoundedCornerShape(14.dp))
+                                            .clip(UnimalRadii.dense)
                                             .background(MaterialTheme.colorScheme.surfaceContainerLow)
                                             .padding(16.dp),
                                         verticalArrangement = Arrangement.spacedBy(10.dp)

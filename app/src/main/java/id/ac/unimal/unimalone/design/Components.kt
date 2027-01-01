@@ -647,7 +647,7 @@ fun SyncProgressCard(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(14.dp))
+                .clip(UnimalRadii.dense)
                 .background(MaterialTheme.colorScheme.surfaceContainerLow)
                 .padding(14.dp),
             verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -929,7 +929,7 @@ fun AttachmentRow(
                                 .fillMaxWidth()
                                 .padding(top = 4.dp)
                                 .height(4.dp)
-                                .clip(RoundedCornerShape(4.dp)),
+                                .clip(MaterialTheme.shapes.extraSmall),
                             color = MaterialTheme.colorScheme.primary,
                             trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                             strokeCap = StrokeCap.Round
@@ -940,7 +940,7 @@ fun AttachmentRow(
                                 .fillMaxWidth()
                                 .padding(top = 4.dp)
                                 .height(4.dp)
-                                .clip(RoundedCornerShape(4.dp)),
+                                .clip(MaterialTheme.shapes.extraSmall),
                             color = MaterialTheme.colorScheme.primary,
                             trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
                             strokeCap = StrokeCap.Round

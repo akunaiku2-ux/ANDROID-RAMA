@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 package id.ac.unimal.unimalone.feature
+import id.ac.unimal.unimalone.design.UnimalRadii
 
 /**
  * Utilitas darurat anak tingkat akhir: Data Doctor buat beresin file RIS/BibTeX kotor dan checklist format Bab I–V biar gak kena revisi receh.
@@ -283,7 +284,7 @@ fun MobileThesisUtilsView(
                     item(key = "dd_summary") {
                         Surface(
                             color = MaterialTheme.colorScheme.surfaceContainerLow,
-                            shape = RoundedCornerShape(14.dp),
+                            shape = UnimalRadii.dense,
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -374,7 +375,7 @@ fun MobileThesisUtilsView(
                 item(key = "chk_progress") {
                     Surface(
                         color = MaterialTheme.colorScheme.surfaceContainerLow,
-                        shape = RoundedCornerShape(14.dp),
+                        shape = UnimalRadii.dense,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -444,7 +445,7 @@ fun MobileThesisUtilsView(
                     item(key = "fmt_res") {
                         Surface(
                             color = MaterialTheme.colorScheme.surfaceContainerLow,
-                            shape = RoundedCornerShape(14.dp),
+                            shape = UnimalRadii.dense,
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -515,7 +516,7 @@ fun MobileThesisUtilsView(
                         isbnResult?.let { book ->
                             Surface(
                                 color = MaterialTheme.colorScheme.surfaceContainerLow,
-                                shape = RoundedCornerShape(14.dp),
+                                shape = UnimalRadii.dense,
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {

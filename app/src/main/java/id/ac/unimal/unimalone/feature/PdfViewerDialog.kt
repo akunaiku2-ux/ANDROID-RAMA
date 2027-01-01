@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 package id.ac.unimal.unimalone.feature
+import id.ac.unimal.unimalone.design.UnimalRadii
 
 /**
  * Viewer PDF native lengkap sama sesi render halaman, pencarian teks di PDF tak terkompresi, cetak, share, plus preview gambar lampiran — lumayan gede tapi mantap!
@@ -817,7 +818,7 @@ fun PdfViewerDialog(
                     exit = if (reducedMotion) ExitTransition.None else fadeOut() + shrinkOut()
                 ) {
                                     Surface(
-                                        shape = RoundedCornerShape(18.dp),
+                                        shape = UnimalRadii.card,
                                         color = MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0.96f),
                                         shadowElevation = 4.dp,
                                         modifier = Modifier.fillMaxWidth().widthIn(max = 420.dp)
@@ -855,7 +856,7 @@ fun PdfViewerDialog(
                                     exit = if (reducedMotion) ExitTransition.None else fadeOut()
                                 ) {
                                     Surface(
-                                        shape = RoundedCornerShape(24.dp),
+                                        shape = UnimalRadii.dialog,
                                         color = MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0.96f),
                                         shadowElevation = 6.dp,
                                         tonalElevation = 3.dp
@@ -928,7 +929,7 @@ fun PdfViewerDialog(
                                                     showJumpDialog = !showSliderBar
                                                 },
                                                 color = MaterialTheme.colorScheme.primaryContainer,
-                                                shape = RoundedCornerShape(14.dp),
+                                                shape = UnimalRadii.dense,
                                                 modifier = Modifier
                                                     .padding(start = 4.dp, end = 2.dp)
                                                     .height(48.dp)

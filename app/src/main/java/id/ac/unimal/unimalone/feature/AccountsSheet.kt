@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 package id.ac.unimal.unimalone.feature
+import id.ac.unimal.unimalone.design.UnimalRadii
 
 /**
  * Bottom sheet buat kelola akun kampus tersimpan (RAMA/Portal), tambah atau edit kredensial lewat vault terenkripsi dengan tampilan ringkas.
@@ -290,7 +291,7 @@ fun AccountsManagerSheet(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(14.dp))
+                        .clip(UnimalRadii.dense)
                         .background(MaterialTheme.colorScheme.surfaceContainerLow)
                         .padding(16.dp)
                 )
@@ -298,7 +299,7 @@ fun AccountsManagerSheet(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(14.dp))
+                        .clip(UnimalRadii.dense)
                         .background(MaterialTheme.colorScheme.surfaceContainerLow)
                 ) {
                     serviceAccounts.forEachIndexed { index, account ->
@@ -575,7 +576,7 @@ private fun AccountActionPill(
     Surface(
         onClick = onClick,
         color = MaterialTheme.colorScheme.surfaceContainerLowest,
-        shape = RoundedCornerShape(9.dp),
+        shape = MaterialTheme.shapes.medium,
         modifier = Modifier.heightIn(min = 48.dp)
     ) {
         Row(

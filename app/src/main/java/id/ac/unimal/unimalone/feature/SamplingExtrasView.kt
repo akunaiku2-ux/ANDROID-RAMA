@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 package id.ac.unimal.unimalone.feature
+import id.ac.unimal.unimalone.design.UnimalRadii
 
 /**
  * Ekstensi rumus sampel lanjutan (stratified allocation, finite/infinite, dua proporsi) plus daftar teknik sampling biar metode Bab III makin solid.
@@ -248,7 +249,7 @@ fun SamplingEnhancedSuiteView(
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(16.dp))
+                                .clip(UnimalRadii.card)
                                 .background(MaterialTheme.colorScheme.surfaceContainerLow)
                                 .padding(14.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -264,7 +265,7 @@ fun SamplingEnhancedSuiteView(
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(16.dp))
+                                .clip(UnimalRadii.card)
                                 .background(MaterialTheme.colorScheme.surfaceContainerLow)
                                 .padding(14.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -319,7 +320,7 @@ fun SamplingEnhancedSuiteView(
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(16.dp))
+                                .clip(UnimalRadii.card)
                                 .background(MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.55f))
                                 .padding(16.dp),
                             verticalArrangement = Arrangement.spacedBy(6.dp)
@@ -359,7 +360,7 @@ fun SamplingEnhancedSuiteView(
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(16.dp))
+                                .clip(UnimalRadii.card)
                                 .background(MaterialTheme.colorScheme.surfaceContainerLow)
                                 .padding(14.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -387,7 +388,7 @@ fun SamplingEnhancedSuiteView(
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(14.dp))
+                                .clip(UnimalRadii.dense)
                                 .background(MaterialTheme.colorScheme.surfaceContainerLow)
                                 .padding(14.dp),
                             verticalArrangement = Arrangement.spacedBy(6.dp)
@@ -433,7 +434,7 @@ fun SamplingEnhancedSuiteView(
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(16.dp))
+                                .clip(UnimalRadii.card)
                                 .background(MaterialTheme.colorScheme.surfaceContainerLow)
                                 .padding(14.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -470,7 +471,7 @@ fun SamplingEnhancedSuiteView(
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(16.dp))
+                                .clip(UnimalRadii.card)
                                 .background(MaterialTheme.colorScheme.surfaceContainerLow)
                                 .padding(14.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -498,7 +499,7 @@ fun SamplingEnhancedSuiteView(
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     items(SamplingExtrasEngine.encyclopedia, key = { it.name }) { t ->
-                        Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
+                        Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = UnimalRadii.dense, modifier = Modifier.fillMaxWidth()) {
                             Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
                                     Text(t.name, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold), modifier = Modifier.weight(1f))

@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 package id.ac.unimal.unimalone.feature
+import id.ac.unimal.unimalone.design.UnimalRadii
 
 /**
  * Studio statistik komplit di HP dari import CSV, cek asumsi, uji hipotesis, regresi OLS, reliabilitas Likert, sampai deret waktu dalam satu layar.
@@ -264,7 +265,7 @@ fun StatisticsStudioView(
             0 -> LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 item(key = "data_input") {
                     Column(
-                        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(14.dp),
+                        modifier = Modifier.fillMaxWidth().clip(UnimalRadii.card).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(14.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Text(stringResource(R.string.stu_input_title), style = MaterialTheme.typography.titleSmall)
@@ -348,7 +349,7 @@ fun StatisticsStudioView(
                         table.headers.forEachIndexed { colIdx, name ->
                             val rep = StatisticsStudioEngine.checkAssumptions(name, table.columnValues(colIdx), table.missingCountByCol.getOrElse(colIdx) { 0 })
                             if (rep != null) {
-                                Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
+                                Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = UnimalRadii.dense, modifier = Modifier.fillMaxWidth()) {
                                     Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                         Text(stringResource(R.string.stu_assumption_header, rep.columnName, rep.nValid, String.format(Locale.US, "%.1f%%", rep.missingPct)), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
                                         Text(stringResource(R.string.stu_assumption_stats, fmt(rep.mean), fmt(rep.median), fmt(rep.sd)), style = MaterialTheme.typography.bodySmall.merge(TabularNumericStyle))
@@ -367,7 +368,7 @@ fun StatisticsStudioView(
                     }
                     Surface(
                         color = MaterialTheme.colorScheme.surfaceContainerLow,
-                        shape = RoundedCornerShape(14.dp),
+                        shape = UnimalRadii.dense,
                         modifier = Modifier.fillMaxWidth().testTag("stats_table_one_card")
                     ) {
                         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -403,7 +404,7 @@ fun StatisticsStudioView(
             1 -> LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 item(key = "col_select") {
                     Column(
-                        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(14.dp),
+                        modifier = Modifier.fillMaxWidth().clip(UnimalRadii.card).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(14.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Text(stringResource(R.string.stu_select_x), style = MaterialTheme.typography.labelMedium)
@@ -443,7 +444,7 @@ fun StatisticsStudioView(
                     }
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         results.forEach { res ->
-                            Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
+                            Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = UnimalRadii.dense, modifier = Modifier.fillMaxWidth()) {
                                 Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                     Text(res.testName, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
                                     Text(stringResource(R.string.stu_result_line, res.primaryStatLabel, fmt(res.primaryStatValue), res.pValue?.let(StatisticsStudioEngine::fmtP) ?: "-") +
@@ -457,7 +458,7 @@ fun StatisticsStudioView(
                             }
                         }
                         welchPostHoc?.let { wh ->
-                            Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth().testTag("stats_welch_posthoc_card")) {
+                            Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = UnimalRadii.dense, modifier = Modifier.fillMaxWidth().testTag("stats_welch_posthoc_card")) {
                                 Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                     Text(stringResource(R.string.stu_welch_title), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
                                     Text(stringResource(R.string.stu_welch_stats, fmt(wh.df1), fmt(wh.df2), fmt(wh.welchF), StatisticsStudioEngine.fmtP(wh.pValue), fmt(wh.omegaSquaredApprox)), style = MaterialTheme.typography.bodySmall.merge(TabularNumericStyle), color = MaterialTheme.colorScheme.primary)
@@ -476,7 +477,7 @@ fun StatisticsStudioView(
                     val labels = labelsInput.split(',', ' ', ';').mapNotNull { it.trim().toIntOrNull() }
                     val scores = scoresInput.split(',', ' ', ';').mapNotNull { it.trim().toDoubleOrNull() }
                     val roc = remember(labels, scores) { QuantitativeExtensions.computeRocCurve(labels, scores) }
-                    Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth().testTag("stats_roc_card")) {
+                    Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = UnimalRadii.dense, modifier = Modifier.fillMaxWidth().testTag("stats_roc_card")) {
                         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(stringResource(R.string.stu_roc_title), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
                             TextField(value = labelsInput, onValueChange = { labelsInput = it }, label = { Text(stringResource(R.string.stu_roc_labels)) }, singleLine = true, isError = labelsInput.isNotBlank() && labelsInput.split(',', ' ', ';').any { it.isNotBlank() && it.trim().toIntOrNull() == null }, supportingText = { if (labelsInput.isNotBlank() && labelsInput.split(',', ' ', ';').any { it.isNotBlank() && it.trim().toIntOrNull() == null }) Text(stringResource(R.string.field_must_be_integer)) }, colors = fieldColors, modifier = Modifier.fillMaxWidth().bringFieldIntoViewOnFocus())
@@ -514,7 +515,7 @@ fun StatisticsStudioView(
                             Text(stringResource(R.string.stu_ols_insufficient), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                         } else {
                             Column(
-                                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(14.dp),
+                                modifier = Modifier.fillMaxWidth().clip(UnimalRadii.card).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(14.dp),
                                 verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 Text(stringResource(R.string.stu_ols_title, table.headers[yIdx]), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
@@ -563,7 +564,7 @@ fun StatisticsStudioView(
                     val completeRows = table.rows.mapNotNull { r -> if (r.any { it == null }) null else r.map { it!! } }
                     val rel = StatisticsStudioEngine.likertReliabilityAndValidity(completeRows)
                     Column(
-                        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(14.dp),
+                        modifier = Modifier.fillMaxWidth().clip(UnimalRadii.card).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(14.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         Text(stringResource(R.string.stu_likert_title), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
@@ -623,7 +624,7 @@ fun StatisticsStudioView(
                     }
                     item(key = "chart_preview") {
                         Column(
-                            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(12.dp),
+                            modifier = Modifier.fillMaxWidth().clip(UnimalRadii.card).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(12.dp),
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             Box(

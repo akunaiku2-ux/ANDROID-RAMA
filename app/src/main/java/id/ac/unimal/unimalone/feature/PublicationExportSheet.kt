@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 package id.ac.unimal.unimalone.feature
+import id.ac.unimal.unimalone.design.UnimalRadii
 
 /**
  * Dialog ekspor grafik ke SVG/PDF/PNG lengkap simulasi buta warna dan toggle watermark 'Data Contoh Sintetis' biar gak salah masuk naskah beneran.
@@ -105,7 +106,7 @@ fun PublicationExportDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-        shape = RoundedCornerShape(22.dp),
+        shape = UnimalRadii.dialog,
         title = {
             Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Text(stringResource(R.string.export_pub_title), style = MaterialTheme.typography.titleLarge)

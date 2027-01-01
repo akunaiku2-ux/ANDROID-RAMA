@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 package id.ac.unimal.unimalone.feature
+import id.ac.unimal.unimalone.design.UnimalRadii
 
 /**
  * Hub utama seluruh tab Alat plus wiring scaffold, menu data contoh, konteks AI, dan routing ke tiap sub-alat riset tanpa bikin navigasi njelimet.
@@ -738,7 +739,7 @@ fun AcademicToolsScreen(
         AlertDialog(
             onDismissRequest = { showAddCourseDialog = false },
             containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-            shape = RoundedCornerShape(24.dp),
+            shape = UnimalRadii.dialog,
             title = { Text(stringResource(R.string.gpa_add_course)) },
             text = {
                 Column(modifier = Modifier.verticalScroll(rememberSaveableScrollState()).imePadding(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -766,7 +767,7 @@ fun AcademicToolsScreen(
         AlertDialog(
             onDismissRequest = { showSaveScenarioDialog = false },
             containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-            shape = RoundedCornerShape(24.dp),
+            shape = UnimalRadii.dialog,
             title = { Text(stringResource(R.string.gpa_save_scenario_title)) },
             text = { TextField(value = scenarioName, onValueChange = { scenarioName = it }, label = { Text(stringResource(R.string.gpa_scenario_name_label)) }, singleLine = true, colors = fieldColors, modifier = Modifier.fillMaxWidth().autoFocusFieldOnShow(gpaScenarioFocusRequester)) },
             confirmButton = { Button(enabled = scenarioName.isNotBlank(), onClick = { onSaveScenario(scenarioName.trim()); showSaveScenarioDialog = false }, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.action_save)) } },

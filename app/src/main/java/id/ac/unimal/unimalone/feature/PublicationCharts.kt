@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 package id.ac.unimal.unimalone.feature
+import id.ac.unimal.unimalone.design.UnimalRadii
 
 /**
  * Komponen grafik siap publikasi di Canvas Compose dari time-series, kurva power, sampai histogram dengan skala sumbu 'nice axis' yang gak jelek angkanya.
@@ -186,9 +187,9 @@ fun PublicationTimeSeriesChart(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .clip(UnimalRadii.card)
             .background(bgCard)
-            .border(1.dp, semantic.hairline, RoundedCornerShape(16.dp))
+            .border(1.dp, semantic.hairline, UnimalRadii.card)
             .padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
@@ -608,9 +609,9 @@ fun PublicationPowerCurveChart(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .clip(UnimalRadii.card)
             .background(bgCard)
-            .border(1.dp, semantic.hairline, RoundedCornerShape(16.dp))
+            .border(1.dp, semantic.hairline, UnimalRadii.card)
             .padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
@@ -776,9 +777,9 @@ fun PublicationHistogramChart(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
+            .clip(UnimalRadii.card)
             .background(bgCard)
-            .border(1.dp, semantic.hairline, RoundedCornerShape(16.dp))
+            .border(1.dp, semantic.hairline, UnimalRadii.card)
             .padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {

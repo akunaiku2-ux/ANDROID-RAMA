@@ -29,6 +29,6 @@ A calm, high-craft native Android design language modeled on flagship human-craf
 
 ## Implemented tokens (source of truth: `design/UnimalTheme.kt`)
 
-- **Shapes (`UnimalShapes` via `MaterialTheme.shapes`):** extraSmall 6.dp · small 8.dp · medium 10.dp · large 12.dp · extraLarge 20.dp. New UI uses these tokens; literal radii in older feature files are being migrated onto the scale (R-10#4).
+- **Shapes (`UnimalShapes` via `MaterialTheme.shapes`):** extraSmall 6.dp · small 8.dp · medium 10.dp · large 12.dp · extraLarge 20.dp. **Extended radii (`UnimalRadii`):** dense 14.dp · card 16.dp · dialog 24.dp. Official radius scale: 6/8/10/12/14/16/20/24dp — UI must use tokens, not literals. Sole deliberate literal: 2.dp chart-bar top geometry in `PublicationCharts` (data-viz, not chrome).
 - **Motion (`UnimalMotion`):** enter 190 ms · exit 150 ms tweens; spatial springs (damping 0.96 fast / 1.0 default, stiffness 650 fast / 500 default). When the system animator-duration-scale is 0, `LocalReducedMotion` disables NavHost transitions and in-screen animations (durations collapse to snap/None) — see R-10#5.
 - **Splash:** branded splash screen (`Theme.UnimalOne.Splash`, launcher icon on the light surface) hands off to `Theme.UnimalOne`; `reportFullyDrawn()` fires after the first frame in `MainActivity`.

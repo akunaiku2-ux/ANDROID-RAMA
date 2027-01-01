@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 package id.ac.unimal.unimalone.feature
+import id.ac.unimal.unimalone.design.UnimalRadii
 
 /**
  * Layar data terbuka (World Bank, BPS, WHO, Open-Meteo) plus pembaca feed berita RSS dengan kartu transparansi sumber biar semuanya jelas asal-usulnya.
@@ -232,7 +233,7 @@ fun OpenDataExtendedHubView(
                 LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     item(key = "bps_card") {
                         Column(
-                            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(14.dp),
+                            modifier = Modifier.fillMaxWidth().clip(UnimalRadii.card).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(14.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
@@ -394,7 +395,7 @@ fun OpenDataExtendedHubView(
                 LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     item(key = "meteo_ctrl") {
                         Column(
-                            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(14.dp),
+                            modifier = Modifier.fillMaxWidth().clip(UnimalRadii.card).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(14.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Text(stringResource(R.string.odx_climate_title), style = MaterialTheme.typography.titleSmall)
@@ -481,7 +482,7 @@ fun OpenDataExtendedHubView(
                 LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     item(key = "ai_ind") {
                         Column(
-                            modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(14.dp),
+                            modifier = Modifier.fillMaxWidth().clip(UnimalRadii.card).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(14.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Text(stringResource(R.string.odx_ai_assistant_title), style = MaterialTheme.typography.titleSmall)
@@ -664,7 +665,7 @@ fun ResearchNewsRssView(
                     Surface(
                         color = MaterialTheme.colorScheme.surfaceContainerLow,
                         border = BorderStroke(0.75.dp, semantic.hairline),
-                        shape = RoundedCornerShape(14.dp),
+                        shape = UnimalRadii.dense,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {

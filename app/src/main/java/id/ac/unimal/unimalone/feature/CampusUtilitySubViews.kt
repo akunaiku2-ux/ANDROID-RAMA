@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 package id.ac.unimal.unimalone.feature
+import id.ac.unimal.unimalone.design.UnimalRadii
 
 /**
  * Gabungan sub-view utilitas kampus sehari-hari: kalkulator IPK, simulasi target nilai, direktori tautan kampus, sampai manajemen cache lokal.
@@ -120,7 +121,7 @@ internal fun GpaCalculatorSubView(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
+                    .clip(UnimalRadii.card)
                     .background(MaterialTheme.colorScheme.surfaceContainerLow)
                     .padding(18.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -170,7 +171,7 @@ internal fun GpaCalculatorSubView(
                         gpaResult.semesterBreakdown.forEach { (sem, ips) ->
                             Surface(
                                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                shape = RoundedCornerShape(7.dp)
+                                shape = MaterialTheme.shapes.small
                             ) {
                                 Text(
                                     text = stringResource(R.string.gpa_semester_value, sem, String.format(Locale.US, "%.2f", ips)),
@@ -262,7 +263,7 @@ internal fun GpaCalculatorSubView(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(14.dp))
+                            .clip(UnimalRadii.dense)
                             .background(MaterialTheme.colorScheme.surfaceContainerLow)
                     ) {
                         activeCourses.forEachIndexed { idx, course ->
@@ -283,7 +284,7 @@ internal fun GpaCalculatorSubView(
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
-                                Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = RoundedCornerShape(7.dp)) {
+                                Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = MaterialTheme.shapes.small) {
                                     Text(
                                         text = course.letterGrade,
                                         style = MaterialTheme.typography.labelLarge,
@@ -330,7 +331,7 @@ internal fun GpaCalculatorSubView(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(14.dp))
+                            .clip(UnimalRadii.dense)
                             .background(MaterialTheme.colorScheme.surfaceContainerLow)
                     ) {
                         savedScenarios.forEachIndexed { idx, scenario ->
@@ -413,7 +414,7 @@ internal fun TargetGpaSubView(
     ) {
         item(key = "target_estimator") {
             Column(
-                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(16.dp),
+                modifier = Modifier.fillMaxWidth().clip(UnimalRadii.card).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Text(stringResource(R.string.tools_tab_target), style = MaterialTheme.typography.titleMedium)
@@ -477,7 +478,7 @@ internal fun CampusDirectorySubView(
     ) {
         item(key = "directory_list") {
             Column(
-                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow)
+                modifier = Modifier.fillMaxWidth().clip(UnimalRadii.dense).background(MaterialTheme.colorScheme.surfaceContainerLow)
             ) {
                 campusDirectory.forEachIndexed { idx, link ->
                     Row(
@@ -519,7 +520,7 @@ internal fun CacheManagementSubView(
     ) {
         item(key = "cache_summary") {
             Column(
-                modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(16.dp),
+                modifier = Modifier.fillMaxWidth().clip(UnimalRadii.card).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Text(stringResource(R.string.cache_summary_title), style = MaterialTheme.typography.titleMedium)

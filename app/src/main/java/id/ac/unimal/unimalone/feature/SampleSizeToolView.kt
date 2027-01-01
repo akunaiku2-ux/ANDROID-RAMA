@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 package id.ac.unimal.unimalone.feature
+import id.ac.unimal.unimalone.design.UnimalRadii
 
 /**
  * Tampilan kalkulator ukuran sampel klasik lengkap dengan kurva power interaktif buat bantuin mahasiswa jawab pertanyaan 'berapa respondennya?'.
@@ -204,7 +205,7 @@ fun SampleSizeToolView(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
+                    .clip(UnimalRadii.card)
                     .background(MaterialTheme.colorScheme.surfaceContainerLow)
                     .padding(14.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -279,7 +280,7 @@ fun SampleSizeToolView(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
+                    .clip(UnimalRadii.card)
                     .background(MaterialTheme.colorScheme.surfaceContainerLow)
                     .padding(14.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -553,7 +554,7 @@ fun SampleSizeToolView(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(16.dp))
+                        .clip(UnimalRadii.card)
                         .background(MaterialTheme.colorScheme.primaryContainer)
                         .padding(18.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp)
@@ -620,7 +621,7 @@ fun SampleSizeToolView(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(16.dp))
+                        .clip(UnimalRadii.card)
                         .background(MaterialTheme.colorScheme.surfaceContainerLow)
                         .padding(14.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)

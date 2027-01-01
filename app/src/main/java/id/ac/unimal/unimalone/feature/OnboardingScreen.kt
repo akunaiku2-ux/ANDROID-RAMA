@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 package id.ac.unimal.unimalone.feature
+import id.ac.unimal.unimalone.design.UnimalRadii
 
 /**
  * Layar sambutan perdana buat ngenalin fitur utama Unimal One sebelum user masuk ke beranda — ringkas aja biar gak bikin bosen geser-geser.
@@ -211,7 +212,7 @@ fun OnboardingScreen(
                                 Column(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .clip(RoundedCornerShape(14.dp))
+                                        .clip(UnimalRadii.dense)
                                         .background(MaterialTheme.colorScheme.surfaceContainerLow)
                                         .padding(16.dp),
                                     verticalArrangement = Arrangement.spacedBy(4.dp)
@@ -249,7 +250,7 @@ fun OnboardingScreen(
                                 Column(
                                     modifier = Modifier
                                         .fillMaxWidth()
-                                        .clip(RoundedCornerShape(14.dp))
+                                        .clip(UnimalRadii.dense)
                                         .background(MaterialTheme.colorScheme.surfaceContainerLow)
                                 ) {
                                     options.forEachIndexed { i, (mode, label) ->

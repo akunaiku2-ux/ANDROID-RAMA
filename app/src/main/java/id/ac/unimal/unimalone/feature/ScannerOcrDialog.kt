@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 package id.ac.unimal.unimalone.feature
+import id.ac.unimal.unimalone.design.UnimalRadii
 
 /**
  * Dialog kamera ML Kit buat scan barcode/ISBN/DOI atau teks OCR langsung dari buku fisik — kamera cuma aktif pas user beneran neken tombol scan.
@@ -271,7 +272,7 @@ fun ScannerOcrDialog(
         properties = DialogProperties(usePlatformDefaultWidth = false)
     ) {
         Surface(
-            shape = RoundedCornerShape(24.dp),
+            shape = UnimalRadii.dialog,
             color = MaterialTheme.colorScheme.surfaceContainerLowest,
             border = BorderStroke(1.dp, semantic.hairline),
             modifier = Modifier
@@ -335,7 +336,7 @@ fun ScannerOcrDialog(
                 } else {
                     Surface(
                         color = MaterialTheme.colorScheme.surfaceContainerLow,
-                        shape = RoundedCornerShape(14.dp),
+                        shape = UnimalRadii.dense,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(
@@ -540,7 +541,7 @@ private fun LiveCameraPreview(
         modifier = Modifier
             .fillMaxWidth()
             .height(220.dp)
-            .clip(RoundedCornerShape(14.dp))
+            .clip(UnimalRadii.dense)
     ) {
         AndroidView(factory = { previewView }, modifier = Modifier.matchParentSize())
     }

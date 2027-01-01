@@ -318,7 +318,7 @@ fun ToolScaffold(
         AlertDialog(
             onDismissRequest = { showGuide = false },
             containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-            shape = RoundedCornerShape(24.dp),
+            shape = UnimalRadii.dialog,
             title = {
                 Text(title, style = MaterialTheme.typography.titleLarge)
             },

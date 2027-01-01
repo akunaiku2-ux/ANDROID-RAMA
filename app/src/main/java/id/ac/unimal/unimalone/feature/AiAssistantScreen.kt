@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 package id.ac.unimal.unimalone.feature
+import id.ac.unimal.unimalone.design.UnimalRadii
 
 /**
  * Layar chat AI lengkap dengan gelembung pesan, rendering teks kaya, tabel native auto-measure, dan saran cepat biar diskusi riset makin gacor.
@@ -406,7 +407,7 @@ fun AiAssistantScreen(
                                 }
                             }
                         ),
-                        shape = RoundedCornerShape(16.dp),
+                        shape = UnimalRadii.card,
                         colors = TextFieldDefaults.colors(
                             focusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
                             unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,

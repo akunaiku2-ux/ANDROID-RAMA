@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 package id.ac.unimal.unimalone.feature
+import id.ac.unimal.unimalone.design.UnimalRadii
 
 /**
  * UI untuk fitur kualitatif lanjutan L1–L8 (saturasi, reliabilitas multi-koder, codebook) dan suite mixed methods biar penelitian kualitatif gak kalah lengkap.
@@ -497,7 +498,7 @@ fun MixedMethodsSuiteView(
                     }
 
                     savedJointEntities.forEach { r ->
-                        Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(14.dp), border = BorderStroke(1.dp, semantic.hairline), modifier = Modifier.fillMaxWidth()) {
+                        Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = UnimalRadii.dense, border = BorderStroke(1.dp, semantic.hairline), modifier = Modifier.fillMaxWidth()) {
                             Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.Top) {
                                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                     Text("${r.construct} · [${r.status}]", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold), color = accent)

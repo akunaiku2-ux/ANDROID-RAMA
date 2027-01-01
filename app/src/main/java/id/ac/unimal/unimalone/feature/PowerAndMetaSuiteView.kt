@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 package id.ac.unimal.unimalone.feature
+import id.ac.unimal.unimalone.design.UnimalRadii
 
 /**
  * Antarmuka Power Analysis, koreksi multiple testing, dan Meta-Analisis yang langsung terhubung ke mesin hitung serta contoh data CSV/JSON siap coba.
@@ -235,7 +236,7 @@ fun PowerAndMetaSuiteView(
                         TextField(value = dInput, onValueChange = { dInput = it }, label = { Text("Cohen's d") }, singleLine = true, colors = fieldColors, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next), keyboardActions = KeyboardActions(onNext = { nInputFocus.requestFocus() }), isError = dInputInvalid, supportingText = if (dInputInvalid) { { Text(numberErrorText) } } else null, modifier = Modifier.weight(1f).focusRequester(dInputFocus).bringFieldIntoViewOnFocus())
                         TextField(value = nInput, onValueChange = { nInput = it }, label = { Text("Total N") }, singleLine = true, colors = fieldColors, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done), isError = nInputInvalid, supportingText = if (nInputInvalid) { { Text(integerErrorText) } } else null, modifier = Modifier.weight(1f).focusRequester(nInputFocus).bringFieldIntoViewOnFocus())
                     }
-                    Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(16.dp), border = BorderStroke(1.dp, semantic.hairline), modifier = Modifier.fillMaxWidth()) {
+                    Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = UnimalRadii.card, border = BorderStroke(1.dp, semantic.hairline), modifier = Modifier.fillMaxWidth()) {
                         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(stringResource(R.string.pm_conv_hedges, QuantitativeSuiteEngine.fmt(conv.hedgesG)), style = MaterialTheme.typography.bodyMedium.merge(TabularNumericStyle))
                             Text(stringResource(R.string.pm_conv_pearson, QuantitativeSuiteEngine.fmt(conv.pearsonR), QuantitativeSuiteEngine.fmt(conv.rSquared)), style = MaterialTheme.typography.bodyMedium.merge(TabularNumericStyle))

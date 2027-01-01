@@ -554,9 +554,9 @@ fun MathDisplayBlock(
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
+            .clip(MaterialTheme.shapes.large)
             .background(bgColor)
-            .border(0.75.dp, borderColor, RoundedCornerShape(12.dp))
+            .border(0.75.dp, borderColor, MaterialTheme.shapes.large)
             .clearAndSetSemantics { contentDescription = formulaDescription }
             .horizontalScroll(scroll)
             .padding(horizontal = 16.dp, vertical = 14.dp),

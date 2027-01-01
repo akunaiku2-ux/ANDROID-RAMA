@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 package id.ac.unimal.unimalone.feature
+import id.ac.unimal.unimalone.design.UnimalRadii
 
 /**
  * Kumpulan view alat klasik mahasiswa kayak pencarian jurnal, open data dasar, generator sitasi simpel, timer Pomodoro, dan statistik deskriptif cepat.
@@ -201,7 +202,7 @@ fun OpenDataSearchToolView(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
+                    .clip(UnimalRadii.card)
                     .background(MaterialTheme.colorScheme.surfaceContainerLow)
                     .padding(14.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -528,7 +529,7 @@ fun OpenDataSearchToolView(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(14.dp))
+                            .clip(UnimalRadii.dense)
                             .background(MaterialTheme.colorScheme.surfaceContainerLow)
                             .padding(14.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp)
@@ -846,7 +847,7 @@ fun PomodoroTimerToolView() {
                         endAtMs = if (pausedRemainingSeconds > 0) nowMs + pausedRemainingSeconds * 1000L else 0L
                     }
                 },
-                shape = RoundedCornerShape(24.dp),
+                shape = UnimalRadii.dialog,
                 modifier = Modifier
                     .height(52.dp)
                     .testTag("pomodoro_toggle_button").heightIn(min = 48.dp)
@@ -941,7 +942,7 @@ fun DescriptiveStatsToolView(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(16.dp))
+                    .clip(UnimalRadii.card)
                     .background(MaterialTheme.colorScheme.surfaceContainerLow)
                     .padding(14.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -1008,7 +1009,7 @@ fun DescriptiveStatsToolView(
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(16.dp))
+                        .clip(UnimalRadii.card)
                         .background(MaterialTheme.colorScheme.surfaceContainerLow)
                         .padding(14.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)

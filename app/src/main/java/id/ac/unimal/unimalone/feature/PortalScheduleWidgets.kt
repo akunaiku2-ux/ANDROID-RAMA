@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 package id.ac.unimal.unimalone.feature
+import id.ac.unimal.unimalone.design.UnimalRadii
 
 /**
  * Widget grid jadwal mingguan dan kartu diagnostik TOML selector Portal Akademik supaya gampang ngecek kalau struktur halaman portal tiba-tiba berubah.
@@ -96,7 +97,7 @@ fun WeeklyScheduleGrid(
             Column(
                 modifier = Modifier
                     .width(136.dp)
-                    .clip(RoundedCornerShape(14.dp))
+                    .clip(UnimalRadii.dense)
                     .background(MaterialTheme.colorScheme.surfaceContainerLow)
                     .padding(10.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -199,7 +200,7 @@ fun PortalTomlDiagnosticCard(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
+            .clip(UnimalRadii.dense)
             .background(MaterialTheme.colorScheme.surfaceContainerLow)
             .padding(14.dp)
             .testTag("portal_toml_diagnostic_card"),
