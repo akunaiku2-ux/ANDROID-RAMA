@@ -317,6 +317,7 @@ data class AppSettings(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
     val colorPalette: ColorPalette = ColorPalette.EMERALD,
     val dynamicColorEnabled: Boolean = false,
+    val highContrastEnabled: Boolean = false,
     val language: AppLanguage = AppLanguage.INDONESIAN,
     val appLockEnabled: Boolean = false,
     val flagSecureEnabled: Boolean = false,

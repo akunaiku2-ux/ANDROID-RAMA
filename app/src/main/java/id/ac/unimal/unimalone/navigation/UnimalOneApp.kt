@@ -97,6 +97,7 @@ import androidx.navigation.compose.rememberNavController
 import com.example.BuildConfig
 import com.example.R
 import id.ac.unimal.unimalone.design.ClampedChromeDensity
+import id.ac.unimal.unimalone.design.LocalReducedMotion
 import id.ac.unimal.unimalone.design.LocalSemanticColors
 import id.ac.unimal.unimalone.design.SecureWarningBanner
 import id.ac.unimal.unimalone.design.UnimalMotion
@@ -266,7 +267,8 @@ fun UnimalOneApp(
         UnimalOneTheme(
             themeMode = settings.themeMode,
             colorPalette = settings.colorPalette,
-            dynamicColor = settings.dynamicColorEnabled
+            dynamicColor = settings.dynamicColorEnabled,
+            highContrast = settings.highContrastEnabled
         ) {
             val semantic = LocalSemanticColors.current
 
@@ -540,6 +542,9 @@ fun UnimalOneApp(
                                 )
                             }
 
+                            val reducedMotion = LocalReducedMotion.current
+                            val enterDurationMs = if (reducedMotion) 0 else UnimalMotion.EnterDurationMs
+                            val exitDurationMs = if (reducedMotion) 0 else UnimalMotion.ExitDurationMs
                             NavHost(
                                 navController = navController,
                                 startDestination = Routes.HOME,
@@ -548,50 +553,50 @@ fun UnimalOneApp(
                                     val fromTop = initialState.destination.route in topLevelRouteSet
                                     val toTop = targetState.destination.route in topLevelRouteSet
                                     if (fromTop && toTop) {
-                                        fadeIn(tween(UnimalMotion.EnterDurationMs))
+                                        fadeIn(tween(enterDurationMs))
                                     } else {
                                         slideInHorizontally(
                                             initialOffsetX = { (it * 0.16f).toInt() },
-                                            animationSpec = tween(UnimalMotion.EnterDurationMs)
-                                        ) + fadeIn(tween(UnimalMotion.EnterDurationMs))
+                                            animationSpec = tween(enterDurationMs)
+                                        ) + fadeIn(tween(enterDurationMs))
                                     }
                                 },
                                 exitTransition = {
                                     val fromTop = initialState.destination.route in topLevelRouteSet
                                     val toTop = targetState.destination.route in topLevelRouteSet
                                     if (fromTop && toTop) {
-                                        fadeOut(tween(UnimalMotion.ExitDurationMs))
+                                        fadeOut(tween(exitDurationMs))
                                     } else {
                                         slideOutHorizontally(
                                             targetOffsetX = { -(it * 0.08f).toInt() },
-                                            animationSpec = tween(UnimalMotion.ExitDurationMs)
-                                        ) + fadeOut(tween(UnimalMotion.ExitDurationMs))
+                                            animationSpec = tween(exitDurationMs)
+                                        ) + fadeOut(tween(exitDurationMs))
                                     }
                                 },
                                 popEnterTransition = {
                                     val fromTop = initialState.destination.route in topLevelRouteSet
                                     val toTop = targetState.destination.route in topLevelRouteSet
                                     if (fromTop && toTop) {
-                                        fadeIn(tween(UnimalMotion.EnterDurationMs))
+                                        fadeIn(tween(enterDurationMs))
                                     } else {
                                         slideInHorizontally(
                                             initialOffsetX = { -(it * 0.08f).toInt() },
-                                            animationSpec = tween(UnimalMotion.EnterDurationMs)
-                                        ) + fadeIn(tween(UnimalMotion.EnterDurationMs))
+                                            animationSpec = tween(enterDurationMs)
+                                        ) + fadeIn(tween(enterDurationMs))
                                     }
                                 },
                                 popExitTransition = {
                                     val fromTop = initialState.destination.route in topLevelRouteSet
                                     val toTop = targetState.destination.route in topLevelRouteSet
                                     if (fromTop && toTop) {
-                                        fadeOut(tween(UnimalMotion.ExitDurationMs))
+                                        fadeOut(tween(exitDurationMs))
                                     } else {
                                         slideOutHorizontally(
                                             targetOffsetX = { (it * 0.16f).toInt() },
-                                            animationSpec = tween(UnimalMotion.ExitDurationMs)
-                                        ) + fadeOut(tween(UnimalMotion.ExitDurationMs)) + scaleOut(
+                                            animationSpec = tween(exitDurationMs)
+                                        ) + fadeOut(tween(exitDurationMs)) + scaleOut(
                                             targetScale = 0.98f,
-                                            animationSpec = tween(UnimalMotion.ExitDurationMs)
+                                            animationSpec = tween(exitDurationMs)
                                         )
                                     }
                                 }
@@ -895,6 +900,7 @@ fun UnimalOneApp(
                                         onThemeChange = { viewModel.setThemeMode(it) },
                                         onColorPaletteChange = { viewModel.setColorPalette(it) },
                                         onDynamicColorChange = { viewModel.setDynamicColor(it) },
+                                        onHighContrastChange = { viewModel.setHighContrast(it) },
                                         onLanguageChange = { viewModel.setLanguage(it) },
                                         onAppLockChange = { viewModel.setAppLock(it) },
                                         onFlagSecureChange = { viewModel.setFlagSecure(it) },

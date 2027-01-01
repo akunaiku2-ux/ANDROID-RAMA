@@ -13,6 +13,7 @@ import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
 import android.os.Build
+import android.provider.Settings
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
@@ -462,12 +463,17 @@ fun paletteSecondarySwatchColor(palette: ColorPalette): Color {
  * by the contrast gate test); `onSurfaceVariant`/`outline` stay neutral Quiet grays.
  * Exposed internal for the R-10 contrast gate test.
  */
-internal fun paletteColorScheme(palette: ColorPalette, dark: Boolean, amoled: Boolean = false): ColorScheme {
+internal fun paletteColorScheme(
+    palette: ColorPalette,
+    dark: Boolean,
+    amoled: Boolean = false,
+    highContrast: Boolean = false
+): ColorScheme {
     val tokens = PaletteMap[palette] ?: PaletteMap.getValue(ColorPalette.EMERALD)
-    return if (dark) buildDarkScheme(tokens, amoled) else buildLightScheme(tokens)
+    return if (dark) buildDarkScheme(tokens, amoled, highContrast) else buildLightScheme(tokens, highContrast)
 }
 
-private fun buildLightScheme(tokens: PaletteAccentTokens): ColorScheme = lightColorScheme(
+private fun buildLightScheme(tokens: PaletteAccentTokens, highContrast: Boolean = false): ColorScheme = lightColorScheme(
     primary = tokens.lightPrimary,
     onPrimary = tokens.lightOnPrimary,
     primaryContainer = tokens.lightPrimaryContainer,
@@ -492,14 +498,18 @@ private fun buildLightScheme(tokens: PaletteAccentTokens): ColorScheme = lightCo
     surfaceContainerHigh = tokens.lightSurfaceHigh,
     surfaceContainerHighest = tokens.lightSurfaceHighest,
     outline = QuietLightMuted,
-    outlineVariant = tokens.lightHairline,
+    outlineVariant = if (highContrast) QuietLightMuted else tokens.lightHairline,
     error = Color(0xFFB42318),
     onError = Color(0xFFFFFFFF),
     errorContainer = Color(0xFFFEE4E2),
     onErrorContainer = Color(0xFF7A271A)
 )
 
-private fun buildDarkScheme(tokens: PaletteAccentTokens, amoled: Boolean): ColorScheme = darkColorScheme(
+private fun buildDarkScheme(
+    tokens: PaletteAccentTokens,
+    amoled: Boolean,
+    highContrast: Boolean = false
+): ColorScheme = darkColorScheme(
     primary = tokens.darkPrimary,
     onPrimary = tokens.darkOnPrimary,
     primaryContainer = if (amoled) QuietAmoledElevated else tokens.darkPrimaryContainer,
@@ -524,7 +534,7 @@ private fun buildDarkScheme(tokens: PaletteAccentTokens, amoled: Boolean): Color
     surfaceContainerHigh = if (amoled) QuietAmoledElevated else tokens.darkSurfaceHigh,
     surfaceContainerHighest = if (amoled) QuietAmoledHairline else tokens.darkSurfaceHighest,
     outline = QuietDarkMuted,
-    outlineVariant = if (amoled) QuietAmoledHairline else tokens.darkHairline,
+    outlineVariant = if (amoled) QuietAmoledHairline else if (highContrast) QuietDarkMuted else tokens.darkHairline,
     error = Color(0xFFF87171),
     onError = QuietDarkCanvas,
     errorContainer = Color(0xFF3F1313),
@@ -546,7 +556,12 @@ private val DefaultLightSemantic = SemanticColors(
     hairline = QuietLightHairline
 )
 
-private fun buildSemanticColors(colorScheme: ColorScheme, useDark: Boolean, amoled: Boolean): SemanticColors {
+private fun buildSemanticColors(
+    colorScheme: ColorScheme,
+    useDark: Boolean,
+    amoled: Boolean,
+    highContrast: Boolean = false
+): SemanticColors {
     return if (useDark) {
         SemanticColors(
             success = Color(0xFF34D399),
@@ -560,7 +575,7 @@ private fun buildSemanticColors(colorScheme: ColorScheme, useDark: Boolean, amol
             onInfoBlueContainer = Color(0xFFBFDBFE),
             neutralBadge = if (amoled) QuietAmoledWell else QuietDarkWell,
             onNeutralBadge = QuietDarkSecondary,
-            hairline = if (amoled) QuietAmoledHairline else QuietDarkHairline
+            hairline = if (highContrast) QuietDarkMuted else if (amoled) QuietAmoledHairline else QuietDarkHairline
         )
     } else {
         SemanticColors(
@@ -575,12 +590,15 @@ private fun buildSemanticColors(colorScheme: ColorScheme, useDark: Boolean, amol
             onInfoBlueContainer = Color(0xFF1E3A8A),
             neutralBadge = QuietLightWell,
             onNeutralBadge = QuietLightSecondary,
-            hairline = QuietLightHairline
+            hairline = if (highContrast) QuietLightMuted else QuietLightHairline
         )
     }
 }
 
 val LocalSemanticColors = staticCompositionLocalOf { DefaultLightSemantic }
+
+/** True when the system animator duration scale is 0 (user disabled animations). */
+val LocalReducedMotion = staticCompositionLocalOf { false }
 
 val LoraFontFamily = FontFamily(
     Font(R.font.lora, FontWeight.Normal),
@@ -760,6 +778,7 @@ fun UnimalOneTheme(
     themeMode: ThemeMode = ThemeMode.SYSTEM,
     colorPalette: ColorPalette = ColorPalette.EMERALD,
     dynamicColor: Boolean = false,
+    highContrast: Boolean = false,
     content: @Composable () -> Unit
 ) {
     val systemDark = isSystemInDarkTheme()
@@ -781,7 +800,13 @@ fun UnimalOneTheme(
         PaletteMap[colorPalette] ?: PaletteMap.getValue(ColorPalette.EMERALD)
     }
 
-    val colorScheme: ColorScheme = remember(themeMode, colorPalette, dynamicColor, useDark, useAmoled, context) {
+    val reducedMotion = remember(context) {
+        runCatching {
+            Settings.Global.getFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f)
+        }.getOrDefault(1f) == 0f
+    }
+
+    val colorScheme: ColorScheme = remember(themeMode, colorPalette, dynamicColor, highContrast, useDark, useAmoled, context) {
         val dynamicBase = if (dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             runCatching {
                 if (useDark) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
@@ -798,16 +823,16 @@ fun UnimalOneTheme(
                 surfaceContainer = QuietAmoledWell,
                 surfaceContainerHigh = QuietAmoledElevated,
                 surfaceContainerHighest = QuietAmoledHairline,
-                outlineVariant = QuietAmoledHairline
+                outlineVariant = if (highContrast) dynamicBase.outline else QuietAmoledHairline
             )
-            dynamicBase != null -> dynamicBase
-            useDark -> buildDarkScheme(paletteTokens, amoled = useAmoled)
-            else -> buildLightScheme(paletteTokens)
+            dynamicBase != null -> if (highContrast) dynamicBase.copy(outlineVariant = dynamicBase.outline) else dynamicBase
+            useDark -> buildDarkScheme(paletteTokens, amoled = useAmoled, highContrast = highContrast)
+            else -> buildLightScheme(paletteTokens, highContrast = highContrast)
         }
     }
 
-    val semantic = remember(colorScheme, useDark, useAmoled) {
-        buildSemanticColors(colorScheme, useDark, useAmoled)
+    val semantic = remember(colorScheme, useDark, useAmoled, highContrast) {
+        buildSemanticColors(colorScheme, useDark, useAmoled, highContrast)
     }
 
     if (!view.isInEditMode) {
@@ -820,7 +845,8 @@ fun UnimalOneTheme(
     }
 
     CompositionLocalProvider(
-        LocalSemanticColors provides semantic
+        LocalSemanticColors provides semantic,
+        LocalReducedMotion provides reducedMotion
     ) {
         MaterialTheme(
             colorScheme = colorScheme,

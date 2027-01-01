@@ -35,6 +35,7 @@ class SettingsRepository(private val context: Context) {
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val COLOR_PALETTE = stringPreferencesKey("color_palette")
         val DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color")
+        val HIGH_CONTRAST = booleanPreferencesKey("high_contrast_enabled")
         val LANGUAGE = stringPreferencesKey("language")
         val APP_LOCK = booleanPreferencesKey("app_lock")
         val FLAG_SECURE = booleanPreferencesKey("flag_secure")
@@ -53,6 +54,7 @@ class SettingsRepository(private val context: Context) {
             themeMode = runCatching { ThemeMode.valueOf(prefs[Keys.THEME_MODE] ?: "SYSTEM") }.getOrDefault(ThemeMode.SYSTEM),
             colorPalette = runCatching { ColorPalette.valueOf(prefs[Keys.COLOR_PALETTE] ?: "EMERALD") }.getOrDefault(ColorPalette.EMERALD),
             dynamicColorEnabled = prefs[Keys.DYNAMIC_COLOR] ?: false,
+            highContrastEnabled = prefs[Keys.HIGH_CONTRAST] ?: false,
             language = AppLanguage.entries.firstOrNull { it.code == prefs[Keys.LANGUAGE] } ?: AppLanguage.INDONESIAN,
             appLockEnabled = prefs[Keys.APP_LOCK] ?: false,
             flagSecureEnabled = prefs[Keys.FLAG_SECURE] ?: false,
@@ -84,6 +86,10 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setDynamicColor(enabled: Boolean) {
         context.settingsDataStore.edit { it[Keys.DYNAMIC_COLOR] = enabled }
+    }
+
+    suspend fun setHighContrast(enabled: Boolean) {
+        context.settingsDataStore.edit { it[Keys.HIGH_CONTRAST] = enabled }
     }
 
     suspend fun setLanguage(language: AppLanguage) {

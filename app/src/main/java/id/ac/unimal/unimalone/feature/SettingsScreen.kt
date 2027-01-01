@@ -97,6 +97,7 @@ fun SettingsScreen(
     onThemeChange: (ThemeMode) -> Unit,
     onColorPaletteChange: (ColorPalette) -> Unit,
     onDynamicColorChange: (Boolean) -> Unit,
+    onHighContrastChange: (Boolean) -> Unit,
     onLanguageChange: (AppLanguage) -> Unit,
     onAppLockChange: (Boolean) -> Unit,
     onFlagSecureChange: (Boolean) -> Unit,
@@ -305,6 +306,30 @@ fun SettingsScreen(
                             enabled = supportsDynamicColor,
                             onCheckedChange = onDynamicColorChange,
                             modifier = Modifier.testTag("settings_dynamic_color_switch")
+                        )
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+                            Text(
+                                text = stringResource(R.string.settings_high_contrast),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = stringResource(R.string.settings_high_contrast_hint),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        QuietSwitch(
+                            checked = settings.highContrastEnabled,
+                            onCheckedChange = onHighContrastChange,
+                            modifier = Modifier.testTag("settings_high_contrast_switch")
                         )
                     }
 

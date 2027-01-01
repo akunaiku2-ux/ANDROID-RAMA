@@ -250,6 +250,7 @@ class UnimalViewModel(application: Application) : AndroidViewModel(application) 
     fun setThemeMode(mode: ThemeMode) { viewModelScope.launch { container.settingsRepository.setThemeMode(mode) } }
     fun setColorPalette(palette: ColorPalette) { viewModelScope.launch { container.settingsRepository.setColorPalette(palette) } }
     fun setDynamicColor(enabled: Boolean) { viewModelScope.launch { container.settingsRepository.setDynamicColor(enabled) } }
+    fun setHighContrast(enabled: Boolean) { viewModelScope.launch { container.settingsRepository.setHighContrast(enabled) } }
     fun setLanguage(lang: AppLanguage) { viewModelScope.launch { container.settingsRepository.setLanguage(lang) } }
     fun setAppLock(enabled: Boolean) { viewModelScope.launch { container.settingsRepository.setAppLock(enabled) } }
     fun setFlagSecure(enabled: Boolean) { viewModelScope.launch { container.settingsRepository.setFlagSecure(enabled) } }

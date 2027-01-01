@@ -1319,4 +1319,6 @@
     <string name="pdf_jump_title">Loncat ke halaman</string>
     <string name="pdf_jump_hint">Masukkan nomor halaman atau geser slider (1–%1$d).</string>
     <string name="pdf_jump_go">Buka</string>
+    <string name="settings_high_contrast">Kontras tinggi</string>
+    <string name="settings_high_contrast_hint">Garis tepi (hairline/outline) lebih tegas agar terbaca pengguna low-vision.</string>
 </resources>

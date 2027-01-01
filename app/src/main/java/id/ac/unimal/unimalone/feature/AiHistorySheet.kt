@@ -60,6 +60,7 @@ import androidx.compose.ui.unit.sp
 import id.ac.unimal.unimalone.ai.AiConversationKind
 import id.ac.unimal.unimalone.ai.AiConversationSummary
 import androidx.annotation.StringRes
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import com.example.R
 import id.ac.unimal.unimalone.design.ConfirmationDialog
@@ -67,7 +68,6 @@ import id.ac.unimal.unimalone.design.LocalSemanticColors
 import id.ac.unimal.unimalone.design.MinimalFilterPill
 import java.text.SimpleDateFormat
 import java.util.Date
-import java.util.Locale
 
 private enum class HistoryFilter(@StringRes val labelRes: Int) {
     ALL(R.string.ai_filter_all),
@@ -410,6 +410,7 @@ private fun AiHistoryRowCard(
 
 @Composable
 private fun formatRelativeTime(timestampMs: Long): String {
+    val locale = LocalConfiguration.current.locales[0]
     val diffMs = (System.currentTimeMillis() - timestampMs).coerceAtLeast(0L)
     val minutes = diffMs / 60_000L
     val hours = diffMs / 3_600_000L
@@ -419,6 +420,6 @@ private fun formatRelativeTime(timestampMs: Long): String {
         minutes < 60 -> stringResource(R.string.ai_time_minutes_ago, minutes)
         hours < 24 -> stringResource(R.string.ai_time_hours_ago, hours)
         days < 7 -> stringResource(R.string.ai_time_days_ago, days)
-        else -> SimpleDateFormat("d MMM yyyy", Locale.getDefault()).format(Date(timestampMs))
+        else -> SimpleDateFormat("d MMM yyyy", locale).format(Date(timestampMs))
     }
 }
