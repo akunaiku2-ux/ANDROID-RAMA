@@ -4,17 +4,17 @@
   <style>
     .sans { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-    .ink { fill: #111113; }
-    .sec { fill: #111113; fill-opacity: .72; }
-    .acc { fill: #0B6E4F; }
-    .frame { fill: #FFFFFF; stroke: #EAEAEF; stroke-width: 1; }
-    .node { fill: #F4F4F5; stroke: #EAEAEF; stroke-width: 1; }
-    .rule { stroke: #EAEAEF; stroke-width: 1; fill: none; }
-    .wire { stroke: #111113; stroke-opacity: .45; stroke-width: 1.5; fill: none; }
-    .head { stroke: #111113; stroke-opacity: .45; stroke-width: 1.5; fill: #111113; fill-opacity: .45; }
-    .pkt { fill: #0B6E4F; animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); animation-iteration-count: infinite; transform-box: fill-box; transform-origin: center; }
-    .ring { fill: none; stroke: #0B6E4F; stroke-width: 1.5; opacity: 0; animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); animation-iteration-count: infinite; transform-box: fill-box; transform-origin: center; }
-    .glow { fill: #0B6E4F; opacity: 0; animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); animation-iteration-count: infinite; transform-box: fill-box; transform-origin: center; }
+    .ink { fill: #544E42; }
+    .sec { fill: #544E42; fill-opacity: .85; }
+    .acc { fill: #5E9C7F; }
+    .frame { fill: #FCF8F1; stroke: #EADBC6; stroke-width: 1; }
+    .node { fill: #FFFFFF; stroke: #EADBC6; stroke-width: 1; }
+    .rule { stroke: #EADBC6; stroke-width: 1; fill: none; }
+    .wire { stroke: #544E42; stroke-opacity: .55; stroke-width: 1.5; fill: none; }
+    .head { stroke: #544E42; stroke-opacity: .55; stroke-width: 1.5; fill: #544E42; fill-opacity: .55; }
+    .pkt { fill: #5E9C7F; animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); animation-iteration-count: infinite; transform-box: fill-box; transform-origin: center; }
+    .ring { fill: none; stroke: #5E9C7F; stroke-width: 1.5; opacity: 0; animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); animation-iteration-count: infinite; transform-box: fill-box; transform-origin: center; }
+    .glow { fill: #5E9C7F; opacity: 0; animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); animation-iteration-count: infinite; transform-box: fill-box; transform-origin: center; }
     .bead { animation: bead 16s cubic-bezier(0.37, 0, 0.63, 1) infinite; transform-box: fill-box; transform-origin: center; }
     @keyframes bead {
       0% { transform: translateX(0); opacity: 0; }
