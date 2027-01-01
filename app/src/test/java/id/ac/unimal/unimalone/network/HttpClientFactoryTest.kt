@@ -240,8 +240,8 @@ class HttpClientFactoryTest {
         )
         assertEquals(12_000, client.connectTimeoutMillis)
         assertEquals(18_000, client.readTimeoutMillis)
-        assertEquals(false, client.followRedirects())
-        assertEquals(false, client.followSslRedirects())
-        assertTrue(client.interceptors().any { it is SecurityPolicyInterceptor })
+        assertEquals(false, client.followRedirects)
+        assertEquals(false, client.followSslRedirects)
+        assertTrue(client.interceptors.any { it is SecurityPolicyInterceptor })
     }
 }
