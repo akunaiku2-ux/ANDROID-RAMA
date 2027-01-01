@@ -109,11 +109,15 @@ class HttpClientFactory(
 ) {
     val cookieJar = IsolatedSessionCookieJar()
 
-    private val httpCache: Cache? = httpCacheDir?.let { dir ->
-        runCatching {
-            if (!dir.exists()) dir.mkdirs()
-            Cache(dir, HTTP_CACHE_SIZE_BYTES)
-        }.getOrNull()
+    // A-10: lazy agar konstruksi factory (Application.onCreate, main thread) tidak
+    // melakukan disk IO; direktori cache dibuat saat client pertama dibangun.
+    private val httpCache: Cache? by lazy {
+        httpCacheDir?.let { dir ->
+            runCatching {
+                if (!dir.exists()) dir.mkdirs()
+                Cache(dir, HTTP_CACHE_SIZE_BYTES)
+            }.getOrNull()
+        }
     }
 
     val client: OkHttpClient by lazy {
