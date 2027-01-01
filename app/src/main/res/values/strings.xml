@@ -699,4 +699,72 @@
     <string name="sfx_apa_clip_label">Metodologi Sampel</string>
     <string name="sfx_apa_copied_msg">Paragraf metodologi sampel disalin.</string>
     <string name="sfx_copy_apa_button">Salin Paragraf Metodologi</string>
+    <string name="stu_tab_data">Data &amp; Asumsi</string>
+    <string name="stu_tab_tests">Uji Statistik</string>
+    <string name="stu_tab_ols">Regresi OLS</string>
+    <string name="stu_tab_likert">Likert α</string>
+    <string name="stu_tab_charts">Grafik Kustom</string>
+    <string name="stu_tab_power">Power &amp; Meta</string>
+    <string name="stu_xlsx_loaded">XLSX dimuat: %1$d baris × %2$d kolom.</string>
+    <string name="stu_csv_loaded">CSV/TSV dimuat.</string>
+    <string name="stu_file_failed">Gagal membaca file: %1$s</string>
+    <string name="stu_warn_sample_data">Data aktif masih merupakan contoh awal (SAMPLE_CSV).</string>
+    <string name="stu_warn_small_sample">Ukuran sampel sangat kecil (n=%1$d).</string>
+    <string name="stu_input_title">Input Data Mentah (Paste Excel/Sheets, CSV, atau .xlsx)</string>
+    <string name="stu_sample_notice">Contoh awal saja (dapat diedit atau dihapus). Ganti dengan data penelitian Anda sendiri sebelum dipakai untuk Bab IV.</string>
+    <string name="stu_import_file">Impor CSV/XLSX</string>
+    <string name="stu_scan_ocr_cd">Scan OCR tabel</string>
+    <string name="stu_clear_data">Kosongkan</string>
+    <string name="stu_data_cleared">Data dikosongkan. Tempel atau impor dataset Anda.</string>
+    <string name="stu_raw_table_label">Tabel data (koma / tab / titik koma)</string>
+    <string name="stu_detected_line">Terdeteksi: %1$d baris × %2$d kolom (%3$s)</string>
+    <string name="stu_assumption_header">%1$s (n = %2$d, missing %3$s)</string>
+    <string name="stu_assumption_stats">Mean %1$s · Median %2$s · SD %3$s</string>
+    <string name="stu_assumption_skew">Skew %1$s · Kurt %2$s · Outlier IQR %3$d / |z|&gt;3 %4$d</string>
+    <string name="stu_table_one_title">Table-1 Generator (Karakteristik Data)</string>
+    <string name="stu_no_group">Tanpa Grup</string>
+    <string name="stu_group_label">Grup: %1$s</string>
+    <string name="stu_no_numeric_vars">Belum ada variabel numerik valid.</string>
+    <string name="stu_table_one_row">%1$s (n=%2$d, miss %3$s)</string>
+    <string name="stu_table_one_stats">Mean±SD: %1$s · Median[IQR]: %2$s</string>
+    <string name="stu_table_one_p_suffix"> · %1$s p=%2$s</string>
+    <string name="stu_select_x">Pilih Kolom X / Kelompok 1</string>
+    <string name="stu_select_y">Pilih Kolom Y / Kelompok 2</string>
+    <string name="stu_result_line">%1$s = %2$s · p = %3$s</string>
+    <string name="stu_result_effect"> · %1$s = %2$s</string>
+    <string name="stu_welch_title">Welch\'s ANOVA + Post-Hoc (Games-Howell &amp; Tukey HSD)</string>
+    <string name="stu_welch_stats">F(%1$s, %2$s) = %3$s · p = %4$s · ω²≈%5$s</string>
+    <string name="stu_welch_pairwise">%1$s vs %2$s: Δ=%3$s · GH p=%4$s · Tukey p=%5$s</string>
+    <string name="stu_roc_title">Kurva ROC &amp; AUC (Q7)</string>
+    <string name="stu_roc_labels">Label biner 0/1 (pisah koma)</string>
+    <string name="stu_roc_scores">Skor / probabilitas (pisah koma)</string>
+    <string name="stu_roc_result">AUC = %1$s · Optimal cutoff = %2$s (TPR=%3$s, FPR=%4$s, J=%5$s)</string>
+    <string name="stu_roc_export_button">Pratinjau &amp; Ekspor Kurva ROC</string>
+    <string name="stu_ols_min_cols">Minimal diperlukan 2 kolom (prediktor X dan variabel terikat Y = kolom terakhir).</string>
+    <string name="stu_ols_insufficient">Data tidak mencukupi atau kolinear sempurna untuk regresi OLS.</string>
+    <string name="stu_ols_title">OLS Berganda: Y = %1$s</string>
+    <string name="stu_ols_r2">R² = %1$s · Adj R² = %2$s · F = %3$s (p = %4$s)</string>
+    <string name="stu_intercept">(Intercept)</string>
+    <string name="stu_vif_suffix"> · VIF %1$s</string>
+    <string name="stu_coef_row">%1$s: b=%2$s, SE=%3$s, t=%4$s, p=%5$s%6$s</string>
+    <string name="stu_classical_title">Asumsi Klasik:</string>
+    <string name="stu_dw_line">• Durbin-Watson: %1$s (ideal mendekati 2,0)</string>
+    <string name="stu_glejser_line">• Glejser |r| maks: %1$s</string>
+    <string name="stu_resid_norm_line">• Normalitas Residual: p = %1$s</string>
+    <string name="stu_ramsey_line">• Ramsey RESET (ŷ², ŷ³): F = %1$s, p = %2$s</string>
+    <string name="stu_coef_plot_title">Coefficient Plot (OLS): %1$s</string>
+    <string name="stu_coef_plot_source">OLS QR Householder · β ± 95%% CI</string>
+    <string name="stu_coef_plot_button">Pratinjau &amp; Ekspor Coefficient Plot (β ± 95%% CI)</string>
+    <string name="stu_likert_title">Validitas &amp; Reliabilitas Kuesioner Likert</string>
+    <string name="stu_likert_min">Dibutuhkan minimal 3 responden lengkap dan 2 kolom item.</string>
+    <string name="stu_cronbach_line">Cronbach\'s Alpha (α) = %1$s</string>
+    <string name="stu_likert_sub">%1$s · n=%2$d, k=%3$d item</string>
+    <string name="stu_item_fallback">Item %1$d</string>
+    <string name="stu_item_total_line">%1$s: r_item-total = %2$s · α jika dihapus = %3$s</string>
+    <string name="stu_reliability_extras">KR-20: %1$s · KR-21: %2$s · Split-Half SB: %3$s · McDonald\'s ω: %4$s</string>
+    <string name="stu_icc_line">ICC(2,1) Agreement: %1$s · ICC(3,1) Consistency: %2$s (%3$s)</string>
+    <string name="stu_chart_data_fallback">Data</string>
+    <string name="stu_chart_source">Sumber: data riset lokal · Diakses %1$s</string>
+    <string name="stu_export_charts_button">Ekspor SVG / Vector PDF / 300–600 DPI</string>
+    <string name="stu_ocr_loaded">Hasil OCR dimuat ke Studio Statistik.</string>
 </resources>

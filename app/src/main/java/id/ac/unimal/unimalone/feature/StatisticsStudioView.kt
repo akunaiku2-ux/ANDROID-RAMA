@@ -122,7 +122,19 @@ fun StatisticsStudioView(
     val context = LocalContext.current
     val semantic = LocalSemanticColors.current
     val scope = rememberCoroutineScope()
-    val tabs = listOf("Data & Asumsi", "Uji Statistik", "Regresi OLS", "Likert α", "Grafik Kustom", "Power & Meta")
+    val tabResIds = listOf(R.string.stu_tab_data, R.string.stu_tab_tests, R.string.stu_tab_ols, R.string.stu_tab_likert, R.string.stu_tab_charts, R.string.stu_tab_power)
+    val xlsxLoadedFormat = stringResource(R.string.stu_xlsx_loaded)
+    val csvLoadedMsg = stringResource(R.string.stu_csv_loaded)
+    val fileFailedFormat = stringResource(R.string.stu_file_failed)
+    val dataClearedMsg = stringResource(R.string.stu_data_cleared)
+    val sampleWarningText = stringResource(R.string.stu_warn_sample_data)
+    val smallSampleWarningFormat = stringResource(R.string.stu_warn_small_sample)
+    val ocrLoadedMsg = stringResource(R.string.stu_ocr_loaded)
+    val coefPlotTitleFormat = stringResource(R.string.stu_coef_plot_title)
+    val coefPlotSource = stringResource(R.string.stu_coef_plot_source)
+    val chartDataFallback = stringResource(R.string.stu_chart_data_fallback)
+    val chartSourceFootnote = stringResource(R.string.stu_chart_source, OpenDataExtendedClient.todayIso())
+    val activeTabLabel = stringResource(tabResIds[tab])
 
     var table by remember { mutableStateOf(StatisticsStudioEngine.parseTableText(rawData)) }
     var exportScene by remember { mutableStateOf<ExportFigureScene?>(null) }
@@ -155,13 +167,13 @@ fun StatisticsStudioView(
                 if (parsedTable != null) {
                     table = parsedTable
                     onIsSampleActiveChange(false)
-                    onShowMessage("XLSX dimuat: ${parsedTable.rows.size} baris × ${parsedTable.headers.size} kolom.")
+                    onShowMessage(xlsxLoadedFormat.format(parsedTable.rows.size, parsedTable.headers.size))
                 } else if (loadedText != null) {
                     onRawDataChange(loadedText)
                     onIsSampleActiveChange(false)
-                    onShowMessage("CSV/TSV dimuat.")
+                    onShowMessage(csvLoadedMsg)
                 }
-            }.onFailure { onShowMessage("Gagal membaca file: ${it.message}") }
+            }.onFailure { onShowMessage(fileFailedFormat.format(it.message)) }
         }
     }
 
@@ -174,8 +186,8 @@ fun StatisticsStudioView(
         val xVals = table.columnValues(safeX)
         val yVals = table.columnValues(safeY)
         val warnings = mutableListOf<String>()
-        if (isSampleActive) warnings.add("Data aktif masih merupakan contoh awal (SAMPLE_CSV).")
-        if (table.rows.size < 10) warnings.add("Ukuran sampel sangat kecil (n=${table.rows.size}).")
+        if (isSampleActive) warnings.add(sampleWarningText)
+        if (table.rows.size < 10) warnings.add(smallSampleWarningFormat.format(table.rows.size))
         val pearson = StatisticsStudioEngine.pearsonCorrelation(xVals, yVals)
         val tTest = StatisticsStudioEngine.independentTTest(xVals, yVals)
         val ols = if (table.headers.size >= 2) {
@@ -188,7 +200,7 @@ fun StatisticsStudioView(
             )
         } else null
         val out = buildString {
-            append("Tab aktif: ${tabs[tab]}; Baris: ${table.rows.size}; Kolom: ${table.headers.joinToString(", ")}")
+            append("Tab aktif: $activeTabLabel; Baris: ${table.rows.size}; Kolom: ${table.headers.joinToString(", ")}")
             pearson?.let { append("\nPearson r($xName, $yName) = ${fmt(it.primaryStatValue)}, p = ${it.pValue?.let(StatisticsStudioEngine::fmtP) ?: "-"}") }
             tTest?.let { append("\nt-test($xName vs $yName): ${it.primaryStatLabel} = ${fmt(it.primaryStatValue)}, p = ${it.pValue?.let(StatisticsStudioEngine::fmtP) ?: "-"}") }
             ols?.let { append("\nOLS R² = ${fmt(it.rSquared)}, Adj R² = ${fmt(it.adjustedRSquared)}, DW = ${fmt(it.durbinWatson)}, Glejser max |r| = ${fmt(it.glejserMaxAbsCorr)}") }
@@ -235,8 +247,8 @@ fun StatisticsStudioView(
                 .padding(bottom = 10.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            tabs.forEachIndexed { idx, label ->
-                MinimalFilterPill(label = label, selected = tab == idx, onClick = { onTabChange(idx) })
+            tabResIds.forEachIndexed { idx, resId ->
+                MinimalFilterPill(label = stringResource(resId), selected = tab == idx, onClick = { onTabChange(idx) })
             }
         }
 
@@ -247,7 +259,7 @@ fun StatisticsStudioView(
                         modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(14.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Text("Input Data Mentah (Paste Excel/Sheets, CSV, atau .xlsx)", style = MaterialTheme.typography.titleSmall)
+                        Text(stringResource(R.string.stu_input_title), style = MaterialTheme.typography.titleSmall)
                         if (isSampleActive) {
                             Surface(
                                 color = semantic.warningContainer,
@@ -256,7 +268,7 @@ fun StatisticsStudioView(
                                 modifier = Modifier.fillMaxWidth().testTag("stats_sample_notice")
                             ) {
                                 Text(
-                                    text = "Contoh awal saja (dapat diedit atau dihapus). Ganti dengan data penelitian Anda sendiri sebelum dipakai untuk Bab IV.",
+                                    text = stringResource(R.string.stu_sample_notice),
                                     style = MaterialTheme.typography.labelSmall,
                                     modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp)
                                 )
@@ -272,14 +284,14 @@ fun StatisticsStudioView(
                             ) {
                                 Icon(Icons.Outlined.UploadFile, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(6.dp))
-                                Text("Impor CSV/XLSX")
+                                Text(stringResource(R.string.stu_import_file))
                             }
                             OutlinedButton(
                                 onClick = { showOcrDialog = true },
                                 shape = RoundedCornerShape(10.dp),
                                 modifier = Modifier.heightIn(min = 48.dp).testTag("stats_ocr_button")
                             ) {
-                                Icon(Icons.Outlined.DocumentScanner, contentDescription = "Scan OCR tabel", modifier = Modifier.size(18.dp))
+                                Icon(Icons.Outlined.DocumentScanner, contentDescription = stringResource(R.string.stu_scan_ocr_cd), modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(4.dp))
                                 Text("OCR")
                             }
@@ -288,7 +300,7 @@ fun StatisticsStudioView(
                                 shape = RoundedCornerShape(10.dp),
                                 modifier = Modifier.heightIn(min = 48.dp).testTag("stats_clear_data_button")
                             ) {
-                                Text("Kosongkan")
+                                Text(stringResource(R.string.stu_clear_data))
                             }
                             if (showClearDataConfirm) {
                                 ConfirmationDialog(
@@ -300,7 +312,7 @@ fun StatisticsStudioView(
                                         showClearDataConfirm = false
                                         onRawDataChange("")
                                         onIsSampleActiveChange(false)
-                                        onShowMessage("Data dikosongkan. Tempel atau impor dataset Anda.")
+                                        onShowMessage(dataClearedMsg)
                                     },
                                     onDismiss = { showClearDataConfirm = false },
                                     isDestructive = true
@@ -315,12 +327,12 @@ fun StatisticsStudioView(
                             },
                             minLines = 5,
                             maxLines = 9,
-                            label = { Text("Tabel data (koma / tab / titik koma)") },
+                            label = { Text(stringResource(R.string.stu_raw_table_label)) },
                             shape = RoundedCornerShape(10.dp),
                             colors = fieldColors,
                             modifier = Modifier.fillMaxWidth().testTag("stats_raw_input")
                         )
-                        Text("Terdeteksi: ${table.rows.size} baris × ${table.headers.size} kolom (${table.headers.joinToString(", ")})", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(stringResource(R.string.stu_detected_line, table.rows.size, table.headers.size, table.headers.joinToString(", ")), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
                 item(key = "assumptions_list") {
@@ -330,9 +342,9 @@ fun StatisticsStudioView(
                             if (rep != null) {
                                 Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
                                     Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                        Text("${rep.columnName} (n = ${rep.nValid}, missing ${String.format(Locale.US, "%.1f%%", rep.missingPct)})", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
-                                        Text("Mean ${fmt(rep.mean)} · Median ${fmt(rep.median)} · SD ${fmt(rep.sd)}", style = MaterialTheme.typography.bodySmall.merge(TabularNumericStyle))
-                                        Text("Skew ${fmt(rep.skewness)} · Kurt ${fmt(rep.excessKurtosis)} · Outlier IQR ${rep.iqrOutliers} / |z|>3 ${rep.zOutliers}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        Text(stringResource(R.string.stu_assumption_header, rep.columnName, rep.nValid, String.format(Locale.US, "%.1f%%", rep.missingPct)), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
+                                        Text(stringResource(R.string.stu_assumption_stats, fmt(rep.mean), fmt(rep.median), fmt(rep.sd)), style = MaterialTheme.typography.bodySmall.merge(TabularNumericStyle))
+                                        Text(stringResource(R.string.stu_assumption_skew, fmt(rep.skewness), fmt(rep.excessKurtosis), rep.iqrOutliers, rep.zOutliers), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                         Text(rep.recommendation, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
                                     }
                                 }
@@ -351,24 +363,24 @@ fun StatisticsStudioView(
                         modifier = Modifier.fillMaxWidth().testTag("stats_table_one_card")
                     ) {
                         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text("Table-1 Generator (Karakteristik Data)", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
+                            Text(stringResource(R.string.stu_table_one_title), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
                             Row(modifier = Modifier.horizontalScroll(rememberSaveableScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                MinimalFilterPill("Tanpa Grup", groupCol == -1, { groupCol = -1 })
+                                MinimalFilterPill(stringResource(R.string.stu_no_group), groupCol == -1, { groupCol = -1 })
                                 table.headers.forEachIndexed { idx, h ->
-                                    MinimalFilterPill("Grup: $h", groupCol == idx, { groupCol = idx })
+                                    MinimalFilterPill(stringResource(R.string.stu_group_label, h), groupCol == idx, { groupCol = idx })
                                 }
                             }
                             if (t1.rows.isEmpty()) {
-                                Text("Belum ada variabel numerik valid.", style = MaterialTheme.typography.bodySmall)
+                                Text(stringResource(R.string.stu_no_numeric_vars), style = MaterialTheme.typography.bodySmall)
                             } else {
                                 t1.rows.forEach { r ->
                                     HorizontalDivider(thickness = 0.5.dp, color = semantic.hairline)
-                                    Text("${r.variable} (n=${r.nValid}, miss ${String.format(Locale.US, "%.1f%%", r.missingPct)})", style = MaterialTheme.typography.labelMedium)
-                                    Text("Mean±SD: ${r.meanSd} · Median[IQR]: ${r.medianIqr}", style = MaterialTheme.typography.bodySmall.merge(TabularNumericStyle))
+                                    Text(stringResource(R.string.stu_table_one_row, r.variable, r.nValid, String.format(Locale.US, "%.1f%%", r.missingPct)), style = MaterialTheme.typography.labelMedium)
+                                    Text(stringResource(R.string.stu_table_one_stats, r.meanSd, r.medianIqr), style = MaterialTheme.typography.bodySmall.merge(TabularNumericStyle))
                                     if (r.groupSummaries.isNotEmpty()) {
                                         Text(
                                             t1.groupLabels.zip(r.groupSummaries).joinToString(" | ") { (g, s) -> "$g: $s" } +
-                                                (r.pValue?.let { " · ${r.testUsed} p=${StatisticsStudioEngine.fmtP(it)}" }.orEmpty()),
+                                                (r.pValue?.let { stringResource(R.string.stu_table_one_p_suffix, r.testUsed, StatisticsStudioEngine.fmtP(it)) }.orEmpty()),
                                             style = MaterialTheme.typography.labelSmall.merge(TabularNumericStyle),
                                             color = MaterialTheme.colorScheme.primary
                                         )
@@ -386,11 +398,11 @@ fun StatisticsStudioView(
                         modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(14.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Text("Pilih Kolom X / Kelompok 1", style = MaterialTheme.typography.labelMedium)
+                        Text(stringResource(R.string.stu_select_x), style = MaterialTheme.typography.labelMedium)
                         Row(modifier = Modifier.horizontalScroll(rememberSaveableScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             table.headers.forEachIndexed { i, h -> MinimalFilterPill(h, safeX == i, { onXColChange(i) }) }
                         }
-                        Text("Pilih Kolom Y / Kelompok 2", style = MaterialTheme.typography.labelMedium)
+                        Text(stringResource(R.string.stu_select_y), style = MaterialTheme.typography.labelMedium)
                         Row(modifier = Modifier.horizontalScroll(rememberSaveableScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             table.headers.forEachIndexed { i, h -> MinimalFilterPill(h, safeY == i, { onYColChange(i) }) }
                         }
@@ -426,8 +438,8 @@ fun StatisticsStudioView(
                             Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
                                 Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                     Text(res.testName, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
-                                    Text("${res.primaryStatLabel} = ${fmt(res.primaryStatValue)} · p = ${res.pValue?.let(StatisticsStudioEngine::fmtP) ?: "-"}" +
-                                        (res.effectSizeLabel?.let { " · $it = ${fmt(res.effectSizeValue ?: 0.0)}" }.orEmpty()),
+                                    Text(stringResource(R.string.stu_result_line, res.primaryStatLabel, fmt(res.primaryStatValue), res.pValue?.let(StatisticsStudioEngine::fmtP) ?: "-") +
+                                        (res.effectSizeLabel?.let { stringResource(R.string.stu_result_effect, it, fmt(res.effectSizeValue ?: 0.0)) }.orEmpty()),
                                         style = MaterialTheme.typography.bodyMedium.merge(TabularNumericStyle),
                                         color = MaterialTheme.colorScheme.primary
                                     )
@@ -439,11 +451,11 @@ fun StatisticsStudioView(
                         welchPostHoc?.let { wh ->
                             Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth().testTag("stats_welch_posthoc_card")) {
                                 Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                    Text("Welch's ANOVA + Post-Hoc (Games-Howell & Tukey HSD)", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
-                                    Text("F(${fmt(wh.df1)}, ${fmt(wh.df2)}) = ${fmt(wh.welchF)} · p = ${StatisticsStudioEngine.fmtP(wh.pValue)} · ω²≈${fmt(wh.omegaSquaredApprox)}", style = MaterialTheme.typography.bodySmall.merge(TabularNumericStyle), color = MaterialTheme.colorScheme.primary)
+                                    Text(stringResource(R.string.stu_welch_title), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
+                                    Text(stringResource(R.string.stu_welch_stats, fmt(wh.df1), fmt(wh.df2), fmt(wh.welchF), StatisticsStudioEngine.fmtP(wh.pValue), fmt(wh.omegaSquaredApprox)), style = MaterialTheme.typography.bodySmall.merge(TabularNumericStyle), color = MaterialTheme.colorScheme.primary)
                                     Text(wh.interpretation, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     wh.pairwise.forEach { pw ->
-                                        Text("${pw.groupA} vs ${pw.groupB}: Δ=${fmt(pw.meanDiff)} · GH p=${StatisticsStudioEngine.fmtP(pw.gamesHowellP)} · Tukey p=${StatisticsStudioEngine.fmtP(pw.tukeyHsdP)}", style = MaterialTheme.typography.labelSmall.merge(TabularNumericStyle))
+                                        Text(stringResource(R.string.stu_welch_pairwise, pw.groupA, pw.groupB, fmt(pw.meanDiff), StatisticsStudioEngine.fmtP(pw.gamesHowellP), StatisticsStudioEngine.fmtP(pw.tukeyHsdP)), style = MaterialTheme.typography.labelSmall.merge(TabularNumericStyle))
                                     }
                                 }
                             }
@@ -458,11 +470,11 @@ fun StatisticsStudioView(
                     val roc = remember(labels, scores) { QuantitativeExtensions.computeRocCurve(labels, scores) }
                     Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth().testTag("stats_roc_card")) {
                         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text("Kurva ROC & AUC (Q7)", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
-                            TextField(value = labelsInput, onValueChange = { labelsInput = it }, label = { Text("Label biner 0/1 (pisah koma)") }, singleLine = true, isError = labelsInput.isNotBlank() && labelsInput.split(',', ' ', ';').any { it.isNotBlank() && it.trim().toIntOrNull() == null }, supportingText = { if (labelsInput.isNotBlank() && labelsInput.split(',', ' ', ';').any { it.isNotBlank() && it.trim().toIntOrNull() == null }) Text(stringResource(R.string.field_must_be_integer)) }, colors = fieldColors, modifier = Modifier.fillMaxWidth())
-                            TextField(value = scoresInput, onValueChange = { scoresInput = it }, label = { Text("Skor / probabilitas (pisah koma)") }, singleLine = true, isError = scoresInput.isNotBlank() && scoresInput.split(',', ' ', ';').any { it.isNotBlank() && it.trim().toDoubleOrNull() == null }, supportingText = { if (scoresInput.isNotBlank() && scoresInput.split(',', ' ', ';').any { it.isNotBlank() && it.trim().toDoubleOrNull() == null }) Text(stringResource(R.string.field_must_be_number)) }, colors = fieldColors, modifier = Modifier.fillMaxWidth())
+                            Text(stringResource(R.string.stu_roc_title), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
+                            TextField(value = labelsInput, onValueChange = { labelsInput = it }, label = { Text(stringResource(R.string.stu_roc_labels)) }, singleLine = true, isError = labelsInput.isNotBlank() && labelsInput.split(',', ' ', ';').any { it.isNotBlank() && it.trim().toIntOrNull() == null }, supportingText = { if (labelsInput.isNotBlank() && labelsInput.split(',', ' ', ';').any { it.isNotBlank() && it.trim().toIntOrNull() == null }) Text(stringResource(R.string.field_must_be_integer)) }, colors = fieldColors, modifier = Modifier.fillMaxWidth())
+                            TextField(value = scoresInput, onValueChange = { scoresInput = it }, label = { Text(stringResource(R.string.stu_roc_scores)) }, singleLine = true, isError = scoresInput.isNotBlank() && scoresInput.split(',', ' ', ';').any { it.isNotBlank() && it.trim().toDoubleOrNull() == null }, supportingText = { if (scoresInput.isNotBlank() && scoresInput.split(',', ' ', ';').any { it.isNotBlank() && it.trim().toDoubleOrNull() == null }) Text(stringResource(R.string.field_must_be_number)) }, colors = fieldColors, modifier = Modifier.fillMaxWidth())
                             roc?.let { r ->
-                                Text("AUC = ${fmt(r.auc)} · Optimal cutoff = ${fmt(r.bestThreshold)} (TPR=${fmt(r.bestTpr)}, FPR=${fmt(r.bestFpr)}, J=${fmt(r.bestYoudenJ)})", style = MaterialTheme.typography.bodySmall.merge(TabularNumericStyle), color = MaterialTheme.colorScheme.primary)
+                                Text(stringResource(R.string.stu_roc_result, fmt(r.auc), fmt(r.bestThreshold), fmt(r.bestTpr), fmt(r.bestFpr), fmt(r.bestYoudenJ)), style = MaterialTheme.typography.bodySmall.merge(TabularNumericStyle), color = MaterialTheme.colorScheme.primary)
                                 Button(
                                     onClick = { exportScene = QuantitativeExtensions.buildRocPlotScene(r) },
                                     shape = RoundedCornerShape(10.dp),
@@ -470,7 +482,7 @@ fun StatisticsStudioView(
                                 ) {
                                     Icon(Icons.Outlined.Download, contentDescription = null, modifier = Modifier.size(18.dp))
                                     Spacer(Modifier.width(6.dp))
-                                    Text("Pratinjau & Ekspor Kurva ROC")
+                                    Text(stringResource(R.string.stu_roc_export_button))
                                 }
                             }
                         }
@@ -481,7 +493,7 @@ fun StatisticsStudioView(
             2 -> LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 item(key = "ols_output") {
                     if (table.headers.size < 2) {
-                        Text("Minimal diperlukan 2 kolom (prediktor X dan variabel terikat Y = kolom terakhir).", style = MaterialTheme.typography.bodySmall)
+                        Text(stringResource(R.string.stu_ols_min_cols), style = MaterialTheme.typography.bodySmall)
                     } else {
                         val yIdx = table.headers.lastIndex
                         val predIndices = (0 until yIdx).toList()
@@ -491,28 +503,28 @@ fun StatisticsStudioView(
                         val ols = StatisticsStudioEngine.multipleLinearRegressionOls(yVals, xCols)
 
                         if (ols == null) {
-                            Text("Data tidak mencukupi atau kolinear sempurna untuk regresi OLS.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                            Text(stringResource(R.string.stu_ols_insufficient), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                         } else {
                             Column(
                                 modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(14.dp),
                                 verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
-                                Text("OLS Berganda: Y = ${table.headers[yIdx]}", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
-                                Text("R² = ${fmt(ols.rSquared)} · Adj R² = ${fmt(ols.adjustedRSquared)} · F = ${fmt(ols.fStat)} (p = ${StatisticsStudioEngine.fmtP(ols.fPValue)})", style = MaterialTheme.typography.bodySmall.merge(TabularNumericStyle), color = MaterialTheme.colorScheme.primary)
+                                Text(stringResource(R.string.stu_ols_title, table.headers[yIdx]), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
+                                Text(stringResource(R.string.stu_ols_r2, fmt(ols.rSquared), fmt(ols.adjustedRSquared), fmt(ols.fStat), StatisticsStudioEngine.fmtP(ols.fPValue)), style = MaterialTheme.typography.bodySmall.merge(TabularNumericStyle), color = MaterialTheme.colorScheme.primary)
                                 HorizontalDivider(thickness = 0.5.dp, color = semantic.hairline)
                                 ols.coefficients.forEachIndexed { idx, b ->
-                                    val lbl = if (idx == 0) "(Intercept)" else table.headers[predIndices[idx - 1]]
-                                    val vifText = if (idx == 0) "" else " · VIF ${fmt(ols.vifs[idx - 1])}"
-                                    Text("$lbl: b=${fmt(b)}, SE=${fmt(ols.stdErrors[idx])}, t=${fmt(ols.tStats[idx])}, p=${StatisticsStudioEngine.fmtP(ols.pValues[idx])}$vifText", style = MaterialTheme.typography.bodySmall.merge(TabularNumericStyle))
+                                    val lbl = if (idx == 0) stringResource(R.string.stu_intercept) else table.headers[predIndices[idx - 1]]
+                                    val vifText = if (idx == 0) "" else stringResource(R.string.stu_vif_suffix, fmt(ols.vifs[idx - 1]))
+                                    Text(stringResource(R.string.stu_coef_row, lbl, fmt(b), fmt(ols.stdErrors[idx]), fmt(ols.tStats[idx]), StatisticsStudioEngine.fmtP(ols.pValues[idx]), vifText), style = MaterialTheme.typography.bodySmall.merge(TabularNumericStyle))
                                 }
                                 HorizontalDivider(thickness = 0.5.dp, color = semantic.hairline)
-                                Text("Asumsi Klasik:", style = MaterialTheme.typography.labelLarge)
-                                Text("• Durbin-Watson: ${fmt(ols.durbinWatson)} (ideal mendekati 2,0)", style = MaterialTheme.typography.bodySmall)
-                                Text("• Glejser |r| maks: ${fmt(ols.glejserMaxAbsCorr)}", style = MaterialTheme.typography.bodySmall)
-                                Text("• Normalitas Residual: p = ${StatisticsStudioEngine.fmtP(ols.residualNormalityP)}", style = MaterialTheme.typography.bodySmall)
+                                Text(stringResource(R.string.stu_classical_title), style = MaterialTheme.typography.labelLarge)
+                                Text(stringResource(R.string.stu_dw_line, fmt(ols.durbinWatson)), style = MaterialTheme.typography.bodySmall)
+                                Text(stringResource(R.string.stu_glejser_line, fmt(ols.glejserMaxAbsCorr)), style = MaterialTheme.typography.bodySmall)
+                                Text(stringResource(R.string.stu_resid_norm_line, StatisticsStudioEngine.fmtP(ols.residualNormalityP)), style = MaterialTheme.typography.bodySmall)
                                 if (ols.ramseyResetF != null && ols.ramseyResetP != null) {
                                     Text(
-                                        "• Ramsey RESET (ŷ², ŷ³): F = ${fmt(ols.ramseyResetF)}, p = ${StatisticsStudioEngine.fmtP(ols.ramseyResetP)}",
+                                        stringResource(R.string.stu_ramsey_line, fmt(ols.ramseyResetF), StatisticsStudioEngine.fmtP(ols.ramseyResetP)),
                                         style = MaterialTheme.typography.bodySmall.merge(TabularNumericStyle)
                                     )
                                 }
@@ -523,14 +535,14 @@ fun StatisticsStudioView(
                                             table = table,
                                             xCol = safeX,
                                             yCol = yIdx,
-                                            title = "Coefficient Plot (OLS): ${table.headers[yIdx]}",
-                                            sourceFootnote = "OLS QR Householder · β ± 95% CI"
+                                            title = coefPlotTitleFormat.format(table.headers[yIdx]),
+                                            sourceFootnote = coefPlotSource
                                         )
                                     },
                                     shape = RoundedCornerShape(10.dp),
                                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("stats_export_coef_plot_button")
                                 ) {
-                                    Text("Pratinjau & Ekspor Coefficient Plot (β ± 95% CI)")
+                                    Text(stringResource(R.string.stu_coef_plot_button))
                                 }
                             }
                         }
@@ -546,29 +558,29 @@ fun StatisticsStudioView(
                         modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(14.dp),
                         verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        Text("Validitas & Reliabilitas Kuesioner Likert", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
+                        Text(stringResource(R.string.stu_likert_title), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
                         if (rel == null) {
-                            Text("Dibutuhkan minimal 3 responden lengkap dan 2 kolom item.", style = MaterialTheme.typography.bodySmall)
+                            Text(stringResource(R.string.stu_likert_min), style = MaterialTheme.typography.bodySmall)
                         } else {
                             Surface(color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f), shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
                                 Column(modifier = Modifier.padding(12.dp)) {
-                                    Text("Cronbach's Alpha (α) = ${fmt(rel.cronbachAlpha)}", style = MaterialTheme.typography.headlineSmall.merge(TabularNumericStyle).copy(fontWeight = FontWeight.Bold))
-                                    Text("${rel.interpretation} · n=${rel.nRespondents}, k=${rel.nItems} item", style = MaterialTheme.typography.bodySmall)
+                                    Text(stringResource(R.string.stu_cronbach_line, fmt(rel.cronbachAlpha)), style = MaterialTheme.typography.headlineSmall.merge(TabularNumericStyle).copy(fontWeight = FontWeight.Bold))
+                                    Text(stringResource(R.string.stu_likert_sub, rel.interpretation, rel.nRespondents, rel.nItems), style = MaterialTheme.typography.bodySmall)
                                 }
                             }
                             rel.correctedItemTotalR.forEachIndexed { idx, r ->
-                                val colName = table.headers.getOrElse(idx) { "Item ${idx + 1}" }
+                                val colName = table.headers.getOrElse(idx) { stringResource(R.string.stu_item_fallback, idx + 1) }
                                 val aDel = rel.alphaIfDeleted[idx]
-                                Text("$colName: r_item-total = ${fmt(r)} · α jika dihapus = ${fmt(aDel)}", style = MaterialTheme.typography.bodySmall.merge(TabularNumericStyle))
+                                Text(stringResource(R.string.stu_item_total_line, colName, fmt(r), fmt(aDel)), style = MaterialTheme.typography.bodySmall.merge(TabularNumericStyle))
                             }
                             val extras = remember(completeRows) { QuantitativeSuiteEngine.reliabilityExtras(completeRows) }
                             val icc2Way = remember(completeRows) { QuantitativeExtensions.computeIccTwoWay(completeRows) }
                             HorizontalDivider(thickness = 0.5.dp, color = semantic.hairline)
                             extras?.let { ex ->
-                                Text("KR-20: ${fmt(ex.kr20)} · KR-21: ${fmt(ex.kr21)} · Split-Half SB: ${fmt(ex.splitHalfSpearmanBrown)} · McDonald's ω: ${fmt(ex.mcdonaldsOmega)}", style = MaterialTheme.typography.bodySmall.merge(TabularNumericStyle))
+                                Text(stringResource(R.string.stu_reliability_extras, fmt(ex.kr20), fmt(ex.kr21), fmt(ex.splitHalfSpearmanBrown), fmt(ex.mcdonaldsOmega)), style = MaterialTheme.typography.bodySmall.merge(TabularNumericStyle))
                             }
                             icc2Way?.let { icc ->
-                                Text("ICC(2,1) Agreement: ${fmt(icc.icc21Agreement)} · ICC(3,1) Consistency: ${fmt(icc.icc31Consistency)} (${icc.interpretation})", style = MaterialTheme.typography.bodySmall.merge(TabularNumericStyle), color = MaterialTheme.colorScheme.primary)
+                                Text(stringResource(R.string.stu_icc_line, fmt(icc.icc21Agreement), fmt(icc.icc31Consistency), icc.interpretation), style = MaterialTheme.typography.bodySmall.merge(TabularNumericStyle), color = MaterialTheme.colorScheme.primary)
                             }
                         }
                     }
@@ -576,15 +588,16 @@ fun StatisticsStudioView(
             }
 
             4 -> {
-                var chartType by remember { mutableStateOf(CustomChartType.RAINCLOUD) }
+                var chartTypeOrdinal by rememberSaveable { mutableIntStateOf(CustomChartType.RAINCLOUD.ordinal) }
+                val chartType = CustomChartType.entries.getOrElse(chartTypeOrdinal) { CustomChartType.RAINCLOUD }
                 val scene = remember(chartType, table, safeX, safeY) {
                     CustomChartSceneBuilder.build(
                         type = chartType,
                         table = table,
                         xCol = safeX,
                         yCol = safeY,
-                        title = "${chartType.label}: ${table.headers.getOrNull(safeX) ?: "Data"}",
-                        sourceFootnote = "Sumber: data riset lokal · Diakses ${OpenDataExtendedClient.todayIso()}"
+                        title = "${chartType.label}: ${table.headers.getOrNull(safeX) ?: chartDataFallback}",
+                        sourceFootnote = chartSourceFootnote
                     )
                 }
 
@@ -592,7 +605,7 @@ fun StatisticsStudioView(
                     item(key = "chart_picker") {
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             CustomChartType.entries.forEach { t ->
-                                MinimalFilterPill(t.label, chartType == t, { chartType = t })
+                                MinimalFilterPill(t.label, chartType == t, { chartTypeOrdinal = t.ordinal })
                             }
                         }
                     }
@@ -622,7 +635,7 @@ fun StatisticsStudioView(
                             ) {
                                 Icon(Icons.Outlined.Download, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(6.dp))
-                                Text("Ekspor SVG / Vector PDF / 300–600 DPI")
+                                Text(stringResource(R.string.stu_export_charts_button))
                             }
                         }
                     }
@@ -648,7 +661,7 @@ fun StatisticsStudioView(
             onConfirmResult = { csvText ->
                 onRawDataChange(csvText)
                 onIsSampleActiveChange(false)
-                onShowMessage("Hasil OCR dimuat ke Studio Statistik.")
+                onShowMessage(ocrLoadedMsg)
             },
             onShowMessage = onShowMessage
         )
