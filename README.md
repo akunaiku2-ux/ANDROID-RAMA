@@ -2,7 +2,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/assets/hero-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset=".github/assets/hero-light.svg">
-    <img src=".github/assets/hero-light.svg" alt="Unimal One, rak skripsi yang ikut pulang saat wifi mati" width="820">
+    <img src=".github/assets/hero-light.svg" alt="Unimal One, rak skripsi yang ikut pulang saat wifi mati" width="740">
   </picture>
 </p>
 
