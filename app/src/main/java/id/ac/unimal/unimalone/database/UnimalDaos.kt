@@ -320,6 +320,14 @@ interface AiHistoryDao {
 
     @Query("DELETE FROM ai_conversations")
     suspend fun clearAllConversations()
+
+    // A-07 retensi: batasi riwayat AI yang disimpan lokal ke percakapan-terbaru terbanyak
+    // (FK CASCADE menghapus pesan ikutannya). Query lama LIMIT 100 di observe hanya membatasi tampilan.
+    @Query(
+        "DELETE FROM ai_conversations WHERE id NOT IN " +
+            "(SELECT id FROM ai_conversations ORDER BY updated_at_ms DESC LIMIT :keep)"
+    )
+    suspend fun pruneConversations(keep: Int)
 }
 
 @Dao

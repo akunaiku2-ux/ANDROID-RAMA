@@ -129,10 +129,29 @@ object AiToolBridge {
         history: List<AiChatMessage>,
         mode: AiMode = AiMode.GENERAL
     ): AiStreamUpdate {
+        // A-07: pertanyaan sheet alat belum melewati gate PII seperti chat umum - gate di sini
+        // agar NIM/email/password tidak pernah terkirim ke layanan AI dari jalur mana pun.
+        if (service.containsBlockedPii(userQuestion)) {
+            return AiStreamUpdate(
+                text = "Hapus data sensitif (NIM, email, atau password) sebelum mengirim.",
+                isFinal = true
+            )
+        }
         return try {
             val prompt = payload.buildPromptBlock(userQuestion, includeRawText)
+            // A-07: pindai prompt gabungan termasuk snippet mentah (bila pengguna mengizinkan)
+            // dan input terstruktur alat sebelum benar-benar dikirim ke layanan AI.
+            if (service.containsBlockedPii(prompt)) {
+                return AiStreamUpdate(
+                    text = "Hapus data sensitif (NIM, email, atau password) sebelum mengirim.",
+                    isFinal = true
+                )
+            }
             val historyContents = history
-                .filter { it.displayText.isNotBlank() && !it.isError }
+                .filter {
+                    it.displayText.isNotBlank() && !it.isError &&
+                        !service.containsBlockedPii(it.displayText)
+                }
                 .map { msg ->
                     content(role = if (msg.role == AiChatRole.USER) "user" else "model") {
                         text(msg.displayText)

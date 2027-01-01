@@ -104,10 +104,13 @@ class ResearchAiService {
 
         private val TRANSIENT_HTTP_STATUS_REGEX = Regex("\\b(?:404|429|500|503|504)\\b")
         private val NON_TRANSIENT_HTTP_STATUS_REGEX = Regex("\\b(?:401|403)\\b")
+        // A-07: hanya kegagalan sementara yang boleh di-retry lintas model. Frasa permanen
+        // ("not found", "unsupported", "invalid argument") SENGAJA tidak ada di sini:
+        // itu error konfigurasi/request yang retry tidak akan sembuhkan.
         private val TRANSIENT_PHRASES = listOf(
             "unavailable", "overloaded", "high demand", "resource exhausted",
             "resource_exhausted", "quota", "rate limit", "too many requests",
-            "deadline exceeded", "not found", "unsupported", "invalid argument"
+            "deadline exceeded"
         )
 
         private const val BASE_SYSTEM_RULES =
@@ -388,7 +391,7 @@ class ResearchAiService {
         }
     }
 
-    private fun isTransientAiFailure(e: Exception): Boolean {
+    internal fun isTransientAiFailure(e: Exception): Boolean {
         if (e is RequestTimeoutException || e is QuotaExceededException) return true
         if (e is ServerException) {
             val msg = e.message.orEmpty().lowercase()

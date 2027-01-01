@@ -51,10 +51,6 @@ class SettingsRepository(private val context: Context) {
     }
 
     val settings: Flow<AppSettings> = context.settingsDataStore.data
-        // Corrupt DataStore file must degrade to defaults, never crash-loop the app (A-09/A-11).
-        .catch { e ->
-            if (e is IOException) emit(AppSettings()) else throw e
-        }
         .map { prefs ->
         AppSettings(
             onboardingCompleted = prefs[Keys.ONBOARDING_COMPLETED] ?: false,
@@ -74,7 +70,11 @@ class SettingsRepository(private val context: Context) {
             reminderLeadMinutes = prefs[Keys.REMINDER_LEAD_MINUTES] ?: 15,
             cacheLimitMb = (prefs[Keys.CACHE_LIMIT_MB] ?: 512).coerceIn(256, 4096)
         )
-    }
+        // Corrupt DataStore file must degrade to defaults, never crash-loop the app (A-09/A-11).
+        // NOTE: catch must stay DOWNSTREAM of map - upstream the flow still emits Preferences.
+        .catch { e ->
+            if (e is IOException) emit(AppSettings()) else throw e
+        }
 
     suspend fun setOnboardingCompleted(done: Boolean) {
         context.settingsDataStore.edit { it[Keys.ONBOARDING_COMPLETED] = done }

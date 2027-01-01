@@ -1059,6 +1059,7 @@ class UnimalViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     fun sendAiPrompt(rawPrompt: String) {
+        // PII mana pun pada prompt TIDAK boleh disimpan (A-07); gate ketat di executeAiRequest + saveTurn.
         val prompt = rawPrompt.trim()
         if (prompt.isEmpty()) return
         if (container.researchAiService.containsBlockedPii(prompt)) {
@@ -1324,6 +1325,25 @@ class UnimalViewModel(application: Application) : AndroidViewModel(application) 
         activeMode: AiMode
     ) {
         val historySnapshot = aiHistory.toList()
+        if (container.researchAiService.containsBlockedPii(hiddenModelPrompt)) {
+            val blockedText = "Hapus data sensitif (NIM, email, atau password) sebelum mengirim."
+            updateAssistantMessage(assistantMsgId) {
+                it.copy(displayText = blockedText, isStreaming = false, isError = true)
+            }
+            _aiState.value = AiUiState.Error(blockedText)
+            return
+        }
+        // A-07: lampiran teks hasil ekstraksi (file picker) dipindai sebelum dikirim;
+        // PdfBytes (PDF biner) tidak dipindai isinya - jalur dokumen pengguna sendiri (mis. ringkasan RAMA).
+        val attachmentText = (attachmentPayload as? AiAttachmentPayload.ExtractedText)?.text
+        if (attachmentText != null && container.researchAiService.containsBlockedPii(attachmentText)) {
+            val blockedText = "Lampiran berisi data sensitif (NIM, email, atau password) dan tidak dikirim."
+            updateAssistantMessage(assistantMsgId) {
+                it.copy(displayText = blockedText, isStreaming = false, isError = true)
+            }
+            _aiState.value = AiUiState.Error(blockedText)
+            return
+        }
         val userContent = container.researchAiService.buildUserContent(hiddenModelPrompt, attachmentPayload)
         try {
             val result = container.researchAiService.generateChatStream(
