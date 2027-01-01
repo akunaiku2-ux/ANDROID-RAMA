@@ -1203,4 +1203,5 @@
     <string name="rmx_vos_hint">Pilih file jaringan resmi VOSviewer (.json) untuk menampilkan peta simpul interaktif yang bisa di-zoom dan diekspor ke SVG/PDF/PNG.</string>
     <string name="rmx_export_button">Ekspor</string>
     <string name="rmx_canvas_hint">Cubit untuk zoom · Geser untuk pan</string>
+    <string name="rama_pdf_full_available">PDF lengkap tersedia</string>
 </resources>

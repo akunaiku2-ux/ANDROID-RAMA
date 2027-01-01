@@ -92,6 +92,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -850,11 +851,13 @@ fun RamaRecordCard(
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     if (record.tier == AttachmentTier.FULL_PDF) {
+                        val pdfFullLabel = stringResource(R.string.rama_pdf_full_available)
                         Box(
                             modifier = Modifier
                                 .size(6.dp)
                                 .clip(CircleShape)
                                 .background(semantic.success)
+                                .semantics { contentDescription = pdfFullLabel }
                         )
                     }
                     Text(

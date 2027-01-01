@@ -1203,4 +1203,5 @@
     <string name="rmx_vos_hint">Pick an official VOSviewer network file (.json) to display an interactive node map you can zoom and export to SVG/PDF/PNG.</string>
     <string name="rmx_export_button">Export</string>
     <string name="rmx_canvas_hint">Pinch to zoom · Drag to pan</string>
+    <string name="rama_pdf_full_available">Full PDF available</string>
 </resources>
