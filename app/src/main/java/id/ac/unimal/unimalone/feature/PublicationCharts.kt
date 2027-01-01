@@ -10,6 +10,7 @@ package id.ac.unimal.unimalone.feature
  */
 
 import androidx.compose.foundation.Canvas
+import androidx.annotation.StringRes
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -71,9 +72,9 @@ import kotlin.math.log10
 import kotlin.math.pow
 import kotlin.math.roundToInt
 
-enum class PublicationChartMode(val label: String) {
-    LINE("Garis"),
-    BAR("Batang")
+enum class PublicationChartMode(@StringRes val labelRes: Int) {
+    LINE(R.string.chart_mode_line),
+    BAR(R.string.chart_mode_bar)
 }
 
 private data class NiceAxis(
@@ -134,7 +135,7 @@ private fun niceNum(range: Double, round: Boolean): Double {
  */
 @Composable
 fun PublicationTimeSeriesChart(
-    figureNumber: String = "Gambar 1.",
+    figureNumber: String? = null,
     title: String,
     subtitle: String,
     primaryLabel: String,
@@ -192,7 +193,7 @@ fun PublicationTimeSeriesChart(
         // Publication-style figure header
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
-                text = "$figureNumber $title",
+                text = "${figureNumber ?: stringResource(R.string.chart_figure_1)} $title",
                 style = MaterialTheme.typography.titleSmall.copy(
                     fontWeight = FontWeight.Bold,
                     lineHeight = 19.sp
@@ -233,7 +234,7 @@ fun PublicationTimeSeriesChart(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Tahun $inspectedYear",
+                        text = stringResource(R.string.chart_inspected_year, inspectedYear),
                         style = MaterialTheme.typography.labelSmall.merge(TabularNumericStyle).copy(fontWeight = FontWeight.Bold),
                         color = MaterialTheme.colorScheme.onSurface
                     )
@@ -257,7 +258,7 @@ fun PublicationTimeSeriesChart(
             }
         } else {
             Text(
-                text = "Ketuk atau geser grafik untuk melihat nilai eksak per tahun.",
+                text = stringResource(R.string.chart_touch_hint),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.outline
             )
@@ -517,7 +518,7 @@ fun PublicationTimeSeriesChart(
 
         // Publication-grade source note
         Text(
-            text = "Sumber: $sourceText. Diolah secara otomatis oleh Unimal One.",
+            text = stringResource(R.string.chart_source_note, sourceText),
             style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.5.sp),
             color = MaterialTheme.colorScheme.outline
         )
@@ -611,12 +612,15 @@ fun PublicationPowerCurveChart(
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Text(
-            text = "Kurva Daya Statistik (Power Curve)",
+            text = stringResource(R.string.chart_power_title),
             style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
             color = MaterialTheme.colorScheme.onSurface
         )
         Text(
-            text = "Hubungan ukuran sampel total (N) terhadap daya uji (1 − β) · Target = ${String.format(Locale.US, "%.0f%%", targetPower * 100)}",
+            text = stringResource(
+                R.string.chart_power_subtitle,
+                String.format(Locale.US, "%.0f%%", targetPower * 100)
+            ),
             style = MaterialTheme.typography.labelSmall.copy(fontStyle = FontStyle.Italic),
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -775,14 +779,14 @@ fun PublicationHistogramChart(
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Text(
-            text = "Distribusi Frekuensi (Histogram)",
+            text = stringResource(R.string.chart_histogram_title),
             style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
             color = MaterialTheme.colorScheme.onSurface
         )
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            LegendSwatch(color = barColor, label = "Frekuensi", isBar = true)
-            LegendSwatch(color = meanColor, label = "Mean (${CitationAndStatsUtils.formatStatNumber(mean)})", isBar = false)
-            LegendSwatch(color = medianColor, label = "Median (${CitationAndStatsUtils.formatStatNumber(median)})", isBar = false)
+            LegendSwatch(color = barColor, label = stringResource(R.string.chart_legend_frequency), isBar = true)
+            LegendSwatch(color = meanColor, label = stringResource(R.string.chart_legend_mean, CitationAndStatsUtils.formatStatNumber(mean)), isBar = false)
+            LegendSwatch(color = medianColor, label = stringResource(R.string.chart_legend_median, CitationAndStatsUtils.formatStatNumber(median)), isBar = false)
         }
         val histSummary = stringResource(
             R.string.chart_summary_histogram, values.size,

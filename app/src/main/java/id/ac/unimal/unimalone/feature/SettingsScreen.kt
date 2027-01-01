@@ -126,6 +126,8 @@ fun SettingsScreen(
     var cacheLimitSlider by rememberSaveable(settings.cacheLimitMb) { mutableFloatStateOf(settings.cacheLimitMb.toFloat()) }
     val isEnglish = settings.language == AppLanguage.ENGLISH
     val lockUnavailableMessage = stringResource(R.string.settings_lock_unavailable)
+    val notifPermDeniedMessage = stringResource(R.string.settings_notif_perm_denied)
+    val dynamicOffSwitchedFormat = stringResource(R.string.settings_dynamic_off_switched)
 
     val notifPermissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -133,10 +135,7 @@ fun SettingsScreen(
         if (granted) {
             onClassRemindersChange(true, settings.reminderLeadMinutes)
         } else {
-            onShowMessage(
-                if (isEnglish) "Notification permission denied. Class reminders remain disabled."
-                else "Izin notifikasi ditolak. Pengingat kelas tetap nonaktif."
-            )
+            onShowMessage(notifPermDeniedMessage)
         }
     }
 
@@ -169,14 +168,14 @@ fun SettingsScreen(
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         val activeLabel = when {
-                            dynamicActive -> if (isEnglish) "Dynamic" else "Dinamis"
+                            dynamicActive -> stringResource(R.string.settings_palette_dynamic)
                             isEnglish -> settings.colorPalette.labelEn
                             else -> settings.colorPalette.labelId
                         }
                         val themeLabel = when (settings.themeMode) {
-                            ThemeMode.SYSTEM -> if (isEnglish) "System" else "Sistem"
-                            ThemeMode.LIGHT -> if (isEnglish) "Light" else "Terang"
-                            ThemeMode.DARK -> if (isEnglish) "Dark" else "Gelap"
+                            ThemeMode.SYSTEM -> stringResource(R.string.settings_theme_mode_system)
+                            ThemeMode.LIGHT -> stringResource(R.string.settings_theme_mode_light)
+                            ThemeMode.DARK -> stringResource(R.string.settings_theme_mode_dark)
                             ThemeMode.AMOLED -> "AMOLED"
                         }
                         Row(
@@ -185,7 +184,7 @@ fun SettingsScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = if (isEnglish) "Preview" else "Pratinjau",
+                                text = stringResource(R.string.settings_preview_label),
                                 style = MaterialTheme.typography.labelLarge,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -209,7 +208,7 @@ fun SettingsScreen(
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
-                                    text = if (isEnglish) "Primary" else "Utama",
+                                    text = stringResource(R.string.settings_role_primary),
                                     style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
                                     color = MaterialTheme.colorScheme.onPrimary,
                                     maxLines = 1
@@ -224,7 +223,7 @@ fun SettingsScreen(
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
-                                    text = if (isEnglish) "Signal" else "Aksen",
+                                    text = stringResource(R.string.settings_role_signal),
                                     style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
                                     color = MaterialTheme.colorScheme.onSecondary,
                                     maxLines = 1
@@ -240,7 +239,7 @@ fun SettingsScreen(
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
-                                    text = if (isEnglish) "Canvas" else "Kanvas",
+                                    text = stringResource(R.string.settings_role_canvas),
                                     style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
                                     color = MaterialTheme.colorScheme.onSurface,
                                     maxLines = 1
@@ -259,9 +258,9 @@ fun SettingsScreen(
                         val themeOptions = ThemeMode.entries
                         val themeLabels = themeOptions.map { mode ->
                             when (mode) {
-                                ThemeMode.SYSTEM -> if (isEnglish) "System" else "Sistem"
-                                ThemeMode.LIGHT -> if (isEnglish) "Light" else "Terang"
-                                ThemeMode.DARK -> if (isEnglish) "Dark" else "Gelap"
+                                ThemeMode.SYSTEM -> stringResource(R.string.settings_theme_mode_system)
+                                ThemeMode.LIGHT -> stringResource(R.string.settings_theme_mode_light)
+                                ThemeMode.DARK -> stringResource(R.string.settings_theme_mode_dark)
                                 ThemeMode.AMOLED -> "AMOLED"
                             }
                         }
@@ -291,14 +290,11 @@ fun SettingsScreen(
                             Text(
                                 text = when {
                                     !supportsDynamicColor ->
-                                        if (isEnglish) "Requires Android 12 or newer."
-                                        else "Memerlukan Android 12 ke atas."
+                                        stringResource(R.string.settings_dynamic_requires_android12)
                                     dynamicActive ->
-                                        if (isEnglish) "Active: follows device wallpaper. Tap a dot below to switch manually."
-                                        else "Aktif: mengikuti warna wallpaper. Ketuk warna di bawah untuk manual."
+                                        stringResource(R.string.settings_dynamic_active_hint)
                                     else ->
-                                        if (isEnglish) "Off by default to keep Quiet Swiss contrast."
-                                        else "Nonaktif bawaan agar kontras Quiet Swiss tetap konsisten."
+                                        stringResource(R.string.settings_dynamic_off_hint)
                                 },
                                 style = MaterialTheme.typography.labelSmall,
                                 color = if (dynamicActive) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.outline
@@ -324,12 +320,12 @@ fun SettingsScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = if (isEnglish) "Signal palette" else "Palet aksen",
+                                text = stringResource(R.string.settings_signal_palette),
                                 style = MaterialTheme.typography.bodyMedium
                             )
                             if (dynamicActive) {
                                 Text(
-                                    text = if (isEnglish) "Wallpaper mode" else "Mode wallpaper",
+                                    text = stringResource(R.string.settings_wallpaper_mode),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.outline
                                 )
@@ -352,10 +348,8 @@ fun SettingsScreen(
                                         .clickable {
                                             onColorPaletteChange(palette)
                                             if (dynamicActive) {
-                                                onShowMessage(
-                                                    if (isEnglish) "Dynamic Color turned off · switched to ${palette.labelEn}"
-                                                    else "Dynamic Color dimatikan · beralih ke ${palette.labelId}"
-                                                )
+                                                val paletteLabel = if (isEnglish) palette.labelEn else palette.labelId
+                                                onShowMessage(dynamicOffSwitchedFormat.format(paletteLabel))
                                             }
                                         }
                                         .padding(horizontal = 6.dp, vertical = 6.dp)
@@ -419,11 +413,9 @@ fun SettingsScreen(
                 SettingsGroup(
                     title = stringResource(R.string.settings_security),
                     footnote = if (isKeystoreAvailable) {
-                        if (isEnglish) "Stored locally in encrypted form on this device."
-                        else "Tersimpan terenkripsi di perangkat ini."
+                        stringResource(R.string.settings_security_note_encrypted)
                     } else {
-                        if (isEnglish) "Android Keystore is unavailable on this device."
-                        else "Android Keystore tidak tersedia di perangkat ini."
+                        stringResource(R.string.settings_security_note_no_keystore)
                     }
                 ) {
                     SettingsChevronRow(
@@ -542,7 +534,7 @@ fun SettingsScreen(
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             listOf(10, 15, 30).forEach { min ->
                                 MinimalFilterPill(
-                                    label = if (isEnglish) "$min min" else "$min mnt",
+                                    label = stringResource(R.string.settings_reminder_minutes, min),
                                     selected = settings.reminderLeadMinutes == min,
                                     onClick = { onClassRemindersChange(settings.classRemindersEnabled, min) }
                                 )
@@ -574,8 +566,7 @@ fun SettingsScreen(
             item(key = "diagnostics") {
                 SettingsGroup(
                     title = stringResource(R.string.settings_diagnostics),
-                    footnote = if (isEnglish) "${diagnostics.size} local log entries."
-                    else "${diagnostics.size} catatan lokal tersimpan."
+                    footnote = stringResource(R.string.settings_diagnostics_footnote, diagnostics.size),
                 ) {
                     SettingsChevronRow(
                         label = stringResource(R.string.settings_export_diagnostics),

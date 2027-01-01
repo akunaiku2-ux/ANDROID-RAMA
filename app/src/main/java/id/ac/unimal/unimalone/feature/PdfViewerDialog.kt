@@ -377,6 +377,7 @@ fun PdfViewerDialog(
     var showGestureHint by remember(file) {
         mutableStateOf(!prefs.getBoolean(PDF_GESTURE_HINT_KEY, false))
     }
+    val pdfOpenFailedText = stringResource(R.string.pdf_open_failed)
     var isSearchingText by rememberSaveable { mutableStateOf(false) }
 
     val currentPage by remember {
@@ -406,7 +407,7 @@ fun PdfViewerDialog(
                 listState.scrollToItem(initialSavedPage)
             }
         }.onFailure {
-            errorMsg = "Gagal membuka dokumen PDF. File mungkin rusak atau bukan PDF valid."
+            errorMsg = pdfOpenFailedText
         }
         isOpening = false
     }
@@ -670,7 +671,7 @@ fun PdfViewerDialog(
                                 ) {
                                     CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
                                     Text(
-                                        text = "Membuka dokumen…",
+                                        text = stringResource(R.string.pdf_opening),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -946,11 +947,11 @@ fun PdfViewerDialog(
 
         AlertDialog(
             onDismissRequest = { showJumpDialog = false },
-            title = { Text("Loncat ke halaman") },
+            title = { Text(stringResource(R.string.pdf_jump_title)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        text = "Masukkan nomor halaman atau geser slider (1–$total).",
+                        text = stringResource(R.string.pdf_jump_hint, total),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -993,12 +994,12 @@ fun PdfViewerDialog(
                         }
                     }
                 , modifier = Modifier.heightIn(min = 48.dp)) {
-                    Text("Buka")
+                    Text(stringResource(R.string.pdf_jump_go))
                 }
             },
             dismissButton = {
                 TextButton(onClick = { showJumpDialog = false }, modifier = Modifier.heightIn(min = 48.dp)) {
-                    Text("Batal")
+                    Text(stringResource(R.string.action_cancel))
                 }
             }
         )
