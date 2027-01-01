@@ -64,6 +64,9 @@ import id.ac.unimal.unimalone.design.rememberSaveableScrollState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
@@ -349,7 +352,7 @@ fun ScannerOcrDialog(
                 }
 
                 statusError?.let { err ->
-                    Surface(color = semantic.warningContainer, shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth()) {
+                    Surface(color = semantic.warningContainer, shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }) {
                         Text(err, style = MaterialTheme.typography.bodySmall, color = semantic.onWarningContainer, modifier = Modifier.padding(10.dp))
                     }
                 }

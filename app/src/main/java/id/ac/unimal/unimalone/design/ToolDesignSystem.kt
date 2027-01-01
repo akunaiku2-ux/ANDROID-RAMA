@@ -224,7 +224,9 @@ fun ToolScaffold(
                         ),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false)
+                        modifier = Modifier
+                            .weight(1f, fill = false)
+                            .semantics { heading() }
                     )
                     VerifiedBadge(label = badge.label, accent = accent)
                 }
