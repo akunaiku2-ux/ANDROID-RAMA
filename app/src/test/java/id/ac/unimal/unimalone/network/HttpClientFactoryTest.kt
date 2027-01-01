@@ -19,6 +19,7 @@ import okhttp3.Interceptor
 import okhttp3.Protocol
 import okhttp3.Request
 import okhttp3.Response
+import okhttp3.ResponseBody.Companion.toResponseBody
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -61,6 +62,9 @@ class HttpClientFactoryTest {
             .protocol(Protocol.HTTP_1_1)
             .code(code)
             .message("Canned")
+            // Body wajib ada: interceptor memanggil response.close() pada redirect,
+            // dan OkHttp melempar IllegalStateException untuk response tanpa body.
+            .body("".toResponseBody(null))
             .apply { if (location != null) header("Location", location) }
             .build()
 
@@ -125,10 +129,20 @@ class HttpClientFactoryTest {
 
     @Test
     fun httpsDowngradeBlockedEvenWhenHttpAllowed() {
+        // Portal host: validator mengizinkan HTTP dengan consent, jadi cabang
+        // downgrade HTTPS->HTTP di interceptor yang harus menolak.
+        val req = request("https://${AppConstants.PORTAL_HOST}/a")
+        val chain = FakeChain(req, listOf(canned(req, 302, "http://${AppConstants.PORTAL_HOST}/b")))
+        val err = expectBlocked { interceptor(allowHttp = true).intercept(chain) }
+        assertTrue(err is AppError.InsecureTransportRequiresConsent)
+    }
+
+    @Test
+    fun httpRedirectToNonPortalHostBlockedAsRedirect() {
         val req = request("https://rama.unimal.ac.id/a")
         val chain = FakeChain(req, listOf(canned(req, 302, "http://rama.unimal.ac.id/b")))
         val err = expectBlocked { interceptor(allowHttp = true).intercept(chain) }
-        assertTrue(err is AppError.InsecureTransportRequiresConsent)
+        assertTrue(err is AppError.RedirectNotAllowed)
     }
 
     @Test
