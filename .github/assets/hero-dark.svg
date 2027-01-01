@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="220" viewBox="0 0 960 220" role="img" aria-label="Unimal One: Folio skripsi yang ikut pulang: Rak RAMA offline, Portal HTTPS-first, dan asisten riset berjaga NIM.">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="220" viewBox="0 0 960 220" role="img" aria-label="Unimal One, folio skripsi yang ikut pulang. Rak RAMA offline, Portal HTTPS-first, dan asisten riset berjaga NIM.">
   <title>Unimal One</title>
-  <desc>Folio skripsi yang ikut pulang: Rak RAMA offline, Portal HTTPS-first, dan asisten riset berjaga NIM.</desc>
+  <desc>Folio skripsi yang ikut pulang. Rak RAMA offline, Portal HTTPS-first, dan asisten riset berjaga NIM.</desc>
   <style>
     .sans { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
@@ -12,12 +12,12 @@
     .rule { stroke: #232329; stroke-width: 1; fill: none; }
     .wire { stroke: #FAFAFA; stroke-opacity: .45; stroke-width: 1.5; fill: none; }
     .head { stroke: #FAFAFA; stroke-opacity: .45; stroke-width: 1.5; fill: #FAFAFA; fill-opacity: .45; }
-    .pkt { fill: #34D399; animation-timing-function: linear; animation-iteration-count: infinite; }
-    .ring { fill: none; stroke: #34D399; stroke-width: 1.5; opacity: 0; transform-box: fill-box; transform-origin: center; animation-timing-function: linear; animation-iteration-count: infinite; }
-    .glow { fill: #34D399; opacity: 0; animation-timing-function: linear; animation-iteration-count: infinite; }
-    .drift { animation: drift 6s ease-in-out infinite; }
-    .bead { animation: bead 9s linear infinite; }
-    .breathe { animation: breathe 4s ease-in-out infinite; }
+    .pkt { fill: #34D399; animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); animation-iteration-count: infinite; transform-box: fill-box; transform-origin: center; }
+    .ring { fill: none; stroke: #34D399; stroke-width: 1.5; opacity: 0; animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); animation-iteration-count: infinite; transform-box: fill-box; transform-origin: center; }
+    .glow { fill: #34D399; opacity: 0; animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); animation-iteration-count: infinite; transform-box: fill-box; transform-origin: center; }
+    .drift { animation: drift 6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    .bead { animation: bead 9s cubic-bezier(0.37, 0, 0.63, 1) infinite; transform-box: fill-box; transform-origin: center; }
+    .breathe { animation: breathe 4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
     @keyframes drift { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(6px); } }
     @keyframes bead {
       0% { transform: translateX(0); opacity: 0; }
@@ -36,8 +36,8 @@
   <!-- Folio emblem: two ruled pages, spine, and an emerald bookmark ribbon -->
   <g transform="translate(44, 52)">
     <rect x="0" y="0" width="116" height="116" rx="12" class="node"/>
-    <path d="M22,24 L54,24 L54,92 L22,92 Z" class="rule"/>
-    <path d="M62,24 L94,24 L94,92 L62,92 Z" class="rule"/>
+    <path d="M22,24 L54,24 L54,92 L22,92 Z" class="wire"/>
+    <path d="M62,24 L94,24 L94,92 L62,92 Z" class="wire"/>
     <line x1="58" y1="20" x2="58" y2="96" class="wire"/>
     <line x1="28" y1="40" x2="48" y2="40" class="rule"/>
     <line x1="28" y1="52" x2="48" y2="52" class="rule"/>
