@@ -83,13 +83,16 @@ import id.ac.unimal.unimalone.tools.SkripsiFormatAudit
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import androidx.annotation.StringRes
+import androidx.compose.ui.res.stringResource
+import com.example.R
 
-enum class ThesisUtilTab(val label: String) {
-    DATA_DOCTOR("Data Doctor"),
-    CONVERTER("Konverter RIS/Bib/CSV"),
-    CHECKLIST("Checklist Bab I–V"),
-    FORMAT_HELPER("Cek Format Skripsi"),
-    ISBN_LOOKUP("Lookup ISBN Buku")
+enum class ThesisUtilTab(val label: String, @StringRes val labelRes: Int) {
+    DATA_DOCTOR("Data Doctor", R.string.mtu_tab_data_doctor),
+    CONVERTER("Konverter RIS/Bib/CSV", R.string.mtu_tab_converter),
+    CHECKLIST("Checklist Bab I–V", R.string.mtu_tab_checklist),
+    FORMAT_HELPER("Cek Format Skripsi", R.string.mtu_tab_format),
+    ISBN_LOOKUP("Lookup ISBN Buku", R.string.mtu_tab_isbn)
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -106,8 +109,14 @@ fun MobileThesisUtilsView(
     val toolsVm = LocalResearchToolsViewModel.current
     val dbChecklist = toolsVm?.thesisChecklist?.collectAsStateWithLifecycle()?.value.orEmpty()
     val prefs = remember(context) { context.getSharedPreferences("unimal_skripsi_checklist", Context.MODE_PRIVATE) }
+    val mtuFileLoadedFormat = stringResource(R.string.mtu_file_loaded)
+    val mtuCopiedFormat = stringResource(R.string.mtu_copied)
+    val mtuNoValidEntries = stringResource(R.string.mtu_no_valid_entries)
+    val mtuConvertButtonFormat = stringResource(R.string.mtu_convert_button)
+    val mtuIsbnSentMsg = stringResource(R.string.mtu_isbn_sent)
+    val mtuIsbnFilledFormat = stringResource(R.string.mtu_isbn_filled)
 
-    var activeTab by remember(initialTab) { mutableStateOf(initialTab) }
+    var activeTab by rememberSaveable(initialTab) { mutableStateOf(initialTab) }
     var bibInput by rememberSaveable { mutableStateOf("") }
     var doctorReport by remember { mutableStateOf<DataDoctorReport?>(null) }
     var convertedOutput by rememberSaveable { mutableStateOf("") }
@@ -131,7 +140,7 @@ fun MobileThesisUtilsView(
     var isbnInput by rememberSaveable { mutableStateOf("") }
     var isbnLoading by rememberSaveable { mutableStateOf(false) }
     var isbnResult by remember { mutableStateOf<CitationDraft?>(null) }
-    var isbnError by remember { mutableStateOf<String?>(null) }
+    var isbnError by rememberSaveable { mutableStateOf<String?>(null) }
     var showIsbnScanner by rememberSaveable { mutableStateOf(false) }
 
     val toolId = if (initialTab == ThesisUtilTab.DATA_DOCTOR) "DATA_DOCTOR" else "SKRIPSI_HELPER"
@@ -198,7 +207,7 @@ fun MobileThesisUtilsView(
             if (content.isNotBlank()) {
                 bibInput = content
                 doctorReport = DataDoctorEngine.auditBibliography(content)
-                onShowMessage("File dimuat (${doctorReport?.totalRecords ?: 0} entri).")
+                onShowMessage(mtuFileLoadedFormat.format(doctorReport?.totalRecords ?: 0))
             }
         }
     }
@@ -206,7 +215,7 @@ fun MobileThesisUtilsView(
     fun copyText(label: String, text: String) {
         val cb = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         cb.setPrimaryClip(ClipData.newPlainText(label, text))
-        onShowMessage("$label disalin.")
+        onShowMessage(mtuCopiedFormat.format(label))
     }
 
     LazyColumn(
@@ -221,7 +230,7 @@ fun MobileThesisUtilsView(
             ) {
                 ThesisUtilTab.entries.forEach { tab ->
                     MinimalFilterPill(
-                        label = tab.label,
+                        label = stringResource(tab.labelRes),
                         selected = activeTab == tab,
                         onClick = { activeTab = tab }
                     )
@@ -240,12 +249,12 @@ fun MobileThesisUtilsView(
                         ) {
                             Icon(Icons.Outlined.FolderOpen, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text("Muat File .ris / .bib / .csv")
+                            Text(stringResource(R.string.mtu_load_file))
                         }
                         TextField(
                             value = bibInput,
                             onValueChange = { bibInput = it },
-                            label = { Text("Atau tempel isi file RIS, BibTeX, atau CSV") },
+                            label = { Text(stringResource(R.string.mtu_paste_hint)) },
                             minLines = 4,
                             maxLines = 8,
                             shape = RoundedCornerShape(12.dp),
@@ -260,7 +269,7 @@ fun MobileThesisUtilsView(
                         ) {
                             Icon(Icons.Outlined.CheckCircle, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(8.dp))
-                            Text("Diagnosa Kesehatan Data")
+                            Text(stringResource(R.string.mtu_data_diagnosis))
                         }
                     }
                 }
@@ -273,12 +282,12 @@ fun MobileThesisUtilsView(
                         ) {
                             Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                    Text("Skor Kesehatan (${rep.formatDetected})", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
-                                    Text("${rep.healthScore}/100", style = MaterialTheme.typography.titleMedium.merge(TabularNumericStyle), color = MaterialTheme.colorScheme.primary)
+                                    Text(stringResource(R.string.mtu_health_score, rep.formatDetected), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
+                                    Text(stringResource(R.string.mtu_health_score_value, rep.healthScore), style = MaterialTheme.typography.titleMedium.merge(TabularNumericStyle), color = MaterialTheme.colorScheme.primary)
                                 }
                                 LinearProgressIndicator(progress = { rep.healthScore / 100f }, modifier = Modifier.fillMaxWidth())
                                 Text(
-                                    "${rep.totalRecords} entri · ${rep.duplicateCount} duplikat · ${rep.missingDoiCount} tanpa DOI · ${rep.missingAbstractCount} tanpa abstrak · ${rep.weirdYearCount} tahun aneh · ${rep.mojibakeCount} mojibake",
+                                    stringResource(R.string.mtu_health_summary, rep.totalRecords, rep.duplicateCount, rep.missingDoiCount, rep.missingAbstractCount, rep.weirdYearCount, rep.mojibakeCount),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -306,7 +315,7 @@ fun MobileThesisUtilsView(
                         TextField(
                             value = bibInput,
                             onValueChange = { bibInput = it },
-                            label = { Text("Tempel referensi RIS / BibTeX / CSV sumber") },
+                            label = { Text(stringResource(R.string.mtu_convert_source_label)) },
                             minLines = 4,
                             maxLines = 8,
                             shape = RoundedCornerShape(12.dp),
@@ -323,11 +332,11 @@ fun MobileThesisUtilsView(
                             shape = RoundedCornerShape(12.dp),
                             onClick = {
                                 val (_, recs) = DataDoctorEngine.parseBibRecords(bibInput)
-                                convertedOutput = if (recs.isEmpty()) "Tidak ada entri valid terdeteksi." else DataDoctorEngine.convertRecords(recs, convertTarget)
+                                convertedOutput = if (recs.isEmpty()) mtuNoValidEntries else DataDoctorEngine.convertRecords(recs, convertTarget)
                             },
                             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                         ) {
-                            Text("Konversi ke $convertTarget")
+                            Text(stringResource(R.string.mtu_convert_to, convertTarget))
                         }
                         if (convertedOutput.isNotBlank()) {
                             Surface(
@@ -339,12 +348,12 @@ fun MobileThesisUtilsView(
                                 Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                     Text(convertedOutput, style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace))
                                     OutlinedButton(
-                                        onClick = { copyText("Konversi $convertTarget", convertedOutput) },
+                                        onClick = { copyText(mtuConvertButtonFormat.format(convertTarget), convertedOutput) },
                                         modifier = Modifier.heightIn(min = 48.dp)
                                     ) {
                                         Icon(Icons.Outlined.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
                                         Spacer(Modifier.width(6.dp))
-                                        Text("Salin Hasil")
+                                        Text(stringResource(R.string.mtu_copy_result))
                                     }
                                 }
                             }
@@ -363,7 +372,7 @@ fun MobileThesisUtilsView(
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text("Progres Skripsi Bab I–V: $done / ${items.size}", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
+                            Text(stringResource(R.string.mtu_checklist_progress, done, items.size), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
                             LinearProgressIndicator(progress = { done.toFloat() / items.size.coerceAtLeast(1) }, modifier = Modifier.fillMaxWidth())
                         }
                     }
@@ -408,7 +417,7 @@ fun MobileThesisUtilsView(
                         TextField(
                             value = skripsiDraft,
                             onValueChange = { skripsiDraft = it },
-                            label = { Text("Tempel draf bab skripsi untuk audit format") },
+                            label = { Text(stringResource(R.string.mtu_format_draft_hint)) },
                             minLines = 5,
                             maxLines = 10,
                             shape = RoundedCornerShape(12.dp),
@@ -421,7 +430,7 @@ fun MobileThesisUtilsView(
                             onClick = { formatAudit = DataDoctorEngine.auditSkripsiText(skripsiDraft) },
                             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                         ) {
-                            Text("Audit Kata, Halaman & Penomoran")
+                            Text(stringResource(R.string.mtu_format_audit_button))
                         }
                     }
                 }
@@ -433,10 +442,10 @@ fun MobileThesisUtilsView(
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                Text("${a.wordCount} kata · ±${a.estimatedPagesDoubleSpaced} halaman A4 spasi ganda", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
-                                Text("Karakter: ${a.charCountWithSpaces} (tanpa spasi: ${a.charCountNoSpaces})", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                Text("BAB terdeteksi: ${a.babHeadingsFound.ifEmpty { listOf("Belum ada") }.joinToString(", ")}", style = MaterialTheme.typography.bodySmall)
-                                Text("Tabel: ${a.tableNumbers.ifEmpty { listOf("-") }.joinToString(", ")} · Gambar: ${a.figureNumbers.ifEmpty { listOf("-") }.joinToString(", ")}", style = MaterialTheme.typography.bodySmall)
+                                Text(stringResource(R.string.mtu_format_counts, a.wordCount, a.estimatedPagesDoubleSpaced), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
+                                Text(stringResource(R.string.mtu_format_chars, a.charCountWithSpaces, a.charCountNoSpaces), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(stringResource(R.string.mtu_format_bab, a.babHeadingsFound.ifEmpty { listOf(stringResource(R.string.mtu_format_none)) }.joinToString(", ")), style = MaterialTheme.typography.bodySmall)
+                                Text(stringResource(R.string.mtu_format_tables_figures, a.tableNumbers.ifEmpty { listOf("-") }.joinToString(", "), a.figureNumbers.ifEmpty { listOf("-") }.joinToString(", ")), style = MaterialTheme.typography.bodySmall)
                                 (a.babIssues + a.tableIssues + a.figureIssues).forEach { w ->
                                     Text("• $w", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                                 }
@@ -450,14 +459,14 @@ fun MobileThesisUtilsView(
                 item(key = "isbn_ui") {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(
-                            "Cari metadata buku resmi melalui Open Library API (tanpa API key, tanpa scraping).",
+                            stringResource(R.string.mtu_isbn_intro),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         TextField(
                             value = isbnInput,
                             onValueChange = { isbnInput = it },
-                            label = { Text("ISBN-10 atau ISBN-13 (mis. 9780134685991)") },
+                            label = { Text(stringResource(R.string.mtu_isbn_hint)) },
                             singleLine = true,
                             shape = RoundedCornerShape(12.dp),
                             colors = fieldColors,
@@ -482,16 +491,16 @@ fun MobileThesisUtilsView(
                                 if (isbnLoading) CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp, color = MaterialTheme.colorScheme.onPrimary)
                                 else Icon(Icons.Outlined.Search, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(6.dp))
-                                Text("Cari ISBN")
+                                Text(stringResource(R.string.mtu_isbn_search))
                             }
                             OutlinedButton(
                                 onClick = { showIsbnScanner = true },
                                 shape = RoundedCornerShape(12.dp),
                                 modifier = Modifier.heightIn(min = 48.dp).testTag("isbn_scan_camera_button")
                             ) {
-                                Icon(Icons.Outlined.ImageSearch, contentDescription = "Pindai ISBN kamera atau foto", modifier = Modifier.size(18.dp))
+                                Icon(Icons.Outlined.ImageSearch, contentDescription = stringResource(R.string.mtu_isbn_scan_cd), modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(4.dp))
-                                Text("Scan", maxLines = 1)
+                                Text(stringResource(R.string.mtu_scan), maxLines = 1)
                             }
                         }
                         isbnError?.let {
@@ -505,17 +514,17 @@ fun MobileThesisUtilsView(
                             ) {
                                 Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                     Text(book.title, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
-                                    Text("${book.authors} (${book.year.ifBlank { "t.t." }}) · ${book.publisher}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                    Text(stringResource(R.string.mtu_book_line, book.authors, book.year.ifBlank { stringResource(R.string.mtu_year_unknown) }, book.publisher), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     Button(
                                         onClick = {
                                             onSendToCitation(book)
-                                            onShowMessage("Metadata buku dikirim ke Generator Sitasi.")
+                                            onShowMessage(mtuIsbnSentMsg)
                                         },
                                         modifier = Modifier.heightIn(min = 48.dp)
                                     ) {
                                         Icon(Icons.Outlined.FormatQuote, contentDescription = null, modifier = Modifier.size(16.dp))
                                         Spacer(Modifier.width(6.dp))
-                                        Text("Kirim ke Generator Sitasi")
+                                        Text(stringResource(R.string.mtu_send_to_citation))
                                     }
                                 }
                             }
@@ -533,7 +542,7 @@ fun MobileThesisUtilsView(
             onDismiss = { showIsbnScanner = false },
             onConfirmResult = { scanned ->
                 isbnInput = scanned
-                onShowMessage("ISBN/DOI terisi: $scanned")
+                onShowMessage(mtuIsbnFilledFormat.format(scanned))
             },
             onShowMessage = onShowMessage
         )
