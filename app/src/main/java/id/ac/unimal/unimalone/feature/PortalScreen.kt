@@ -14,6 +14,9 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
@@ -98,6 +101,7 @@ import id.ac.unimal.unimalone.design.ClampedChromeDensity
 import id.ac.unimal.unimalone.design.ConfirmationDialog
 import id.ac.unimal.unimalone.design.EmptyStateCard
 import id.ac.unimal.unimalone.design.GroupedHairlineList
+import id.ac.unimal.unimalone.design.LocalReducedMotion
 import id.ac.unimal.unimalone.design.LocalSemanticColors
 import id.ac.unimal.unimalone.design.MinimalFilterPill
 import id.ac.unimal.unimalone.design.SectionHeader
@@ -393,11 +397,16 @@ fun PortalScreen(
 
             Spacer(Modifier.height(12.dp))
 
+            val reducedMotion = LocalReducedMotion.current
             AnimatedContent(
                 targetState = selectedTab,
                 transitionSpec = {
-                    fadeIn(tween(UnimalMotion.EnterDurationMs)) togetherWith
-                        fadeOut(tween(UnimalMotion.ExitDurationMs))
+                    if (reducedMotion) {
+                        ContentTransform(EnterTransition.None, ExitTransition.None)
+                    } else {
+                        fadeIn(tween(UnimalMotion.EnterDurationMs)) togetherWith
+                            fadeOut(tween(UnimalMotion.ExitDurationMs))
+                    }
                 },
                 label = "portal_tab_transition",
                 modifier = Modifier.weight(1f)

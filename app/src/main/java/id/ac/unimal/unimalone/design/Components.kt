@@ -14,6 +14,9 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -129,11 +132,12 @@ fun SwissSegmentedControl(
                 .padding(3.dp),
             horizontalArrangement = Arrangement.spacedBy(2.dp)
         ) {
+            val reducedMotion = LocalReducedMotion.current
             options.forEachIndexed { idx, label ->
                 val selected = idx == selectedIndex
                 val bg by animateColorAsState(
                     targetValue = if (selected) thumbColor else Color.Transparent,
-                    animationSpec = tween(150),
+                    animationSpec = if (reducedMotion) snap() else tween(150),
                     label = "seg_bg_$idx"
                 )
                 Box(
@@ -330,15 +334,16 @@ fun ScrollToTopFab(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val reducedMotion = LocalReducedMotion.current
     AnimatedVisibility(
         visible = visible,
-        enter = scaleIn(
+        enter = if (reducedMotion) EnterTransition.None else scaleIn(
             animationSpec = spring(
                 dampingRatio = UnimalMotion.SpatialFastDamping,
                 stiffness = UnimalMotion.SpatialFastStiffness
             )
         ) + fadeIn(),
-        exit = scaleOut(animationSpec = spring(stiffness = Spring.StiffnessMedium)) + fadeOut(),
+        exit = if (reducedMotion) ExitTransition.None else scaleOut(animationSpec = spring(stiffness = Spring.StiffnessMedium)) + fadeOut(),
         modifier = modifier
     ) {
         SmallFloatingActionButton(
@@ -367,9 +372,10 @@ fun AnimatedBookmarkIconButton(
 ) {
     val semantic = LocalSemanticColors.current
     val haptics = LocalHapticFeedback.current
+    val reducedMotion = LocalReducedMotion.current
     val scale by animateFloatAsState(
         targetValue = if (isBookmarked) 1.08f else 1f,
-        animationSpec = spring(
+        animationSpec = if (reducedMotion) snap() else spring(
             dampingRatio = UnimalMotion.SpatialFastDamping,
             stiffness = UnimalMotion.SpatialFastStiffness
         ),
@@ -630,10 +636,11 @@ fun SyncProgressCard(
     onCancel: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val reducedMotion = LocalReducedMotion.current
     AnimatedVisibility(
         visible = progress.status != SyncStatus.IDLE,
-        enter = expandVertically(spring(dampingRatio = UnimalMotion.SpatialDefaultDamping)) + fadeIn(),
-        exit = shrinkVertically() + fadeOut(),
+        enter = if (reducedMotion) EnterTransition.None else expandVertically(spring(dampingRatio = UnimalMotion.SpatialDefaultDamping)) + fadeIn(),
+        exit = if (reducedMotion) ExitTransition.None else shrinkVertically() + fadeOut(),
         modifier = modifier
     ) {
         val semantic = LocalSemanticColors.current
@@ -744,9 +751,10 @@ fun RamaRecordCard(
     val semantic = LocalSemanticColors.current
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
+    val reducedMotion = LocalReducedMotion.current
     val alpha by animateFloatAsState(
         targetValue = if (isPressed) 0.65f else 1f,
-        animationSpec = spring(stiffness = UnimalMotion.SpatialFastStiffness),
+        animationSpec = if (reducedMotion) snap() else spring(stiffness = UnimalMotion.SpatialFastStiffness),
         label = "rec_alpha"
     )
 

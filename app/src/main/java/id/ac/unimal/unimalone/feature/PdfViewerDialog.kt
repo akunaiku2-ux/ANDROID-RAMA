@@ -26,6 +26,10 @@ import android.util.LruCache
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.expandIn
+import androidx.compose.animation.shrinkOut
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -115,6 +119,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.FileProvider
 import id.ac.unimal.unimalone.app.ExternalIntentHelper
+import id.ac.unimal.unimalone.design.LocalReducedMotion
 import id.ac.unimal.unimalone.design.TabularNumericStyle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -344,6 +349,7 @@ fun PdfViewerDialog(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val reducedMotion = LocalReducedMotion.current
     val prefs = remember(context) { context.getSharedPreferences(PDF_PREFS_NAME, Context.MODE_PRIVATE) }
     val pageKey = remember(file.absolutePath) { "last_page_${file.absolutePath.hashCode()}" }
     val initialSavedPage = remember(pageKey) { prefs.getInt(pageKey, 0).coerceAtLeast(0) }
@@ -542,7 +548,11 @@ fun PdfViewerDialog(
                     .imePadding()
                     .padding(padding)
             ) {
-                AnimatedVisibility(visible = showGestureHint && session != null) {
+                AnimatedVisibility(
+                    visible = showGestureHint && session != null,
+                    enter = if (reducedMotion) EnterTransition.None else fadeIn() + expandIn(),
+                    exit = if (reducedMotion) ExitTransition.None else fadeOut() + shrinkOut()
+                ) {
                     Surface(
                         color = MaterialTheme.colorScheme.surfaceContainer,
                         tonalElevation = 2.dp
@@ -580,7 +590,11 @@ fun PdfViewerDialog(
                     }
                 }
 
-                AnimatedVisibility(visible = showSearchBar) {
+                AnimatedVisibility(
+                    visible = showSearchBar,
+                    enter = if (reducedMotion) EnterTransition.None else fadeIn() + expandIn(),
+                    exit = if (reducedMotion) ExitTransition.None else fadeOut() + shrinkOut()
+                ) {
                     Surface(
                         color = MaterialTheme.colorScheme.surfaceContainer,
                         tonalElevation = 2.dp
@@ -797,7 +811,11 @@ fun PdfViewerDialog(
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
-                                AnimatedVisibility(visible = showSliderBar && activeSession.pageCount > 1) {
+                                AnimatedVisibility(
+                    visible = showSliderBar && activeSession.pageCount > 1,
+                    enter = if (reducedMotion) EnterTransition.None else fadeIn() + expandIn(),
+                    exit = if (reducedMotion) ExitTransition.None else fadeOut() + shrinkOut()
+                ) {
                                     Surface(
                                         shape = RoundedCornerShape(18.dp),
                                         color = MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0.96f),
@@ -833,8 +851,8 @@ fun PdfViewerDialog(
 
                                 AnimatedVisibility(
                                     visible = true,
-                                    enter = fadeIn(),
-                                    exit = fadeOut()
+                                    enter = if (reducedMotion) EnterTransition.None else fadeIn(),
+                                    exit = if (reducedMotion) ExitTransition.None else fadeOut()
                                 ) {
                                     Surface(
                                         shape = RoundedCornerShape(24.dp),

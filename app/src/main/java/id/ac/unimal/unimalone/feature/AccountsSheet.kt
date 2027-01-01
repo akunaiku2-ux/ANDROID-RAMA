@@ -11,6 +11,7 @@ package id.ac.unimal.unimalone.feature
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.snap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -96,6 +97,7 @@ import id.ac.unimal.unimalone.app.ExternalIntentHelper
 import id.ac.unimal.unimalone.core.AppConstants
 import id.ac.unimal.unimalone.design.AccountMonogram
 import id.ac.unimal.unimalone.design.ConfirmationDialog
+import id.ac.unimal.unimalone.design.LocalReducedMotion
 import id.ac.unimal.unimalone.design.LocalSemanticColors
 import id.ac.unimal.unimalone.design.MinimalFilterPill
 import id.ac.unimal.unimalone.domain.RamaSessionState
@@ -537,9 +539,10 @@ private fun ServiceSegmentTab(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val reducedMotion = LocalReducedMotion.current
     val bg by animateColorAsState(
         targetValue = if (selected) MaterialTheme.colorScheme.surfaceContainerLowest else Color.Transparent,
-        animationSpec = tween(160),
+        animationSpec = if (reducedMotion) snap() else tween(160),
         label = "svc_seg"
     )
     Box(

@@ -14,6 +14,10 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -66,6 +70,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.R
+import id.ac.unimal.unimalone.design.LocalReducedMotion
 import id.ac.unimal.unimalone.design.LocalSemanticColors
 import id.ac.unimal.unimalone.design.UnimalMotion
 import id.ac.unimal.unimalone.domain.SyncMode
@@ -106,11 +111,12 @@ fun OnboardingScreen(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
+                    val reducedMotion = LocalReducedMotion.current
                     repeat(3) { idx ->
                         val active = idx == step
                         val barWidth by animateDpAsState(
                             targetValue = if (active) 28.dp else 12.dp,
-                            animationSpec = spring(
+                            animationSpec = if (reducedMotion) snap() else spring(
                                 dampingRatio = UnimalMotion.SpatialFastDamping,
                                 stiffness = UnimalMotion.SpatialFastStiffness
                             ),
@@ -119,7 +125,7 @@ fun OnboardingScreen(
                         val barColor by animateColorAsState(
                             targetValue = if (active) MaterialTheme.colorScheme.primary
                             else semantic.hairline,
-                            animationSpec = tween(180),
+                            animationSpec = if (reducedMotion) snap() else tween(180),
                             label = "step_color_$idx"
                         )
                         Box(
@@ -146,11 +152,16 @@ fun OnboardingScreen(
                     .verticalScroll(rememberSaveableScrollState()),
                 verticalArrangement = Arrangement.Center
             ) {
+                val reducedMotion = LocalReducedMotion.current
                 AnimatedContent(
                     targetState = step,
                     transitionSpec = {
-                        fadeIn(tween(UnimalMotion.EnterDurationMs)) togetherWith
-                            fadeOut(tween(UnimalMotion.ExitDurationMs))
+                        if (reducedMotion) {
+                            ContentTransform(EnterTransition.None, ExitTransition.None)
+                        } else {
+                            fadeIn(tween(UnimalMotion.EnterDurationMs)) togetherWith
+                                fadeOut(tween(UnimalMotion.ExitDurationMs))
+                        }
                     },
                     label = "onboarding_step"
                 ) { currentStep ->

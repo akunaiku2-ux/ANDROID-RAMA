@@ -14,6 +14,10 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -125,6 +129,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.IconButton
 import id.ac.unimal.unimalone.design.ConfirmationDialog
 import id.ac.unimal.unimalone.design.GroupedHairlineList
+import id.ac.unimal.unimalone.design.LocalReducedMotion
 import id.ac.unimal.unimalone.design.LocalSemanticColors
 import id.ac.unimal.unimalone.design.MinimalFilterPill
 import id.ac.unimal.unimalone.design.SwissSectionLabel
@@ -418,9 +423,10 @@ fun AcademicToolsScreen(
 
     val displayedCourses = sampleGpaCourses ?: activeCourses
     val gpaResult = remember(displayedCourses, retakePolicy) { AcademicEngine.calculateGpa(displayedCourses, retakePolicy) }
+    val reducedMotion = LocalReducedMotion.current
     val animatedGpaFraction by animateFloatAsState(
         targetValue = (gpaResult.gpa / 4.0).toFloat().coerceIn(0f, 1f),
-        animationSpec = spring(dampingRatio = UnimalMotion.SpatialDefaultDamping, stiffness = 280f),
+        animationSpec = if (reducedMotion) snap() else spring(dampingRatio = UnimalMotion.SpatialDefaultDamping, stiffness = 280f),
         label = "gpa_bar"
     )
     val fieldColors = TextFieldDefaults.colors(
@@ -668,10 +674,13 @@ fun AcademicToolsScreen(
                 }
             } else {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+                    val reducedMotion = LocalReducedMotion.current
                     AnimatedContent(
                         targetState = activeTool,
                         transitionSpec = {
-                            if (targetState != null && initialState == null) {
+                            if (reducedMotion) {
+                                ContentTransform(EnterTransition.None, ExitTransition.None)
+                            } else if (targetState != null && initialState == null) {
                                 (fadeIn(tween(UnimalMotion.EnterDurationMs)) + slideInHorizontally { it / 8 }) togetherWith fadeOut(tween(UnimalMotion.ExitDurationMs))
                             } else {
                                 fadeIn(tween(UnimalMotion.EnterDurationMs)) togetherWith (fadeOut(tween(UnimalMotion.ExitDurationMs)) + slideOutHorizontally { it / 8 })

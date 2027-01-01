@@ -91,6 +91,7 @@ import id.ac.unimal.unimalone.design.AttachmentRow
 import id.ac.unimal.unimalone.design.EmptyStateCard
 import id.ac.unimal.unimalone.design.ExpressiveBackButton
 import id.ac.unimal.unimalone.design.LoadingStateCard
+import id.ac.unimal.unimalone.design.LocalReducedMotion
 import id.ac.unimal.unimalone.design.LocalSemanticColors
 import id.ac.unimal.unimalone.design.LoraFontFamily
 import id.ac.unimal.unimalone.design.MinimalFilterPill
@@ -456,7 +457,7 @@ fun RamaListScreen(
                         record = record,
                         onClick = { onRecordClick(record) },
                         onToggleBookmark = { onToggleBookmark(record.oaiIdentifier) },
-                        modifier = Modifier.animateItem()
+                        modifier = if (LocalReducedMotion.current) Modifier else Modifier.animateItem()
                     )
                 }
                 if (result.records.size < result.totalCount) {
