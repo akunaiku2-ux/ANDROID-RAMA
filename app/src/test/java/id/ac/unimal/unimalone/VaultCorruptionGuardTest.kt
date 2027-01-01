@@ -12,7 +12,7 @@ package id.ac.unimal.unimalone
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
-import id.ac.unimal.unimalone.domain.AccountService
+import id.ac.unimal.unimalone.security.AccountService
 import id.ac.unimal.unimalone.security.ApiKeyVault
 import id.ac.unimal.unimalone.security.ExternalApiKey
 import id.ac.unimal.unimalone.security.SecureCredentialStore

@@ -460,7 +460,12 @@ object QualMixedExtensions {
         return (0xFF shl 24) or (r shl 16) or (g shl 8) or b
     }
 
-    private fun csvEsc(s: String): String = "\"" + s.replace("\"", "\"\"") + "\""
+    private fun csvEsc(s: String): String {
+        // A-08: spreadsheet formula-injection guard (leading formula chars after whitespace).
+        val firstMeaningful = s.firstOrNull { it != ' ' && it != '\t' && it != '\r' && it != '\n' }
+        val guarded = if (firstMeaningful != null && firstMeaningful in "=+-@|%") "'$s" else s
+        return "\"" + guarded.replace("\"", "\"\"") + "\""
+    }
 
     private fun xmlEsc(s: String): String = s
         .replace("&", "&amp;")

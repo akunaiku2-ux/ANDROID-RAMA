@@ -54,6 +54,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import id.ac.unimal.unimalone.core.readBoundedText
 import id.ac.unimal.unimalone.design.rememberSaveableScrollState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -165,7 +166,7 @@ fun StatisticsStudioView(
                         if (mime.contains("spreadsheet") || uri.toString().endsWith(".xlsx", true)) {
                             Pair(null, StatisticsStudioEngine.parseXlsxStream(stream))
                         } else {
-                            Pair(stream.bufferedReader(Charsets.UTF_8).readText(), null)
+                            Pair(stream.readBoundedText(8 * 1024 * 1024), null)
                         }
                     }
                 }

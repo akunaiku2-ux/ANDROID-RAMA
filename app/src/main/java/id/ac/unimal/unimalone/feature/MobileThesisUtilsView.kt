@@ -59,6 +59,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import id.ac.unimal.unimalone.core.readBoundedText
 import id.ac.unimal.unimalone.design.rememberSaveableScrollState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -206,7 +207,7 @@ fun MobileThesisUtilsView(
         if (uri == null) return@rememberLauncherForActivityResult
         scope.launch {
             val content = withContext(Dispatchers.IO) {
-                runCatching { context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }.orEmpty() }
+                runCatching { context.contentResolver.openInputStream(uri)?.use { it.readBoundedText(8 * 1024 * 1024) }.orEmpty() }
                     .getOrDefault("")
             }
             if (content.isNotBlank()) {

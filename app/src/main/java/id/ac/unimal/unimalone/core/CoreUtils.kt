@@ -9,6 +9,8 @@ package id.ac.unimal.unimalone.core
  * Isinya Clock injectable buat ngetes waktu dengan gampang, helper ISO UTC, plus konstanta global biar gak ada magic string nyasar di mana-mana.
  */
 
+import java.io.ByteArrayOutputStream
+import java.io.InputStream
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -28,6 +30,23 @@ fun formatUtcIso(millis: Long): String {
     val sdf = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US)
     sdf.timeZone = TimeZone.getTimeZone("UTC")
     return sdf.format(Date(millis))
+}
+
+/** Reads a picker-supplied stream as UTF-8 text, refusing content larger than [maxBytes].
+ * A-08: picked files are untrusted input - never read them unbounded into memory.
+ * Throws IllegalArgumentException when the bound is exceeded. */
+fun InputStream.readBoundedText(maxBytes: Int): String {
+    val buffer = ByteArray(8192)
+    val out = ByteArrayOutputStream()
+    var total = 0
+    while (true) {
+        val read = read(buffer)
+        if (read == -1) break
+        total += read
+        if (total > maxBytes) throw IllegalArgumentException("Input exceeds $maxBytes bytes.")
+        out.write(buffer, 0, read)
+    }
+    return out.toString(Charsets.UTF_8.name())
 }
 
 fun parseUtcIso(iso: String): Long? {

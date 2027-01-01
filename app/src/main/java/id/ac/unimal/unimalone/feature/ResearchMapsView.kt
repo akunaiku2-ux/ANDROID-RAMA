@@ -62,6 +62,7 @@ import androidx.annotation.StringRes
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.ui.res.stringResource
 import com.example.R
+import id.ac.unimal.unimalone.core.readBoundedText
 import id.ac.unimal.unimalone.design.rememberSaveableScrollState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -199,7 +200,7 @@ fun ResearchMapsView(
             errorMsg = null
             val res = withContext(Dispatchers.IO) {
                 runCatching {
-                    val txt = context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
+                    val txt = context.contentResolver.openInputStream(uri)?.use { it.readBoundedText(8 * 1024 * 1024) }
                         ?: error(jsonReadFailedMsg)
                     BibliometricsEngine.parseVosViewerJson(txt).getOrThrow()
                 }
