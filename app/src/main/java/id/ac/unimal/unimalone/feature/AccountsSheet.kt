@@ -91,6 +91,7 @@ import com.example.R
 import id.ac.unimal.unimalone.app.ExternalIntentHelper
 import id.ac.unimal.unimalone.core.AppConstants
 import id.ac.unimal.unimalone.design.AccountMonogram
+import id.ac.unimal.unimalone.design.ConfirmationDialog
 import id.ac.unimal.unimalone.design.LocalSemanticColors
 import id.ac.unimal.unimalone.design.MinimalFilterPill
 import id.ac.unimal.unimalone.domain.RamaSessionState
@@ -124,6 +125,8 @@ fun AccountsManagerSheet(
     var selectedService by remember { mutableStateOf(initialService) }
     var editingAccount by remember { mutableStateOf<AccountSummary?>(null) }
     var showFormDialog by rememberSaveable { mutableStateOf(false) }
+    var pendingDeleteAccountId by remember { mutableStateOf<String?>(null) }
+    var pendingDeleteAccountLabel by remember { mutableStateOf("") }
 
     val serviceAccounts = remember(accounts, selectedService) {
         accounts.filter { it.service == selectedService }
@@ -345,7 +348,10 @@ fun AccountsManagerSheet(
                                     )
                                 }
                                 IconButton(
-                                    onClick = { onDeleteAccount(account.id) },
+                                    onClick = {
+                                        pendingDeleteAccountId = account.id
+                                        pendingDeleteAccountLabel = account.label.ifBlank { account.username }
+                                    },
                                     modifier = Modifier.size(48.dp).testTag("account_delete_${account.id}")
                                 ) {
                                     Icon(
@@ -484,6 +490,21 @@ fun AccountsManagerSheet(
                 showFormDialog = false
                 editingAccount = null
             }
+        )
+    }
+
+    pendingDeleteAccountId?.let { accountId ->
+        ConfirmationDialog(
+            title = stringResource(R.string.confirm_delete_title),
+            body = stringResource(R.string.confirm_delete_named_body, pendingDeleteAccountLabel),
+            confirmLabel = stringResource(R.string.action_delete),
+            dismissLabel = stringResource(R.string.action_cancel),
+            isDestructive = true,
+            onConfirm = {
+                onDeleteAccount(accountId)
+                pendingDeleteAccountId = null
+            },
+            onDismiss = { pendingDeleteAccountId = null }
         )
     }
 }

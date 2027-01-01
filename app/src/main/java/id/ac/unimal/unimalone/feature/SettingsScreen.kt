@@ -70,6 +70,7 @@ import com.example.R
 import id.ac.unimal.unimalone.core.AppConstants
 import id.ac.unimal.unimalone.database.DiagnosticEventEntity
 import id.ac.unimal.unimalone.design.GroupedHairlineList
+import id.ac.unimal.unimalone.design.ConfirmationDialog
 import id.ac.unimal.unimalone.design.LocalSemanticColors
 import id.ac.unimal.unimalone.design.MinimalFilterPill
 import id.ac.unimal.unimalone.design.QuietSwitch
@@ -109,6 +110,7 @@ fun SettingsScreen(
     val semantic = LocalSemanticColors.current
     val context = LocalContext.current
     var showLicensesDialog by rememberSaveable { mutableStateOf(false) }
+    var pendingClearCredentials by remember { mutableStateOf(false) }
     var rateLimitSlider by rememberSaveable(settings.ramaRateLimitMs) { mutableFloatStateOf(settings.ramaRateLimitMs.toFloat()) }
     var cacheLimitSlider by rememberSaveable(settings.cacheLimitMb) { mutableFloatStateOf(settings.cacheLimitMb.toFloat()) }
     val isEnglish = settings.language == AppLanguage.ENGLISH
@@ -453,7 +455,7 @@ fun SettingsScreen(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable(onClick = onClearCredentials)
+                            .clickable(onClick = { pendingClearCredentials = true })
                             .padding(horizontal = 14.dp, vertical = 14.dp)
                             .testTag("clear_credentials_button"),
                         verticalAlignment = Alignment.CenterVertically,
@@ -640,6 +642,21 @@ fun SettingsScreen(
                     Text(stringResource(R.string.action_close))
                 }
             }
+        )
+    }
+
+    if (pendingClearCredentials) {
+        ConfirmationDialog(
+            title = stringResource(R.string.confirm_delete_title),
+            body = stringResource(R.string.confirm_delete_named_body, stringResource(R.string.settings_clear_credentials)),
+            confirmLabel = stringResource(R.string.settings_clear_credentials),
+            dismissLabel = stringResource(R.string.action_cancel),
+            isDestructive = true,
+            onConfirm = {
+                pendingClearCredentials = false
+                onClearCredentials()
+            },
+            onDismiss = { pendingClearCredentials = false }
         )
     }
 }

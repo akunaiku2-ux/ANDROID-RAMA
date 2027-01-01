@@ -61,6 +61,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.example.R
 import id.ac.unimal.unimalone.app.ExternalIntentHelper
+import id.ac.unimal.unimalone.design.ConfirmationDialog
 import id.ac.unimal.unimalone.design.LocalSemanticColors
 import id.ac.unimal.unimalone.security.ApiKeyVault
 import id.ac.unimal.unimalone.security.ExternalApiKey
@@ -76,6 +77,7 @@ fun ApiKeysSettingsDialog(
     val semantic = LocalSemanticColors.current
     val maskedMap = remember { mutableStateMapOf<ExternalApiKey, String>().apply { putAll(vault.getAllMasked()) } }
     var editingKey by remember { mutableStateOf<ExternalApiKey?>(null) }
+    var pendingDeleteKey by remember { mutableStateOf<ExternalApiKey?>(null) }
     var draftValue by remember { mutableStateOf("") } // rahasia: sengaja tidak saveable (draft hilang saat rotasi adalah harga yang benar)
 
     AlertDialog(
@@ -151,13 +153,8 @@ fun ApiKeysSettingsDialog(
                                 }
                             }
                             if (isSet) {
-                                val deletedMsg = stringResource(R.string.apikeys_deleted_msg, entry.label)
                                 IconButton(
-                                    onClick = {
-                                        vault.saveKey(entry, "")
-                                        maskedMap[entry] = ""
-                                        onShowMessage(deletedMsg)
-                                    },
+                                    onClick = { pendingDeleteKey = entry },
                                     modifier = Modifier.size(48.dp)
                                 ) {
                                     Icon(
@@ -272,6 +269,24 @@ fun ApiKeysSettingsDialog(
             dismissButton = {
                 TextButton(onClick = { editingKey = null }, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.action_cancel)) }
             }
+        )
+    }
+
+    pendingDeleteKey?.let { entry ->
+        val deletedMsg = stringResource(R.string.apikeys_deleted_msg, entry.label)
+        ConfirmationDialog(
+            title = stringResource(R.string.confirm_delete_title),
+            body = stringResource(R.string.confirm_delete_named_body, entry.label),
+            confirmLabel = stringResource(R.string.action_delete),
+            dismissLabel = stringResource(R.string.action_cancel),
+            isDestructive = true,
+            onConfirm = {
+                vault.saveKey(entry, "")
+                maskedMap[entry] = ""
+                onShowMessage(deletedMsg)
+                pendingDeleteKey = null
+            },
+            onDismiss = { pendingDeleteKey = null }
         )
     }
 }
