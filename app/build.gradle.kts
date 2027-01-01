@@ -123,6 +123,7 @@ dependencies {
   implementation(libs.androidx.lifecycle.viewmodel.compose)
   implementation(libs.androidx.navigation.compose)
   implementation(libs.androidx.work.runtime.ktx)
+  implementation(libs.androidx.profileinstaller)
   implementation(libs.androidx.browser)
   implementation(libs.androidx.biometric)
   implementation(libs.androidx.room.ktx)

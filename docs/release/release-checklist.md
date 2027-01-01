@@ -21,6 +21,12 @@
 - [ ] TalkBack pass (headings, tab states, slider values, disambiguated icon buttons)
 - [ ] Reduced-motion + predictive-back gesture pass on a real device
 - [ ] Confirm first-frame < 2 s on a low-end device (splash + `reportFullyDrawn`)
+- [ ] Generate baseline profile (needs device/emulator): add a `benchmark`
+  app module, write `BaselineProfileGenerator` (journey: splash -> onboarding/
+  home -> RAMA tab -> offline search), run
+  `./gradlew :benchmark:generateReleaseBaselineProfile`, commit the result
+  under `app/src/release/generated/baselineProfiles/`. Runtime side is ready:
+  `androidx.profileinstaller` 1.4.1 is already a dependency.
 
 ## Known limitations (accepted, documented)
 

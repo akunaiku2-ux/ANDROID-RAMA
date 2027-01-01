@@ -23,7 +23,7 @@
 - [x] `gradlew.bat` resmi (v9.3.1) ditambahkan — kontributor Windows bisa build.
 - [x] GitHub Actions `.github/workflows/ci.yml`: job *verify* (paritas strings ID/EN + header lisensi via `scripts/ci/`), job *test* (unit test + lint + assemble debug sebagai step terpisah dengan error tersaji sebagai annotation), job *release* (`assembleRelease` + R8). **Bukti lolos: run 53045489773 di PR #1 (semua job hijau).**
 - [ ] Artefak rilis nyata di `dist/` (APK + checksum) & catatan versi diselaraskan (`versionCode/Name` vs release-notes) — butuh satu rilis resmi.
-- [ ] Baseline profile untuk startup (A-02/A-10) — Fase 6.
+- [ ] Baseline profile untuk startup (A-02/A-10) — Fase 6. *Status:* **runtime siap (F19)** — dependensi `androidx.profileinstaller:1.4.1` ditambahkan (tanpa ini baseline profile dari AAB mana pun tidak akan terpasang); `ProfileInstaller` bekerja otomatis via provider, aman no-op bila belum ada `.profm`. Tersisa: **generasi** butuh device/emulator — buat modul benchmark + `BaselineProfileGenerator` (skenario: splash→onboarding/home→tab RAMA→cari offline), jalankan `./gradlew :benchmark:generateReleaseBaselineProfile`, commit `app/src/release/generated/baselineProfiles/`; prosedur tertulis di `docs/release/release-checklist.md`. CI saat ini tanpa emulator sehingga generasi tidak bisa dipanen agent — belum dicentang.
 
 ### R-03 · Bug data RAMA (A-06)
 - [x] `localPath`/`localSizeBytes` lampiran diwariskan dari baris DB lama berdasar URL yang sama saat `persistPageTransactional` delete+reinsert (`mergePreservedAttachmentState`, `RamaRepository.kt`) + unit test regresi `RamaAttachmentPreservationTest`.
