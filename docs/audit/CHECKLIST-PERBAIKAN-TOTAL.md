@@ -147,7 +147,7 @@
 
 - [ ] Smoke UI test pertama (5 alur inti laporan) memakai 187 `testTag` yang sudah ada; `androidTest` template diganti test bermakna.
 - [ ] Matrix `@Preview` design system: 8 palet × terang/gelap/AMOLED × fontScale 0,85/1,0/1,3 (gerbang visual di CI bila memungkinkan).
-- [ ] Test untuk lubang kritis A-11: `HttpClientFactory` (redirect/host/bound), ketiga vault (gagal dekripsi tidak menimpa), `SettingsRepository` (DataStore korup tidak crash-loop), `RamaRepository` (resync), worker pengingat.
+- [ ] Test untuk lubang kritis A-11: `HttpClientFactory` (redirect/host/bound), ketiga vault (gagal dekripsi tidak menimpa), `SettingsRepository` (DataStore korup tidak crash-loop), `RamaRepository` (resync), worker pengingat. *Status:* **sebagian (F1+F3)** — vault: `VaultCorruptionGuardTest` (F1); HttpClientFactory: `HttpClientFactoryTest` fake-chain (host blokir tak pernah proceed, batas redirect, strip rahasia query lintas-host, blokir downgrade HTTPS→HTTP, header UA, bound stream) (F3); SettingsRepository: `.catch` IOException → default + `SettingsCorruptionTest` (F3). Tersisa: resync `RamaRepository` + worker pengingat.
 - [ ] MockWebServer/Turbine/MockK (atau setara) untuk lapisan jaringan/repository; hilangkan `runBlocking` tersisa di test.
 
 ### A-05 / A-07 / A-08 (keamanan lanjutan, urutkan di antara Fase 4–5 sesuai risiko)
@@ -155,7 +155,7 @@
 - [ ] AI/PII: pemeriksaan PII atas lampiran & snippet tool (bukan hanya prompt); riwayat AI punya retensi/trim; frase transient dikoreksi (`not found` permanen tidak diulang ±135 dtk).
 - [x] Parsing: batas dekompresi XLSX (anti zip-bomb), batas baca semua file-picker (pola 256 KB Portal jadi acuan), CSV participants anti formula-injection. — **Bukti:** F2 (patch pada HEAD `28f0fa8`): helper `readBoundedText` (core) dipakai reader XLSX (batas 16 MiB per entri sharedStrings/sheet — entri berlebih ditolak utuh, bukan dipotong) dan seluruh picker teks yang sebelumnya tak berbatas (impor bib MobileThesis, VOSviewer JSON ResearchMaps, teks Stats Studio — batas 8 MiB; TOML Portal 256 KB sudah ada); ekspor matrix framework kualitatif kini meng-guard sel berawalan formula (`= + - @ | %` setelah whitespace) dengan awalan kutip — `CitationExporter` RAMA sudah memiliki guard setara. Test `InputBoundariesTest`: batas baca, entri xlsx 17 MiB → tabel kosong, dan netralisasi sel CSV.
 - [ ] Pecah god-object `UnimalViewModel` per domain secara bertahap (mulai RAMA sync & AI); `SavedStateHandle` untuk detail; tangani `CancellationException` di catch luas; hilangkan `e.message` mentah ke UI.
-- [ ] Startup: DB/FTS & dekripsi vault keluar dari main thread `onCreate`; DataStore `.catch` default aman; `reportFullyDrawn()` di titik benar; baseline profile.
+- [ ] Startup: DB/FTS & dekripsi vault keluar dari main thread `onCreate`; DataStore `.catch` default aman; `reportFullyDrawn()` di titik benar; baseline profile. *Status:* **DataStore `.catch` tuntas (F3)** — flow settings meng-emit `AppSettings()` default pada IOException (termasuk korpsi file) alih-alih crash-loop; `reportFullyDrawn()`/baseline profile & audit thread startup belum.
 - [ ] Migrasi Room: `exportSchema = true` + test jalur v1→v3 data nyata; `ClassReminderWorker` try/catch + jadwal dalam jendela Doze yang wajar.
 
 ---

@@ -381,7 +381,13 @@ class UnimalViewModel(application: Application) : AndroidViewModel(application) 
             runCatching {
                 val current = cm.primaryClip
                 val text = current?.getItemAt(0)?.text?.toString()
-                if (text == creds.second) cm.clearPrimaryClip()
+                if (text == creds.second) {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                        cm.clearPrimaryClip()
+                    } else {
+                        cm.setPrimaryClip(ClipData.newPlainText("", ""))
+                    }
+                }
             }
         }
     }

@@ -24,6 +24,8 @@ import id.ac.unimal.unimalone.domain.AppSettings
 import id.ac.unimal.unimalone.domain.ColorPalette
 import id.ac.unimal.unimalone.domain.ThemeMode
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
+import java.io.IOException
 import kotlinx.coroutines.flow.map
 
 private val Context.settingsDataStore: DataStore<Preferences> by preferencesDataStore(name = "unimal_one_settings")
@@ -48,7 +50,12 @@ class SettingsRepository(private val context: Context) {
         val CACHE_LIMIT_MB = intPreferencesKey("cache_limit_mb")
     }
 
-    val settings: Flow<AppSettings> = context.settingsDataStore.data.map { prefs ->
+    val settings: Flow<AppSettings> = context.settingsDataStore.data
+        // Corrupt DataStore file must degrade to defaults, never crash-loop the app (A-09/A-11).
+        .catch { e ->
+            if (e is IOException) emit(AppSettings()) else throw e
+        }
+        .map { prefs ->
         AppSettings(
             onboardingCompleted = prefs[Keys.ONBOARDING_COMPLETED] ?: false,
             themeMode = runCatching { ThemeMode.valueOf(prefs[Keys.THEME_MODE] ?: "SYSTEM") }.getOrDefault(ThemeMode.SYSTEM),
