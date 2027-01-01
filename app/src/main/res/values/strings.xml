@@ -1206,4 +1206,6 @@
     <string name="rama_pdf_full_available">PDF lengkap tersedia</string>
     <string name="error_unexpected_detail">terjadi kesalahan tak terduga</string>
     <string name="pdf_print_failed">Gagal mencetak PDF.</string>
+    <string name="action_undo">Urungkan</string>
+    <string name="gpa_course_deleted_msg">%1$s dihapus.</string>
 </resources>

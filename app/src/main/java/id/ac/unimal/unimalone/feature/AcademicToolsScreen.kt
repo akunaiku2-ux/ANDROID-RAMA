@@ -350,7 +350,8 @@ fun AcademicToolsScreen(
     onCalculateTarget: (currentGpa: Double, completedSks: Int, remainingSks: Int, targetGpa: Double) -> Unit,
     onClearDownloads: () -> Unit,
     onClearDiagnostics: () -> Unit,
-    onShowMessage: (String) -> Unit = {}
+    onShowMessage: (String) -> Unit = {},
+    onShowUndoMessage: (String, String, () -> Unit) -> Unit = { _, _, _ -> }
 ) {
     val context = LocalContext.current
     val haptics = LocalHapticFeedback.current
@@ -591,7 +592,16 @@ fun AcademicToolsScreen(
                             sampleRegistry.markSample(StudentTool.GPA.name, false)
                             onLoadScenario(it)
                         },
-                        onDeleteScenario = onDeleteScenario
+                        onDeleteScenario = onDeleteScenario,
+                        onUndoRemoveCourse = { course ->
+                            val curSample = sampleGpaCourses
+                            if (curSample != null) {
+                                sampleGpaCourses = curSample + course
+                            } else {
+                                onAddCourse(course.courseName, course.credits, course.letterGrade, course.semester, course.courseCode)
+                            }
+                        },
+                        onShowUndoMessage = onShowUndoMessage
                     )
                     StudentTool.TARGET_GPA -> TargetGpaSubView(gpaResult, targetEstimate, fieldColors, onCalculateTarget)
                     StudentTool.POMODORO -> PomodoroTimerToolView()
@@ -705,7 +715,7 @@ fun AcademicToolsScreen(
     }
 
     if (showApiKeysDialog) {
-        ApiKeysSettingsDialog(apiKeyVault, fieldColors, { showApiKeysDialog = false }, onShowMessage)
+        ApiKeysSettingsDialog(apiKeyVault, fieldColors, { showApiKeysDialog = false }, onShowMessage, onShowUndoMessage)
     }
 
     if (showAddCourseDialog) {

@@ -54,7 +54,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
@@ -358,6 +362,7 @@ fun UnimalOneApp(
             val currentRoute = navBackStackEntry?.destination?.route ?: Routes.HOME
             val showChrome = currentRoute in topLevelRouteSet
             val snackbarHostState = remember { SnackbarHostState() }
+            val appScope = rememberCoroutineScope()
 
             fun navigateTopLevel(route: String) {
                 navController.navigate(route) {
@@ -845,7 +850,17 @@ fun UnimalOneApp(
                                         },
                                         onClearDownloads = { viewModel.clearDownloadedCache() },
                                         onClearDiagnostics = { viewModel.clearDiagnostics() },
-                                        onShowMessage = { viewModel.showMessage(it) }
+                                        onShowMessage = { viewModel.showMessage(it) },
+                                        onShowUndoMessage = { msg, actionLabel, undo ->
+                                            appScope.launch {
+                                                val result = snackbarHostState.showSnackbar(
+                                                    message = msg,
+                                                    actionLabel = actionLabel,
+                                                    duration = SnackbarDuration.Long
+                                                )
+                                                if (result == SnackbarResult.ActionPerformed) undo()
+                                            }
+                                        }
                                     )
                                 }
 

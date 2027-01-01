@@ -101,10 +101,14 @@ internal fun GpaCalculatorSubView(
     onOpenResetConfirm: () -> Unit,
     onRemoveCourse: (String) -> Unit,
     onLoadScenario: (GpaScenario) -> Unit,
-    onDeleteScenario: (Long) -> Unit
+    onDeleteScenario: (Long) -> Unit,
+    onUndoRemoveCourse: (GpaCourseItem) -> Unit = {},
+    onShowUndoMessage: (String, String, () -> Unit) -> Unit = { _, _, _ -> }
 ) {
     val semantic = LocalSemanticColors.current
     var pendingRemoveCourse by remember { mutableStateOf<GpaCourseItem?>(null) }
+    val courseDeletedMsgFormat = stringResource(R.string.gpa_course_deleted_msg)
+    val undoActionLabel = stringResource(R.string.action_undo)
     var pendingDeleteScenario by remember { mutableStateOf<GpaScenario?>(null) }
 
     LazyColumn(
@@ -296,7 +300,15 @@ internal fun GpaCalculatorSubView(
                                         body = stringResource(R.string.confirm_delete_named_body, pending.courseName),
                                         confirmLabel = stringResource(R.string.action_delete),
                                         dismissLabel = stringResource(R.string.action_cancel),
-                                        onConfirm = { pendingRemoveCourse = null; onRemoveCourse(pending.id) },
+                                        onConfirm = {
+                                            pendingRemoveCourse = null
+                                            onRemoveCourse(pending.id)
+                                            onShowUndoMessage(
+                                                courseDeletedMsgFormat.format(pending.courseName),
+                                                undoActionLabel,
+                                                { onUndoRemoveCourse(pending) }
+                                            )
+                                        },
                                         onDismiss = { pendingRemoveCourse = null },
                                         isDestructive = true
                                     )

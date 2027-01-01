@@ -131,7 +131,9 @@ fun AccountsManagerSheet(
     var showFormDialog by rememberSaveable { mutableStateOf(false) }
     var pendingDeleteAccountId by remember { mutableStateOf<String?>(null) }
     var pendingDeleteAccountLabel by remember { mutableStateOf("") }
-    val accountActionFocusRequesters = remember { mutableStateMapOf<String, FocusRequester>() }
+    val accountActionFocusRequesters = remember(accounts) {
+        accounts.flatMap { listOf("edit_${it.id}" to FocusRequester(), "delete_${it.id}" to FocusRequester()) }.toMap()
+    }
     var lastFocusedAccountAction by remember { mutableStateOf<String?>(null) }
     LaunchedEffect(showFormDialog) {
         if (!showFormDialog) {
@@ -352,7 +354,7 @@ fun AccountsManagerSheet(
                                     },
                                     modifier = Modifier
                                         .size(48.dp)
-                                        .focusRequester(accountActionFocusRequesters.getOrPut("edit_${account.id}") { FocusRequester() })
+                                        .focusRequester(accountActionFocusRequesters.getValue("edit_${account.id}"))
                                         .testTag("account_edit_${account.id}")
                                 ) {
                                     Icon(
@@ -370,7 +372,7 @@ fun AccountsManagerSheet(
                                     },
                                     modifier = Modifier
                                         .size(48.dp)
-                                        .focusRequester(accountActionFocusRequesters.getOrPut("delete_${account.id}") { FocusRequester() })
+                                        .focusRequester(accountActionFocusRequesters.getValue("delete_${account.id}"))
                                         .testTag("account_delete_${account.id}")
                                 ) {
                                     Icon(

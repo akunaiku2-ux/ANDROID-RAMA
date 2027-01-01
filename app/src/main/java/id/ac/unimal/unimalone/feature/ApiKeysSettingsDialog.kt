@@ -75,15 +75,16 @@ fun ApiKeysSettingsDialog(
     vault: ApiKeyVault,
     fieldColors: TextFieldColors,
     onDismiss: () -> Unit,
-    onShowMessage: (String) -> Unit
+    onShowMessage: (String) -> Unit,
+    onShowUndoMessage: (String, String, () -> Unit) -> Unit = { _, _, _ -> }
 ) {
     val context = LocalContext.current
     val semantic = LocalSemanticColors.current
     val maskedMap = remember { mutableStateMapOf<ExternalApiKey, String>().apply { putAll(vault.getAllMasked()) } }
     var editingKey by remember { mutableStateOf<ExternalApiKey?>(null) }
     var pendingDeleteKey by remember { mutableStateOf<ExternalApiKey?>(null) }
-    val editFocusRequesters = remember { mutableStateMapOf<ExternalApiKey, FocusRequester>() }
-    val deleteFocusRequesters = remember { mutableStateMapOf<ExternalApiKey, FocusRequester>() }
+    val editFocusRequesters = remember { ExternalApiKey.entries.associateWith { FocusRequester() } }
+    val deleteFocusRequesters = remember { ExternalApiKey.entries.associateWith { FocusRequester() } }
     var lastEditedKey by remember { mutableStateOf<ExternalApiKey?>(null) }
     var lastDeletedKey by remember { mutableStateOf<ExternalApiKey?>(null) }
     LaunchedEffect(editingKey) {
@@ -174,7 +175,7 @@ fun ApiKeysSettingsDialog(
                                 },
                                 modifier = Modifier
                                     .size(48.dp)
-                                    .focusRequester(editFocusRequesters.getOrPut(entry) { FocusRequester() })
+                                    .focusRequester(editFocusRequesters.getValue(entry))
                             ) {
                                 Icon(
                                     imageVector = Icons.Outlined.Edit,
@@ -191,7 +192,7 @@ fun ApiKeysSettingsDialog(
                                     },
                                     modifier = Modifier
                                         .size(48.dp)
-                                        .focusRequester(deleteFocusRequesters.getOrPut(entry) { FocusRequester() })
+                                        .focusRequester(deleteFocusRequesters.getValue(entry))
                                 ) {
                                     Icon(
                                         imageVector = Icons.Outlined.DeleteOutline,
@@ -310,6 +311,7 @@ fun ApiKeysSettingsDialog(
 
     pendingDeleteKey?.let { entry ->
         val deletedMsg = stringResource(R.string.apikeys_deleted_msg, entry.label)
+        val undoLabel = stringResource(R.string.action_undo)
         ConfirmationDialog(
             title = stringResource(R.string.confirm_delete_title),
             body = stringResource(R.string.confirm_delete_named_body, entry.label),
@@ -317,10 +319,16 @@ fun ApiKeysSettingsDialog(
             dismissLabel = stringResource(R.string.action_cancel),
             isDestructive = true,
             onConfirm = {
+                val previousValue = vault.getKey(entry).orEmpty()
                 vault.saveKey(entry, "")
                 maskedMap[entry] = ""
-                onShowMessage(deletedMsg)
                 pendingDeleteKey = null
+                onShowUndoMessage(deletedMsg, undoLabel) {
+                    if (previousValue.isNotEmpty()) {
+                        vault.saveKey(entry, previousValue)
+                        maskedMap[entry] = vault.getAllMasked()[entry].orEmpty()
+                    }
+                }
             },
             onDismiss = { pendingDeleteKey = null }
         )

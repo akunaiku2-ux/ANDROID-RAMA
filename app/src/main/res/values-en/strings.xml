@@ -1206,4 +1206,6 @@
     <string name="rama_pdf_full_available">Full PDF available</string>
     <string name="error_unexpected_detail">an unexpected error occurred</string>
     <string name="pdf_print_failed">Failed to print PDF.</string>
+    <string name="action_undo">Undo</string>
+    <string name="gpa_course_deleted_msg">%1$s deleted.</string>
 </resources>
