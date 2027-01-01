@@ -82,6 +82,7 @@ import id.ac.unimal.unimalone.ai.PublishAiContext
 import id.ac.unimal.unimalone.app.ExternalIntentHelper
 import id.ac.unimal.unimalone.core.AppResult
 import id.ac.unimal.unimalone.design.LocalSemanticColors
+import id.ac.unimal.unimalone.design.LocalAppLocale
 import id.ac.unimal.unimalone.design.MinimalFilterPill
 import id.ac.unimal.unimalone.design.SectionHeader
 import id.ac.unimal.unimalone.design.TabularNumericStyle
@@ -114,6 +115,7 @@ fun OpenDataSearchToolView(
     val openDataSearchToolViewFirstFieldFocus = remember { FocusRequester() }
     val context = LocalContext.current
     val semantic = LocalSemanticColors.current
+    val appLocale = LocalAppLocale.current
     val scope = rememberCoroutineScope()
     val wbIndicatorsLoadedFormat = stringResource(R.string.odx_wb_indicators_loaded_format)
     val csvClipLabel = stringResource(R.string.odx_csv_clip_label)
@@ -432,10 +434,10 @@ fun OpenDataSearchToolView(
                     ) {
                         StatMiniCard(
                             label = stringResource(R.string.odx_latest_label_format, latest.year),
-                            value = CitationAndStatsUtils.formatCompactNumber(latest.value),
+                            value = CitationAndStatsUtils.formatCompactNumber(latest.value, appLocale),
                             sub = if (delta != null) {
                                 val sign = if (delta > 0) "+" else ""
-                                stringResource(R.string.odx_delta_format, sign, CitationAndStatsUtils.formatCompactNumber(delta), previous!!.year)
+                                stringResource(R.string.odx_delta_format, sign, CitationAndStatsUtils.formatCompactNumber(delta, appLocale), previous!!.year)
                             } else "—",
                             trend = when {
                                 delta == null || delta == 0.0 -> 0
@@ -446,7 +448,7 @@ fun OpenDataSearchToolView(
                         )
                         StatMiniCard(
                             label = stringResource(R.string.odx_average_label),
-                            value = CitationAndStatsUtils.formatCompactNumber(meanVal),
+                            value = CitationAndStatsUtils.formatCompactNumber(meanVal, appLocale),
                             sub = stringResource(R.string.odx_range_format, active.points.last().year, latest.year),
                             trend = 0,
                             modifier = Modifier.weight(1f)
@@ -460,7 +462,7 @@ fun OpenDataSearchToolView(
                         minPt?.let {
                             StatMiniCard(
                                 label = stringResource(R.string.odx_lowest_label_format, it.year),
-                                value = CitationAndStatsUtils.formatCompactNumber(it.value),
+                                value = CitationAndStatsUtils.formatCompactNumber(it.value, appLocale),
                                 sub = active.countryName,
                                 trend = -1,
                                 modifier = Modifier.weight(1f)
@@ -469,7 +471,7 @@ fun OpenDataSearchToolView(
                         maxPt?.let {
                             StatMiniCard(
                                 label = stringResource(R.string.odx_highest_label_format, it.year),
-                                value = CitationAndStatsUtils.formatCompactNumber(it.value),
+                                value = CitationAndStatsUtils.formatCompactNumber(it.value, appLocale),
                                 sub = active.countryName,
                                 trend = 1,
                                 modifier = Modifier.weight(1f)
@@ -564,7 +566,7 @@ fun OpenDataSearchToolView(
                                     modifier = Modifier.weight(0.9f)
                                 )
                                 Text(
-                                    text = CitationAndStatsUtils.formatCompactNumber(pt.value),
+                                    text = CitationAndStatsUtils.formatCompactNumber(pt.value, appLocale),
                                     style = MaterialTheme.typography.bodySmall.merge(TabularNumericStyle).copy(
                                         fontWeight = FontWeight.SemiBold
                                     ),
@@ -573,7 +575,7 @@ fun OpenDataSearchToolView(
                                 )
                                 if (compareSeries != null) {
                                     Text(
-                                        text = compMap[pt.year]?.let { CitationAndStatsUtils.formatCompactNumber(it.value) } ?: "—",
+                                        text = compMap[pt.year]?.let { CitationAndStatsUtils.formatCompactNumber(it.value, appLocale) } ?: "—",
                                         style = MaterialTheme.typography.bodySmall.merge(TabularNumericStyle),
                                         color = MaterialTheme.colorScheme.tertiary
                                     )
@@ -883,6 +885,7 @@ fun DescriptiveStatsToolView(
     val descriptiveStatsToolViewFirstFieldFocus = remember { FocusRequester() }
     val context = LocalContext.current
     val semantic = LocalSemanticColors.current
+    val appLocale = LocalAppLocale.current
     val statsClipLabel = stringResource(R.string.stats_summary_clip_label)
     var inputText by rememberSaveable { mutableStateOf("") }
 
@@ -981,26 +984,26 @@ fun DescriptiveStatsToolView(
             item(key = "stats_result") {
                 val rows = buildList {
                     add(stringResource(R.string.stats_row_count) to stats.count.toString())
-                    add(stringResource(R.string.stats_row_sum) to CitationAndStatsUtils.formatStatNumber(stats.sum))
-                    add(stringResource(R.string.stats_row_mean) to CitationAndStatsUtils.formatStatNumber(stats.mean))
-                    add(stringResource(R.string.stats_row_median) to CitationAndStatsUtils.formatStatNumber(stats.median))
+                    add(stringResource(R.string.stats_row_sum) to CitationAndStatsUtils.formatStatNumber(stats.sum, appLocale))
+                    add(stringResource(R.string.stats_row_mean) to CitationAndStatsUtils.formatStatNumber(stats.mean, appLocale))
+                    add(stringResource(R.string.stats_row_median) to CitationAndStatsUtils.formatStatNumber(stats.median, appLocale))
                     add(
                         stringResource(R.string.stats_row_mode) to if (stats.modes.isEmpty()) stringResource(R.string.stats_mode_none)
-                        else stats.modes.joinToString(", ") { CitationAndStatsUtils.formatStatNumber(it) }
+                        else stats.modes.joinToString(", ") { CitationAndStatsUtils.formatStatNumber(it, appLocale) }
                     )
-                    add(stringResource(R.string.stats_row_min) to CitationAndStatsUtils.formatStatNumber(stats.min))
-                    add(stringResource(R.string.stats_row_max) to CitationAndStatsUtils.formatStatNumber(stats.max))
-                    add(stringResource(R.string.stats_row_range) to CitationAndStatsUtils.formatStatNumber(stats.range))
-                    add(stringResource(R.string.stats_row_q1) to CitationAndStatsUtils.formatStatNumber(stats.q1))
-                    add(stringResource(R.string.stats_row_q3) to CitationAndStatsUtils.formatStatNumber(stats.q3))
-                    add(stringResource(R.string.stats_row_iqr) to CitationAndStatsUtils.formatStatNumber(stats.iqr))
+                    add(stringResource(R.string.stats_row_min) to CitationAndStatsUtils.formatStatNumber(stats.min, appLocale))
+                    add(stringResource(R.string.stats_row_max) to CitationAndStatsUtils.formatStatNumber(stats.max, appLocale))
+                    add(stringResource(R.string.stats_row_range) to CitationAndStatsUtils.formatStatNumber(stats.range, appLocale))
+                    add(stringResource(R.string.stats_row_q1) to CitationAndStatsUtils.formatStatNumber(stats.q1, appLocale))
+                    add(stringResource(R.string.stats_row_q3) to CitationAndStatsUtils.formatStatNumber(stats.q3, appLocale))
+                    add(stringResource(R.string.stats_row_iqr) to CitationAndStatsUtils.formatStatNumber(stats.iqr, appLocale))
                     stats.sampleVariance?.let {
-                        add(stringResource(R.string.stats_row_variance) to CitationAndStatsUtils.formatStatNumber(it))
+                        add(stringResource(R.string.stats_row_variance) to CitationAndStatsUtils.formatStatNumber(it, appLocale))
                     }
                     stats.sampleStdDev?.let {
-                        add(stringResource(R.string.stats_row_std_sample) to CitationAndStatsUtils.formatStatNumber(it))
+                        add(stringResource(R.string.stats_row_std_sample) to CitationAndStatsUtils.formatStatNumber(it, appLocale))
                     }
-                    add(stringResource(R.string.stats_row_std_pop) to CitationAndStatsUtils.formatStatNumber(stats.populationStdDev))
+                    add(stringResource(R.string.stats_row_std_pop) to CitationAndStatsUtils.formatStatNumber(stats.populationStdDev, appLocale))
                 }
                 Column(
                     modifier = Modifier

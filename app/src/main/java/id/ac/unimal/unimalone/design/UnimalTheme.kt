@@ -32,6 +32,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
+import java.util.Locale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
@@ -600,6 +601,13 @@ val LocalSemanticColors = staticCompositionLocalOf { DefaultLightSemantic }
 /** True when the system animator duration scale is 0 (user disabled animations). */
 val LocalReducedMotion = staticCompositionLocalOf { false }
 
+/**
+ * F22: locale aplikasi mengikuti `settings.language` (konfigurasi
+ * terlokalisasi). Helper format statistik membaca locale dari sini agar
+ * desimal ID konsisten (koma). Default US untuk pemanggil non-UI/ekspor.
+ */
+val LocalAppLocale = staticCompositionLocalOf { Locale.US }
+
 val LoraFontFamily = FontFamily(
     Font(R.font.lora, FontWeight.Normal),
     Font(R.font.lora, FontWeight.SemiBold),
@@ -844,9 +852,14 @@ fun UnimalOneTheme(
         }
     }
 
+    val appLocale = runCatching {
+        LocalConfiguration.current.locales.takeIf { !it.isEmpty }?.get(0)
+    }.getOrNull() ?: Locale.US
+
     CompositionLocalProvider(
         LocalSemanticColors provides semantic,
-        LocalReducedMotion provides reducedMotion
+        LocalReducedMotion provides reducedMotion,
+        LocalAppLocale provides appLocale
     ) {
         MaterialTheme(
             colorScheme = colorScheme,

@@ -249,7 +249,7 @@ fun PublicationTimeSeriesChart(
                     }
                     if (cVal != null && !comparisonLabel.isNullOrBlank()) {
                         Text(
-                            text = "$comparisonLabel: ${CitationAndStatsUtils.formatCompactNumber(cVal)}",
+                            text = "$comparisonLabel: ${CitationAndStatsUtils.formatCompactNumber(cVal, chartLocale)}",
                             style = MaterialTheme.typography.labelSmall.merge(TabularNumericStyle),
                             color = compareColor,
                             maxLines = 1,
@@ -330,7 +330,7 @@ fun PublicationTimeSeriesChart(
                         strokeWidth = if (isZero) 1.5f else 1f,
                         pathEffect = if (isZero) null else dashEffect
                     )
-                    val label = CitationAndStatsUtils.formatCompactNumber(tick)
+                    val label = CitationAndStatsUtils.formatCompactNumber(tick, chartLocale)
                     val measured = textMeasurer.measure(label, style = axisTextStyle)
                     drawText(
                         textLayoutResult = measured,
