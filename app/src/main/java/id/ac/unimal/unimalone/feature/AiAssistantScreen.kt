@@ -39,6 +39,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
@@ -130,7 +131,7 @@ fun AiAssistantScreen(
     var promptText by rememberSaveable { mutableStateOf("") }
     var showHistorySheet by rememberSaveable { mutableStateOf(false) }
     val isBusy = aiState is AiUiState.Loading || aiState is AiUiState.Streaming || messages.any { it.isStreaming }
-    val listState = rememberLazyListState()
+    val listState = rememberSaveable(saver = LazyListState.Saver) { LazyListState() }
 
     val lastMessageLength = messages.lastOrNull()?.displayText?.length ?: 0
     LaunchedEffect(messages.size, lastMessageLength) {

@@ -88,10 +88,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.navigation.compose.rememberSaveableStateHolder
 import id.ac.unimal.unimalone.design.rememberSaveableScrollState
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -359,7 +359,6 @@ fun AcademicToolsScreen(
     } else null
 
     var activeTool by rememberSaveable { mutableStateOf<StudentTool?>(null) }
-    val toolSaveableStateHolder = rememberSaveableStateHolder()
     var searchQuery by rememberSaveable { mutableStateOf("") }
     var selectedDomainFilter by rememberSaveable { mutableStateOf<ToolAccentDomain?>(null) }
     var showOnlyFavorites by rememberSaveable { mutableStateOf(false) }
@@ -375,7 +374,16 @@ fun AcademicToolsScreen(
     // Cross-tool data handoff state
     var pendingCitationDraft by remember { mutableStateOf<CitationDraft?>(null) }
     val pendingSlrRecords = remember { mutableStateListOf<SlrRecord>() }
-    var pendingStatsText by remember { mutableStateOf<String?>(null) }
+    var pendingStatsText by rememberSaveable { mutableStateOf<String?>(null) }
+    var statsRawData by rememberSaveable(pendingStatsText) {
+        mutableStateOf(pendingStatsText?.takeIf { it.isNotBlank() } ?: SAMPLE_CSV)
+    }
+    var statsIsSampleActive by rememberSaveable(pendingStatsText) {
+        mutableStateOf(pendingStatsText.isNullOrBlank())
+    }
+    var statsTab by rememberSaveable { mutableIntStateOf(0) }
+    var statsXCol by rememberSaveable { mutableIntStateOf(0) }
+    var statsYCol by rememberSaveable { mutableIntStateOf(1) }
 
     var showAddCourseDialog by rememberSaveable { mutableStateOf(false) }
     var showSaveScenarioDialog by rememberSaveable { mutableStateOf(false) }
@@ -502,8 +510,6 @@ fun AcademicToolsScreen(
             }
         ) {
             CompositionLocalProvider(LocalIsSampleDataActive provides (isSampleActive && !isLiveSourceTool)) {
-              // Keyed saveable registry: each tool's field state survives switching tools, rotation, and process death.
-              toolSaveableStateHolder.saveableState(currentTool.name) {
                 when (currentTool) {
                     StudentTool.JOURNALS -> JournalMultiSourceView(
                         apiKeyVault = apiKeyVault,
@@ -525,7 +531,20 @@ fun AcademicToolsScreen(
                     StudentTool.WRITING -> AcademicWritingToolView(fieldColors, onShowMessage)
                     StudentTool.SAMPLE_SIZE -> SamplingEnhancedSuiteView(fieldColors, onShowMessage)
                     StudentTool.POWER_META -> PowerAndMetaSuiteView(fieldColors, onShowMessage = onShowMessage)
-                    StudentTool.STATS_STUDIO -> StatisticsStudioView(pendingStatsText, fieldColors, onShowMessage)
+                    StudentTool.STATS_STUDIO -> StatisticsStudioView(
+                        rawData = statsRawData,
+                        onRawDataChange = { statsRawData = it },
+                        isSampleActive = statsIsSampleActive,
+                        onIsSampleActiveChange = { statsIsSampleActive = it },
+                        tab = statsTab,
+                        onTabChange = { statsTab = it },
+                        xCol = statsXCol,
+                        onXColChange = { statsXCol = it },
+                        yCol = statsYCol,
+                        onYColChange = { statsYCol = it },
+                        fieldColors = fieldColors,
+                        onShowMessage = onShowMessage
+                    )
                     StudentTool.STATS_QUICK -> DescriptiveStatsToolView(fieldColors, onShowMessage)
                     StudentTool.QUALITATIVE -> QualitativeToolsContent(fieldColors, onShowMessage)
                     StudentTool.QUAL_L1_L8 -> QualitativeL1ToL8View(fieldColors, onShowMessage)
@@ -570,7 +589,6 @@ fun AcademicToolsScreen(
                     StudentTool.DIRECTORY -> CampusDirectorySubView(isEnglish, campusDirectory) { link -> ExternalIntentHelper.openCampusUrl(context, link.url, settings.allowPortalHttp) }
                     StudentTool.CACHE -> CacheManagementSubView(settings, totalDownloadBytes, downloadedFileCount, bookmarkCount, { showClearCacheConfirm = true }, onClearDiagnostics)
                 }
-              }
             }
         }
     }

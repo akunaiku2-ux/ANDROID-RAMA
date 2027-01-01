@@ -89,7 +89,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.Locale
 
-private val SAMPLE_CSV = """
+internal val SAMPLE_CSV = """
 X1,X2,Y
 4,5,18
 5,4,20
@@ -106,21 +106,25 @@ X1,X2,Y
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun StatisticsStudioView(
-    importedRawText: String?,
+    rawData: String,
+    onRawDataChange: (String) -> Unit,
+    isSampleActive: Boolean,
+    onIsSampleActiveChange: (Boolean) -> Unit,
+    tab: Int,
+    onTabChange: (Int) -> Unit,
+    xCol: Int,
+    onXColChange: (Int) -> Unit,
+    yCol: Int,
+    onYColChange: (Int) -> Unit,
     fieldColors: TextFieldColors,
     onShowMessage: (String) -> Unit
 ) {
     val context = LocalContext.current
     val semantic = LocalSemanticColors.current
     val scope = rememberCoroutineScope()
-    var tab by rememberSaveable { mutableIntStateOf(0) }
     val tabs = listOf("Data & Asumsi", "Uji Statistik", "Regresi OLS", "Likert α", "Grafik Kustom", "Power & Meta")
 
-    var rawData by rememberSaveable(importedRawText) { mutableStateOf(importedRawText?.takeIf { it.isNotBlank() } ?: SAMPLE_CSV) }
-    var isSampleActive by rememberSaveable(importedRawText) { mutableStateOf(importedRawText.isNullOrBlank()) }
     var table by remember { mutableStateOf(StatisticsStudioEngine.parseTableText(rawData)) }
-    var xCol by rememberSaveable { mutableIntStateOf(0) }
-    var yCol by rememberSaveable { mutableIntStateOf(1) }
     var exportScene by remember { mutableStateOf<ExportFigureScene?>(null) }
     var showOcrDialog by rememberSaveable { mutableStateOf(false) }
     var showClearDataConfirm by rememberSaveable { mutableStateOf(false) }
@@ -150,11 +154,11 @@ fun StatisticsStudioView(
                 val loadedText = loadedTextOrTable?.first
                 if (parsedTable != null) {
                     table = parsedTable
-                    isSampleActive = false
+                    onIsSampleActiveChange(false)
                     onShowMessage("XLSX dimuat: ${parsedTable.rows.size} baris × ${parsedTable.headers.size} kolom.")
                 } else if (loadedText != null) {
-                    rawData = loadedText
-                    isSampleActive = false
+                    onRawDataChange(loadedText)
+                    onIsSampleActiveChange(false)
                     onShowMessage("CSV/TSV dimuat.")
                 }
             }.onFailure { onShowMessage("Gagal membaca file: ${it.message}") }
@@ -212,14 +216,14 @@ fun StatisticsStudioView(
                 5 -> SampleAssetsLoader.readAsset(context, "meta_8_studies.csv")
                 else -> SampleAssetsLoader.readAsset(context, "stats_survey_120.csv")
             }
-            rawData = csv
-            isSampleActive = true
-            xCol = 0
-            yCol = 1
+            onRawDataChange(csv)
+            onIsSampleActiveChange(true)
+            onXColChange(0)
+            onYColChange(1)
         },
         onClearSample = {
-            rawData = ""
-            isSampleActive = false
+            onRawDataChange("")
+            onIsSampleActiveChange(false)
         }
     )
 
@@ -232,7 +236,7 @@ fun StatisticsStudioView(
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             tabs.forEachIndexed { idx, label ->
-                MinimalFilterPill(label = label, selected = tab == idx, onClick = { tab = idx })
+                MinimalFilterPill(label = label, selected = tab == idx, onClick = { onTabChange(idx) })
             }
         }
 
@@ -294,8 +298,8 @@ fun StatisticsStudioView(
                                     dismissLabel = stringResource(R.string.action_cancel),
                                     onConfirm = {
                                         showClearDataConfirm = false
-                                        rawData = ""
-                                        isSampleActive = false
+                                        onRawDataChange("")
+                                        onIsSampleActiveChange(false)
                                         onShowMessage("Data dikosongkan. Tempel atau impor dataset Anda.")
                                     },
                                     onDismiss = { showClearDataConfirm = false },
@@ -306,8 +310,8 @@ fun StatisticsStudioView(
                         TextField(
                             value = rawData,
                             onValueChange = {
-                                rawData = it
-                                isSampleActive = false
+                                onRawDataChange(it)
+                                onIsSampleActiveChange(false)
                             },
                             minLines = 5,
                             maxLines = 9,
@@ -384,11 +388,11 @@ fun StatisticsStudioView(
                     ) {
                         Text("Pilih Kolom X / Kelompok 1", style = MaterialTheme.typography.labelMedium)
                         Row(modifier = Modifier.horizontalScroll(rememberSaveableScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            table.headers.forEachIndexed { i, h -> MinimalFilterPill(h, safeX == i, { xCol = i }) }
+                            table.headers.forEachIndexed { i, h -> MinimalFilterPill(h, safeX == i, { onXColChange(i) }) }
                         }
                         Text("Pilih Kolom Y / Kelompok 2", style = MaterialTheme.typography.labelMedium)
                         Row(modifier = Modifier.horizontalScroll(rememberSaveableScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            table.headers.forEachIndexed { i, h -> MinimalFilterPill(h, safeY == i, { yCol = i }) }
+                            table.headers.forEachIndexed { i, h -> MinimalFilterPill(h, safeY == i, { onYColChange(i) }) }
                         }
                     }
                 }
@@ -642,8 +646,8 @@ fun StatisticsStudioView(
             fieldColors = fieldColors,
             onDismiss = { showOcrDialog = false },
             onConfirmResult = { csvText ->
-                rawData = csvText
-                isSampleActive = false
+                onRawDataChange(csvText)
+                onIsSampleActiveChange(false)
                 onShowMessage("Hasil OCR dimuat ke Studio Statistik.")
             },
             onShowMessage = onShowMessage
