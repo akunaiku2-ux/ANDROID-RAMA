@@ -4,17 +4,17 @@
   <style>
     .sans { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-    .ink { fill: #FAFAFA; }
-    .sec { fill: #FAFAFA; fill-opacity: .72; }
-    .acc { fill: #34D399; }
-    .frame { fill: #09090B; stroke: #232329; stroke-width: 1; }
-    .node { fill: #141417; stroke: #232329; stroke-width: 1; }
-    .rule { stroke: #232329; stroke-width: 1; fill: none; }
-    .wire { stroke: #FAFAFA; stroke-opacity: .45; stroke-width: 1.5; fill: none; }
-    .head { stroke: #FAFAFA; stroke-opacity: .45; stroke-width: 1.5; fill: #FAFAFA; fill-opacity: .45; }
-    .pkt { fill: #34D399; animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); animation-iteration-count: infinite; transform-box: fill-box; transform-origin: center; }
-    .ring { fill: none; stroke: #34D399; stroke-width: 1.5; opacity: 0; animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); animation-iteration-count: infinite; transform-box: fill-box; transform-origin: center; }
-    .glow { fill: #34D399; opacity: 0; animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); animation-iteration-count: infinite; transform-box: fill-box; transform-origin: center; }
+    .ink { fill: #F3EEE3; }
+    .sec { fill: #F3EEE3; fill-opacity: .82; }
+    .acc { fill: #A9D9BC; }
+    .frame { fill: #272D30; stroke: #475358; stroke-width: 1; }
+    .node { fill: #333C40; stroke: #475358; stroke-width: 1; }
+    .rule { stroke: #475358; stroke-width: 1; fill: none; }
+    .wire { stroke: #F3EEE3; stroke-opacity: .55; stroke-width: 1.5; fill: none; }
+    .head { stroke: #F3EEE3; stroke-opacity: .55; stroke-width: 1.5; fill: #F3EEE3; fill-opacity: .55; }
+    .pkt { fill: #A9D9BC; animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); animation-iteration-count: infinite; transform-box: fill-box; transform-origin: center; }
+    .ring { fill: none; stroke: #A9D9BC; stroke-width: 1.5; opacity: 0; animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); animation-iteration-count: infinite; transform-box: fill-box; transform-origin: center; }
+    .glow { fill: #A9D9BC; opacity: 0; animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); animation-iteration-count: infinite; transform-box: fill-box; transform-origin: center; }
     .drift { animation: drift 6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
     .bead { animation: bead 9s cubic-bezier(0.37, 0, 0.63, 1) infinite; transform-box: fill-box; transform-origin: center; }
     .breathe { animation: breathe 4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
@@ -32,10 +32,10 @@
       .bead { opacity: 0; }
     }
   </style>
-  <rect x="0.5" y="0.5" width="959" height="219" rx="12" class="frame"/>
+  <rect x="0.5" y="0.5" width="959" height="219" rx="24" class="frame"/>
   <!-- Folio emblem: two ruled pages, spine, and an emerald bookmark ribbon -->
   <g transform="translate(44, 52)">
-    <rect x="0" y="0" width="116" height="116" rx="12" class="node"/>
+    <rect x="0" y="0" width="116" height="116" rx="24" class="node"/>
     <path d="M22,24 L54,24 L54,92 L22,92 Z" class="wire"/>
     <path d="M62,24 L94,24 L94,92 L62,92 Z" class="wire"/>
     <line x1="58" y1="20" x2="58" y2="96" class="wire"/>
@@ -47,17 +47,17 @@
     <line x1="68" y1="64" x2="82" y2="64" class="rule"/>
     <path d="M74,16 L86,16 L86,84 L80,78 L74,84 Z" class="acc drift"/>
   </g>
-  <text x="200" y="104" class="sans ink" font-size="46" font-weight="700" letter-spacing="1">UNIMAL ONE</text>
-  <text x="200" y="140" class="sans sec" font-size="20">Rak skripsi yang ikut pulang saat wifi mati</text>
+  <text x="200" y="104" class="sans ink" font-size="54" font-weight="700" letter-spacing="1">UNIMAL ONE</text>
+  <text x="200" y="148" class="sans sec" font-size="22">Rak skripsi yang ikut pulang saat wifi mati</text>
   <!-- Folio ruling lines and margin ticks -->
-  <line x1="200" y1="164" x2="920" y2="164" class="rule"/>
-  <rect x="200" y="163" width="80" height="2" rx="1" class="acc bead"/>
-  <line x1="200" y1="180" x2="920" y2="180" class="rule"/>
-  <line x1="200" y1="196" x2="920" y2="196" class="rule"/>
+  <line x1="200" y1="174" x2="920" y2="174" class="rule"/>
+  <rect x="200" y="173" width="80" height="2" rx="1" class="acc bead"/>
+  <line x1="200" y1="190" x2="920" y2="190" class="rule"/>
+  <line x1="200" y1="206" x2="920" y2="206" class="rule"/>
   <g class="breathe">
-    <line x1="184" y1="164" x2="192" y2="164" class="wire"/>
-    <line x1="184" y1="180" x2="192" y2="180" class="wire"/>
-    <line x1="184" y1="196" x2="192" y2="196" class="wire"/>
+    <line x1="184" y1="174" x2="192" y2="174" class="wire"/>
+    <line x1="184" y1="190" x2="192" y2="190" class="wire"/>
+    <line x1="184" y1="206" x2="192" y2="206" class="wire"/>
   </g>
-  <text x="920" y="44" text-anchor="end" class="mono sec" font-size="12" letter-spacing="1.2">TIDAK RESMI · ARM64</text>
+  <text x="920" y="44" text-anchor="end" class="mono sec" font-size="13" letter-spacing="1.2">TIDAK RESMI · ARM64</text>
 </svg>

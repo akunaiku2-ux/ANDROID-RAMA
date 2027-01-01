@@ -11,10 +11,10 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/lisensi-Apache--2.0-0B6E4F?style=flat-square" alt="Lisensi Apache-2.0" height="20">
-  <img src="https://img.shields.io/badge/Android-minSdk%2024%20%7C%20arm64--v8a-111113?style=flat-square" alt="Android minSdk 24 dan arm64-v8a" height="20">
-  <img src="https://img.shields.io/badge/Kotlin-100%25%20%7C%20Compose%20M3-111113?style=flat-square" alt="100% Kotlin dan Compose Material 3" height="20">
-  <img src="https://img.shields.io/badge/versi-1.1.0-0B6E4F?style=flat-square" alt="Versi 1.1.0" height="20">
+  <img src="https://img.shields.io/badge/lisensi-Apache--2.0-43785D?style=flat-square" alt="Lisensi Apache-2.0" height="20">
+  <img src="https://img.shields.io/badge/Android-minSdk%2024%20%7C%20arm64--v8a-544E42?style=flat-square" alt="Android minSdk 24 dan arm64-v8a" height="20">
+  <img src="https://img.shields.io/badge/Kotlin-100%25%20%7C%20Compose%20M3-544E42?style=flat-square" alt="100% Kotlin dan Compose Material 3" height="20">
+  <img src="https://img.shields.io/badge/versi-1.1.0-43785D?style=flat-square" alt="Versi 1.1.0" height="20">
 </p>
 
 ## Malam yang belum selesai

@@ -15,8 +15,10 @@ Jangan mengubah arsitektur visual atau suara ini saat menyunting sebagian kecil 
 | --- | --- |
 | Layout Archetype | **Epistolary / Intimate Letter**: surat pembuka yang napasnya pendek-panjang, garis folio pemisah, lead-in hangat di atas tabel teknis yang tajam, referensi padat di `<details>` |
 | SVG Visual Motif | **Folio & pita penanda (bookmark)**: dua halaman berpenggaris, garis margin, pita hijau yang melayang pelan; `arch-*.svg` membaca seperti baris halaman (kanan, turun, kiri), `flow-*.svg` memakai bar pita pada gerbang persetujuan/PII |
-| Palet Dark (`DESIGN.md`) | Canvas `#09090B`, surface `#141417`, hairline `#232329`, ink `#FAFAFA`, aksen Unimal Emerald `#34D399` |
-| Palet Light (`DESIGN.md`) | Canvas `#FFFFFF`, surface `#F4F4F5`, hairline `#EAEAEF`, ink `#111113`, aksen Unimal Emerald `#0B6E4F` |
+| Palet Pastel Light (SVG README) | Canvas krem lembut `#FCF8F1`, node putih pucat `#FFFFFF`, hairline pasir `#EADBC6`, tinta espresso hangat `#544E42`, aksen sage lembut `#5E9C7F`. Teks sekunder memakai tinta yang sama pada opacity `0.85` |
+| Palet Pastel Dark (SVG README) | Canvas slate lembut `#272D30`, surface `#333C40`, hairline `#475358`, tinta mutiara hangat `#F3EEE3`, aksen mint pastel `#A9D9BC`. Teks sekunder memakai tinta yang sama pada opacity `0.82` |
+| Catatan palet aplikasi | Tema aplikasi di `DESIGN.md` tidak berubah. Palet pastel di atas hanya untuk imagery README supaya nyaman dilihat lama di layar HP maupun laptop. Warna badge mengikuti keluarga yang sama, sage badge `#43785D` dan tinta badge `#544E42` |
+| Ukuran huruf untuk layar HP | Judul node diagram `16px`, subjudul node `14px`, label jalur dan legenda `12px`, judul header `20px` pada viewBox `960`. Satu pengecualian sah adalah judul panjang `Firebase AI Logic` di `14px` supaya titik aksen tidak menabrak huruf. Wordmark hero `54px` dan subjudulnya `22px`. Jangan mengecilkan huruf demi menambah kata, pendekkan teksnya |
 | Voice Persona | *bucin* yang pelit, puitis yang rendah suara, melankolis malam hari, bercampur presisi teknis. Tak pernah berteriak, tak pernah memohon bintang |
 | Pronoun | Tanpa kata `aku` sama sekali di README. Aplikasi dibicarakan sebagai `Unimal One` atau `ia`, pembaca disapa `kamu`. Santai, dekat, tidak menggurui |
 | Titik dua prosa | Dilarang di semua kalimat manusiawi README dan teks SVG (`Fitur utama`, `Catatan`, `Singkatnya` lalu titik dua). Titik dua hanya boleh hidup di URL, blok kode, inline code, YAML, dan sintaks mesin. Jam ditulis dengan titik, misalnya `02.00` |
