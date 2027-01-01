@@ -21,22 +21,22 @@ Pick the platform first, then read only the decision references you need.
 | Platform | Read |
 | --- | --- |
 | Android phone/tablet Compose, Views, Wear OS, Glance widgets | [Android](references/android.md); use the target-specific artifact, not phone Compose APIs by default. |
-| Shared Compose UI | [Compose Multiplatform](references/compose-multiplatform.md); verify the source set, resolved JetBrains APIs, and affected hosts. |
-| HTML, Material Web, Angular Material, other web frameworks | [Web](references/web.md); don't assume Android Expressive feature parity. |
+| Shared Compose UI | Compose Multiplatform; verify the source set, resolved JetBrains APIs, and affected hosts. |
+| HTML, Material Web, Angular Material, other web frameworks | Web; don't assume Android Expressive feature parity. |
 
 | Decision | Read |
 | --- | --- |
 | Hierarchy, containment, color, typography, shape and depth | [Design foundations](references/design-foundations.md) and [style tokens](references/style-tokens.md) |
-| Buttons, navigation, inputs, menus, dialogs and sheets | [Component decisions](references/component-specs.md); use the [Android Jetpack Compose](references/implementation-compose.md) or [web](references/implementation-web.md) recipes only when they match the target. Otherwise follow the selected platform reference; verify shared APIs before adapting an Android snippet. |
+| Buttons, navigation, inputs, menus, dialogs and sheets | Component decisions; use the [Android Jetpack Compose](references/implementation-compose.md) or web recipes only when they match the target. Otherwise follow the selected platform reference; verify shared APIs before adapting an Android snippet. |
 | Loading, progress, refresh, empty/error and retry | [Loading and screen states](references/components-and-loaders.md) |
 | Where and how to use Expressive | [Expressive](references/expressive.md) |
 | Windows, foldables, accessibility, keyboard and focus | [Adaptive and accessibility](references/adaptive-accessibility.md) |
-| Versions, dependency upgrades or source checks | [Official sources](references/sources.md); refresh version-sensitive facts before changing dependencies. |
+| Versions, dependency upgrades or source checks | Official sources; refresh version-sensitive facts before changing dependencies. |
 | Final UI review | [Anti-patterns](references/anti-patterns.md) |
 
 ## Design defaults
 
-- Make the primary action and navigation clear. Group content with alignment, spacing, and typography before adding containers. Avoid nested cards and repeated outlines; use the [containment budget](references/design-foundations.md#containment-budget) as a review heuristic, not a Material requirement.
+- Make the primary action and navigation clear. Group content with alignment, spacing, and typography before adding containers. Avoid nested cards and repeated outlines; use the containment budget as a review heuristic, not a Material requirement.
 - Use semantic foreground/background pairs and component defaults. Prefer tonal hierarchy to decorative shadows. Keep functional borders, focus indicators and selection cues; don't strip them for visual restraint or rely on color alone. Use solid themed surfaces by default, not glass, glow, blur, or gradients. Localize any real system/media transparency and provide a readable fallback.
 - Use a menu for anchored commands, an exposed dropdown or native equivalent for a field value, a dialog for a short blocking decision, a sheet for a contextual task, and a full screen for complex flows. Keep modal focus, dismissal, and recovery intentional.
 - Cover reachable interaction and screen states: pressed, focused, hovered, selected, disabled, loading, refresh, empty, error, offline, and success as applicable. Keep valid content usable during refresh, progress honest, layout stable, and drafts recoverable. Prevent duplicate submission at the state boundary.
