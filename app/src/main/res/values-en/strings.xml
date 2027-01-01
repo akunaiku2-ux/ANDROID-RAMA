@@ -24,6 +24,8 @@
     <string name="action_cancel">Cancel</string>
     <string name="action_delete">Delete</string>
     <string name="sample_field_must_be_number">Must be a number (example: 0.5)</string>
+    <string name="field_must_be_number">Must be a number.</string>
+    <string name="field_must_be_integer">Must be a whole number.</string>
     <string name="rama_detail_loading">Loading record details…</string>
     <string name="confirm_delete_title">Delete this item?</string>
     <string name="confirm_delete_named_body">Delete %1$s? This cannot be undone.</string>
