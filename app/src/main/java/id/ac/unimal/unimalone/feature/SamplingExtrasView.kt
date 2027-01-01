@@ -51,6 +51,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
 import id.ac.unimal.unimalone.design.rememberSaveableScrollState
 import androidx.compose.runtime.setValue
@@ -73,21 +74,82 @@ import id.ac.unimal.unimalone.tools.SamplingExtrasEngine
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
+class SamplingSuiteFormState {
+    var subTab by mutableIntStateOf(0)
+    var liveSamplingOutputs by mutableStateOf("")
+    var liveSamplingInputs by mutableStateOf("")
+    var isSampleActive by mutableStateOf(false)
+    var selected by mutableStateOf(ExtendedSampleFormula.SLOVIN)
+    var popText by mutableStateOf("1000")
+    var errText by mutableStateOf("5")
+    var confPct by mutableStateOf(95.0)
+    var propText by mutableStateOf("0.5")
+    var sigmaText by mutableStateOf("10")
+    var predText by mutableStateOf("4")
+    var isaacErr by mutableIntStateOf(5)
+    var totalSampleText by mutableStateOf("286")
+    val strata = mutableStateListOf("Teknik" to "450", "Ekonomi" to "320", "Hukum" to "230")
+    var nPop by mutableStateOf("200")
+    var nSamp by mutableStateOf("30")
+    var seedText by mutableStateOf("42")
+    var systematic by mutableStateOf(false)
+
+    companion object {
+        val Saver = listSaver<SamplingSuiteFormState, Any>(
+            save = {
+                listOf(
+                    it.subTab, it.liveSamplingOutputs, it.liveSamplingInputs, it.isSampleActive,
+                    it.selected.name, it.popText, it.errText, it.confPct, it.propText,
+                    it.sigmaText, it.predText, it.isaacErr, it.totalSampleText,
+                    it.strata.joinToString("\u0001") { (n, pop) -> "$n\u0002$pop" },
+                    it.nPop, it.nSamp, it.seedText, it.systematic
+                )
+            },
+            restore = { v ->
+                SamplingSuiteFormState().apply {
+                    subTab = v[0] as Int
+                    liveSamplingOutputs = v[1] as String
+                    liveSamplingInputs = v[2] as String
+                    isSampleActive = v[3] as Boolean
+                    selected = runCatching { ExtendedSampleFormula.valueOf(v[4] as String) }.getOrDefault(ExtendedSampleFormula.SLOVIN)
+                    popText = v[5] as String
+                    errText = v[6] as String
+                    confPct = v[7] as Double
+                    propText = v[8] as String
+                    sigmaText = v[9] as String
+                    predText = v[10] as String
+                    isaacErr = v[11] as Int
+                    totalSampleText = v[12] as String
+                    strata.clear()
+                    strata.addAll(
+                        (v[13] as String).split("\u0001").mapNotNull { entry ->
+                            val parts = entry.split("\u0002")
+                            if (parts.size == 2) parts[0] to parts[1] else null
+                        }
+                    )
+                    nPop = v[14] as String
+                    nSamp = v[15] as String
+                    seedText = v[16] as String
+                    systematic = v[17] as Boolean
+                }
+            }
+        )
+    }
+}
+
 fun SamplingEnhancedSuiteView(
+    formState: SamplingSuiteFormState,
+    sampleSizeFormState: SampleSizeFormState,
     fieldColors: TextFieldColors,
     onShowMessage: (String) -> Unit
 ) {
     val context = LocalContext.current
     val semantic = LocalSemanticColors.current
-    var subTab by rememberSaveable { mutableIntStateOf(0) }
     val subTabs = listOf("Rumus + LaTeX", "Power (G*Power)", "Stratified", "Random Picker", "Ensiklopedia")
-    var liveSamplingOutputs by rememberSaveable { mutableStateOf("") }
-    var liveSamplingInputs by rememberSaveable { mutableStateOf("") }
-    var isSampleActive by rememberSaveable { mutableStateOf(false) }
 
     RegisterSampleHandler(
         toolId = "SAMPLE_SIZE",
-        isSampleActive = isSampleActive,
+        isSampleActive = formState.isSampleActive,
         onLoadSample = {
             val presets = SampleAssetsLoader.parseSamplingPresets(SampleAssetsLoader.readAsset(context, "sample_presets.json"))
             val fin = presets.first()
@@ -100,14 +162,14 @@ fun SamplingEnhancedSuiteView(
                 sigma = 10.0,
                 predictorsM = 4
             )
-            liveSamplingInputs = "Skenario contoh: ${presets.joinToString(" | ") { it.label }}"
-            liveSamplingOutputs = "${fin.label} → n=${finRes.roundedSample}; total ${presets.size} skenario siap diuji."
-            isSampleActive = true
+            formState.liveSamplingInputs = "Skenario contoh: ${presets.joinToString(" | ") { it.label }}"
+            formState.liveSamplingOutputs = "${fin.label} → n=${finRes.roundedSample}; total ${presets.size} skenario siap diuji."
+            formState.isSampleActive = true
         },
         onClearSample = {
-            liveSamplingInputs = ""
-            liveSamplingOutputs = ""
-            isSampleActive = false
+            formState.liveSamplingInputs = ""
+            formState.liveSamplingOutputs = ""
+            formState.isSampleActive = false
         }
     )
 
@@ -116,9 +178,9 @@ fun SamplingEnhancedSuiteView(
             toolId = "SAMPLE_SIZE",
             toolTitle = "Ukuran Sampel",
             category = "Kuantitatif & Statistik",
-            structuredInputs = liveSamplingInputs.ifBlank { "Sub-tab=${subTabs[subTab]}" },
-            computedOutputs = liveSamplingOutputs,
-            isSampleData = isSampleActive
+            structuredInputs = formState.liveSamplingInputs.ifBlank { "Sub-tab=${subTabs[formState.subTab]}" },
+            computedOutputs = formState.liveSamplingOutputs,
+            isSampleData = formState.isSampleActive
         )
     )
 
@@ -131,37 +193,29 @@ fun SamplingEnhancedSuiteView(
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
             subTabs.forEachIndexed { idx, label ->
-                MinimalFilterPill(label = label, selected = subTab == idx, onClick = { subTab = idx })
+                MinimalFilterPill(label = label, selected = formState.subTab == idx, onClick = { formState.subTab = idx })
             }
         }
 
-        when (subTab) {
-            1 -> SampleSizeToolView(fieldColors = fieldColors, onShowMessage = onShowMessage)
+        when (formState.subTab) {
+            1 -> SampleSizeToolView(formState = sampleSizeFormState, fieldColors = fieldColors, onShowMessage = onShowMessage)
 
             0 -> {
-                var selected by remember { mutableStateOf(ExtendedSampleFormula.SLOVIN) }
-                var popText by rememberSaveable { mutableStateOf("1000") }
-                var errText by rememberSaveable { mutableStateOf("5") }
-                var confPct by rememberSaveable { mutableStateOf(95.0) }
-                var propText by rememberSaveable { mutableStateOf("0.5") }
-                var sigmaText by rememberSaveable { mutableStateOf("10") }
-                var predText by rememberSaveable { mutableStateOf("4") }
-                var isaacErr by rememberSaveable { mutableIntStateOf(5) }
 
-                val res = remember(selected, popText, errText, confPct, propText, sigmaText, predText, isaacErr) {
+                val res = remember(formState.selected, formState.popText, formState.errText, formState.confPct, formState.propText, formState.sigmaText, formState.predText, formState.isaacErr) {
                     SamplingExtrasEngine.computeExtended(
-                        formula = selected,
-                        populationN = popText.toDoubleOrNull() ?: 1000.0,
-                        marginErrorPct = errText.toDoubleOrNull() ?: 5.0,
-                        confidencePct = confPct,
-                        proportionP = propText.toDoubleOrNull() ?: 0.5,
-                        sigma = sigmaText.toDoubleOrNull() ?: 10.0,
-                        predictorsM = predText.toIntOrNull() ?: 4,
-                        isaacErrorPct = isaacErr
+                        formula = formState.selected,
+                        populationN = formState.popText.toDoubleOrNull() ?: 1000.0,
+                        marginErrorPct = formState.errText.toDoubleOrNull() ?: 5.0,
+                        confidencePct = formState.confPct,
+                        proportionP = formState.propText.toDoubleOrNull() ?: 0.5,
+                        sigma = formState.sigmaText.toDoubleOrNull() ?: 10.0,
+                        predictorsM = formState.predText.toIntOrNull() ?: 4,
+                        isaacErrorPct = formState.isaacErr
                     )
                 }
-                liveSamplingInputs = "Rumus=${selected.label}, N=$popText, e=$errText%, CI=$confPct%, p=$propText, sigma=$sigmaText"
-                liveSamplingOutputs = "n = ${res.roundedSample} (${res.formula.reference})"
+                formState.liveSamplingInputs = "Rumus=${formState.selected.label}, N=$formState.popText, e=$formState.errText%, CI=$formState.confPct%, p=$formState.propText, sigma=$formState.sigmaText"
+                formState.liveSamplingOutputs = "n = ${res.roundedSample} (${res.formula.reference})"
 
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
@@ -171,7 +225,7 @@ fun SamplingEnhancedSuiteView(
                     item(key = "formula_picker") {
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             ExtendedSampleFormula.entries.forEach { f ->
-                                MinimalFilterPill(label = f.label, selected = selected == f, onClick = { selected = f })
+                                MinimalFilterPill(label = f.label, selected = formState.selected == f, onClick = { formState.selected = f })
                             }
                         }
                     }
@@ -185,10 +239,10 @@ fun SamplingEnhancedSuiteView(
                                 .padding(14.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Text("Rumus ${selected.label}", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
-                            MathDisplayBlock(latex = selected.latexFormula)
-                            Text("Keterangan simbol: ${selected.symbols}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text("Rujukan: ${selected.reference}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.outline)
+                            Text("Rumus ${formState.selected.label}", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
+                            MathDisplayBlock(latex = formState.selected.latexFormula)
+                            Text("Keterangan simbol: ${formState.selected.symbols}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text("Rujukan: ${formState.selected.reference}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.outline)
                         }
                     }
 
@@ -201,38 +255,38 @@ fun SamplingEnhancedSuiteView(
                                 .padding(14.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            if (selected != ExtendedSampleFormula.LEMESHOW && selected != ExtendedSampleFormula.RULE_OF_THUMB_REG && selected != ExtendedSampleFormula.ESTIMASI_MEAN) {
-                                TextField(value = popText, onValueChange = { popText = it }, label = { Text("Populasi (N)") }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.fillMaxWidth())
+                            if (formState.selected != ExtendedSampleFormula.LEMESHOW && formState.selected != ExtendedSampleFormula.RULE_OF_THUMB_REG && formState.selected != ExtendedSampleFormula.ESTIMASI_MEAN) {
+                                TextField(value = formState.popText, onValueChange = { formState.popText = it }, label = { Text("Populasi (N)") }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.fillMaxWidth())
                             }
-                            if (selected == ExtendedSampleFormula.ISAAC_MICHAEL) {
+                            if (formState.selected == ExtendedSampleFormula.ISAAC_MICHAEL) {
                                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                     listOf(1, 5, 10).forEach { e ->
-                                        MinimalFilterPill(label = "Taraf $e%", selected = isaacErr == e, onClick = { isaacErr = e })
+                                        MinimalFilterPill(label = "Taraf $e%", selected = formState.isaacErr == e, onClick = { formState.isaacErr = e })
                                     }
                                 }
-                            } else if (selected == ExtendedSampleFormula.RULE_OF_THUMB_REG) {
-                                TextField(value = predText, onValueChange = { predText = it }, label = { Text("Jumlah prediktor / indikator (m)") }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.fillMaxWidth())
+                            } else if (formState.selected == ExtendedSampleFormula.RULE_OF_THUMB_REG) {
+                                TextField(value = formState.predText, onValueChange = { formState.predText = it }, label = { Text("Jumlah prediktor / indikator (m)") }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.fillMaxWidth())
                             } else {
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     TextField(
-                                        value = errText,
-                                        onValueChange = { errText = it },
-                                        label = { Text(if (selected == ExtendedSampleFormula.ESTIMASI_MEAN) "Error absolut (E)" else "Margin error (%)") },
+                                        value = formState.errText,
+                                        onValueChange = { formState.errText = it },
+                                        label = { Text(if (formState.selected == ExtendedSampleFormula.ESTIMASI_MEAN) "Error absolut (E)" else "Margin error (%)") },
                                         singleLine = true,
                                         shape = RoundedCornerShape(10.dp),
                                         colors = fieldColors,
                                         modifier = Modifier.weight(1f)
                                     )
-                                    if (selected == ExtendedSampleFormula.ESTIMASI_MEAN) {
-                                        TextField(value = sigmaText, onValueChange = { sigmaText = it }, label = { Text("Simpangan baku (σ)") }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(1f))
-                                    } else if (selected != ExtendedSampleFormula.SLOVIN && selected != ExtendedSampleFormula.YAMANE) {
-                                        TextField(value = propText, onValueChange = { propText = it }, label = { Text("Proporsi (p)") }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(1f))
+                                    if (formState.selected == ExtendedSampleFormula.ESTIMASI_MEAN) {
+                                        TextField(value = formState.sigmaText, onValueChange = { formState.sigmaText = it }, label = { Text("Simpangan baku (σ)") }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(1f))
+                                    } else if (formState.selected != ExtendedSampleFormula.SLOVIN && formState.selected != ExtendedSampleFormula.YAMANE) {
+                                        TextField(value = formState.propText, onValueChange = { formState.propText = it }, label = { Text("Proporsi (p)") }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(1f))
                                     }
                                 }
-                                if (selected != ExtendedSampleFormula.SLOVIN && selected != ExtendedSampleFormula.YAMANE && selected != ExtendedSampleFormula.KREJCIE_MORGAN) {
+                                if (formState.selected != ExtendedSampleFormula.SLOVIN && formState.selected != ExtendedSampleFormula.YAMANE && formState.selected != ExtendedSampleFormula.KREJCIE_MORGAN) {
                                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                         listOf(90.0, 95.0, 99.0).forEach { c ->
-                                            MinimalFilterPill(label = "${c.toInt()}%", selected = confPct == c, onClick = { confPct = c })
+                                            MinimalFilterPill(label = "${c.toInt()}%", selected = formState.confPct == c, onClick = { formState.confPct = c })
                                         }
                                     }
                                 }
@@ -268,18 +322,10 @@ fun SamplingEnhancedSuiteView(
             }
 
             2 -> {
-                val strata = remember {
-                    mutableStateListOf(
-                        "Teknik" to "450",
-                        "Ekonomi" to "320",
-                        "Hukum" to "230"
-                    )
-                }
-                var totalSampleText by rememberSaveable { mutableStateOf("286") }
-                val allocations = remember(strata.toList(), totalSampleText) {
+                val allocations = remember(formState.strata.toList(), formState.totalSampleText) {
                     SamplingExtrasEngine.computeStratifiedAllocation(
-                        strata = strata.map { it.first to (it.second.toIntOrNull() ?: 0) },
-                        totalSample = totalSampleText.toIntOrNull() ?: 0
+                        strata = formState.strata.map { it.first to (it.second.toIntOrNull() ?: 0) },
+                        totalSample = formState.totalSampleText.toIntOrNull() ?: 0
                     )
                 }
 
@@ -297,17 +343,17 @@ fun SamplingEnhancedSuiteView(
                                 .padding(14.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            TextField(value = totalSampleText, onValueChange = { totalSampleText = it.filter(Char::isDigit) }, label = { Text("Total sampel target (n)") }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.fillMaxWidth())
-                            strata.forEachIndexed { idx, (name, pop) ->
+                            TextField(value = formState.totalSampleText, onValueChange = { formState.totalSampleText = it.filter(Char::isDigit) }, label = { Text("Total sampel target (n)") }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.fillMaxWidth())
+                            formState.strata.forEachIndexed { idx, (name, pop) ->
                                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                                    TextField(value = name, onValueChange = { strata[idx] = it to pop }, label = { Text("Strata") }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(1.3f))
-                                    TextField(value = pop, onValueChange = { strata[idx] = name to it.filter(Char::isDigit) }, label = { Text("N_h") }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(0.9f))
-                                    IconButton(onClick = { if (strata.size > 1) strata.removeAt(idx) }, modifier = Modifier.size(48.dp)) {
-                                        Icon(Icons.Outlined.DeleteOutline, contentDescription = "Hapus strata")
+                                    TextField(value = name, onValueChange = { formState.strata[idx] = it to pop }, label = { Text("Strata") }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(1.3f))
+                                    TextField(value = pop, onValueChange = { formState.strata[idx] = name to it.filter(Char::isDigit) }, label = { Text("N_h") }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(0.9f))
+                                    IconButton(onClick = { if (formState.strata.size > 1) formState.strata.removeAt(idx) }, modifier = Modifier.size(48.dp)) {
+                                        Icon(Icons.Outlined.DeleteOutline, contentDescription = "Hapus formState.strata")
                                     }
                                 }
                             }
-                            Button(onClick = { strata.add("Strata ${strata.size + 1}" to "100") }, shape = RoundedCornerShape(10.dp)) {
+                            Button(onClick = { formState.strata.add("Strata ${formState.strata.size + 1}" to "100") }, shape = RoundedCornerShape(10.dp)) {
                                 Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(5.dp))
                                 Text("Tambah Strata")
@@ -345,11 +391,16 @@ fun SamplingEnhancedSuiteView(
             }
 
             3 -> {
-                var nPop by rememberSaveable { mutableStateOf("200") }
-                var nSamp by rememberSaveable { mutableStateOf("30") }
-                var seedText by rememberSaveable { mutableStateOf("42") }
-                var systematic by rememberSaveable { mutableStateOf(false) }
-                var ids by remember { mutableStateOf(SamplingExtrasEngine.generateRandomSampleIds(200, 30, 42L, false)) }
+                var ids by remember(formState.nPop, formState.nSamp, formState.seedText, formState.systematic) {
+                    mutableStateOf(
+                        SamplingExtrasEngine.generateRandomSampleIds(
+                            formState.nPop.toIntOrNull() ?: 200,
+                            formState.nSamp.toIntOrNull() ?: 30,
+                            formState.seedText.toLongOrNull() ?: 42L,
+                            formState.systematic
+                        )
+                    )
+                }
 
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
@@ -366,20 +417,20 @@ fun SamplingEnhancedSuiteView(
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                TextField(value = nPop, onValueChange = { nPop = it.filter(Char::isDigit) }, label = { Text("Populasi N") }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(1f))
-                                TextField(value = nSamp, onValueChange = { nSamp = it.filter(Char::isDigit) }, label = { Text("Sampel n") }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(1f))
-                                TextField(value = seedText, onValueChange = { seedText = it.filter(Char::isDigit) }, label = { Text("Seed") }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(0.8f))
+                                TextField(value = formState.nPop, onValueChange = { formState.nPop = it.filter(Char::isDigit) }, label = { Text("Populasi N") }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(1f))
+                                TextField(value = formState.nSamp, onValueChange = { formState.nSamp = it.filter(Char::isDigit) }, label = { Text("Sampel n") }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(1f))
+                                TextField(value = formState.seedText, onValueChange = { formState.seedText = it.filter(Char::isDigit) }, label = { Text("Seed") }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(0.8f))
                             }
                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                MinimalFilterPill(label = "Simple Random", selected = !systematic, onClick = { systematic = false })
-                                MinimalFilterPill(label = "Systematic (k = N/n)", selected = systematic, onClick = { systematic = true })
+                                MinimalFilterPill(label = "Simple Random", selected = !formState.systematic, onClick = { formState.systematic = false })
+                                MinimalFilterPill(label = "Systematic (k = N/n)", selected = formState.systematic, onClick = { formState.systematic = true })
                             }
                             Button(
                                 onClick = {
-                                    val n = nPop.toIntOrNull() ?: 100
-                                    val s = nSamp.toIntOrNull() ?: 10
-                                    val sd = seedText.toLongOrNull() ?: 42L
-                                    ids = SamplingExtrasEngine.generateRandomSampleIds(n, s, sd, systematic)
+                                    val n = formState.nPop.toIntOrNull() ?: 100
+                                    val s = formState.nSamp.toIntOrNull() ?: 10
+                                    val sd = formState.seedText.toLongOrNull() ?: 42L
+                                    ids = SamplingExtrasEngine.generateRandomSampleIds(n, s, sd, formState.systematic)
                                 },
                                 shape = RoundedCornerShape(10.dp),
                                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
@@ -400,7 +451,7 @@ fun SamplingEnhancedSuiteView(
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                                Text("Terpilih ${ids.size} nomor (Seed = $seedText)", style = MaterialTheme.typography.titleSmall)
+                                Text("Terpilih ${ids.size} nomor (Seed = $formState.seedText)", style = MaterialTheme.typography.titleSmall)
                                 IconButton(onClick = {
                                     val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                                     cm.setPrimaryClip(ClipData.newPlainText("Sampel Acak CSV", ids.joinToString(",")))

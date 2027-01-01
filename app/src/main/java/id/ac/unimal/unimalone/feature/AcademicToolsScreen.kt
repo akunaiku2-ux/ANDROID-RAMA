@@ -384,6 +384,8 @@ fun AcademicToolsScreen(
     var statsTab by rememberSaveable { mutableIntStateOf(0) }
     var statsXCol by rememberSaveable { mutableIntStateOf(0) }
     var statsYCol by rememberSaveable { mutableIntStateOf(1) }
+    val sampleSizeFormState = rememberSaveable(saver = SampleSizeFormState.Saver) { SampleSizeFormState() }
+    val samplingSuiteFormState = rememberSaveable(saver = SamplingSuiteFormState.Saver) { SamplingSuiteFormState() }
 
     var showAddCourseDialog by rememberSaveable { mutableStateOf(false) }
     var showSaveScenarioDialog by rememberSaveable { mutableStateOf(false) }
@@ -529,7 +531,7 @@ fun AcademicToolsScreen(
                     StudentTool.CITATION -> CitationBuilderEnhancedView(pendingCitationDraft, fieldColors, { openTool(StudentTool.SKRIPSI_HELPER) }, onShowMessage)
                     StudentTool.BOOLEAN -> BooleanTranslatorView(fieldColors, onShowMessage)
                     StudentTool.WRITING -> AcademicWritingToolView(fieldColors, onShowMessage)
-                    StudentTool.SAMPLE_SIZE -> SamplingEnhancedSuiteView(fieldColors, onShowMessage)
+                    StudentTool.SAMPLE_SIZE -> SamplingEnhancedSuiteView(samplingSuiteFormState, sampleSizeFormState, fieldColors, onShowMessage)
                     StudentTool.POWER_META -> PowerAndMetaSuiteView(fieldColors, onShowMessage = onShowMessage)
                     StudentTool.STATS_STUDIO -> StatisticsStudioView(
                         rawData = statsRawData,
