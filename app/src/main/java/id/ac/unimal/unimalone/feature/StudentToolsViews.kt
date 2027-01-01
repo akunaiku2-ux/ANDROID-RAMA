@@ -1451,7 +1451,7 @@ fun PomodoroTimerToolView() {
                 shape = RoundedCornerShape(24.dp),
                 modifier = Modifier
                     .height(52.dp)
-                    .testTag("pomodoro_toggle_button")
+                    .testTag("pomodoro_toggle_button").heightIn(min = 48.dp)
             ) {
                 Icon(
                     if (isRunning) UnimalIcons.Pause else UnimalIcons.Play,

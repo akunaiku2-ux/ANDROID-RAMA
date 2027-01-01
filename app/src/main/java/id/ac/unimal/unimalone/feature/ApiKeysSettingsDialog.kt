@@ -270,7 +270,7 @@ fun ApiKeysSettingsDialog(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { editingKey = null }) { Text(stringResource(R.string.action_cancel)) }
+                TextButton(onClick = { editingKey = null }, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.action_cancel)) }
             }
         )
     }

@@ -735,9 +735,9 @@ fun AcademicToolsScreen(
                 }
             },
             confirmButton = {
-                Button(enabled = canSave, onClick = { onAddCourse(name.trim(), parsedSks ?: 3, selectedGrade, semester.trim().ifBlank { "Semester 1" }, code.trim()); showAddCourseDialog = false }) { Text(stringResource(R.string.action_save)) }
+                Button(enabled = canSave, onClick = { onAddCourse(name.trim(), parsedSks ?: 3, selectedGrade, semester.trim().ifBlank { "Semester 1" }, code.trim()); showAddCourseDialog = false }, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.action_save)) }
             },
-            dismissButton = { TextButton(onClick = { showAddCourseDialog = false }) { Text(stringResource(R.string.action_cancel)) } }
+            dismissButton = { TextButton(onClick = { showAddCourseDialog = false }, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.action_cancel)) } }
         )
     }
 
@@ -750,8 +750,8 @@ fun AcademicToolsScreen(
             shape = RoundedCornerShape(24.dp),
             title = { Text(stringResource(R.string.gpa_save_scenario_title)) },
             text = { TextField(value = scenarioName, onValueChange = { scenarioName = it }, label = { Text(stringResource(R.string.gpa_scenario_name_label)) }, singleLine = true, colors = fieldColors, modifier = Modifier.fillMaxWidth().autoFocusFieldOnShow(gpaScenarioFocusRequester)) },
-            confirmButton = { Button(enabled = scenarioName.isNotBlank(), onClick = { onSaveScenario(scenarioName.trim()); showSaveScenarioDialog = false }) { Text(stringResource(R.string.action_save)) } },
-            dismissButton = { TextButton(onClick = { showSaveScenarioDialog = false }) { Text(stringResource(R.string.action_cancel)) } }
+            confirmButton = { Button(enabled = scenarioName.isNotBlank(), onClick = { onSaveScenario(scenarioName.trim()); showSaveScenarioDialog = false }, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.action_save)) } },
+            dismissButton = { TextButton(onClick = { showSaveScenarioDialog = false }, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.action_cancel)) } }
         )
     }
 

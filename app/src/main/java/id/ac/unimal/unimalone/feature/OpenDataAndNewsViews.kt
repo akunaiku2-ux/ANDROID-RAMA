@@ -236,7 +236,7 @@ fun OpenDataExtendedHubView(
                         ) {
                             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                                 Text(stringResource(R.string.odx_bps_title), style = MaterialTheme.typography.titleSmall)
-                                TextButton(onClick = onOpenApiKeys) {
+                                TextButton(onClick = onOpenApiKeys, modifier = Modifier.heightIn(min = 48.dp)) {
                                     Icon(Icons.Outlined.Key, contentDescription = null, modifier = Modifier.size(16.dp))
                                     Spacer(Modifier.width(4.dp))
                                     Text(stringResource(if (hasKey) R.string.odx_bps_key_active else R.string.odx_bps_key_set))
@@ -289,7 +289,7 @@ fun OpenDataExtendedHubView(
                                 if (b.subtitle.isNotBlank()) Text(b.subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                                     Text(stringResource(R.string.odx_bps_domain_row_format, selectedDomain, b.updated), style = MaterialTheme.typography.labelSmall)
-                                    TextButton(onClick = { ExternalIntentHelper.openCampusUrl(context, b.webUrl, false, allowAnyPublicWebSource = true) }) {
+                                    TextButton(onClick = { ExternalIntentHelper.openCampusUrl(context, b.webUrl, false, allowAnyPublicWebSource = true) }, modifier = Modifier.heightIn(min = 48.dp)) {
                                         Text(stringResource(R.string.odx_bps_open_button))
                                     }
                                 }
@@ -372,7 +372,7 @@ fun OpenDataExtendedHubView(
                                 Text(ds.title, style = MaterialTheme.typography.titleSmall)
                                 Text(ds.organization, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                                 if (ds.summary.isNotBlank()) Text(ds.summary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                TextButton(onClick = { ExternalIntentHelper.openCampusUrl(context, ds.webUrl, false, allowAnyPublicWebSource = true) }) {
+                                TextButton(onClick = { ExternalIntentHelper.openCampusUrl(context, ds.webUrl, false, allowAnyPublicWebSource = true) }, modifier = Modifier.heightIn(min = 48.dp)) {
                                     Text(stringResource(R.string.odx_open_official_page_button))
                                 }
                             }
@@ -535,8 +535,8 @@ private fun TransparencyCard(meta: DataTransparencyMeta, onShowMessage: (String)
                     val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
                     cm.setPrimaryClip(ClipData.newPlainText(citationClipLabel, meta.citationText()))
                     onShowMessage(citationCopiedMsg)
-                }) { Text(stringResource(R.string.odx_copy_citation_button)) }
-                TextButton(onClick = { ExternalIntentHelper.openCampusUrl(context, meta.webUrl, false, allowAnyPublicWebSource = true) }) {
+                }, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.odx_copy_citation_button)) }
+                TextButton(onClick = { ExternalIntentHelper.openCampusUrl(context, meta.webUrl, false, allowAnyPublicWebSource = true) }, modifier = Modifier.heightIn(min = 48.dp)) {
                     Text(stringResource(R.string.odx_original_source_button))
                 }
             }
@@ -654,7 +654,7 @@ fun ResearchNewsRssView(
             Surface(color = MaterialTheme.colorScheme.errorContainer, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(currentErr, style = MaterialTheme.typography.bodySmall)
-                    Button(onClick = { load(selectedFeed) }) { Text(stringResource(R.string.jou_retry_button)) }
+                    Button(onClick = { load(selectedFeed) }, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.jou_retry_button)) }
                 }
             }
         } else {
@@ -672,7 +672,7 @@ fun ResearchNewsRssView(
                             if (article.summary.isNotBlank()) {
                                 Text(article.summary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
-                            TextButton(onClick = { ExternalIntentHelper.openCampusUrl(context, article.link, false, allowAnyPublicWebSource = true) }) {
+                            TextButton(onClick = { ExternalIntentHelper.openCampusUrl(context, article.link, false, allowAnyPublicWebSource = true) }, modifier = Modifier.heightIn(min = 48.dp)) {
                                 Text(stringResource(R.string.nrx_read_full_article_button))
                                 Spacer(Modifier.width(4.dp))
                                 Icon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = null, modifier = Modifier.size(14.dp))
@@ -709,9 +709,9 @@ fun ResearchNewsRssView(
                     } else {
                         onShowMessage(feedInvalidMsg)
                     }
-                }) { Text(stringResource(R.string.nrx_add_button)) }
+                }, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.nrx_add_button)) }
             },
-            dismissButton = { TextButton(onClick = { showAddDialog = false }) { Text(stringResource(R.string.action_cancel)) } }
+            dismissButton = { TextButton(onClick = { showAddDialog = false }, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.action_cancel)) } }
         )
     }
 }

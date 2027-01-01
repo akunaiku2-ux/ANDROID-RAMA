@@ -311,7 +311,7 @@ fun PortalScreen(
                 }
                 TextButton(
                     onClick = onOpenAccounts,
-                    modifier = Modifier.testTag("portal_switch_account_button")
+                    modifier = Modifier.testTag("portal_switch_account_button").heightIn(min = 48.dp)
                 ) {
                     Text(
                         text = if (activePortal != null) stringResource(R.string.accounts_manage_short)
@@ -907,14 +907,14 @@ fun PortalScreen(
                         showAddScheduleDialog = false
                         editingSchedule = null
                     },
-                    modifier = Modifier.testTag("portal_save_schedule_button")
+                    modifier = Modifier.testTag("portal_save_schedule_button").heightIn(min = 48.dp)
                 ) { Text(stringResource(R.string.action_save)) }
             },
             dismissButton = {
                 TextButton(onClick = {
                     showAddScheduleDialog = false
                     editingSchedule = null
-                }) {
+                }, modifier = Modifier.heightIn(min = 48.dp)) {
                     Text(stringResource(R.string.action_cancel))
                 }
             }

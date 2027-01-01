@@ -636,7 +636,7 @@ fun SettingsScreen(
                 )
             },
             confirmButton = {
-                TextButton(onClick = { showLicensesDialog = false }) {
+                TextButton(onClick = { showLicensesDialog = false }, modifier = Modifier.heightIn(min = 48.dp)) {
                     Text(stringResource(R.string.action_close))
                 }
             }

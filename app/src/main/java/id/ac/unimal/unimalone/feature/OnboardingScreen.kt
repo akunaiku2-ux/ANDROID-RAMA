@@ -131,7 +131,7 @@ fun OnboardingScreen(
                 }
                 TextButton(
                     onClick = { onComplete(null, publishedOnly) },
-                    modifier = Modifier.testTag("onboarding_skip_button")
+                    modifier = Modifier.testTag("onboarding_skip_button").heightIn(min = 48.dp)
                 ) {
                     Text(
                         text = stringResource(R.string.action_skip),

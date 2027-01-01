@@ -672,13 +672,13 @@ private fun AccountEditorDialog(
                 enabled = canSave,
                 shape = RoundedCornerShape(10.dp),
                 onClick = { onSave(service, label.trim(), username.trim(), password) },
-                modifier = Modifier.testTag("account_save_button")
+                modifier = Modifier.testTag("account_save_button").heightIn(min = 48.dp)
             ) {
                 Text(stringResource(R.string.action_save))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) {
                 Text(stringResource(R.string.action_cancel))
             }
         }

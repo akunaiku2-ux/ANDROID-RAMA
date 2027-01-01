@@ -470,7 +470,7 @@ fun JournalMultiSourceView(
                             color = MaterialTheme.colorScheme.onSecondaryContainer,
                             modifier = Modifier.weight(1f)
                         )
-                        TextButton(onClick = { showAiWebGrounding = false }) { Text(stringResource(R.string.jou_close_button)) }
+                        TextButton(onClick = { showAiWebGrounding = false }, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.jou_close_button)) }
                     }
                     if (aiWebLoading && aiWebAnswer.isBlank()) {
                         CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
@@ -672,7 +672,7 @@ fun JournalMultiSourceView(
                 ) {
                     Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(errorText!!, style = MaterialTheme.typography.bodySmall)
-                        Button(onClick = { runSearch() }, shape = RoundedCornerShape(10.dp)) {
+                        Button(onClick = { runSearch() }, shape = RoundedCornerShape(10.dp), modifier = Modifier.heightIn(min = 48.dp)) {
                             Text(stringResource(R.string.jou_retry_button))
                         }
                     }
@@ -697,7 +697,7 @@ fun JournalMultiSourceView(
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = { summaryTitle = null }) { Text(stringResource(R.string.jou_close_button)) } }
+            confirmButton = { TextButton(onClick = { summaryTitle = null }, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.jou_close_button)) } }
         )
     }
 
@@ -732,9 +732,9 @@ fun JournalMultiSourceView(
                         }
                         isLoading = false
                     }
-                }) { Text(stringResource(R.string.jou_orcid_fetch_button)) }
+                }, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.jou_orcid_fetch_button)) }
             },
-            dismissButton = { TextButton(onClick = { showOrcidDialog = false }) { Text(stringResource(R.string.action_cancel)) } }
+            dismissButton = { TextButton(onClick = { showOrcidDialog = false }, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.action_cancel)) } }
         )
     }
 }

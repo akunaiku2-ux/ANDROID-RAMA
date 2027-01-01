@@ -256,8 +256,8 @@ fun SlrScreeningToolView(
                                         ) { Text(stringResource(R.string.sqx_decision_exclude)) }
                                     }
                                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                        OutlinedButton(enabled = safeIdx > 0, onClick = { currentIdx = safeIdx - 1 }) { Text(stringResource(R.string.sqx_previous)) }
-                                        OutlinedButton(enabled = safeIdx < records.lastIndex, onClick = { currentIdx = safeIdx + 1 }) { Text(stringResource(R.string.sqx_next)) }
+                                        OutlinedButton(enabled = safeIdx > 0, onClick = { currentIdx = safeIdx - 1 }, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.sqx_previous)) }
+                                        OutlinedButton(enabled = safeIdx < records.lastIndex, onClick = { currentIdx = safeIdx + 1 }, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.sqx_next)) }
                                     }
                                 }
                             }
@@ -459,12 +459,12 @@ fun SlrScreeningToolView(
                                 }
                             }
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                OutlinedButton(onClick = { rows.add(RobStudyRow(robStudyNumberedFormat.format(rows.size + 1), List(5) { RobJudgment.LOW })) }) {
+                                OutlinedButton(onClick = { rows.add(RobStudyRow(robStudyNumberedFormat.format(rows.size + 1), List(5) { RobJudgment.LOW })) }, modifier = Modifier.heightIn(min = 48.dp)) {
                                     Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.size(16.dp))
                                     Spacer(Modifier.width(4.dp))
                                     Text(stringResource(R.string.sqx_rob_add_study))
                                 }
-                                Button(onClick = { exportScene = scene }, modifier = Modifier.weight(1f)) {
+                                Button(onClick = { exportScene = scene }, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
                                     Text(stringResource(R.string.sqx_rob_export_button))
                                 }
                             }
@@ -660,7 +660,7 @@ fun QualitativeToolsContent(
                         ) {
                             Text(stringResource(R.string.sqx_guide_title), style = MaterialTheme.typography.titleSmall)
                             TextField(value = newQ, onValueChange = { newQ = it }, label = { Text(stringResource(R.string.sqx_new_question_label)) }, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.fillMaxWidth().autoFocusFieldOnShow(qualitativeToolsContentFirstFieldFocus))
-                            Button(onClick = { if (newQ.isNotBlank()) { questions.add(newQ.trim()); newQ = "" } }, shape = RoundedCornerShape(10.dp)) { Text(stringResource(R.string.sqx_add_question_button)) }
+                            Button(onClick = { if (newQ.isNotBlank()) { questions.add(newQ.trim()); newQ = "" } }, shape = RoundedCornerShape(10.dp), modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.sqx_add_question_button)) }
                         }
                     }
                     items(questions.size, key = { i -> "q_${i}_${questions[i].hashCode()}" }) { i ->

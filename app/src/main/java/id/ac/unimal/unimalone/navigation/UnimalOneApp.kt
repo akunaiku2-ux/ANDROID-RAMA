@@ -335,7 +335,7 @@ fun UnimalOneApp(
                                 )
                             },
                             shape = MaterialTheme.shapes.medium,
-                            modifier = Modifier.testTag("biometric_unlock_button")
+                            modifier = Modifier.testTag("biometric_unlock_button").heightIn(min = 48.dp)
                         ) {
                             Text(stringResource(R.string.settings_lock_unlock))
                         }

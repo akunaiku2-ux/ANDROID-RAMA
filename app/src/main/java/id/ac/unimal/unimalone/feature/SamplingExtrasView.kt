@@ -375,7 +375,7 @@ fun SamplingEnhancedSuiteView(
                                     }
                                 }
                             }
-                            Button(onClick = { formState.strata.add(stratumDefaultFormat.format(formState.strata.size + 1) to "100") }, shape = RoundedCornerShape(10.dp)) {
+                            Button(onClick = { formState.strata.add(stratumDefaultFormat.format(formState.strata.size + 1) to "100") }, shape = RoundedCornerShape(10.dp), modifier = Modifier.heightIn(min = 48.dp)) {
                                 Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(5.dp))
                                 Text(stringResource(R.string.ssx_add_stratum))

@@ -405,9 +405,9 @@ fun CitationBuilderEnhancedView(
                         }
                     }
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        OutlinedButton(onClick = { copy(citBatchApaClip, CitationAndStatsUtils.exportBatch(savedDrafts, CitationStyle.APA7)) }) { Text(stringResource(R.string.cit_copy_txt_apa)) }
-                        OutlinedButton(onClick = { copy(citBatchRisClip, CitationAndStatsUtils.exportBatch(savedDrafts, CitationStyle.RIS)) }) { Text(stringResource(R.string.cit_copy_ris)) }
-                        OutlinedButton(onClick = { copy(citBatchBibClip, CitationAndStatsUtils.exportBatch(savedDrafts, CitationStyle.BIBTEX)) }) { Text(stringResource(R.string.cit_copy_bib)) }
+                        OutlinedButton(onClick = { copy(citBatchApaClip, CitationAndStatsUtils.exportBatch(savedDrafts, CitationStyle.APA7)) }, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.cit_copy_txt_apa)) }
+                        OutlinedButton(onClick = { copy(citBatchRisClip, CitationAndStatsUtils.exportBatch(savedDrafts, CitationStyle.RIS)) }, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.cit_copy_ris)) }
+                        OutlinedButton(onClick = { copy(citBatchBibClip, CitationAndStatsUtils.exportBatch(savedDrafts, CitationStyle.BIBTEX)) }, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.cit_copy_bib)) }
                     }
                 }
             }

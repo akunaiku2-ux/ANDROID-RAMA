@@ -521,7 +521,7 @@ fun SectionHeader(
             }
         }
         if (actionLabel != null && onAction != null) {
-            TextButton(onClick = onAction, shape = MaterialTheme.shapes.small) {
+            TextButton(onClick = onAction, shape = MaterialTheme.shapes.small, modifier = Modifier.heightIn(min = 48.dp)) {
                 Text(
                     text = actionLabel,
                     style = MaterialTheme.typography.labelMedium,
@@ -676,7 +676,7 @@ fun ErrorStateCard(
             Text(text = message, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onErrorContainer)
         }
         if (retryLabel != null && onRetry != null) {
-            OutlinedButton(onClick = onRetry, shape = MaterialTheme.shapes.small) { Text(retryLabel) }
+            OutlinedButton(onClick = onRetry, shape = MaterialTheme.shapes.small, modifier = Modifier.heightIn(min = 48.dp)) { Text(retryLabel) }
         }
     }
 }
@@ -758,7 +758,7 @@ fun SyncProgressCard(
                         OutlinedButton(
                             onClick = onPause,
                             shape = MaterialTheme.shapes.small,
-                            modifier = Modifier.testTag("sync_pause_button")
+                            modifier = Modifier.testTag("sync_pause_button").heightIn(min = 48.dp)
                         ) {
                             Icon(UnimalIcons.Pause, contentDescription = null, modifier = Modifier.size(UnimalIconSize.Sm))
                             Spacer(Modifier.width(4.dp))
@@ -768,7 +768,7 @@ fun SyncProgressCard(
                         Button(
                             onClick = onResume,
                             shape = MaterialTheme.shapes.small,
-                            modifier = Modifier.testTag("sync_resume_button")
+                            modifier = Modifier.testTag("sync_resume_button").heightIn(min = 48.dp)
                         ) {
                             Icon(UnimalIcons.Play, contentDescription = null, modifier = Modifier.size(UnimalIconSize.Sm))
                             Spacer(Modifier.width(4.dp))
@@ -778,7 +778,7 @@ fun SyncProgressCard(
                     TextButton(
                         onClick = onCancel,
                         shape = MaterialTheme.shapes.small,
-                        modifier = Modifier.testTag("sync_cancel_button")
+                        modifier = Modifier.testTag("sync_cancel_button").heightIn(min = 48.dp)
                     ) {
                         Icon(UnimalIcons.Stop, contentDescription = null, modifier = Modifier.size(UnimalIconSize.Sm))
                         Spacer(Modifier.width(4.dp))
@@ -1105,7 +1105,7 @@ fun ConfirmationDialog(
             Button(
                 onClick = onConfirm,
                 shape = MaterialTheme.shapes.small,
-                modifier = Modifier.testTag("dialog_confirm_button")
+                modifier = Modifier.testTag("dialog_confirm_button").heightIn(min = 48.dp)
             ) {
                 Text(confirmLabel)
             }
@@ -1114,7 +1114,7 @@ fun ConfirmationDialog(
             TextButton(
                 onClick = onDismiss,
                 shape = MaterialTheme.shapes.small,
-                modifier = Modifier.testTag("dialog_cancel_button")
+                modifier = Modifier.testTag("dialog_cancel_button").heightIn(min = 48.dp)
             ) {
                 Text(dismissLabel)
             }

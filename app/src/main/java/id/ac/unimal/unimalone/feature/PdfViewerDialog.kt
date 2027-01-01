@@ -123,6 +123,7 @@ import java.io.FileInputStream
 import java.io.FileOutputStream
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import androidx.compose.foundation.layout.heightIn
 
 private const val PDF_PREFS_NAME = "rama_pdf_prefs"
 private const val PDF_DARK_MODE_KEY = "night_invert_enabled"
@@ -542,7 +543,7 @@ fun PdfViewerDialog(
                                             isSearchingText = false
                                         }
                                     },
-                                    modifier = Modifier.testTag("pdf_search_run_button")
+                                    modifier = Modifier.testTag("pdf_search_run_button").heightIn(min = 48.dp)
                                 ) {
                                     Text(if (isSearchingText) "…" else "Cari")
                                 }
@@ -910,12 +911,12 @@ fun PdfViewerDialog(
                             listState.scrollToItem(target.coerceIn(0, total - 1))
                         }
                     }
-                ) {
+                , modifier = Modifier.heightIn(min = 48.dp)) {
                     Text("Buka")
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showJumpDialog = false }) {
+                TextButton(onClick = { showJumpDialog = false }, modifier = Modifier.heightIn(min = 48.dp)) {
                     Text("Batal")
                 }
             }

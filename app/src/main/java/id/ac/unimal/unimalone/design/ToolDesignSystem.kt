@@ -344,7 +344,7 @@ fun ToolScaffold(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { showGuide = false }) {
+                TextButton(onClick = { showGuide = false }, modifier = Modifier.heightIn(min = 48.dp)) {
                     Text(stringResource(R.string.action_close))
                 }
             }
