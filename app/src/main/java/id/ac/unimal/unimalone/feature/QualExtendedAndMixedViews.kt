@@ -343,9 +343,13 @@ fun MixedMethodsSuiteView(
     val selectedDesign = MixedMethodsDesign.entries.getOrElse(selectedDesignOrdinal) { MixedMethodsDesign.EXPLANATORY_SEQ }
     var exportScene by remember { mutableStateOf<ExportFigureScene?>(null) }
     val mmatChecks = rememberSaveable(
-        saver = mapSaver<SnapshotStateMap<String, Boolean>, Boolean>(
-            save = { state -> state.entries.associate { (k, v) -> k to v } },
-            restore = { saved -> mutableStateMapOf<String, Boolean>().apply { putAll(saved) } }
+        saver = mapSaver<SnapshotStateMap<String, Boolean>>(
+            save = { state -> state.entries.associate { (k, v) -> k to v as Any? } },
+            restore = { saved ->
+                mutableStateMapOf<String, Boolean>().apply {
+                    saved.forEach { (k, v) -> put(k, v as? Boolean ?: false) }
+                }
+            }
         )
     ) { mutableStateMapOf<String, Boolean>() }
     var liveMmOut by rememberSaveable { mutableStateOf("") }
