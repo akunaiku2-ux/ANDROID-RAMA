@@ -96,6 +96,7 @@ import id.ac.unimal.unimalone.domain.RamaSyncProgress
 import id.ac.unimal.unimalone.domain.SyncStatus
 import id.ac.unimal.unimalone.rama.RamaNormalizer
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /**
  * Quiet Swiss Segmented Control with flat neutral track, raised thumb, clamped chrome density, and haptics.
@@ -1108,4 +1109,41 @@ fun ConfirmationDialog(
  */
 @Composable
 fun rememberSaveableScrollState(initial: Int = 0): ScrollState =
+    rememberSaveable(saver = ScrollState.Saver) { ScrollState(initial) }
+
+/**
+ * Gulir-ke-field-aktif untuk semua formulir alat (bukti rollout X13/Fase 1):
+ * setiap field yang menerima fokus dibawa ke tampilan lewat
+ * BringIntoViewRequester sehingga field aktif tidak tertutup keyboard atau
+ * terpotong di luar viewport kontainer gulir (LazyColumn/Column scroll).
+ * Tanpa efek samping lain — aman dipasang pada setiap TextField formulir.
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun Modifier.bringFieldIntoViewOnFocus(): Modifier {
+    val bringIntoViewRequester = rememberBringIntoViewRequester()
+    val scope = rememberCoroutineScope()
+    return this
+        .bringIntoViewRequester(bringIntoViewRequester)
+        .onFocusChanged { state ->
+            if (state.isFocused) {
+                scope.launch { runCatching { bringIntoViewRequester.bringIntoView() } }
+            }
+        }
+}
+
+/**
+ * Autofocus field pertama formulir alat + gulir-ke-field-aktif: meminta fokus
+ * sekali saat field pertama kali terkomposisi, lalu berlaku sama seperti
+ * [bringFieldIntoViewOnFocus] untuk pemindahan fokus berikutnya. Pola sama
+ * dengan autofocus SampleSize (batch awal Fase 1), kini generik untuk semua
+ * formulir alat — [requester] dideklarasikan pemanggil via `remember`.
+ */
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+fun Modifier.autoFocusFieldOnShow(requester: FocusRequester): Modifier {
+    LaunchedEffect(Unit) { runCatching { requester.requestFocus() } }
+    return this.focusRequester(requester).bringFieldIntoViewOnFocus()
+}
+tate(initial: Int = 0): ScrollState =
     rememberSaveable(saver = ScrollState.Saver) { ScrollState(initial) }

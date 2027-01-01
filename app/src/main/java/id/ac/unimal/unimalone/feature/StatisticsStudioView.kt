@@ -88,6 +88,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.Locale
+import id.ac.unimal.unimalone.design.bringFieldIntoViewOnFocus
+import id.ac.unimal.unimalone.design.autoFocusFieldOnShow
+import androidx.compose.ui.focus.FocusRequester
 
 internal val SAMPLE_CSV = """
 X1,X2,Y
@@ -119,6 +122,7 @@ fun StatisticsStudioView(
     fieldColors: TextFieldColors,
     onShowMessage: (String) -> Unit
 ) {
+    val statisticsStudioViewFirstFieldFocus = remember { FocusRequester() }
     val context = LocalContext.current
     val semantic = LocalSemanticColors.current
     val scope = rememberCoroutineScope()
@@ -330,7 +334,7 @@ fun StatisticsStudioView(
                             label = { Text(stringResource(R.string.stu_raw_table_label)) },
                             shape = RoundedCornerShape(10.dp),
                             colors = fieldColors,
-                            modifier = Modifier.fillMaxWidth().testTag("stats_raw_input")
+                            modifier = Modifier.fillMaxWidth().testTag("stats_raw_input").autoFocusFieldOnShow(statisticsStudioViewFirstFieldFocus)
                         )
                         Text(stringResource(R.string.stu_detected_line, table.rows.size, table.headers.size, table.headers.joinToString(", ")), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
@@ -471,8 +475,8 @@ fun StatisticsStudioView(
                     Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth().testTag("stats_roc_card")) {
                         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             Text(stringResource(R.string.stu_roc_title), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
-                            TextField(value = labelsInput, onValueChange = { labelsInput = it }, label = { Text(stringResource(R.string.stu_roc_labels)) }, singleLine = true, isError = labelsInput.isNotBlank() && labelsInput.split(',', ' ', ';').any { it.isNotBlank() && it.trim().toIntOrNull() == null }, supportingText = { if (labelsInput.isNotBlank() && labelsInput.split(',', ' ', ';').any { it.isNotBlank() && it.trim().toIntOrNull() == null }) Text(stringResource(R.string.field_must_be_integer)) }, colors = fieldColors, modifier = Modifier.fillMaxWidth())
-                            TextField(value = scoresInput, onValueChange = { scoresInput = it }, label = { Text(stringResource(R.string.stu_roc_scores)) }, singleLine = true, isError = scoresInput.isNotBlank() && scoresInput.split(',', ' ', ';').any { it.isNotBlank() && it.trim().toDoubleOrNull() == null }, supportingText = { if (scoresInput.isNotBlank() && scoresInput.split(',', ' ', ';').any { it.isNotBlank() && it.trim().toDoubleOrNull() == null }) Text(stringResource(R.string.field_must_be_number)) }, colors = fieldColors, modifier = Modifier.fillMaxWidth())
+                            TextField(value = labelsInput, onValueChange = { labelsInput = it }, label = { Text(stringResource(R.string.stu_roc_labels)) }, singleLine = true, isError = labelsInput.isNotBlank() && labelsInput.split(',', ' ', ';').any { it.isNotBlank() && it.trim().toIntOrNull() == null }, supportingText = { if (labelsInput.isNotBlank() && labelsInput.split(',', ' ', ';').any { it.isNotBlank() && it.trim().toIntOrNull() == null }) Text(stringResource(R.string.field_must_be_integer)) }, colors = fieldColors, modifier = Modifier.fillMaxWidth().bringFieldIntoViewOnFocus())
+                            TextField(value = scoresInput, onValueChange = { scoresInput = it }, label = { Text(stringResource(R.string.stu_roc_scores)) }, singleLine = true, isError = scoresInput.isNotBlank() && scoresInput.split(',', ' ', ';').any { it.isNotBlank() && it.trim().toDoubleOrNull() == null }, supportingText = { if (scoresInput.isNotBlank() && scoresInput.split(',', ' ', ';').any { it.isNotBlank() && it.trim().toDoubleOrNull() == null }) Text(stringResource(R.string.field_must_be_number)) }, colors = fieldColors, modifier = Modifier.fillMaxWidth().bringFieldIntoViewOnFocus())
                             roc?.let { r ->
                                 Text(stringResource(R.string.stu_roc_result, fmt(r.auc), fmt(r.bestThreshold), fmt(r.bestTpr), fmt(r.bestFpr), fmt(r.bestYoudenJ)), style = MaterialTheme.typography.bodySmall.merge(TabularNumericStyle), color = MaterialTheme.colorScheme.primary)
                                 Button(

@@ -90,6 +90,9 @@ import id.ac.unimal.unimalone.tools.PublicResearchClient
 import id.ac.unimal.unimalone.tools.RegisterSampleHandler
 import id.ac.unimal.unimalone.tools.SampleAssetsLoader
 import kotlinx.coroutines.launch
+import id.ac.unimal.unimalone.design.bringFieldIntoViewOnFocus
+import id.ac.unimal.unimalone.design.autoFocusFieldOnShow
+import androidx.compose.ui.focus.FocusRequester
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -99,6 +102,7 @@ fun CitationBuilderEnhancedView(
     onOpenScanner: () -> Unit,
     onShowMessage: (String) -> Unit
 ) {
+    val citationBuilderEnhancedViewFirstFieldFocus = remember { FocusRequester() }
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val citCopiedFormat = stringResource(R.string.cit_copied_msg)
@@ -238,7 +242,7 @@ fun CitationBuilderEnhancedView(
                         singleLine = true,
                         shape = RoundedCornerShape(10.dp),
                         colors = fieldColors,
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier.weight(1f).autoFocusFieldOnShow(citationBuilderEnhancedViewFirstFieldFocus)
                     )
                     IconButton(onClick = { showBarcodeScanner = true }, modifier = Modifier.size(48.dp).testTag("citation_scan_isbn_button")) {
                         Icon(Icons.Outlined.QrCodeScanner, contentDescription = stringResource(R.string.cit_scan_cd))
@@ -286,21 +290,21 @@ fun CitationBuilderEnhancedView(
                         MinimalFilterPill(label = stringResource(docTypeResIds[ti]), selected = docType == t, onClick = { docTypeOrdinal = t.ordinal })
                     }
                 }
-                TextField(value = title, onValueChange = { title = it }, label = { Text(stringResource(R.string.cit_field_title)) }, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.fillMaxWidth())
-                TextField(value = authors, onValueChange = { authors = it }, label = { Text(stringResource(R.string.cit_field_authors)) }, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.fillMaxWidth())
+                TextField(value = title, onValueChange = { title = it }, label = { Text(stringResource(R.string.cit_field_title)) }, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.fillMaxWidth().bringFieldIntoViewOnFocus())
+                TextField(value = authors, onValueChange = { authors = it }, label = { Text(stringResource(R.string.cit_field_authors)) }, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.fillMaxWidth().bringFieldIntoViewOnFocus())
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TextField(value = year, onValueChange = { year = it }, label = { Text(stringResource(R.string.cit_field_year)) }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(0.7f))
-                    TextField(value = pages, onValueChange = { pages = it }, label = { Text(stringResource(R.string.cit_field_pages)) }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(0.7f))
+                    TextField(value = year, onValueChange = { year = it }, label = { Text(stringResource(R.string.cit_field_year)) }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(0.7f).bringFieldIntoViewOnFocus())
+                    TextField(value = pages, onValueChange = { pages = it }, label = { Text(stringResource(R.string.cit_field_pages)) }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(0.7f).bringFieldIntoViewOnFocus())
                 }
-                TextField(value = container, onValueChange = { container = it }, label = { Text(stringResource(R.string.cit_field_container)) }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.fillMaxWidth())
+                TextField(value = container, onValueChange = { container = it }, label = { Text(stringResource(R.string.cit_field_container)) }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.fillMaxWidth().bringFieldIntoViewOnFocus())
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TextField(value = volume, onValueChange = { volume = it }, label = { Text(stringResource(R.string.cit_field_volume)) }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(1f))
-                    TextField(value = issue, onValueChange = { issue = it }, label = { Text(stringResource(R.string.cit_field_issue)) }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(1f))
-                    TextField(value = publisher, onValueChange = { publisher = it }, label = { Text(stringResource(R.string.cit_field_publisher)) }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(1.4f))
+                    TextField(value = volume, onValueChange = { volume = it }, label = { Text(stringResource(R.string.cit_field_volume)) }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(1f).bringFieldIntoViewOnFocus())
+                    TextField(value = issue, onValueChange = { issue = it }, label = { Text(stringResource(R.string.cit_field_issue)) }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(1f).bringFieldIntoViewOnFocus())
+                    TextField(value = publisher, onValueChange = { publisher = it }, label = { Text(stringResource(R.string.cit_field_publisher)) }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(1.4f).bringFieldIntoViewOnFocus())
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TextField(value = doi, onValueChange = { doi = it }, label = { Text("DOI") }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(1f))
-                    TextField(value = url, onValueChange = { url = it }, label = { Text("URL") }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(1f))
+                    TextField(value = doi, onValueChange = { doi = it }, label = { Text("DOI") }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(1f).bringFieldIntoViewOnFocus())
+                    TextField(value = url, onValueChange = { url = it }, label = { Text("URL") }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(1f).bringFieldIntoViewOnFocus())
                 }
             }
         }
@@ -326,8 +330,8 @@ fun CitationBuilderEnhancedView(
                     }
                 }
                 if (outputMode == CitationOutputMode.SHORT_QUOTE || outputMode == CitationOutputMode.BLOCK_QUOTE) {
-                    TextField(value = quoteText, onValueChange = { quoteText = it }, label = { Text(stringResource(R.string.cit_quote_text_label)) }, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.fillMaxWidth())
-                    TextField(value = quotePage, onValueChange = { quotePage = it }, label = { Text(stringResource(R.string.cit_quote_page_label)) }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.fillMaxWidth())
+                    TextField(value = quoteText, onValueChange = { quoteText = it }, label = { Text(stringResource(R.string.cit_quote_text_label)) }, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.fillMaxWidth().bringFieldIntoViewOnFocus())
+                    TextField(value = quotePage, onValueChange = { quotePage = it }, label = { Text(stringResource(R.string.cit_quote_page_label)) }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.fillMaxWidth().bringFieldIntoViewOnFocus())
                 }
 
                 if (outputMode == CitationOutputMode.BIBLIOGRAPHY) {
@@ -429,6 +433,7 @@ fun BooleanTranslatorView(
     fieldColors: TextFieldColors,
     onShowMessage: (String) -> Unit
 ) {
+    val booleanTranslatorViewFirstFieldFocus = remember { FocusRequester() }
     val context = LocalContext.current
     val semantic = LocalSemanticColors.current
     var rawQuery by rememberSaveable {
@@ -492,7 +497,7 @@ fun BooleanTranslatorView(
                     placeholder = { Text(stringResource(R.string.bw_query_placeholder)) },
                     modifier = Modifier
                         .fillMaxWidth()
-                        .testTag("boolean_query_input")
+                        .testTag("boolean_query_input").autoFocusFieldOnShow(booleanTranslatorViewFirstFieldFocus)
                 )
                 Text(
                     text = stringResource(R.string.bw_query_hint),
@@ -553,6 +558,7 @@ fun AcademicWritingToolView(
     fieldColors: TextFieldColors,
     onShowMessage: (String) -> Unit
 ) {
+    val academicWritingToolViewFirstFieldFocus = remember { FocusRequester() }
     val context = LocalContext.current
     var activeTab by rememberSaveable { mutableStateOf(0) }
     val tabResIds = listOf(R.string.cw_tab_style, R.string.cw_tab_glossary, R.string.cw_tab_caption)
@@ -630,7 +636,7 @@ fun AcademicWritingToolView(
                         label = { Text(stringResource(R.string.cw_paste_paragraph_label)) },
                         shape = RoundedCornerShape(10.dp),
                         colors = fieldColors,
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth().autoFocusFieldOnShow(academicWritingToolViewFirstFieldFocus)
                     )
                     if (tips.isNotEmpty()) {
                         Text(stringResource(R.string.cw_style_suggestions), style = MaterialTheme.typography.labelLarge)
@@ -649,7 +655,7 @@ fun AcademicWritingToolView(
                         label = { Text(stringResource(R.string.cw_keyword_label)) },
                         shape = RoundedCornerShape(10.dp),
                         colors = fieldColors,
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier.fillMaxWidth().bringFieldIntoViewOnFocus()
                     )
                     matches.take(20).forEach { m ->
                         val annotated = buildAnnotatedString {
@@ -683,7 +689,7 @@ fun AcademicWritingToolView(
                             placeholder = { Text(stringResource(R.string.cw_glossary_placeholder)) },
                             shape = RoundedCornerShape(10.dp),
                             colors = fieldColors,
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier.fillMaxWidth().bringFieldIntoViewOnFocus()
                         )
                         list.forEach { g ->
                             Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
@@ -722,13 +728,13 @@ fun AcademicWritingToolView(
                         MinimalFilterPill(label = stringResource(R.string.cw_lang_english), selected = english, onClick = { english = true })
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TextField(value = num, onValueChange = { num = it }, label = { Text(stringResource(R.string.cw_field_num)) }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(0.5f))
-                        TextField(value = sampleN, onValueChange = { sampleN = it }, label = { Text(stringResource(R.string.cw_field_sample_n)) }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(0.7f))
-                        TextField(value = seed, onValueChange = { seed = it }, label = { Text(stringResource(R.string.cw_field_seed)) }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(0.7f))
+                        TextField(value = num, onValueChange = { num = it }, label = { Text(stringResource(R.string.cw_field_num)) }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(0.5f).bringFieldIntoViewOnFocus())
+                        TextField(value = sampleN, onValueChange = { sampleN = it }, label = { Text(stringResource(R.string.cw_field_sample_n)) }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(0.7f).bringFieldIntoViewOnFocus())
+                        TextField(value = seed, onValueChange = { seed = it }, label = { Text(stringResource(R.string.cw_field_seed)) }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(0.7f).bringFieldIntoViewOnFocus())
                     }
-                    TextField(value = title, onValueChange = { title = it }, label = { Text(stringResource(R.string.cw_field_title)) }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.fillMaxWidth())
-                    TextField(value = source, onValueChange = { source = it }, label = { Text(stringResource(R.string.cw_field_source)) }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.fillMaxWidth())
-                    TextField(value = method, onValueChange = { method = it }, label = { Text(stringResource(R.string.cw_field_method)) }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.fillMaxWidth())
+                    TextField(value = title, onValueChange = { title = it }, label = { Text(stringResource(R.string.cw_field_title)) }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.fillMaxWidth().bringFieldIntoViewOnFocus())
+                    TextField(value = source, onValueChange = { source = it }, label = { Text(stringResource(R.string.cw_field_source)) }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.fillMaxWidth().bringFieldIntoViewOnFocus())
+                    TextField(value = method, onValueChange = { method = it }, label = { Text(stringResource(R.string.cw_field_method)) }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.fillMaxWidth().bringFieldIntoViewOnFocus())
 
                     listOf(stringResource(R.string.cw_caption_label) to caption, stringResource(R.string.cw_alt_text_label) to altText, stringResource(R.string.cw_methods_paragraph_label) to methodsPara).forEach { (lbl, txt) ->
                         Surface(color = MaterialTheme.colorScheme.surfaceContainerHighest, shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth()) {

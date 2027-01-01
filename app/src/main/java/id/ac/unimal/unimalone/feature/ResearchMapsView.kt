@@ -99,6 +99,9 @@ import java.util.Locale
 import kotlin.math.ln
 import kotlin.math.max
 import kotlin.math.sqrt
+import id.ac.unimal.unimalone.design.bringFieldIntoViewOnFocus
+import id.ac.unimal.unimalone.design.autoFocusFieldOnShow
+import androidx.compose.ui.focus.FocusRequester
 
 private enum class ResearchMapTab(@StringRes val labelRes: Int) {
     SEED_MAP(R.string.rmx_tab_seed),
@@ -114,6 +117,7 @@ fun ResearchMapsView(
     onSendToCitation: (CitationDraft) -> Unit,
     onShowMessage: (String) -> Unit
 ) {
+    val researchMapsViewFirstFieldFocus = remember { FocusRequester() }
     val context = LocalContext.current
     val semantic = LocalSemanticColors.current
     val scope = rememberCoroutineScope()
@@ -239,7 +243,7 @@ fun ResearchMapsView(
                         singleLine = true,
                         shape = RoundedCornerShape(12.dp),
                         colors = fieldColors,
-                        modifier = Modifier.fillMaxWidth().testTag("rm_query_input")
+                        modifier = Modifier.fillMaxWidth().testTag("rm_query_input").autoFocusFieldOnShow(researchMapsViewFirstFieldFocus)
                     )
                     Button(
                         enabled = !isLoading && query.isNotBlank(),

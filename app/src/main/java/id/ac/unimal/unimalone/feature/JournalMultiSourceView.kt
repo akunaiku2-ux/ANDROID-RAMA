@@ -107,6 +107,9 @@ import id.ac.unimal.unimalone.tools.PublisherFilter
 import id.ac.unimal.unimalone.tools.RegisterSampleHandler
 import id.ac.unimal.unimalone.tools.SampleAssetsLoader
 import kotlinx.coroutines.launch
+import id.ac.unimal.unimalone.design.bringFieldIntoViewOnFocus
+import id.ac.unimal.unimalone.design.autoFocusFieldOnShow
+import androidx.compose.ui.focus.FocusRequester
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -118,6 +121,7 @@ fun JournalMultiSourceView(
     onSendToSlr: (MultiSourceArticle) -> Unit,
     onShowMessage: (String) -> Unit
 ) {
+    val journalMultiSourceViewFirstFieldFocus = remember { FocusRequester() }
     val context = LocalContext.current
     val semantic = LocalSemanticColors.current
     val scope = rememberCoroutineScope()
@@ -306,7 +310,7 @@ fun JournalMultiSourceView(
                         colors = fieldColors,
                         modifier = Modifier
                             .weight(1f)
-                            .testTag("multisource_journal_query")
+                            .testTag("multisource_journal_query").autoFocusFieldOnShow(journalMultiSourceViewFirstFieldFocus)
                     )
                     IconButton(
                         onClick = onOpenApiKeys,
@@ -364,7 +368,7 @@ fun JournalMultiSourceView(
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         shape = RoundedCornerShape(10.dp),
                         colors = fieldColors,
-                        modifier = Modifier.weight(0.9f)
+                        modifier = Modifier.weight(0.9f).bringFieldIntoViewOnFocus()
                     )
                     MinimalFilterPill(
                         label = stringResource(R.string.jou_open_access),
@@ -711,7 +715,7 @@ fun JournalMultiSourceView(
                     singleLine = true,
                     shape = RoundedCornerShape(10.dp),
                     colors = fieldColors,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth().bringFieldIntoViewOnFocus()
                 )
             },
             confirmButton = {
