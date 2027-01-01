@@ -86,6 +86,9 @@ import kotlinx.coroutines.withContext
 import androidx.annotation.StringRes
 import androidx.compose.ui.res.stringResource
 import com.example.R
+import id.ac.unimal.unimalone.design.bringFieldIntoViewOnFocus
+import id.ac.unimal.unimalone.design.autoFocusFieldOnShow
+import androidx.compose.ui.focus.FocusRequester
 
 enum class ThesisUtilTab(val label: String, @StringRes val labelRes: Int) {
     DATA_DOCTOR("Data Doctor", R.string.mtu_tab_data_doctor),
@@ -103,6 +106,7 @@ fun MobileThesisUtilsView(
     onSendToCitation: (CitationDraft) -> Unit,
     onShowMessage: (String) -> Unit
 ) {
+    val mobileThesisUtilsViewFirstFieldFocus = remember { FocusRequester() }
     val context = LocalContext.current
     val semantic = LocalSemanticColors.current
     val scope = rememberCoroutineScope()
@@ -259,7 +263,7 @@ fun MobileThesisUtilsView(
                             maxLines = 8,
                             shape = RoundedCornerShape(12.dp),
                             colors = fieldColors,
-                            modifier = Modifier.fillMaxWidth().testTag("dd_input")
+                            modifier = Modifier.fillMaxWidth().testTag("dd_input").autoFocusFieldOnShow(mobileThesisUtilsViewFirstFieldFocus)
                         )
                         Button(
                             enabled = bibInput.isNotBlank(),
@@ -320,7 +324,7 @@ fun MobileThesisUtilsView(
                             maxLines = 8,
                             shape = RoundedCornerShape(12.dp),
                             colors = fieldColors,
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier.fillMaxWidth().bringFieldIntoViewOnFocus()
                         )
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             listOf("RIS", "BIBTEX", "CSV", "APA7").forEach { tgt ->
@@ -422,7 +426,7 @@ fun MobileThesisUtilsView(
                             maxLines = 10,
                             shape = RoundedCornerShape(12.dp),
                             colors = fieldColors,
-                            modifier = Modifier.fillMaxWidth()
+                            modifier = Modifier.fillMaxWidth().bringFieldIntoViewOnFocus()
                         )
                         Button(
                             enabled = skripsiDraft.isNotBlank(),
@@ -470,7 +474,7 @@ fun MobileThesisUtilsView(
                             singleLine = true,
                             shape = RoundedCornerShape(12.dp),
                             colors = fieldColors,
-                            modifier = Modifier.fillMaxWidth().testTag("isbn_input")
+                            modifier = Modifier.fillMaxWidth().testTag("isbn_input").bringFieldIntoViewOnFocus()
                         )
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Button(

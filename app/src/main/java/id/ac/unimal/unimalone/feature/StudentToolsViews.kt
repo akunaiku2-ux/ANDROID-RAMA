@@ -105,6 +105,9 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.util.Locale
+import id.ac.unimal.unimalone.design.bringFieldIntoViewOnFocus
+import id.ac.unimal.unimalone.design.autoFocusFieldOnShow
+import androidx.compose.ui.focus.FocusRequester
 
 private fun copyToClipboard(context: Context, label: String, text: String, onNotify: (String) -> Unit) {
     val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return
@@ -472,6 +475,7 @@ fun OpenDataSearchToolView(
     fieldColors: TextFieldColors,
     onShowMessage: (String) -> Unit
 ) {
+    val openDataSearchToolViewFirstFieldFocus = remember { FocusRequester() }
     val context = LocalContext.current
     val semantic = LocalSemanticColors.current
     val scope = rememberCoroutineScope()
@@ -663,7 +667,7 @@ fun OpenDataSearchToolView(
                     singleLine = true,
                     shape = RoundedCornerShape(10.dp),
                     colors = fieldColors,
-                    modifier = Modifier.fillMaxWidth()
+                    modifier = Modifier.fillMaxWidth().bringFieldIntoViewOnFocus()
                 )
 
                 // Indicator pills
@@ -691,7 +695,7 @@ fun OpenDataSearchToolView(
                         colors = fieldColors,
                         modifier = Modifier
                             .weight(1f)
-                            .testTag("data_indicator_input")
+                            .testTag("data_indicator_input").autoFocusFieldOnShow(openDataSearchToolViewFirstFieldFocus)
                     )
                     Button(
                         onClick = {
@@ -1480,6 +1484,7 @@ fun DescriptiveStatsToolView(
     fieldColors: TextFieldColors,
     onShowMessage: (String) -> Unit
 ) {
+    val descriptiveStatsToolViewFirstFieldFocus = remember { FocusRequester() }
     val context = LocalContext.current
     val semantic = LocalSemanticColors.current
     val statsClipLabel = stringResource(R.string.stats_summary_clip_label)
@@ -1561,7 +1566,7 @@ fun DescriptiveStatsToolView(
                     colors = fieldColors,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .testTag("stats_input")
+                        .testTag("stats_input").autoFocusFieldOnShow(descriptiveStatsToolViewFirstFieldFocus)
                 )
             }
         }

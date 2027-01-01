@@ -88,6 +88,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import id.ac.unimal.unimalone.design.bringFieldIntoViewOnFocus
+import id.ac.unimal.unimalone.design.autoFocusFieldOnShow
+import androidx.compose.ui.focus.FocusRequester
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -95,6 +98,7 @@ fun QualitativeL1ToL8View(
     fieldColors: TextFieldColors,
     onShowMessage: (String) -> Unit
 ) {
+    val qualitativeL1ToL8ViewFirstFieldFocus = remember { FocusRequester() }
     val context = LocalContext.current
     val accent = ToolAccentDomain.QUALITATIVE.accentColor()
     val semantic = LocalSemanticColors.current
@@ -160,10 +164,10 @@ fun QualitativeL1ToL8View(
                 }
                 liveQualOut = sat?.let { "Saturasi: base=${it.baseUniqueThemes}, total=${it.cumulativeThemes.lastOrNull() ?: 0}, idx=${it.saturationReachedAtIndex?.plus(1) ?: "belum"}" }.orEmpty()
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    TextField(value = raw, onValueChange = { satInputRaw = it }, label = { Text(stringResource(R.string.qlx_saturation_input_label)) }, singleLine = true, isError = raw.isNotBlank() && raw.split(',', ' ').any { it.isNotBlank() && it.trim().toIntOrNull() == null }, supportingText = { if (raw.isNotBlank() && raw.split(',', ' ').any { it.isNotBlank() && it.trim().toIntOrNull() == null }) Text(stringResource(R.string.field_must_be_integer)) }, colors = fieldColors, modifier = Modifier.fillMaxWidth())
+                    TextField(value = raw, onValueChange = { satInputRaw = it }, label = { Text(stringResource(R.string.qlx_saturation_input_label)) }, singleLine = true, isError = raw.isNotBlank() && raw.split(',', ' ').any { it.isNotBlank() && it.trim().toIntOrNull() == null }, supportingText = { if (raw.isNotBlank() && raw.split(',', ' ').any { it.isNotBlank() && it.trim().toIntOrNull() == null }) Text(stringResource(R.string.field_must_be_integer)) }, colors = fieldColors, modifier = Modifier.fillMaxWidth().autoFocusFieldOnShow(qualitativeL1ToL8ViewFirstFieldFocus))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TextField(value = baseStr, onValueChange = { baseStr = it }, label = { Text(stringResource(R.string.qlx_base_size)) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next), isError = baseStr.isNotBlank() && baseStr.toIntOrNull() == null, supportingText = { if (baseStr.isNotBlank() && baseStr.toIntOrNull() == null) Text(stringResource(R.string.field_must_be_integer)) }, colors = fieldColors, modifier = Modifier.weight(1f))
-                        TextField(value = runStr, onValueChange = { runStr = it }, label = { Text(stringResource(R.string.qlx_run_length)) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done), isError = runStr.isNotBlank() && runStr.toIntOrNull() == null, supportingText = { if (runStr.isNotBlank() && runStr.toIntOrNull() == null) Text(stringResource(R.string.field_must_be_integer)) }, colors = fieldColors, modifier = Modifier.weight(1f))
+                        TextField(value = baseStr, onValueChange = { baseStr = it }, label = { Text(stringResource(R.string.qlx_base_size)) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next), isError = baseStr.isNotBlank() && baseStr.toIntOrNull() == null, supportingText = { if (baseStr.isNotBlank() && baseStr.toIntOrNull() == null) Text(stringResource(R.string.field_must_be_integer)) }, colors = fieldColors, modifier = Modifier.weight(1f).bringFieldIntoViewOnFocus())
+                        TextField(value = runStr, onValueChange = { runStr = it }, label = { Text(stringResource(R.string.qlx_run_length)) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done), isError = runStr.isNotBlank() && runStr.toIntOrNull() == null, supportingText = { if (runStr.isNotBlank() && runStr.toIntOrNull() == null) Text(stringResource(R.string.field_must_be_integer)) }, colors = fieldColors, modifier = Modifier.weight(1f).bringFieldIntoViewOnFocus())
                     }
                     sat?.let { s ->
                         val status = s.saturationReachedAtIndex?.let { stringResource(R.string.qlx_saturation_reached_format, it + 1) } ?: stringResource(R.string.qlx_saturation_not_reached)
@@ -196,7 +200,7 @@ fun QualitativeL1ToL8View(
 
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Text(stringResource(R.string.qlx_reliability_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    TextField(value = matrixText, onValueChange = { matrixText = it }, minLines = 4, label = { Text(stringResource(R.string.qlx_nominal_matrix_label)) }, colors = fieldColors, modifier = Modifier.fillMaxWidth())
+                    TextField(value = matrixText, onValueChange = { matrixText = it }, minLines = 4, label = { Text(stringResource(R.string.qlx_nominal_matrix_label)) }, colors = fieldColors, modifier = Modifier.fillMaxWidth().bringFieldIntoViewOnFocus())
                     rel?.let { r ->
                         MetricHeroCard(
                             stringResource(R.string.qlx_kripp_nominal_title),
@@ -207,7 +211,7 @@ fun QualitativeL1ToL8View(
                         )
                     }
                     HorizontalDivider(color = semantic.hairline)
-                    TextField(value = ordText, onValueChange = { ordText = it }, minLines = 3, label = { Text(stringResource(R.string.qlx_ordinal_matrix_label)) }, isError = ordText.isNotBlank() && ordText.split(',', '\n', ' ').any { it.isNotBlank() && it.trim().toDoubleOrNull() == null }, supportingText = { if (ordText.isNotBlank() && ordText.split(',', '\n', ' ').any { it.isNotBlank() && it.trim().toDoubleOrNull() == null }) Text(stringResource(R.string.field_must_be_number)) }, colors = fieldColors, modifier = Modifier.fillMaxWidth())
+                    TextField(value = ordText, onValueChange = { ordText = it }, minLines = 3, label = { Text(stringResource(R.string.qlx_ordinal_matrix_label)) }, isError = ordText.isNotBlank() && ordText.split(',', '\n', ' ').any { it.isNotBlank() && it.trim().toDoubleOrNull() == null }, supportingText = { if (ordText.isNotBlank() && ordText.split(',', '\n', ' ').any { it.isNotBlank() && it.trim().toDoubleOrNull() == null }) Text(stringResource(R.string.field_must_be_number)) }, colors = fieldColors, modifier = Modifier.fillMaxWidth().bringFieldIntoViewOnFocus())
                     ordAlpha?.let { oa ->
                         MetricHeroCard(
                             stringResource(R.string.qlx_kripp_ordinal_title),
@@ -264,12 +268,12 @@ fun QualitativeL1ToL8View(
 
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(stringResource(R.string.qlx_codebook_saved_title), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
-                    TextField(value = codeName, onValueChange = { codeName = it }, label = { Text(stringResource(R.string.qlx_code_name_label)) }, singleLine = true, colors = fieldColors, modifier = Modifier.fillMaxWidth().testTag("qual_l8_code_input"))
-                    TextField(value = definition, onValueChange = { definition = it }, label = { Text(stringResource(R.string.qlx_definition_label)) }, colors = fieldColors, modifier = Modifier.fillMaxWidth())
-                    TextField(value = inclusion, onValueChange = { inclusion = it }, label = { Text(stringResource(R.string.qlx_inclusion_label)) }, colors = fieldColors, modifier = Modifier.fillMaxWidth())
+                    TextField(value = codeName, onValueChange = { codeName = it }, label = { Text(stringResource(R.string.qlx_code_name_label)) }, singleLine = true, colors = fieldColors, modifier = Modifier.fillMaxWidth().testTag("qual_l8_code_input").bringFieldIntoViewOnFocus())
+                    TextField(value = definition, onValueChange = { definition = it }, label = { Text(stringResource(R.string.qlx_definition_label)) }, colors = fieldColors, modifier = Modifier.fillMaxWidth().bringFieldIntoViewOnFocus())
+                    TextField(value = inclusion, onValueChange = { inclusion = it }, label = { Text(stringResource(R.string.qlx_inclusion_label)) }, colors = fieldColors, modifier = Modifier.fillMaxWidth().bringFieldIntoViewOnFocus())
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TextField(value = theme, onValueChange = { theme = it }, label = { Text(stringResource(R.string.qlx_theme_label)) }, singleLine = true, colors = fieldColors, modifier = Modifier.weight(1f))
-                        TextField(value = example, onValueChange = { example = it }, label = { Text(stringResource(R.string.qlx_example_label)) }, singleLine = true, colors = fieldColors, modifier = Modifier.weight(1f))
+                        TextField(value = theme, onValueChange = { theme = it }, label = { Text(stringResource(R.string.qlx_theme_label)) }, singleLine = true, colors = fieldColors, modifier = Modifier.weight(1f).bringFieldIntoViewOnFocus())
+                        TextField(value = example, onValueChange = { example = it }, label = { Text(stringResource(R.string.qlx_example_label)) }, singleLine = true, colors = fieldColors, modifier = Modifier.weight(1f).bringFieldIntoViewOnFocus())
                     }
                     Button(
                         onClick = {
@@ -432,10 +436,10 @@ fun MixedMethodsSuiteView(
                 liveMmOut = "Joint Display tersimpan: ${savedJointRows.size} baris."
 
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TextField(value = construct, onValueChange = { construct = it }, label = { Text(stringResource(R.string.mmx_construct_theme_label)) }, colors = fieldColors, modifier = Modifier.fillMaxWidth().testTag("mm_m2_construct_input"))
-                    TextField(value = quant, onValueChange = { quant = it }, label = { Text(stringResource(R.string.mmx_quant_finding_label)) }, colors = fieldColors, modifier = Modifier.fillMaxWidth())
-                    TextField(value = qual, onValueChange = { qual = it }, label = { Text(stringResource(R.string.mmx_qual_quote_label)) }, colors = fieldColors, modifier = Modifier.fillMaxWidth())
-                    TextField(value = meta, onValueChange = { meta = it }, label = { Text(stringResource(R.string.mmx_meta_inference_label)) }, colors = fieldColors, modifier = Modifier.fillMaxWidth())
+                    TextField(value = construct, onValueChange = { construct = it }, label = { Text(stringResource(R.string.mmx_construct_theme_label)) }, colors = fieldColors, modifier = Modifier.fillMaxWidth().testTag("mm_m2_construct_input").bringFieldIntoViewOnFocus())
+                    TextField(value = quant, onValueChange = { quant = it }, label = { Text(stringResource(R.string.mmx_quant_finding_label)) }, colors = fieldColors, modifier = Modifier.fillMaxWidth().bringFieldIntoViewOnFocus())
+                    TextField(value = qual, onValueChange = { qual = it }, label = { Text(stringResource(R.string.mmx_qual_quote_label)) }, colors = fieldColors, modifier = Modifier.fillMaxWidth().bringFieldIntoViewOnFocus())
+                    TextField(value = meta, onValueChange = { meta = it }, label = { Text(stringResource(R.string.mmx_meta_inference_label)) }, colors = fieldColors, modifier = Modifier.fillMaxWidth().bringFieldIntoViewOnFocus())
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         listOf("Konvergen" to R.string.mmx_status_convergent, "Ekspansi" to R.string.mmx_status_expansion, "Divergen" to R.string.mmx_status_divergent).forEach { (st, stRes) ->
                             MinimalFilterPill(stringResource(stRes), status == st, { status = st })
@@ -531,11 +535,11 @@ fun MixedMethodsSuiteView(
 
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(stringResource(R.string.mmx_quantitizing_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    TextField(value = tagsText, onValueChange = { tagsText = it }, minLines = 3, colors = fieldColors, modifier = Modifier.fillMaxWidth())
+                    TextField(value = tagsText, onValueChange = { tagsText = it }, minLines = 3, colors = fieldColors, modifier = Modifier.fillMaxWidth().bringFieldIntoViewOnFocus())
                     freq.forEach { (k, v) -> Text(stringResource(R.string.mmx_theme_occurrences_format, k, v), style = MaterialTheme.typography.bodyMedium.merge(TabularNumericStyle)) }
                     HorizontalDivider(color = semantic.hairline)
                     Text(stringResource(R.string.mmx_qualitizing_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    TextField(value = scoresText, onValueChange = { scoresText = it }, singleLine = true, isError = scoresText.isNotBlank() && scoresText.split(',', ' ').any { it.isNotBlank() && it.trim().toDoubleOrNull() == null }, supportingText = { if (scoresText.isNotBlank() && scoresText.split(',', ' ').any { it.isNotBlank() && it.trim().toDoubleOrNull() == null }) Text(stringResource(R.string.field_must_be_number)) }, colors = fieldColors, modifier = Modifier.fillMaxWidth())
+                    TextField(value = scoresText, onValueChange = { scoresText = it }, singleLine = true, isError = scoresText.isNotBlank() && scoresText.split(',', ' ').any { it.isNotBlank() && it.trim().toDoubleOrNull() == null }, supportingText = { if (scoresText.isNotBlank() && scoresText.split(',', ' ').any { it.isNotBlank() && it.trim().toDoubleOrNull() == null }) Text(stringResource(R.string.field_must_be_number)) }, colors = fieldColors, modifier = Modifier.fillMaxWidth().bringFieldIntoViewOnFocus())
                     qualitizing.forEach { (bucket, items) ->
                         Text("$bucket: ${items.joinToString(", ").ifBlank { "—" }}", style = MaterialTheme.typography.bodySmall)
                     }
@@ -548,7 +552,7 @@ fun MixedMethodsSuiteView(
                 val extremes = remember(vals) { QualMixedMethodsEngine.selectExtremeCases(vals, 3) }
                 liveMmOut = "Kasus ekstrem terdeteksi: ${extremes.joinToString { "#${it.first + 1}(z=${QualMixedMethodsEngine.fmt(it.second)})" }}"
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TextField(value = numsText, onValueChange = { numsText = it }, label = { Text(stringResource(R.string.mmx_scores_label)) }, isError = numsText.isNotBlank() && numsText.split(',', ' ').any { it.isNotBlank() && it.trim().toDoubleOrNull() == null }, supportingText = { if (numsText.isNotBlank() && numsText.split(',', ' ').any { it.isNotBlank() && it.trim().toDoubleOrNull() == null }) Text(stringResource(R.string.field_must_be_number)) }, colors = fieldColors, modifier = Modifier.fillMaxWidth())
+                    TextField(value = numsText, onValueChange = { numsText = it }, label = { Text(stringResource(R.string.mmx_scores_label)) }, isError = numsText.isNotBlank() && numsText.split(',', ' ').any { it.isNotBlank() && it.trim().toDoubleOrNull() == null }, supportingText = { if (numsText.isNotBlank() && numsText.split(',', ' ').any { it.isNotBlank() && it.trim().toDoubleOrNull() == null }) Text(stringResource(R.string.field_must_be_number)) }, colors = fieldColors, modifier = Modifier.fillMaxWidth().bringFieldIntoViewOnFocus())
                     extremes.forEach { (idx, z) ->
                         Text(stringResource(R.string.mmx_extreme_case_format, idx + 1, vals[idx].toString(), QualMixedMethodsEngine.fmt(z)), style = MaterialTheme.typography.bodyMedium.merge(TabularNumericStyle))
                     }

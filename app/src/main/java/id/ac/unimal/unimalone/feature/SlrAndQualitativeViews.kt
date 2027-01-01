@@ -102,6 +102,9 @@ import id.ac.unimal.unimalone.tools.ScreeningDecision
 import id.ac.unimal.unimalone.tools.SlrAndQualitativeEngine
 import id.ac.unimal.unimalone.tools.SlrRecord
 import java.util.Locale
+import id.ac.unimal.unimalone.design.bringFieldIntoViewOnFocus
+import id.ac.unimal.unimalone.design.autoFocusFieldOnShow
+import androidx.compose.ui.focus.FocusRequester
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -110,6 +113,7 @@ fun SlrScreeningToolView(
     fieldColors: TextFieldColors,
     onShowMessage: (String) -> Unit
 ) {
+    val slrScreeningToolViewFirstFieldFocus = remember { FocusRequester() }
     val context = LocalContext.current
     val semantic = LocalSemanticColors.current
     val toolsVm = LocalResearchToolsViewModel.current
@@ -278,7 +282,7 @@ fun SlrScreeningToolView(
                                 placeholder = { Text(stringResource(R.string.sqx_ris_placeholder)) },
                                 shape = RoundedCornerShape(10.dp),
                                 colors = fieldColors,
-                                modifier = Modifier.fillMaxWidth()
+                                modifier = Modifier.fillMaxWidth().autoFocusFieldOnShow(slrScreeningToolViewFirstFieldFocus)
                             )
                             Button(
                                 onClick = {
@@ -515,6 +519,7 @@ fun QualitativeToolsContent(
     fieldColors: TextFieldColors,
     onShowMessage: (String) -> Unit
 ) {
+    val qualitativeToolsContentFirstFieldFocus = remember { FocusRequester() }
     val context = LocalContext.current
     val semantic = LocalSemanticColors.current
     var tab by rememberSaveable { mutableIntStateOf(0) }
@@ -654,7 +659,7 @@ fun QualitativeToolsContent(
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Text(stringResource(R.string.sqx_guide_title), style = MaterialTheme.typography.titleSmall)
-                            TextField(value = newQ, onValueChange = { newQ = it }, label = { Text(stringResource(R.string.sqx_new_question_label)) }, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.fillMaxWidth())
+                            TextField(value = newQ, onValueChange = { newQ = it }, label = { Text(stringResource(R.string.sqx_new_question_label)) }, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.fillMaxWidth().autoFocusFieldOnShow(qualitativeToolsContentFirstFieldFocus))
                             Button(onClick = { if (newQ.isNotBlank()) { questions.add(newQ.trim()); newQ = "" } }, shape = RoundedCornerShape(10.dp)) { Text(stringResource(R.string.sqx_add_question_button)) }
                         }
                     }
@@ -719,7 +724,7 @@ fun QualitativeToolsContent(
                             Spacer(Modifier.width(6.dp))
                             Text(stringResource(if (isListening) R.string.sqx_record_stop else R.string.sqx_record_voice_memo))
                         }
-                        TextField(value = memoText, onValueChange = { memoText = it }, minLines = 5, maxLines = 10, label = { Text(stringResource(R.string.sqx_transcript_label)) }, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.fillMaxWidth())
+                        TextField(value = memoText, onValueChange = { memoText = it }, minLines = 5, maxLines = 10, label = { Text(stringResource(R.string.sqx_transcript_label)) }, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.fillMaxWidth().bringFieldIntoViewOnFocus())
                     }
                 }
             }
@@ -739,10 +744,10 @@ fun QualitativeToolsContent(
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                TextField(value = infId, onValueChange = { infId = it }, label = { Text(stringResource(R.string.sqx_informant_id_label)) }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(0.7f))
-                                TextField(value = codeLabel, onValueChange = { codeLabel = it }, label = { Text(stringResource(R.string.sqx_code_label_label)) }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(1.3f))
+                                TextField(value = infId, onValueChange = { infId = it }, label = { Text(stringResource(R.string.sqx_informant_id_label)) }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(0.7f).bringFieldIntoViewOnFocus())
+                                TextField(value = codeLabel, onValueChange = { codeLabel = it }, label = { Text(stringResource(R.string.sqx_code_label_label)) }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(1.3f).bringFieldIntoViewOnFocus())
                             }
-                            TextField(value = snippet, onValueChange = { snippet = it }, minLines = 2, label = { Text(stringResource(R.string.sqx_excerpt_label)) }, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.fillMaxWidth())
+                            TextField(value = snippet, onValueChange = { snippet = it }, minLines = 2, label = { Text(stringResource(R.string.sqx_excerpt_label)) }, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.fillMaxWidth().bringFieldIntoViewOnFocus())
                             OutlinedButton(
                                 onClick = { showOcrScanner = true },
                                 shape = RoundedCornerShape(10.dp),
@@ -832,7 +837,7 @@ private fun NumPairRow(
     fieldColors: TextFieldColors
 ) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        TextField(value = v1, onValueChange = { c1(it.filter(Char::isDigit)) }, label = { Text(l1) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(1f))
-        TextField(value = v2, onValueChange = { c2(it.filter(Char::isDigit)) }, label = { Text(l2) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(1f))
+        TextField(value = v1, onValueChange = { c1(it.filter(Char::isDigit)) }, label = { Text(l1) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(1f).bringFieldIntoViewOnFocus())
+        TextField(value = v2, onValueChange = { c2(it.filter(Char::isDigit)) }, label = { Text(l2) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(1f).bringFieldIntoViewOnFocus())
     }
 }

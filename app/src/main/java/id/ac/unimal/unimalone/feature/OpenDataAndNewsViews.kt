@@ -101,6 +101,9 @@ import id.ac.unimal.unimalone.tools.RegisterSampleHandler
 import id.ac.unimal.unimalone.tools.SampleAssetsLoader
 import id.ac.unimal.unimalone.tools.WhoIndicatorEntry
 import kotlinx.coroutines.launch
+import id.ac.unimal.unimalone.design.bringFieldIntoViewOnFocus
+import id.ac.unimal.unimalone.design.autoFocusFieldOnShow
+import androidx.compose.ui.focus.FocusRequester
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -110,6 +113,7 @@ fun OpenDataExtendedHubView(
     onOpenApiKeys: () -> Unit,
     onShowMessage: (String) -> Unit
 ) {
+    val openDataExtendedHubViewFirstFieldFocus = remember { FocusRequester() }
     val context = LocalContext.current
     val semantic = LocalSemanticColors.current
     val scope = rememberCoroutineScope()
@@ -173,7 +177,7 @@ fun OpenDataExtendedHubView(
                 LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     item(key = "wb_cat_search") {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            TextField(value = kw, onValueChange = { kw = it }, placeholder = { Text(stringResource(R.string.odx_wb_search_placeholder)) }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(1f))
+                            TextField(value = kw, onValueChange = { kw = it }, placeholder = { Text(stringResource(R.string.odx_wb_search_placeholder)) }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(1f).autoFocusFieldOnShow(openDataExtendedHubViewFirstFieldFocus))
                             Button(
                                 enabled = !loading && kw.isNotBlank(),
                                 onClick = {
@@ -248,7 +252,7 @@ fun OpenDataExtendedHubView(
                                 MinimalFilterPill(label = stringResource(R.string.odx_bps_mode_tables), selected = modeTable, onClick = { modeTable = true })
                             }
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                TextField(value = kw, onValueChange = { kw = it }, label = { Text(stringResource(R.string.odx_bps_keyword_label)) }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(1f))
+                                TextField(value = kw, onValueChange = { kw = it }, label = { Text(stringResource(R.string.odx_bps_keyword_label)) }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(1f).bringFieldIntoViewOnFocus())
                                 Button(
                                     enabled = !loading,
                                     onClick = {
@@ -304,7 +308,7 @@ fun OpenDataExtendedHubView(
                 LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     item(key = "who_input") {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            TextField(value = kw, onValueChange = { kw = it }, label = { Text(stringResource(R.string.odx_who_label)) }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(1f))
+                            TextField(value = kw, onValueChange = { kw = it }, label = { Text(stringResource(R.string.odx_who_label)) }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(1f).bringFieldIntoViewOnFocus())
                             Button(
                                 enabled = !loading && kw.isNotBlank(),
                                 onClick = {
@@ -343,7 +347,7 @@ fun OpenDataExtendedHubView(
                 LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     item(key = "dg_input") {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            TextField(value = kw, onValueChange = { kw = it }, label = { Text(stringResource(R.string.odx_dg_label)) }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(1f))
+                            TextField(value = kw, onValueChange = { kw = it }, label = { Text(stringResource(R.string.odx_dg_label)) }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(1f).bringFieldIntoViewOnFocus())
                             Button(
                                 enabled = !loading && kw.isNotBlank(),
                                 onClick = {
@@ -481,7 +485,7 @@ fun OpenDataExtendedHubView(
                         ) {
                             Text(stringResource(R.string.odx_ai_assistant_title), style = MaterialTheme.typography.titleSmall)
                             Text(stringResource(R.string.odx_ai_assistant_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            TextField(value = prompt, onValueChange = { prompt = it }, label = { Text(stringResource(R.string.odx_ai_prompt_label)) }, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.fillMaxWidth())
+                            TextField(value = prompt, onValueChange = { prompt = it }, label = { Text(stringResource(R.string.odx_ai_prompt_label)) }, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.fillMaxWidth().bringFieldIntoViewOnFocus())
                             Button(
                                 enabled = !loading && prompt.isNotBlank(),
                                 onClick = {
@@ -545,6 +549,7 @@ fun ResearchNewsRssView(
     fieldColors: TextFieldColors,
     onShowMessage: (String) -> Unit
 ) {
+    val researchNewsRssViewFirstFieldFocus = remember { FocusRequester() }
     val context = LocalContext.current
     val semantic = LocalSemanticColors.current
     val scope = rememberCoroutineScope()
@@ -689,8 +694,8 @@ fun ResearchNewsRssView(
             title = { Text(stringResource(R.string.nrx_add_feed_dialog_title), style = MaterialTheme.typography.titleMedium) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TextField(value = name, onValueChange = { name = it }, label = { Text(stringResource(R.string.nrx_media_name_label)) }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.fillMaxWidth())
-                    TextField(value = url, onValueChange = { url = it }, label = { Text(stringResource(R.string.nrx_feed_url_label)) }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.fillMaxWidth())
+                    TextField(value = name, onValueChange = { name = it }, label = { Text(stringResource(R.string.nrx_media_name_label)) }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.fillMaxWidth().autoFocusFieldOnShow(researchNewsRssViewFirstFieldFocus))
+                    TextField(value = url, onValueChange = { url = it }, label = { Text(stringResource(R.string.nrx_feed_url_label)) }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.fillMaxWidth().bringFieldIntoViewOnFocus())
                 }
             },
             confirmButton = {

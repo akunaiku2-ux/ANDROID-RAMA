@@ -73,6 +73,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
+import id.ac.unimal.unimalone.design.bringFieldIntoViewOnFocus
 
 /**
  * Modular UI widgets for P3 Qualitative (L5–L7, Portrait/Co-occurrence) and Mixed Methods (M2/M6/M7).
@@ -113,10 +114,10 @@ fun ParticipantAnonymizerSection(
                 )
             }
         }
-        TextField(value = realName, onValueChange = { realName = it }, label = { Text(stringResource(R.string.qlx_real_name_label)) }, singleLine = true, colors = fieldColors, modifier = Modifier.fillMaxWidth().testTag("qual_l7_realname_input"))
+        TextField(value = realName, onValueChange = { realName = it }, label = { Text(stringResource(R.string.qlx_real_name_label)) }, singleLine = true, colors = fieldColors, modifier = Modifier.fillMaxWidth().testTag("qual_l7_realname_input").bringFieldIntoViewOnFocus())
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            TextField(value = role, onValueChange = { role = it }, label = { Text(stringResource(R.string.qlx_role_label)) }, singleLine = true, colors = fieldColors, modifier = Modifier.weight(1f))
-            TextField(value = date, onValueChange = { date = it }, label = { Text(stringResource(R.string.qlx_interview_date_label)) }, singleLine = true, colors = fieldColors, modifier = Modifier.weight(1f))
+            TextField(value = role, onValueChange = { role = it }, label = { Text(stringResource(R.string.qlx_role_label)) }, singleLine = true, colors = fieldColors, modifier = Modifier.weight(1f).bringFieldIntoViewOnFocus())
+            TextField(value = date, onValueChange = { date = it }, label = { Text(stringResource(R.string.qlx_interview_date_label)) }, singleLine = true, colors = fieldColors, modifier = Modifier.weight(1f).bringFieldIntoViewOnFocus())
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Checkbox(checked = consent, onCheckedChange = { consent = it })
@@ -186,7 +187,7 @@ fun ParticipantAnonymizerSection(
             }
         }
 
-        TextField(value = transcriptIn, onValueChange = { transcriptIn = it }, minLines = 2, label = { Text(stringResource(R.string.qlx_transcript_anonymize_label)) }, colors = fieldColors, modifier = Modifier.fillMaxWidth())
+        TextField(value = transcriptIn, onValueChange = { transcriptIn = it }, minLines = 2, label = { Text(stringResource(R.string.qlx_transcript_anonymize_label)) }, colors = fieldColors, modifier = Modifier.fillMaxWidth().bringFieldIntoViewOnFocus())
         OutlinedButton(
             onClick = {
                 val map = participants.mapNotNull { p ->
@@ -258,7 +259,7 @@ fun FrameworkAndTriangulationSection(
 
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(stringResource(R.string.qlx_framework_title), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
-        TextField(value = rawDocs, onValueChange = { rawDocs = it }, minLines = 3, label = { Text(stringResource(R.string.qlx_framework_format_label)) }, colors = fieldColors, modifier = Modifier.fillMaxWidth())
+        TextField(value = rawDocs, onValueChange = { rawDocs = it }, minLines = 3, label = { Text(stringResource(R.string.qlx_framework_format_label)) }, colors = fieldColors, modifier = Modifier.fillMaxWidth().bringFieldIntoViewOnFocus())
         framework.rows.forEach { r ->
             Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(10.dp)) {
@@ -309,10 +310,10 @@ fun FrameworkAndTriangulationSection(
 
         Text(stringResource(R.string.qlx_triangulation_title), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
         Text(QualMixedExtensions.summarizeTriangulation(triRows), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
-        TextField(value = triConstruct, onValueChange = { triConstruct = it }, label = { Text(stringResource(R.string.qlx_construct_label)) }, singleLine = true, colors = fieldColors, modifier = Modifier.fillMaxWidth())
-        TextField(value = triInt, onValueChange = { triInt = it }, label = { Text(stringResource(R.string.qlx_interview_evidence_label)) }, singleLine = true, colors = fieldColors, modifier = Modifier.fillMaxWidth())
-        TextField(value = triObs, onValueChange = { triObs = it }, label = { Text(stringResource(R.string.qlx_observation_evidence_label)) }, singleLine = true, colors = fieldColors, modifier = Modifier.fillMaxWidth())
-        TextField(value = triDoc, onValueChange = { triDoc = it }, label = { Text(stringResource(R.string.qlx_document_evidence_label)) }, singleLine = true, colors = fieldColors, modifier = Modifier.fillMaxWidth())
+        TextField(value = triConstruct, onValueChange = { triConstruct = it }, label = { Text(stringResource(R.string.qlx_construct_label)) }, singleLine = true, colors = fieldColors, modifier = Modifier.fillMaxWidth().bringFieldIntoViewOnFocus())
+        TextField(value = triInt, onValueChange = { triInt = it }, label = { Text(stringResource(R.string.qlx_interview_evidence_label)) }, singleLine = true, colors = fieldColors, modifier = Modifier.fillMaxWidth().bringFieldIntoViewOnFocus())
+        TextField(value = triObs, onValueChange = { triObs = it }, label = { Text(stringResource(R.string.qlx_observation_evidence_label)) }, singleLine = true, colors = fieldColors, modifier = Modifier.fillMaxWidth().bringFieldIntoViewOnFocus())
+        TextField(value = triDoc, onValueChange = { triDoc = it }, label = { Text(stringResource(R.string.qlx_document_evidence_label)) }, singleLine = true, colors = fieldColors, modifier = Modifier.fillMaxWidth().bringFieldIntoViewOnFocus())
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             listOf("Konvergen" to R.string.qlx_status_convergent, "Komplementer" to R.string.qlx_status_complementary, "Divergen" to R.string.qlx_status_divergent).forEach { (st, stRes) ->
                 OutlinedButton(
@@ -377,11 +378,11 @@ fun AlignmentAndNarrativeSection(
 
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(stringResource(R.string.mmx_alignment_title), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
-        TextField(value = rq, onValueChange = { rq = it }, label = { Text(stringResource(R.string.mmx_research_question_label)) }, singleLine = true, colors = fieldColors, modifier = Modifier.fillMaxWidth())
-        TextField(value = construct, onValueChange = { construct = it }, label = { Text(stringResource(R.string.mmx_construct_dimension_label)) }, singleLine = true, colors = fieldColors, modifier = Modifier.fillMaxWidth())
+        TextField(value = rq, onValueChange = { rq = it }, label = { Text(stringResource(R.string.mmx_research_question_label)) }, singleLine = true, colors = fieldColors, modifier = Modifier.fillMaxWidth().bringFieldIntoViewOnFocus())
+        TextField(value = construct, onValueChange = { construct = it }, label = { Text(stringResource(R.string.mmx_construct_dimension_label)) }, singleLine = true, colors = fieldColors, modifier = Modifier.fillMaxWidth().bringFieldIntoViewOnFocus())
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            TextField(value = qItem, onValueChange = { qItem = it }, label = { Text(stringResource(R.string.mmx_quant_item_label)) }, singleLine = true, colors = fieldColors, modifier = Modifier.weight(1f))
-            TextField(value = iPrompt, onValueChange = { iPrompt = it }, label = { Text(stringResource(R.string.mmx_qual_question_label)) }, singleLine = true, colors = fieldColors, modifier = Modifier.weight(1f))
+            TextField(value = qItem, onValueChange = { qItem = it }, label = { Text(stringResource(R.string.mmx_quant_item_label)) }, singleLine = true, colors = fieldColors, modifier = Modifier.weight(1f).bringFieldIntoViewOnFocus())
+            TextField(value = iPrompt, onValueChange = { iPrompt = it }, label = { Text(stringResource(R.string.mmx_qual_question_label)) }, singleLine = true, colors = fieldColors, modifier = Modifier.weight(1f).bringFieldIntoViewOnFocus())
         }
         Button(
             onClick = {
