@@ -250,7 +250,7 @@ fun MobileThesisUtilsView(
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         OutlinedButton(
                             onClick = { filePicker.launch(arrayOf("text/*", "application/x-research-info-systems", "*/*")) },
-                            shape = RoundedCornerShape(12.dp),
+                            shape = MaterialTheme.shapes.large,
                             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                         ) {
                             Icon(Icons.Outlined.FolderOpen, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -263,13 +263,13 @@ fun MobileThesisUtilsView(
                             label = { Text(stringResource(R.string.mtu_paste_hint)) },
                             minLines = 4,
                             maxLines = 8,
-                            shape = RoundedCornerShape(12.dp),
+                            shape = MaterialTheme.shapes.large,
                             colors = fieldColors,
                             modifier = Modifier.fillMaxWidth().testTag("dd_input").autoFocusFieldOnShow(mobileThesisUtilsViewFirstFieldFocus)
                         )
                         Button(
                             enabled = bibInput.isNotBlank(),
-                            shape = RoundedCornerShape(12.dp),
+                            shape = MaterialTheme.shapes.large,
                             onClick = { doctorReport = DataDoctorEngine.auditBibliography(bibInput) },
                             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("dd_audit_button")
                         ) {
@@ -303,7 +303,7 @@ fun MobileThesisUtilsView(
                     items(rep.issues, key = { "ddi_${it.hashCode()}" }) { iss ->
                         Surface(
                             color = if (iss.severity == "KRITIS") MaterialTheme.colorScheme.errorContainer else MaterialTheme.colorScheme.surfaceContainerLow,
-                            shape = RoundedCornerShape(10.dp),
+                            shape = MaterialTheme.shapes.medium,
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Column(modifier = Modifier.padding(10.dp)) {
@@ -324,7 +324,7 @@ fun MobileThesisUtilsView(
                             label = { Text(stringResource(R.string.mtu_convert_source_label)) },
                             minLines = 4,
                             maxLines = 8,
-                            shape = RoundedCornerShape(12.dp),
+                            shape = MaterialTheme.shapes.large,
                             colors = fieldColors,
                             modifier = Modifier.fillMaxWidth().bringFieldIntoViewOnFocus()
                         )
@@ -335,7 +335,7 @@ fun MobileThesisUtilsView(
                         }
                         Button(
                             enabled = bibInput.isNotBlank(),
-                            shape = RoundedCornerShape(12.dp),
+                            shape = MaterialTheme.shapes.large,
                             onClick = {
                                 val (_, recs) = DataDoctorEngine.parseBibRecords(bibInput)
                                 convertedOutput = if (recs.isEmpty()) mtuNoValidEntries else DataDoctorEngine.convertRecords(recs, convertTarget)
@@ -347,7 +347,7 @@ fun MobileThesisUtilsView(
                         if (convertedOutput.isNotBlank()) {
                             Surface(
                                 color = MaterialTheme.colorScheme.surfaceContainerLow,
-                                shape = RoundedCornerShape(12.dp),
+                                shape = MaterialTheme.shapes.large,
                                 border = BorderStroke(0.5.dp, semantic.hairline),
                                 modifier = Modifier.fillMaxWidth()
                             ) {
@@ -397,7 +397,7 @@ fun MobileThesisUtilsView(
                     Surface(
                         onClick = { toggle(!isChecked) },
                         color = MaterialTheme.colorScheme.surfaceContainerLow,
-                        shape = RoundedCornerShape(12.dp),
+                        shape = MaterialTheme.shapes.large,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Row(
@@ -426,13 +426,13 @@ fun MobileThesisUtilsView(
                             label = { Text(stringResource(R.string.mtu_format_draft_hint)) },
                             minLines = 5,
                             maxLines = 10,
-                            shape = RoundedCornerShape(12.dp),
+                            shape = MaterialTheme.shapes.large,
                             colors = fieldColors,
                             modifier = Modifier.fillMaxWidth().bringFieldIntoViewOnFocus()
                         )
                         Button(
                             enabled = skripsiDraft.isNotBlank(),
-                            shape = RoundedCornerShape(12.dp),
+                            shape = MaterialTheme.shapes.large,
                             onClick = { formatAudit = DataDoctorEngine.auditSkripsiText(skripsiDraft) },
                             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                         ) {
@@ -474,14 +474,14 @@ fun MobileThesisUtilsView(
                             onValueChange = { isbnInput = it },
                             label = { Text(stringResource(R.string.mtu_isbn_hint)) },
                             singleLine = true,
-                            shape = RoundedCornerShape(12.dp),
+                            shape = MaterialTheme.shapes.large,
                             colors = fieldColors,
                             modifier = Modifier.fillMaxWidth().testTag("isbn_input").bringFieldIntoViewOnFocus()
                         )
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             Button(
                                 enabled = !isbnLoading && isbnInput.isNotBlank(),
-                                shape = RoundedCornerShape(12.dp),
+                                shape = MaterialTheme.shapes.large,
                                 onClick = {
                                     scope.launch {
                                         isbnLoading = true
@@ -501,7 +501,7 @@ fun MobileThesisUtilsView(
                             }
                             OutlinedButton(
                                 onClick = { showIsbnScanner = true },
-                                shape = RoundedCornerShape(12.dp),
+                                shape = MaterialTheme.shapes.large,
                                 modifier = Modifier.heightIn(min = 48.dp).testTag("isbn_scan_camera_button")
                             ) {
                                 Icon(Icons.Outlined.ImageSearch, contentDescription = stringResource(R.string.mtu_isbn_scan_cd), modifier = Modifier.size(18.dp))

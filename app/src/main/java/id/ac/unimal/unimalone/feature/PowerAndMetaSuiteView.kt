@@ -343,7 +343,7 @@ fun PowerAndMetaSuiteView(
                         )
                         Button(
                             onClick = { exportScene = QuantitativeSuiteEngine.buildForestPlotScene(r) },
-                            shape = RoundedCornerShape(12.dp),
+                            shape = MaterialTheme.shapes.large,
                             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("meta_forest_export_button")
                         ) {
                             Icon(Icons.Outlined.Download, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -352,7 +352,7 @@ fun PowerAndMetaSuiteView(
                         }
                         OutlinedButton(
                             onClick = { exportScene = QuantitativeExtensions.buildFunnelPlotScene(r) },
-                            shape = RoundedCornerShape(12.dp),
+                            shape = MaterialTheme.shapes.large,
                             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("meta_funnel_export_button")
                         ) {
                             Icon(Icons.Outlined.Download, contentDescription = null, modifier = Modifier.size(18.dp))

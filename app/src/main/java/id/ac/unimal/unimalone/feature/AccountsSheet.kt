@@ -185,7 +185,7 @@ fun AccountsManagerSheet(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(10.dp))
+                    .clip(MaterialTheme.shapes.medium)
                     .background(MaterialTheme.colorScheme.surfaceContainer)
                     .padding(3.dp),
                 horizontalArrangement = Arrangement.spacedBy(2.dp)
@@ -208,7 +208,7 @@ fun AccountsManagerSheet(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(MaterialTheme.shapes.large)
                         .background(MaterialTheme.colorScheme.surfaceContainerLow)
                         .padding(horizontal = 14.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
@@ -251,7 +251,7 @@ fun AccountsManagerSheet(
                             Surface(
                                 onClick = onSignOutRama,
                                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                shape = RoundedCornerShape(10.dp),
+                                shape = MaterialTheme.shapes.medium,
                                 modifier = Modifier.heightIn(min = 48.dp).testTag("rama_sign_out_button")
                             ) {
                                 Row(
@@ -267,7 +267,7 @@ fun AccountsManagerSheet(
                         else -> {
                             Button(
                                 onClick = onSignInRama,
-                                shape = RoundedCornerShape(10.dp),
+                                shape = MaterialTheme.shapes.medium,
                                 modifier = Modifier.heightIn(min = 48.dp).testTag("rama_sign_in_button")
                             ) {
                                 Icon(Icons.AutoMirrored.Outlined.Login, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -426,7 +426,7 @@ fun AccountsManagerSheet(
             ) {
                 Button(
                     enabled = isKeystoreAvailable,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = MaterialTheme.shapes.large,
                     onClick = {
                         editingAccount = null
                         showFormDialog = true
@@ -449,7 +449,7 @@ fun AccountsManagerSheet(
                         ExternalIntentHelper.openCampusUrl(context, url, allowPortalHttp)
                     },
                     color = MaterialTheme.colorScheme.surfaceContainer,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = MaterialTheme.shapes.large,
                     modifier = Modifier
                         .heightIn(min = 48.dp)
                         .testTag("account_open_login_button")
@@ -548,7 +548,7 @@ private fun ServiceSegmentTab(
     Box(
         modifier = modifier
             .heightIn(min = 48.dp)
-            .clip(RoundedCornerShape(8.dp))
+            .clip(MaterialTheme.shapes.small)
             .background(bg)
             .clickable(onClick = onClick)
             .padding(horizontal = 6.dp, vertical = 8.dp),
@@ -630,7 +630,7 @@ private fun AccountEditorDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-        shape = RoundedCornerShape(20.dp),
+        shape = MaterialTheme.shapes.extraLarge,
         title = {
             Text(
                 text = if (isEditing) stringResource(R.string.accounts_edit_title)
@@ -667,7 +667,7 @@ private fun AccountEditorDialog(
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
                     keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
-                    shape = RoundedCornerShape(10.dp),
+                    shape = MaterialTheme.shapes.medium,
                     colors = fieldColors,
                     modifier = Modifier.fillMaxWidth().testTag("account_label_input")
                 )
@@ -679,7 +679,7 @@ private fun AccountEditorDialog(
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
                     keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
-                    shape = RoundedCornerShape(10.dp),
+                    shape = MaterialTheme.shapes.medium,
                     colors = fieldColors,
                     modifier = Modifier.fillMaxWidth().testTag("account_username_input")
                 )
@@ -706,7 +706,7 @@ private fun AccountEditorDialog(
                             )
                         }
                     },
-                    shape = RoundedCornerShape(10.dp),
+                    shape = MaterialTheme.shapes.medium,
                     colors = fieldColors,
                     modifier = Modifier.fillMaxWidth().testTag("account_password_input")
                 )
@@ -715,7 +715,7 @@ private fun AccountEditorDialog(
         confirmButton = {
             Button(
                 enabled = canSave,
-                shape = RoundedCornerShape(10.dp),
+                shape = MaterialTheme.shapes.medium,
                 onClick = { onSave(service, label.trim(), username.trim(), password) },
                 modifier = Modifier.testTag("account_save_button").heightIn(min = 48.dp)
             ) {

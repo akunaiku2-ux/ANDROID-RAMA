@@ -253,7 +253,7 @@ fun SampleSizeToolView(
                 }
                 Surface(
                     color = MaterialTheme.colorScheme.surfaceContainer,
-                    shape = RoundedCornerShape(10.dp),
+                    shape = MaterialTheme.shapes.medium,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(
@@ -300,7 +300,7 @@ fun SampleSizeToolView(
                                 singleLine = true,
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next),
                                 keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
-                                shape = RoundedCornerShape(10.dp),
+                                shape = MaterialTheme.shapes.medium,
                                 colors = fieldColors,
                                 modifier = Modifier
                                     .weight(1.2f)
@@ -316,7 +316,7 @@ fun SampleSizeToolView(
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
                             keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
-                            shape = RoundedCornerShape(10.dp),
+                            shape = MaterialTheme.shapes.medium,
                             colors = fieldColors,
                             modifier = Modifier
                                 .weight(1f)
@@ -350,7 +350,7 @@ fun SampleSizeToolView(
                                 singleLine = true,
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
                                 keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
-                                shape = RoundedCornerShape(10.dp),
+                                shape = MaterialTheme.shapes.medium,
                                 colors = fieldColors,
                                 modifier = Modifier.weight(1f).bringFieldIntoViewOnFocus()
                             )
@@ -364,7 +364,7 @@ fun SampleSizeToolView(
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
                             keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
-                            shape = RoundedCornerShape(10.dp),
+                            shape = MaterialTheme.shapes.medium,
                             colors = fieldColors,
                             modifier = Modifier.weight(1f).bringFieldIntoViewOnFocus()
                         )
@@ -382,7 +382,7 @@ fun SampleSizeToolView(
                                 singleLine = true,
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
                                 keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
-                                shape = RoundedCornerShape(10.dp),
+                                shape = MaterialTheme.shapes.medium,
                                 colors = fieldColors,
                                 modifier = Modifier.weight(1f).bringFieldIntoViewOnFocus()
                             )
@@ -395,7 +395,7 @@ fun SampleSizeToolView(
                                 singleLine = true,
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
                                 keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
-                                shape = RoundedCornerShape(10.dp),
+                                shape = MaterialTheme.shapes.medium,
                                 colors = fieldColors,
                                 modifier = Modifier.weight(1f).bringFieldIntoViewOnFocus()
                             )
@@ -417,7 +417,7 @@ fun SampleSizeToolView(
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
                             keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
-                            shape = RoundedCornerShape(10.dp),
+                            shape = MaterialTheme.shapes.medium,
                             colors = fieldColors,
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -452,7 +452,7 @@ fun SampleSizeToolView(
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
                             keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
-                            shape = RoundedCornerShape(10.dp),
+                            shape = MaterialTheme.shapes.medium,
                             colors = fieldColors,
                             modifier = Modifier.weight(1f).bringFieldIntoViewOnFocus()
                         )
@@ -465,7 +465,7 @@ fun SampleSizeToolView(
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
                             keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
-                            shape = RoundedCornerShape(10.dp),
+                            shape = MaterialTheme.shapes.medium,
                             colors = fieldColors,
                             modifier = Modifier.weight(1f).bringFieldIntoViewOnFocus()
                         )
@@ -482,7 +482,7 @@ fun SampleSizeToolView(
                                 singleLine = true,
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
                                 keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
-                                shape = RoundedCornerShape(10.dp),
+                                shape = MaterialTheme.shapes.medium,
                                 colors = fieldColors,
                                 modifier = Modifier.weight(1f).bringFieldIntoViewOnFocus()
                             )
@@ -496,7 +496,7 @@ fun SampleSizeToolView(
                                 singleLine = true,
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next),
                                 keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
-                                shape = RoundedCornerShape(10.dp),
+                                shape = MaterialTheme.shapes.medium,
                                 colors = fieldColors,
                                 modifier = Modifier.weight(1f).bringFieldIntoViewOnFocus()
                             )
@@ -510,7 +510,7 @@ fun SampleSizeToolView(
                                 singleLine = true,
                                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next),
                                 keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
-                                shape = RoundedCornerShape(10.dp),
+                                shape = MaterialTheme.shapes.medium,
                                 colors = fieldColors,
                                 modifier = Modifier.weight(1f).bringFieldIntoViewOnFocus()
                             )
@@ -524,7 +524,7 @@ fun SampleSizeToolView(
                             singleLine = true,
                             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
                             keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
-                            shape = RoundedCornerShape(10.dp),
+                            shape = MaterialTheme.shapes.medium,
                             colors = fieldColors,
                             modifier = Modifier.weight(1f).bringFieldIntoViewOnFocus()
                         )
@@ -593,7 +593,7 @@ fun SampleSizeToolView(
                     if (result.dropoutPercent > 0.0) {
                         Surface(
                             color = MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0.85f),
-                            shape = RoundedCornerShape(10.dp)
+                            shape = MaterialTheme.shapes.medium
                         ) {
                             Text(
                                 text = stringResource(R.string.sfx_dropout_adjusted, String.format(Locale.US, "%.0f%%", result.dropoutPercent), result.adjustedWithDropout),
@@ -648,7 +648,7 @@ fun SampleSizeToolView(
                     SectionHeader(title = stringResource(R.string.sfx_apa_draft_title))
                     Surface(
                         color = MaterialTheme.colorScheme.surfaceContainerLowest,
-                        shape = RoundedCornerShape(10.dp),
+                        shape = MaterialTheme.shapes.medium,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(
@@ -664,7 +664,7 @@ fun SampleSizeToolView(
                             cm?.setPrimaryClip(ClipData.newPlainText(apaClipLabel, result.apaSummaryParagraph))
                             onShowMessage(apaCopiedMsg)
                         },
-                        shape = RoundedCornerShape(12.dp),
+                        shape = MaterialTheme.shapes.large,
                         modifier = Modifier
                             .fillMaxWidth()
                             .heightIn(min = 48.dp)

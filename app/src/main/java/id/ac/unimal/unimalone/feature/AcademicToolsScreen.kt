@@ -936,7 +936,7 @@ private fun ToolsHubExpressiveView(
                         )
                     },
                     singleLine = true,
-                    shape = RoundedCornerShape(8.dp),
+                    shape = MaterialTheme.shapes.small,
                     colors = fieldColors,
                     modifier = Modifier.fillMaxWidth().testTag("tools_search_input").bringFieldIntoViewOnFocus()
                 )
@@ -959,7 +959,7 @@ private fun ToolsHubExpressiveView(
                         recentTools.forEach { rt ->
                             Surface(
                                 onClick = { onSelectTool(rt) },
-                                shape = RoundedCornerShape(8.dp),
+                                shape = MaterialTheme.shapes.small,
                                 color = MaterialTheme.colorScheme.surfaceContainerLow,
                                 modifier = Modifier.heightIn(min = 48.dp)
                             ) {
@@ -1053,7 +1053,7 @@ private fun BentoHeroToolCard(
 ) {
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(12.dp),
+        shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         modifier = modifier
             .heightIn(min = 108.dp)

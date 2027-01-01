@@ -231,7 +231,7 @@ fun SlrScreeningToolView(
                                                 toolsVm?.upsertSlrRecord(updated)
                                                 if (safeIdx < records.lastIndex) currentIdx = safeIdx + 1
                                             },
-                                            shape = RoundedCornerShape(10.dp),
+                                            shape = MaterialTheme.shapes.medium,
                                             modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                                         ) { Text(stringResource(R.string.sqx_decision_include)) }
                                         OutlinedButton(
@@ -241,7 +241,7 @@ fun SlrScreeningToolView(
                                                 toolsVm?.upsertSlrRecord(updated)
                                                 if (safeIdx < records.lastIndex) currentIdx = safeIdx + 1
                                             },
-                                            shape = RoundedCornerShape(10.dp),
+                                            shape = MaterialTheme.shapes.medium,
                                             modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                                         ) { Text(stringResource(R.string.sqx_decision_maybe)) }
                                         OutlinedButton(
@@ -251,7 +251,7 @@ fun SlrScreeningToolView(
                                                 toolsVm?.upsertSlrRecord(updated)
                                                 if (safeIdx < records.lastIndex) currentIdx = safeIdx + 1
                                             },
-                                            shape = RoundedCornerShape(10.dp),
+                                            shape = MaterialTheme.shapes.medium,
                                             modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                                         ) { Text(stringResource(R.string.sqx_decision_exclude)) }
                                     }
@@ -280,7 +280,7 @@ fun SlrScreeningToolView(
                                 minLines = 3,
                                 maxLines = 6,
                                 placeholder = { Text(stringResource(R.string.sqx_ris_placeholder)) },
-                                shape = RoundedCornerShape(10.dp),
+                                shape = MaterialTheme.shapes.medium,
                                 colors = fieldColors,
                                 modifier = Modifier.fillMaxWidth().autoFocusFieldOnShow(slrScreeningToolViewFirstFieldFocus)
                             )
@@ -295,7 +295,7 @@ fun SlrScreeningToolView(
                                         onShowMessage(risAddedFormat.format(parsed.size))
                                     }
                                 },
-                                shape = RoundedCornerShape(10.dp),
+                                shape = MaterialTheme.shapes.medium,
                                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                             ) { Text(stringResource(R.string.sqx_ris_import_button)) }
                         }
@@ -338,7 +338,7 @@ fun SlrScreeningToolView(
                                 .padding(12.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Box(modifier = Modifier.fillMaxWidth().aspectRatio(1.4f).clip(RoundedCornerShape(10.dp))) {
+                            Box(modifier = Modifier.fillMaxWidth().aspectRatio(1.4f).clip(MaterialTheme.shapes.medium)) {
                                 Canvas(modifier = Modifier.matchParentSize()) {
                                     PublicationExportEngine.drawToCanvas(
                                         drawContext.canvas.nativeCanvas, size.width, size.height,
@@ -348,7 +348,7 @@ fun SlrScreeningToolView(
                             }
                             Surface(
                                 color = if (valid.isBalanced) semantic.successContainer else semantic.warningContainer,
-                                shape = RoundedCornerShape(10.dp),
+                                shape = MaterialTheme.shapes.medium,
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Column(modifier = Modifier.padding(10.dp)) {
@@ -361,7 +361,7 @@ fun SlrScreeningToolView(
                             }
                             Button(
                                 onClick = { exportScene = scene },
-                                shape = RoundedCornerShape(10.dp),
+                                shape = MaterialTheme.shapes.medium,
                                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                             ) {
                                 Icon(Icons.Outlined.Download, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -405,7 +405,7 @@ fun SlrScreeningToolView(
                             NumPairRow(stringResource(R.string.sqx_kappa_both_include), a, { a = it }, stringResource(R.string.sqx_kappa_p1inc_p2exc), b, { b = it }, fieldColors)
                             NumPairRow(stringResource(R.string.sqx_kappa_p1exc_p2inc), c, { c = it }, stringResource(R.string.sqx_kappa_both_exclude), d, { d = it }, fieldColors)
                             res?.let { k ->
-                                Surface(color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f), shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
+                                Surface(color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f), shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) {
                                     Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                                         Text(stringResource(R.string.sqx_kappa_value, String.format(Locale.US, "%.3f", k.kappa)), style = MaterialTheme.typography.headlineSmall.merge(TabularNumericStyle).copy(fontWeight = FontWeight.Bold))
                                         Text(stringResource(R.string.sqx_kappa_landis, k.interpretation), style = MaterialTheme.typography.bodySmall)
@@ -453,7 +453,7 @@ fun SlrScreeningToolView(
                             modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(12.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Box(modifier = Modifier.fillMaxWidth().aspectRatio(1.9f).clip(RoundedCornerShape(10.dp))) {
+                            Box(modifier = Modifier.fillMaxWidth().aspectRatio(1.9f).clip(MaterialTheme.shapes.medium)) {
                                 Canvas(modifier = Modifier.matchParentSize()) {
                                     PublicationExportEngine.drawToCanvas(drawContext.canvas.nativeCanvas, size.width, size.height, scene, ScientificPalette.JOURNAL_CRISP)
                                 }
@@ -472,7 +472,7 @@ fun SlrScreeningToolView(
                     }
                     items(rows.size, key = { rIdx -> "rob_${rIdx}_${rows[rIdx].studyLabel}" }) { rIdx ->
                         val row = rows[rIdx]
-                        Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
+                        Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) {
                             Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                                 Text(row.studyLabel, style = MaterialTheme.typography.titleSmall)
                                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -485,7 +485,7 @@ fun SlrScreeningToolView(
                                                 rows[rIdx] = row.copy(domainJudgments = updated)
                                             },
                                             color = Color(j.argb),
-                                            shape = RoundedCornerShape(8.dp),
+                                            shape = MaterialTheme.shapes.small,
                                             modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                                         ) {
                                             Box(contentAlignment = Alignment.Center) {
@@ -659,12 +659,12 @@ fun QualitativeToolsContent(
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Text(stringResource(R.string.sqx_guide_title), style = MaterialTheme.typography.titleSmall)
-                            TextField(value = newQ, onValueChange = { newQ = it }, label = { Text(stringResource(R.string.sqx_new_question_label)) }, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.fillMaxWidth().autoFocusFieldOnShow(qualitativeToolsContentFirstFieldFocus))
-                            Button(onClick = { if (newQ.isNotBlank()) { questions.add(newQ.trim()); newQ = "" } }, shape = RoundedCornerShape(10.dp), modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.sqx_add_question_button)) }
+                            TextField(value = newQ, onValueChange = { newQ = it }, label = { Text(stringResource(R.string.sqx_new_question_label)) }, shape = MaterialTheme.shapes.medium, colors = fieldColors, modifier = Modifier.fillMaxWidth().autoFocusFieldOnShow(qualitativeToolsContentFirstFieldFocus))
+                            Button(onClick = { if (newQ.isNotBlank()) { questions.add(newQ.trim()); newQ = "" } }, shape = MaterialTheme.shapes.medium, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.sqx_add_question_button)) }
                         }
                     }
                     items(questions.size, key = { i -> "q_${i}_${questions[i].hashCode()}" }) { i ->
-                        Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
+                        Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) {
                             Text(stringResource(R.string.cit_batch_row, i + 1, questions[i]), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(12.dp))
                         }
                     }
@@ -677,7 +677,7 @@ fun QualitativeToolsContent(
                         modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(14.dp),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        Surface(color = semantic.warningContainer, shape = RoundedCornerShape(8.dp), modifier = Modifier.fillMaxWidth()) {
+                        Surface(color = semantic.warningContainer, shape = MaterialTheme.shapes.small, modifier = Modifier.fillMaxWidth()) {
                             Text(stringResource(R.string.sqx_ethics_reminder), style = MaterialTheme.typography.labelSmall, color = semantic.onWarningContainer, modifier = Modifier.padding(10.dp))
                         }
                         Button(
@@ -717,14 +717,14 @@ fun QualitativeToolsContent(
                                     recognizer.startListening(intent)
                                 }
                             },
-                            shape = RoundedCornerShape(10.dp),
+                            shape = MaterialTheme.shapes.medium,
                             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                         ) {
                             Icon(if (isListening) Icons.Outlined.Stop else Icons.Outlined.Mic, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
                             Text(stringResource(if (isListening) R.string.sqx_record_stop else R.string.sqx_record_voice_memo))
                         }
-                        TextField(value = memoText, onValueChange = { memoText = it }, minLines = 5, maxLines = 10, label = { Text(stringResource(R.string.sqx_transcript_label)) }, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.fillMaxWidth().bringFieldIntoViewOnFocus())
+                        TextField(value = memoText, onValueChange = { memoText = it }, minLines = 5, maxLines = 10, label = { Text(stringResource(R.string.sqx_transcript_label)) }, shape = MaterialTheme.shapes.medium, colors = fieldColors, modifier = Modifier.fillMaxWidth().bringFieldIntoViewOnFocus())
                     }
                 }
             }
@@ -744,13 +744,13 @@ fun QualitativeToolsContent(
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                TextField(value = infId, onValueChange = { infId = it }, label = { Text(stringResource(R.string.sqx_informant_id_label)) }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(0.7f).bringFieldIntoViewOnFocus())
-                                TextField(value = codeLabel, onValueChange = { codeLabel = it }, label = { Text(stringResource(R.string.sqx_code_label_label)) }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(1.3f).bringFieldIntoViewOnFocus())
+                                TextField(value = infId, onValueChange = { infId = it }, label = { Text(stringResource(R.string.sqx_informant_id_label)) }, singleLine = true, shape = MaterialTheme.shapes.medium, colors = fieldColors, modifier = Modifier.weight(0.7f).bringFieldIntoViewOnFocus())
+                                TextField(value = codeLabel, onValueChange = { codeLabel = it }, label = { Text(stringResource(R.string.sqx_code_label_label)) }, singleLine = true, shape = MaterialTheme.shapes.medium, colors = fieldColors, modifier = Modifier.weight(1.3f).bringFieldIntoViewOnFocus())
                             }
-                            TextField(value = snippet, onValueChange = { snippet = it }, minLines = 2, label = { Text(stringResource(R.string.sqx_excerpt_label)) }, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.fillMaxWidth().bringFieldIntoViewOnFocus())
+                            TextField(value = snippet, onValueChange = { snippet = it }, minLines = 2, label = { Text(stringResource(R.string.sqx_excerpt_label)) }, shape = MaterialTheme.shapes.medium, colors = fieldColors, modifier = Modifier.fillMaxWidth().bringFieldIntoViewOnFocus())
                             OutlinedButton(
                                 onClick = { showOcrScanner = true },
-                                shape = RoundedCornerShape(10.dp),
+                                shape = MaterialTheme.shapes.medium,
                                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                             ) { Text(stringResource(R.string.sqx_scan_questionnaire_button)) }
                             Button(
@@ -768,7 +768,7 @@ fun QualitativeToolsContent(
                                         onShowMessage(segmentCodedFormat.format(codeLabel))
                                     }
                                 },
-                                shape = RoundedCornerShape(10.dp),
+                                shape = MaterialTheme.shapes.medium,
                                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                             ) { Text(stringResource(R.string.sqx_save_code_button)) }
                         }
@@ -823,7 +823,7 @@ fun QualitativeToolsContent(
 
 @Composable
 private fun StatPill(label: String, bg: Color, modifier: Modifier = Modifier) {
-    Surface(color = bg, shape = RoundedCornerShape(10.dp), modifier = modifier) {
+    Surface(color = bg, shape = MaterialTheme.shapes.medium, modifier = modifier) {
         Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(vertical = 8.dp, horizontal = 4.dp)) {
             Text(label, style = MaterialTheme.typography.labelSmall.merge(TabularNumericStyle).copy(fontWeight = FontWeight.SemiBold), maxLines = 1)
         }
@@ -837,7 +837,7 @@ private fun NumPairRow(
     fieldColors: TextFieldColors
 ) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        TextField(value = v1, onValueChange = { c1(it.filter(Char::isDigit)) }, label = { Text(l1) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(1f).bringFieldIntoViewOnFocus())
-        TextField(value = v2, onValueChange = { c2(it.filter(Char::isDigit)) }, label = { Text(l2) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(1f).bringFieldIntoViewOnFocus())
+        TextField(value = v1, onValueChange = { c1(it.filter(Char::isDigit)) }, label = { Text(l1) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), shape = MaterialTheme.shapes.medium, colors = fieldColors, modifier = Modifier.weight(1f).bringFieldIntoViewOnFocus())
+        TextField(value = v2, onValueChange = { c2(it.filter(Char::isDigit)) }, label = { Text(l2) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), shape = MaterialTheme.shapes.medium, colors = fieldColors, modifier = Modifier.weight(1f).bringFieldIntoViewOnFocus())
     }
 }

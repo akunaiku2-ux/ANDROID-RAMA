@@ -201,7 +201,7 @@ fun SettingsScreen(
                             Box(
                                 modifier = Modifier
                                     .weight(1f)
-                                    .clip(RoundedCornerShape(8.dp))
+                                    .clip(MaterialTheme.shapes.small)
                                     .background(MaterialTheme.colorScheme.primary)
                                     .padding(horizontal = 10.dp, vertical = 8.dp),
                                 contentAlignment = Alignment.Center
@@ -216,7 +216,7 @@ fun SettingsScreen(
                             Box(
                                 modifier = Modifier
                                     .weight(1f)
-                                    .clip(RoundedCornerShape(8.dp))
+                                    .clip(MaterialTheme.shapes.small)
                                     .background(MaterialTheme.colorScheme.secondary)
                                     .padding(horizontal = 10.dp, vertical = 8.dp),
                                 contentAlignment = Alignment.Center
@@ -231,9 +231,9 @@ fun SettingsScreen(
                             Box(
                                 modifier = Modifier
                                     .weight(1f)
-                                    .clip(RoundedCornerShape(8.dp))
+                                    .clip(MaterialTheme.shapes.small)
                                     .background(MaterialTheme.colorScheme.background)
-                                    .border(0.5.dp, semantic.hairline, RoundedCornerShape(8.dp))
+                                    .border(0.5.dp, semantic.hairline, MaterialTheme.shapes.small)
                                     .padding(horizontal = 10.dp, vertical = 8.dp),
                                 contentAlignment = Alignment.Center
                             ) {
@@ -368,7 +368,7 @@ fun SettingsScreen(
                                     verticalArrangement = Arrangement.spacedBy(4.dp),
                                     modifier = Modifier
                                         .alpha(if (dynamicActive) 0.65f else 1f)
-                                        .clip(RoundedCornerShape(8.dp))
+                                        .clip(MaterialTheme.shapes.small)
                                         .clickable {
                                             onColorPaletteChange(palette)
                                             if (dynamicActive) {
@@ -646,7 +646,7 @@ fun SettingsScreen(
         AlertDialog(
             onDismissRequest = { showLicensesDialog = false },
             containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-            shape = RoundedCornerShape(20.dp),
+            shape = MaterialTheme.shapes.extraLarge,
             title = { Text(stringResource(R.string.settings_licenses_title), style = MaterialTheme.typography.titleLarge) },
             text = {
                 Text(

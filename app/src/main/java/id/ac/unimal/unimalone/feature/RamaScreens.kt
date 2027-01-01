@@ -246,7 +246,7 @@ fun RamaListScreen(
                         }
                     },
                     singleLine = true,
-                    shape = RoundedCornerShape(8.dp),
+                    shape = MaterialTheme.shapes.small,
                     colors = TextFieldDefaults.colors(
                         focusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
                         unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
@@ -381,7 +381,7 @@ fun RamaListScreen(
                         Surface(
                             onClick = onSyncLiveToOffline,
                             color = MaterialTheme.colorScheme.secondaryContainer,
-                            shape = RoundedCornerShape(10.dp),
+                            shape = MaterialTheme.shapes.medium,
                             modifier = Modifier
                                 .weight(1f)
                                 .heightIn(min = 48.dp)
@@ -412,7 +412,7 @@ fun RamaListScreen(
                                 onClick = onLoadMoreLive,
                                 enabled = !result.isLoadingLiveRecords,
                                 color = MaterialTheme.colorScheme.surfaceContainer,
-                                shape = RoundedCornerShape(10.dp),
+                                shape = MaterialTheme.shapes.medium,
                                 modifier = Modifier
                                     .weight(1f)
                                     .heightIn(min = 48.dp)
@@ -467,7 +467,7 @@ fun RamaListScreen(
                             onClick = onLoadMore,
                             enabled = !isSearching,
                             color = MaterialTheme.colorScheme.surfaceContainer,
-                            shape = RoundedCornerShape(12.dp),
+                            shape = MaterialTheme.shapes.large,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .heightIn(min = 48.dp)
@@ -522,7 +522,7 @@ fun RamaListScreen(
                         showSyncSheet = false
                         onStartSync(SyncMode.QUICK_90_DAYS)
                     },
-                    shape = RoundedCornerShape(12.dp),
+                    shape = MaterialTheme.shapes.large,
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 48.dp)
@@ -538,7 +538,7 @@ fun RamaListScreen(
                         onStartSync(SyncMode.INCREMENTAL)
                     },
                     color = MaterialTheme.colorScheme.surfaceContainer,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = MaterialTheme.shapes.large,
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 48.dp)
@@ -558,7 +558,7 @@ fun RamaListScreen(
                         onStartSync(SyncMode.FULL)
                     },
                     color = MaterialTheme.colorScheme.surfaceContainer,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = MaterialTheme.shapes.large,
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 48.dp)
@@ -707,7 +707,7 @@ fun RamaDetailScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Button(
                         onClick = { onSummarizeWithAi(record, null) },
-                        shape = RoundedCornerShape(10.dp),
+                        shape = MaterialTheme.shapes.medium,
                         modifier = Modifier
                             .fillMaxWidth()
                             .heightIn(min = 48.dp)
@@ -785,7 +785,7 @@ fun RamaDetailScreen(
                             record.subjects.forEach { subj ->
                                 Surface(
                                     color = MaterialTheme.colorScheme.surfaceContainer,
-                                    shape = RoundedCornerShape(8.dp)
+                                    shape = MaterialTheme.shapes.small
                                 ) {
                                     Text(
                                         text = subj.label,
@@ -817,7 +817,7 @@ fun RamaDetailScreen(
                                 else onOpenRamaAccounts()
                             },
                             color = bannerColor,
-                            shape = RoundedCornerShape(12.dp),
+                            shape = MaterialTheme.shapes.large,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .heightIn(min = 48.dp)
@@ -874,7 +874,7 @@ fun RamaDetailScreen(
                     Surface(
                         onClick = { ExternalIntentHelper.openCampusUrl(context, sourceUrl, allowPortalHttp) },
                         color = MaterialTheme.colorScheme.surfaceContainer,
-                        shape = RoundedCornerShape(12.dp),
+                        shape = MaterialTheme.shapes.large,
                         modifier = Modifier
                             .fillMaxWidth()
                             .heightIn(min = 48.dp)
@@ -946,7 +946,7 @@ fun RamaDetailScreen(
                         topics.forEach { (kw, count) ->
                             Surface(
                                 color = MaterialTheme.colorScheme.surfaceContainer,
-                                shape = RoundedCornerShape(8.dp)
+                                shape = MaterialTheme.shapes.small
                             ) {
                                 Text(
                                     text = "$kw ($count)",
@@ -1002,7 +1002,7 @@ private fun CitationPill(
     Surface(
         onClick = onClick,
         color = MaterialTheme.colorScheme.surfaceContainer,
-        shape = RoundedCornerShape(10.dp),
+        shape = MaterialTheme.shapes.medium,
         modifier = modifier.heightIn(min = 48.dp)
     ) {
         Row(
@@ -1164,7 +1164,7 @@ private fun <T> FilterDropdownBox(
             onClick = { if (options.size > 1) expanded = true },
             color = if (isSelected) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainer,
             contentColor = MaterialTheme.colorScheme.onSurface,
-            shape = RoundedCornerShape(8.dp),
+            shape = MaterialTheme.shapes.small,
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 48.dp)

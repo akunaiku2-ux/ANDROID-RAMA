@@ -211,7 +211,7 @@ internal fun GpaCalculatorSubView(
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Button(
                         onClick = onOpenAddCourse,
-                        shape = RoundedCornerShape(12.dp),
+                        shape = MaterialTheme.shapes.large,
                         modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("gpa_add_course_button")
                     ) {
                         Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -222,7 +222,7 @@ internal fun GpaCalculatorSubView(
                         onClick = onOpenSaveScenario,
                         enabled = activeCourses.isNotEmpty(),
                         color = MaterialTheme.colorScheme.surfaceContainer,
-                        shape = RoundedCornerShape(12.dp),
+                        shape = MaterialTheme.shapes.large,
                         modifier = Modifier.size(48.dp).testTag("gpa_save_scenario_button")
                     ) {
                         Box(contentAlignment = Alignment.Center) {
@@ -239,7 +239,7 @@ internal fun GpaCalculatorSubView(
                         onClick = onOpenResetConfirm,
                         enabled = activeCourses.isNotEmpty(),
                         color = MaterialTheme.colorScheme.surfaceContainer,
-                        shape = RoundedCornerShape(12.dp),
+                        shape = MaterialTheme.shapes.large,
                         modifier = Modifier.heightIn(min = 48.dp).testTag("gpa_reset_button")
                     ) {
                         Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(horizontal = 14.dp)) {
@@ -423,19 +423,19 @@ internal fun TargetGpaSubView(
                 val targetFocusRequester = remember { FocusRequester() }
                 val gpaLocalFocusManager = LocalFocusManager.current
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    TextField(value = currentText, onValueChange = { currentText = it }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next), keyboardActions = KeyboardActions(onNext = { doneSksFocusRequester.requestFocus() }), isError = currentInvalid, supportingText = { when { parsedCurrent == null -> Text(stringResource(R.string.field_must_be_number)); currentInvalid -> Text(stringResource(R.string.field_must_be_between, 0, 4)) } }, shape = RoundedCornerShape(10.dp), colors = fieldColors, label = { Text(stringResource(R.string.gpa_current_gpa)) }, singleLine = true, modifier = Modifier.weight(1f).autoFocusFieldOnShow(currentFocusRequester))
-                    TextField(value = doneSksText, onValueChange = { doneSksText = it }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next), keyboardActions = KeyboardActions(onNext = { remSksFocusRequester.requestFocus() }), isError = doneInvalid, supportingText = { if (parsedDone == null) Text(stringResource(R.string.field_must_be_integer)) }, shape = RoundedCornerShape(10.dp), colors = fieldColors, label = { Text(stringResource(R.string.gpa_completed_sks)) }, singleLine = true, modifier = Modifier.focusRequester(doneSksFocusRequester).weight(1f).bringFieldIntoViewOnFocus())
+                    TextField(value = currentText, onValueChange = { currentText = it }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next), keyboardActions = KeyboardActions(onNext = { doneSksFocusRequester.requestFocus() }), isError = currentInvalid, supportingText = { when { parsedCurrent == null -> Text(stringResource(R.string.field_must_be_number)); currentInvalid -> Text(stringResource(R.string.field_must_be_between, 0, 4)) } }, shape = MaterialTheme.shapes.medium, colors = fieldColors, label = { Text(stringResource(R.string.gpa_current_gpa)) }, singleLine = true, modifier = Modifier.weight(1f).autoFocusFieldOnShow(currentFocusRequester))
+                    TextField(value = doneSksText, onValueChange = { doneSksText = it }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next), keyboardActions = KeyboardActions(onNext = { remSksFocusRequester.requestFocus() }), isError = doneInvalid, supportingText = { if (parsedDone == null) Text(stringResource(R.string.field_must_be_integer)) }, shape = MaterialTheme.shapes.medium, colors = fieldColors, label = { Text(stringResource(R.string.gpa_completed_sks)) }, singleLine = true, modifier = Modifier.focusRequester(doneSksFocusRequester).weight(1f).bringFieldIntoViewOnFocus())
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    TextField(value = remSksText, onValueChange = { remSksText = it }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next), keyboardActions = KeyboardActions(onNext = { targetFocusRequester.requestFocus() }), isError = remInvalid, supportingText = { if (parsedRem == null) Text(stringResource(R.string.field_must_be_integer)) }, shape = RoundedCornerShape(10.dp), colors = fieldColors, label = { Text(stringResource(R.string.gpa_remaining_sks)) }, singleLine = true, modifier = Modifier.focusRequester(remSksFocusRequester).weight(1f).bringFieldIntoViewOnFocus())
-                    TextField(value = targetText, onValueChange = { targetText = it }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done), keyboardActions = KeyboardActions(onDone = { gpaLocalFocusManager.clearFocus() }), isError = targetInvalid, supportingText = { when { parsedTarget == null -> Text(stringResource(R.string.field_must_be_number)); targetInvalid -> Text(stringResource(R.string.field_must_be_between, 0, 4)) } }, shape = RoundedCornerShape(10.dp), colors = fieldColors, label = { Text(stringResource(R.string.gpa_target_label)) }, singleLine = true, modifier = Modifier.focusRequester(targetFocusRequester).weight(1f).bringFieldIntoViewOnFocus())
+                    TextField(value = remSksText, onValueChange = { remSksText = it }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next), keyboardActions = KeyboardActions(onNext = { targetFocusRequester.requestFocus() }), isError = remInvalid, supportingText = { if (parsedRem == null) Text(stringResource(R.string.field_must_be_integer)) }, shape = MaterialTheme.shapes.medium, colors = fieldColors, label = { Text(stringResource(R.string.gpa_remaining_sks)) }, singleLine = true, modifier = Modifier.focusRequester(remSksFocusRequester).weight(1f).bringFieldIntoViewOnFocus())
+                    TextField(value = targetText, onValueChange = { targetText = it }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done), keyboardActions = KeyboardActions(onDone = { gpaLocalFocusManager.clearFocus() }), isError = targetInvalid, supportingText = { when { parsedTarget == null -> Text(stringResource(R.string.field_must_be_number)); targetInvalid -> Text(stringResource(R.string.field_must_be_between, 0, 4)) } }, shape = MaterialTheme.shapes.medium, colors = fieldColors, label = { Text(stringResource(R.string.gpa_target_label)) }, singleLine = true, modifier = Modifier.focusRequester(targetFocusRequester).weight(1f).bringFieldIntoViewOnFocus())
                 }
                 if (!targetInputValid) {
                     Text(stringResource(R.string.gpa_target_invalid_summary), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                 }
                 Button(
                     enabled = targetInputValid,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = MaterialTheme.shapes.large,
                     onClick = { onCalculateTarget(parsedCurrent ?: 0.0, parsedDone ?: 0, parsedRem ?: 0, parsedTarget ?: 0.0) },
                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("calculate_target_gpa_button")
                 ) {
@@ -445,7 +445,7 @@ internal fun TargetGpaSubView(
                     Surface(
                         color = if (targetEstimate.isAchievable) semantic.successContainer else semantic.warningContainer,
                         contentColor = if (targetEstimate.isAchievable) semantic.onSuccessContainer else semantic.onWarningContainer,
-                        shape = RoundedCornerShape(12.dp),
+                        shape = MaterialTheme.shapes.large,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
@@ -530,7 +530,7 @@ internal fun CacheManagementSubView(
                 Spacer(Modifier.height(2.dp))
                 Button(
                     onClick = onRequestClearDownloads,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = MaterialTheme.shapes.large,
                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("clear_downloads_button")
                 ) {
                     Icon(Icons.Outlined.DeleteSweep, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -540,7 +540,7 @@ internal fun CacheManagementSubView(
                 Surface(
                     onClick = onClearDiagnostics,
                     color = MaterialTheme.colorScheme.surfaceContainerLowest,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = MaterialTheme.shapes.large,
                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                 ) {
                     Box(contentAlignment = Alignment.Center, modifier = Modifier.padding(vertical = 12.dp)) {

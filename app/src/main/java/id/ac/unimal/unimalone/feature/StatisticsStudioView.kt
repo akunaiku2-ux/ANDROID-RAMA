@@ -272,7 +272,7 @@ fun StatisticsStudioView(
                             Surface(
                                 color = semantic.warningContainer,
                                 contentColor = semantic.onWarningContainer,
-                                shape = RoundedCornerShape(10.dp),
+                                shape = MaterialTheme.shapes.medium,
                                 modifier = Modifier.fillMaxWidth().testTag("stats_sample_notice")
                             ) {
                                 Text(
@@ -287,7 +287,7 @@ fun StatisticsStudioView(
                                 onClick = {
                                     filePicker.launch(arrayOf("text/csv", "text/comma-separated-values", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"))
                                 },
-                                shape = RoundedCornerShape(10.dp),
+                                shape = MaterialTheme.shapes.medium,
                                 modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("stats_import_file_button")
                             ) {
                                 Icon(Icons.Outlined.UploadFile, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -296,7 +296,7 @@ fun StatisticsStudioView(
                             }
                             OutlinedButton(
                                 onClick = { showOcrDialog = true },
-                                shape = RoundedCornerShape(10.dp),
+                                shape = MaterialTheme.shapes.medium,
                                 modifier = Modifier.heightIn(min = 48.dp).testTag("stats_ocr_button")
                             ) {
                                 Icon(Icons.Outlined.DocumentScanner, contentDescription = stringResource(R.string.stu_scan_ocr_cd), modifier = Modifier.size(18.dp))
@@ -305,7 +305,7 @@ fun StatisticsStudioView(
                             }
                             OutlinedButton(
                                 onClick = { showClearDataConfirm = true },
-                                shape = RoundedCornerShape(10.dp),
+                                shape = MaterialTheme.shapes.medium,
                                 modifier = Modifier.heightIn(min = 48.dp).testTag("stats_clear_data_button")
                             ) {
                                 Text(stringResource(R.string.stu_clear_data))
@@ -336,7 +336,7 @@ fun StatisticsStudioView(
                             minLines = 5,
                             maxLines = 9,
                             label = { Text(stringResource(R.string.stu_raw_table_label)) },
-                            shape = RoundedCornerShape(10.dp),
+                            shape = MaterialTheme.shapes.medium,
                             colors = fieldColors,
                             modifier = Modifier.fillMaxWidth().testTag("stats_raw_input").autoFocusFieldOnShow(statisticsStudioViewFirstFieldFocus)
                         )
@@ -485,7 +485,7 @@ fun StatisticsStudioView(
                                 Text(stringResource(R.string.stu_roc_result, fmt(r.auc), fmt(r.bestThreshold), fmt(r.bestTpr), fmt(r.bestFpr), fmt(r.bestYoudenJ)), style = MaterialTheme.typography.bodySmall.merge(TabularNumericStyle), color = MaterialTheme.colorScheme.primary)
                                 Button(
                                     onClick = { exportScene = QuantitativeExtensions.buildRocPlotScene(r) },
-                                    shape = RoundedCornerShape(10.dp),
+                                    shape = MaterialTheme.shapes.medium,
                                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("stats_export_roc_button")
                                 ) {
                                     Icon(Icons.Outlined.Download, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -547,7 +547,7 @@ fun StatisticsStudioView(
                                             sourceFootnote = coefPlotSource
                                         )
                                     },
-                                    shape = RoundedCornerShape(10.dp),
+                                    shape = MaterialTheme.shapes.medium,
                                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("stats_export_coef_plot_button")
                                 ) {
                                     Text(stringResource(R.string.stu_coef_plot_button))
@@ -570,7 +570,7 @@ fun StatisticsStudioView(
                         if (rel == null) {
                             Text(stringResource(R.string.stu_likert_min), style = MaterialTheme.typography.bodySmall)
                         } else {
-                            Surface(color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f), shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
+                            Surface(color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f), shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) {
                                 Column(modifier = Modifier.padding(12.dp)) {
                                     Text(stringResource(R.string.stu_cronbach_line, fmt(rel.cronbachAlpha)), style = MaterialTheme.typography.headlineSmall.merge(TabularNumericStyle).copy(fontWeight = FontWeight.Bold))
                                     Text(stringResource(R.string.stu_likert_sub, rel.interpretation, rel.nRespondents, rel.nItems), style = MaterialTheme.typography.bodySmall)
@@ -630,8 +630,8 @@ fun StatisticsStudioView(
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .aspectRatio(1.55f)
-                                    .clip(RoundedCornerShape(10.dp))
-                                    .border(0.75.dp, semantic.hairline, RoundedCornerShape(10.dp))
+                                    .clip(MaterialTheme.shapes.medium)
+                                    .border(0.75.dp, semantic.hairline, MaterialTheme.shapes.medium)
                                     .semantics { contentDescription = chartPreviewSummary }
                             ) {
                                 Canvas(modifier = Modifier.matchParentSize()) {
@@ -643,7 +643,7 @@ fun StatisticsStudioView(
                             }
                             Button(
                                 onClick = { exportScene = scene },
-                                shape = RoundedCornerShape(10.dp),
+                                shape = MaterialTheme.shapes.medium,
                                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                             ) {
                                 Icon(Icons.Outlined.Download, contentDescription = null, modifier = Modifier.size(18.dp))

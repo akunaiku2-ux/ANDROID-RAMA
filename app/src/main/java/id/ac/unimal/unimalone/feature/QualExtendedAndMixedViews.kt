@@ -172,7 +172,7 @@ fun QualitativeL1ToL8View(
                     sat?.let { s ->
                         val status = s.saturationReachedAtIndex?.let { stringResource(R.string.qlx_saturation_reached_format, it + 1) } ?: stringResource(R.string.qlx_saturation_not_reached)
                         MetricHeroCard(stringResource(R.string.qlx_saturation_status_title), status, stringResource(R.string.qlx_saturation_total_format, s.cumulativeThemes.lastOrNull() ?: 0, s.baseUniqueThemes), accent, assumptionOk = s.saturationReachedAtIndex != null)
-                        Button(onClick = { exportScene = QualMixedMethodsEngine.buildSaturationScene(s) }, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
+                        Button(onClick = { exportScene = QualMixedMethodsEngine.buildSaturationScene(s) }, shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)) {
                             Icon(Icons.Outlined.Download, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
                             Text(stringResource(R.string.qlx_export_saturation_button))
@@ -228,7 +228,7 @@ fun QualitativeL1ToL8View(
                 liveQualOut = "Checklist Trustworthiness (Lincoln & Guba) & 6 Fase Braun-Clarke aktif."
                 item(key = "ql_trust_hdr") { Text(stringResource(R.string.qlx_trust_braun_title), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold)) }
                 items(QualMixedMethodsEngine.trustworthinessChecklist + QualMixedMethodsEngine.braunClarkePhases, key = { it.first }) { (k, v) ->
-                    Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(12.dp), border = BorderStroke(1.dp, semantic.hairline), modifier = Modifier.fillMaxWidth()) {
+                    Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = MaterialTheme.shapes.large, border = BorderStroke(1.dp, semantic.hairline), modifier = Modifier.fillMaxWidth()) {
                         Column(modifier = Modifier.padding(12.dp)) {
                             Text(k, style = MaterialTheme.typography.labelLarge, color = accent)
                             Text(v, style = MaterialTheme.typography.bodySmall)
@@ -291,7 +291,7 @@ fun QualitativeL1ToL8View(
                     else issues.forEach { Text(stringResource(R.string.qlx_issue_row, it), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
 
                     savedCodes.forEach { c ->
-                        Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth()) {
+                        Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = MaterialTheme.shapes.medium, modifier = Modifier.fillMaxWidth()) {
                             Row(modifier = Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(if (c.theme.isNotBlank()) stringResource(R.string.qlx_code_with_theme_format, c.codeName, c.theme) else c.codeName, style = MaterialTheme.typography.labelLarge)
@@ -417,7 +417,7 @@ fun MixedMethodsSuiteView(
                     MetricHeroCard(selectedDesign.label, selectedDesign.notation, selectedDesign.description, accent)
                     Button(
                         onClick = { exportScene = QualMixedMethodsEngine.buildMixedDesignScene(selectedDesign) },
-                        shape = RoundedCornerShape(12.dp),
+                        shape = MaterialTheme.shapes.large,
                         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                     ) {
                         Icon(Icons.Outlined.Download, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -577,7 +577,7 @@ fun MixedMethodsSuiteView(
                 }
                 items(QualMixedMethodsEngine.mmatMixedCriteria, key = { it.id }) { c ->
                     val checked = mmatChecks[c.id] == true
-                    Surface(onClick = { mmatChecks[c.id] = !checked }, color = MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
+                    Surface(onClick = { mmatChecks[c.id] = !checked }, color = MaterialTheme.colorScheme.surfaceContainerLow, shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) {
                         Row(modifier = Modifier.padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
                             Checkbox(checked = checked, onCheckedChange = { mmatChecks[c.id] = it })
                             Text("${c.id} · ${c.label}", style = MaterialTheme.typography.bodySmall)

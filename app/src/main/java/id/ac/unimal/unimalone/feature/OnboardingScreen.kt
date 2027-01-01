@@ -323,7 +323,7 @@ fun OnboardingScreen(
                     Surface(
                         onClick = { step-- },
                         color = MaterialTheme.colorScheme.surfaceContainer,
-                        shape = RoundedCornerShape(12.dp),
+                        shape = MaterialTheme.shapes.large,
                         modifier = Modifier
                             .weight(1f)
                             .heightIn(min = 48.dp)
@@ -342,7 +342,7 @@ fun OnboardingScreen(
                     onClick = {
                         if (step < 2) step++ else onComplete(selectedSync, publishedOnly)
                     },
-                    shape = RoundedCornerShape(12.dp),
+                    shape = MaterialTheme.shapes.large,
                     modifier = Modifier
                         .weight(1f)
                         .heightIn(min = 48.dp)

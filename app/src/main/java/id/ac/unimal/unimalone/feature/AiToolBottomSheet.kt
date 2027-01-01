@@ -164,7 +164,7 @@ fun AiAssistantBottomSheet(
             if (!payload.rawTextSnippet.isNullOrBlank()) {
                 Surface(
                     color = MaterialTheme.colorScheme.surfaceContainerLow,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = MaterialTheme.shapes.large,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
@@ -202,7 +202,7 @@ fun AiAssistantBottomSheet(
                     payload.suggestedActions.forEach { action ->
                         Surface(
                             onClick = { sendQuestion(action) },
-                            shape = RoundedCornerShape(12.dp),
+                            shape = MaterialTheme.shapes.large,
                             color = MaterialTheme.colorScheme.surfaceContainer,
                             border = BorderStroke(1.dp, semantic.hairline),
                             modifier = Modifier.heightIn(min = 48.dp)

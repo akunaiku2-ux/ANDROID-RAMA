@@ -360,7 +360,7 @@ fun ScannerOcrDialog(
                                             camPermLauncher.launch(Manifest.permission.CAMERA)
                                         }
                                     },
-                                    shape = RoundedCornerShape(10.dp),
+                                    shape = MaterialTheme.shapes.medium,
                                     modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("scanner_camera_button")
                                 ) {
                                     Icon(Icons.Outlined.CameraAlt, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -369,7 +369,7 @@ fun ScannerOcrDialog(
                                 }
                                 Button(
                                     onClick = { photoPicker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
-                                    shape = RoundedCornerShape(10.dp),
+                                    shape = MaterialTheme.shapes.medium,
                                     modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("scanner_photo_picker_button")
                                 ) {
                                     Icon(Icons.Outlined.ImageSearch, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -386,7 +386,7 @@ fun ScannerOcrDialog(
                                         ).apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }
                                         context.startActivity(intent)
                                     },
-                                    shape = RoundedCornerShape(10.dp),
+                                    shape = MaterialTheme.shapes.medium,
                                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("scanner_open_app_settings_button")
                                 ) {
                                     Text(stringResource(R.string.scanner_open_settings_btn))
@@ -404,7 +404,7 @@ fun ScannerOcrDialog(
                 }
 
                 statusError?.let { err ->
-                    Surface(color = semantic.warningContainer, shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }) {
+                    Surface(color = semantic.warningContainer, shape = MaterialTheme.shapes.medium, modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }) {
                         Text(err, style = MaterialTheme.typography.bodySmall, color = semantic.onWarningContainer, modifier = Modifier.padding(10.dp))
                     }
                 }
@@ -422,7 +422,7 @@ fun ScannerOcrDialog(
                                 camPermLauncher.launch(Manifest.permission.CAMERA)
                             }
                         },
-                        shape = RoundedCornerShape(10.dp),
+                        shape = MaterialTheme.shapes.medium,
                         modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("scanner_retry_button")
                     ) {
                         Text(stringResource(R.string.scanner_retry_btn))
@@ -437,7 +437,7 @@ fun ScannerOcrDialog(
                     },
                     minLines = if (mode == ScannerMode.BARCODE_ISBN_DOI) 1 else 4,
                     maxLines = if (mode == ScannerMode.BARCODE_ISBN_DOI) 2 else 9,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = MaterialTheme.shapes.large,
                     colors = fieldColors,
                     modifier = Modifier.fillMaxWidth().testTag("scanner_result_input")
                 )
@@ -447,14 +447,14 @@ fun ScannerOcrDialog(
                         OutlinedButton(
                             enabled = detectedText.isNotBlank(),
                             onClick = { onSendToQualCoding(detectedText); onDismiss() },
-                            shape = RoundedCornerShape(10.dp),
+                            shape = MaterialTheme.shapes.medium,
                             modifier = Modifier.weight(1f).heightIn(min = 48.dp)
                         ) { Text(stringResource(R.string.scanner_to_qual), maxLines = 1) }
                     }
                     Button(
                         enabled = detectedText.isNotBlank(),
                         onClick = { onConfirmResult(detectedText.trim()); onDismiss() },
-                        shape = RoundedCornerShape(10.dp),
+                        shape = MaterialTheme.shapes.medium,
                         modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("scanner_confirm_button")
                     ) {
                         Text(

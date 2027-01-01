@@ -881,7 +881,7 @@ fun PdfViewerDialog(
                                             Surface(
                                                 onClick = { resetZoom() },
                                                 color = Color.Transparent,
-                                                shape = RoundedCornerShape(10.dp),
+                                                shape = MaterialTheme.shapes.medium,
                                                 modifier = Modifier
                                                     .height(48.dp)
                                                     .testTag("pdf_zoom_reset_button")
@@ -1049,7 +1049,7 @@ private fun PdfPageCard(
     ) {
         Surface(
             color = if (nightInvert) Color(0xFF1F1F22) else Color.White,
-            shape = RoundedCornerShape(6.dp),
+            shape = MaterialTheme.shapes.extraSmall,
             shadowElevation = 3.dp,
             modifier = Modifier
                 .fillMaxWidth()
@@ -1081,7 +1081,7 @@ private fun PdfPageCard(
         }
         Surface(
             color = Color.Black.copy(alpha = 0.56f),
-            shape = RoundedCornerShape(8.dp),
+            shape = MaterialTheme.shapes.small,
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .padding(8.dp)

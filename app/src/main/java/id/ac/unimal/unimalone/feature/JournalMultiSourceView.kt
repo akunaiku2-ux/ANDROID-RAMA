@@ -307,7 +307,7 @@ fun JournalMultiSourceView(
                         onValueChange = { query = it },
                         placeholder = { Text(stringResource(R.string.jou_query_placeholder)) },
                         singleLine = true,
-                        shape = RoundedCornerShape(10.dp),
+                        shape = MaterialTheme.shapes.medium,
                         colors = fieldColors,
                         modifier = Modifier
                             .weight(1f)
@@ -367,7 +367,7 @@ fun JournalMultiSourceView(
                         placeholder = { Text(stringResource(R.string.jou_year_from_placeholder)) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                        shape = RoundedCornerShape(10.dp),
+                        shape = MaterialTheme.shapes.medium,
                         colors = fieldColors,
                         modifier = Modifier.weight(0.9f).bringFieldIntoViewOnFocus()
                     )
@@ -379,7 +379,7 @@ fun JournalMultiSourceView(
                     Surface(
                         onClick = { showOrcidDialog = true },
                         color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        shape = RoundedCornerShape(10.dp),
+                        shape = MaterialTheme.shapes.medium,
                         modifier = Modifier.heightIn(min = 48.dp)
                     ) {
                         Row(
@@ -395,7 +395,7 @@ fun JournalMultiSourceView(
                     Button(
                         onClick = { runSearch() },
                         enabled = !isLoading,
-                        shape = RoundedCornerShape(12.dp),
+                        shape = MaterialTheme.shapes.large,
                         modifier = Modifier
                             .weight(1f)
                             .heightIn(min = 48.dp)
@@ -412,7 +412,7 @@ fun JournalMultiSourceView(
                     OutlinedButton(
                         onClick = { runAiWebSearch() },
                         enabled = !aiWebLoading,
-                        shape = RoundedCornerShape(12.dp),
+                        shape = MaterialTheme.shapes.large,
                         modifier = Modifier.heightIn(min = 48.dp)
                     ) {
                         Icon(Icons.Outlined.Public, contentDescription = null, modifier = Modifier.size(17.dp))
@@ -432,7 +432,7 @@ fun JournalMultiSourceView(
                                     ExternalIntentHelper.openCampusUrl(context, portal.url, false, allowAnyPublicWebSource = true)
                                 },
                                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                shape = RoundedCornerShape(8.dp),
+                                shape = MaterialTheme.shapes.small,
                                 modifier = Modifier.heightIn(min = 48.dp)
                             ) {
                                 Row(
@@ -490,7 +490,7 @@ fun JournalMultiSourceView(
                                         ExternalIntentHelper.openCampusUrl(context, src.url, false, allowAnyPublicWebSource = true)
                                     },
                                     color = MaterialTheme.colorScheme.surfaceContainerLowest,
-                                    shape = RoundedCornerShape(8.dp)
+                                    shape = MaterialTheme.shapes.small
                                 ) {
                                     Text(
                                         text = src.title,
@@ -526,7 +526,7 @@ fun JournalMultiSourceView(
                     Surface(
                         color = semantic.warningContainer,
                         contentColor = semantic.onWarningContainer,
-                        shape = RoundedCornerShape(10.dp),
+                        shape = MaterialTheme.shapes.medium,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -668,12 +668,12 @@ fun JournalMultiSourceView(
                 Surface(
                     color = MaterialTheme.colorScheme.errorContainer,
                     contentColor = MaterialTheme.colorScheme.onErrorContainer,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = MaterialTheme.shapes.large,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(errorText!!, style = MaterialTheme.typography.bodySmall)
-                        Button(onClick = { runSearch() }, shape = RoundedCornerShape(10.dp), modifier = Modifier.heightIn(min = 48.dp)) {
+                        Button(onClick = { runSearch() }, shape = MaterialTheme.shapes.medium, modifier = Modifier.heightIn(min = 48.dp)) {
                             Text(stringResource(R.string.jou_retry_button))
                         }
                     }
@@ -686,7 +686,7 @@ fun JournalMultiSourceView(
         AlertDialog(
             onDismissRequest = { summaryTitle = null },
             containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-            shape = RoundedCornerShape(20.dp),
+            shape = MaterialTheme.shapes.extraLarge,
             title = { Text(stringResource(R.string.jou_abstract_summary_title), style = MaterialTheme.typography.titleMedium) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -706,7 +706,7 @@ fun JournalMultiSourceView(
         AlertDialog(
             onDismissRequest = { showOrcidDialog = false },
             containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-            shape = RoundedCornerShape(20.dp),
+            shape = MaterialTheme.shapes.extraLarge,
             title = { Text(stringResource(R.string.jou_orcid_title), style = MaterialTheme.typography.titleMedium) },
             text = {
                 TextField(
@@ -714,7 +714,7 @@ fun JournalMultiSourceView(
                     onValueChange = { orcidInput = it },
                     placeholder = { Text("0000-0002-1825-0097") },
                     singleLine = true,
-                    shape = RoundedCornerShape(10.dp),
+                    shape = MaterialTheme.shapes.medium,
                     colors = fieldColors,
                     modifier = Modifier.fillMaxWidth().bringFieldIntoViewOnFocus()
                 )
@@ -781,7 +781,7 @@ private fun ArticleMultiCard(
             }
 
             if (article.isRetracted) {
-                Surface(color = MaterialTheme.colorScheme.errorContainer, shape = RoundedCornerShape(6.dp)) {
+                Surface(color = MaterialTheme.colorScheme.errorContainer, shape = MaterialTheme.shapes.extraSmall) {
                     Row(modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Outlined.WarningAmber, contentDescription = null, modifier = Modifier.size(14.dp), tint = MaterialTheme.colorScheme.error)
                         Spacer(Modifier.width(4.dp))
@@ -807,7 +807,7 @@ private fun ArticleMultiCard(
                         AccessStatus.SUBSCRIPTION -> MaterialTheme.colorScheme.surfaceContainerHigh
                         AccessStatus.UNKNOWN -> MaterialTheme.colorScheme.surfaceContainerHighest
                     },
-                    shape = RoundedCornerShape(6.dp)
+                    shape = MaterialTheme.shapes.extraSmall
                 ) {
                     Text(
                         text = article.accessStatus.badgeLabel,
@@ -816,12 +816,12 @@ private fun ArticleMultiCard(
                     )
                 }
                 article.sourcesFoundIn.forEach { src ->
-                    Surface(color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f), shape = RoundedCornerShape(6.dp)) {
+                    Surface(color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.7f), shape = MaterialTheme.shapes.extraSmall) {
                         Text(src.label, style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp))
                     }
                 }
                 if (article.isApcFree == true) {
-                    Surface(color = semantic.successContainer, shape = RoundedCornerShape(6.dp)) {
+                    Surface(color = semantic.successContainer, shape = MaterialTheme.shapes.extraSmall) {
                         Text("APC-Free", style = MaterialTheme.typography.labelSmall, modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp))
                     }
                 }
@@ -865,7 +865,7 @@ private fun SmallActionChip(
 ) {
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(8.dp),
+        shape = MaterialTheme.shapes.small,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
         modifier = Modifier.heightIn(min = 48.dp)
     ) {

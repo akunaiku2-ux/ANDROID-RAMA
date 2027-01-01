@@ -245,13 +245,13 @@ fun ResearchMapsView(
                         onValueChange = { query = it },
                         label = { Text(hint) },
                         singleLine = true,
-                        shape = RoundedCornerShape(12.dp),
+                        shape = MaterialTheme.shapes.large,
                         colors = fieldColors,
                         modifier = Modifier.fillMaxWidth().testTag("rm_query_input").autoFocusFieldOnShow(researchMapsViewFirstFieldFocus)
                     )
                     Button(
                         enabled = !isLoading && query.isNotBlank(),
-                        shape = RoundedCornerShape(12.dp),
+                        shape = MaterialTheme.shapes.large,
                         onClick = {
                             scope.launch {
                                 isLoading = true
@@ -293,7 +293,7 @@ fun ResearchMapsView(
             item(key = "rm_vos_picker") {
                 OutlinedButton(
                     onClick = { vosPicker.launch(arrayOf("application/json", "text/plain", "*/*")) },
-                    shape = RoundedCornerShape(12.dp),
+                    shape = MaterialTheme.shapes.large,
                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("rm_vos_pick_button")
                 ) {
                     Icon(Icons.Outlined.FolderOpen, contentDescription = null, modifier = Modifier.size(18.dp))
@@ -307,7 +307,7 @@ fun ResearchMapsView(
             item(key = "rm_error") {
                 Surface(
                     color = MaterialTheme.colorScheme.errorContainer,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = MaterialTheme.shapes.large,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
@@ -343,7 +343,7 @@ fun ResearchMapsView(
                     items(map.nodes, key = { "sn_${it.id}" }) { node ->
                         Surface(
                             color = MaterialTheme.colorScheme.surfaceContainerLow,
-                            shape = RoundedCornerShape(12.dp),
+                            shape = MaterialTheme.shapes.large,
                             border = androidx.compose.foundation.BorderStroke(0.5.dp, semantic.hairline),
                             modifier = Modifier.fillMaxWidth()
                         ) {
@@ -410,7 +410,7 @@ fun ResearchMapsView(
                     items(topicBubbles, key = { "tb_${it.id}" }) { t ->
                         Surface(
                             color = MaterialTheme.colorScheme.surfaceContainerLow,
-                            shape = RoundedCornerShape(12.dp),
+                            shape = MaterialTheme.shapes.large,
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Row(
@@ -463,7 +463,7 @@ fun ResearchMapsView(
                     items(res.second.take(20), key = { "imp_${it.id}" }) { n ->
                         Surface(
                             color = MaterialTheme.colorScheme.surfaceContainerLow,
-                            shape = RoundedCornerShape(10.dp),
+                            shape = MaterialTheme.shapes.medium,
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Row(
@@ -528,7 +528,7 @@ fun ResearchMapsView(
 private fun MetricChip(label: String, value: String) {
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
-        shape = RoundedCornerShape(10.dp)
+        shape = MaterialTheme.shapes.medium
     ) {
         Column(modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
             Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

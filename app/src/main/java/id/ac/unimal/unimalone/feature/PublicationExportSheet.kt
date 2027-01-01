@@ -132,8 +132,8 @@ fun PublicationExportDialog(
                                 .toFloat()
                                 .coerceIn(1.1f, 2.0f)
                         )
-                        .clip(RoundedCornerShape(12.dp))
-                        .border(0.75.dp, semantic.hairline, RoundedCornerShape(12.dp))
+                        .clip(MaterialTheme.shapes.large)
+                        .border(0.75.dp, semantic.hairline, MaterialTheme.shapes.large)
                 ) {
                     Canvas(modifier = Modifier.matchParentSize()) {
                         PublicationExportEngine.drawToCanvas(
@@ -244,7 +244,7 @@ fun PublicationExportDialog(
                 Surface(
                     color = if (preflight.isReady) semantic.successContainer else semantic.warningContainer,
                     contentColor = if (preflight.isReady) semantic.onSuccessContainer else semantic.onWarningContainer,
-                    shape = RoundedCornerShape(10.dp),
+                    shape = MaterialTheme.shapes.medium,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(
@@ -289,7 +289,7 @@ fun PublicationExportDialog(
                         cm.setPrimaryClip(ClipData.newPlainText("Caption", text))
                         onShowMessage(captionCopiedMsg)
                     },
-                    shape = RoundedCornerShape(10.dp),
+                    shape = MaterialTheme.shapes.medium,
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 48.dp)
@@ -321,7 +321,7 @@ fun PublicationExportDialog(
                         onShowMessage(resources.getString(R.string.export_pub_error, resources.getString(R.string.error_unexpected_detail)))
                     }
                 },
-                shape = RoundedCornerShape(10.dp),
+                shape = MaterialTheme.shapes.medium,
                 modifier = Modifier
                     .heightIn(min = 48.dp)
                     .testTag("export_publication_confirm_button")

@@ -477,7 +477,7 @@ private fun UserMessageBubble(message: AiChatMessage) {
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                         modifier = Modifier
-                            .clip(RoundedCornerShape(8.dp))
+                            .clip(MaterialTheme.shapes.small)
                             .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f))
                             .padding(horizontal = 8.dp, vertical = 4.dp)
                     ) {
@@ -529,7 +529,7 @@ private fun AssistantMessageBlock(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(MaterialTheme.shapes.large)
                     .background(MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.65f))
                     .padding(14.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -738,7 +738,7 @@ private fun AssistantMessageBlock(
                     Surface(
                         onClick = { onOpenSource(src.url) },
                         color = MaterialTheme.colorScheme.surfaceContainer,
-                        shape = RoundedCornerShape(10.dp),
+                        shape = MaterialTheme.shapes.medium,
                         modifier = Modifier.heightIn(min = 48.dp)
                     ) {
                         Row(
@@ -779,7 +779,7 @@ private fun AssistantMessageBlock(
                 message.mode?.let { usedMode ->
                     Surface(
                         color = MaterialTheme.colorScheme.surfaceContainerLow,
-                        shape = RoundedCornerShape(8.dp)
+                        shape = MaterialTheme.shapes.small
                     ) {
                         Text(
                             text = "Mode ${usedMode.modelLabel}",
@@ -797,7 +797,7 @@ private fun AssistantMessageBlock(
                         copied = true
                     },
                     color = MaterialTheme.colorScheme.surfaceContainerLow,
-                    shape = RoundedCornerShape(8.dp),
+                    shape = MaterialTheme.shapes.small,
                     modifier = Modifier
                         .heightIn(min = 48.dp)
                         .testTag("ai_copy_response_button")
@@ -833,7 +833,7 @@ private fun SuggestionPill(
     Surface(
         onClick = onClick,
         color = MaterialTheme.colorScheme.surfaceContainer,
-        shape = RoundedCornerShape(10.dp),
+        shape = MaterialTheme.shapes.medium,
         modifier = Modifier.heightIn(min = 48.dp)
     ) {
         Box(
@@ -1004,7 +1004,7 @@ private fun NativeAiTable(
             val tableWidth = finalColWidths.fold(0.dp) { acc, w -> acc + w } + totalDividerWidth
 
             Surface(
-                shape = RoundedCornerShape(10.dp),
+                shape = MaterialTheme.shapes.medium,
                 color = evenBg,
                 border = BorderStroke(outerBorderWidth, headerBorderColor),
                 modifier = Modifier.fillMaxWidth()

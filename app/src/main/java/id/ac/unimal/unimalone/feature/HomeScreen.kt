@@ -201,7 +201,7 @@ fun HomeScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 48.dp)
-                        .clip(RoundedCornerShape(10.dp))
+                        .clip(MaterialTheme.shapes.medium)
                         .background(MaterialTheme.colorScheme.surfaceContainer)
                         .clickable(onClick = onOpenRama)
                         .padding(horizontal = 14.dp, vertical = 12.dp),
@@ -247,7 +247,7 @@ fun HomeScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .heightIn(min = 48.dp)
-                                .clip(RoundedCornerShape(12.dp))
+                                .clip(MaterialTheme.shapes.large)
                                 .background(MaterialTheme.colorScheme.surfaceContainerLow)
                                 .clickable(onClick = onOpenPortal)
                                 .padding(horizontal = 14.dp, vertical = 14.dp),
@@ -275,7 +275,7 @@ fun HomeScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .heightIn(min = 56.dp)
-                                .clip(RoundedCornerShape(12.dp))
+                                .clip(MaterialTheme.shapes.large)
                                 .background(MaterialTheme.colorScheme.surfaceContainerLow)
                                 .clickable(onClick = onOpenPortal)
                                 .padding(horizontal = 14.dp, vertical = 14.dp),
@@ -501,7 +501,7 @@ private fun SummaryTile(
     Column(
         modifier = modifier
             .heightIn(min = 96.dp)
-            .clip(RoundedCornerShape(12.dp))
+            .clip(MaterialTheme.shapes.large)
             .background(MaterialTheme.colorScheme.surfaceContainerLow)
             .clickable(onClick = onClick)
             .padding(14.dp),

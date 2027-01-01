@@ -135,7 +135,7 @@ fun WeeklyScheduleGrid(
                     items.forEach { entry ->
                         Surface(
                             color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.72f),
-                            shape = RoundedCornerShape(10.dp),
+                            shape = MaterialTheme.shapes.medium,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .heightIn(min = 48.dp)
@@ -267,7 +267,7 @@ fun PortalTomlDiagnosticCard(
             Surface(
                 onClick = { showHtmlTester = !showHtmlTester },
                 color = MaterialTheme.colorScheme.surfaceContainerLowest,
-                shape = RoundedCornerShape(10.dp),
+                shape = MaterialTheme.shapes.medium,
                 modifier = Modifier
                     .weight(1f)
                     .heightIn(min = 48.dp)
@@ -286,7 +286,7 @@ fun PortalTomlDiagnosticCard(
                     onClick = {
                         onShowMessage("Profile verified (${diagnostic.validPageCount}). Open the official Portal to sync.")
                     },
-                    shape = RoundedCornerShape(10.dp),
+                    shape = MaterialTheme.shapes.medium,
                     modifier = Modifier
                         .weight(1f)
                         .heightIn(min = 48.dp)

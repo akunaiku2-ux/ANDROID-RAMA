@@ -227,7 +227,7 @@ fun PublicationTimeSeriesChart(
             val cVal = compareMap[inspectedYear]?.value
             Surface(
                 color = MaterialTheme.colorScheme.surfaceContainer,
-                shape = RoundedCornerShape(8.dp),
+                shape = MaterialTheme.shapes.small,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(

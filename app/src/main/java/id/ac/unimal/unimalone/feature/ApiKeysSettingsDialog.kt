@@ -139,7 +139,7 @@ fun ApiKeysSettingsDialog(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
+                            .clip(MaterialTheme.shapes.large)
                             .background(MaterialTheme.colorScheme.surfaceContainerLow)
                             .padding(12.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp)
@@ -228,7 +228,7 @@ fun ApiKeysSettingsDialog(
                                     )
                                 },
                                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                shape = RoundedCornerShape(8.dp),
+                                shape = MaterialTheme.shapes.small,
                                 modifier = Modifier.heightIn(min = 48.dp)
                             ) {
                                 Row(
@@ -251,7 +251,7 @@ fun ApiKeysSettingsDialog(
         confirmButton = {
             Button(
                 onClick = onDismiss,
-                shape = RoundedCornerShape(10.dp),
+                shape = MaterialTheme.shapes.medium,
                 modifier = Modifier.heightIn(min = 48.dp).testTag("api_keys_done_button")
             ) { Text(stringResource(R.string.apikeys_done)) }
         }
@@ -263,7 +263,7 @@ fun ApiKeysSettingsDialog(
         AlertDialog(
             onDismissRequest = { editingKey = null },
             containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-            shape = RoundedCornerShape(20.dp),
+            shape = MaterialTheme.shapes.extraLarge,
             title = { Text(target.label, style = MaterialTheme.typography.titleMedium) },
             text = {
                 Column(
@@ -278,7 +278,7 @@ fun ApiKeysSettingsDialog(
                         singleLine = true,
                         label = { Text(stringResource(if (target.isEmail) R.string.apikeys_email_label else R.string.apikeys_key_label)) },
                         visualTransformation = if (target.isEmail) VisualTransformation.None else PasswordVisualTransformation(),
-                        shape = RoundedCornerShape(10.dp),
+                        shape = MaterialTheme.shapes.medium,
                         colors = fieldColors,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -295,7 +295,7 @@ fun ApiKeysSettingsDialog(
                         }
                         editingKey = null
                     },
-                    shape = RoundedCornerShape(10.dp),
+                    shape = MaterialTheme.shapes.medium,
                     modifier = Modifier.heightIn(min = 48.dp)
                 ) {
                     Spacer(Modifier.width(4.dp))

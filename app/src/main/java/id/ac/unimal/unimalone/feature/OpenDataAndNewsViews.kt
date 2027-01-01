@@ -178,7 +178,7 @@ fun OpenDataExtendedHubView(
                 LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     item(key = "wb_cat_search") {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            TextField(value = kw, onValueChange = { kw = it }, placeholder = { Text(stringResource(R.string.odx_wb_search_placeholder)) }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(1f).autoFocusFieldOnShow(openDataExtendedHubViewFirstFieldFocus))
+                            TextField(value = kw, onValueChange = { kw = it }, placeholder = { Text(stringResource(R.string.odx_wb_search_placeholder)) }, singleLine = true, shape = MaterialTheme.shapes.medium, colors = fieldColors, modifier = Modifier.weight(1f).autoFocusFieldOnShow(openDataExtendedHubViewFirstFieldFocus))
                             Button(
                                 enabled = !loading && kw.isNotBlank(),
                                 onClick = {
@@ -191,7 +191,7 @@ fun OpenDataExtendedHubView(
                                         loading = false
                                     }
                                 },
-                                shape = RoundedCornerShape(10.dp),
+                                shape = MaterialTheme.shapes.medium,
                                 modifier = Modifier.heightIn(min = 48.dp)
                             ) {
                                 if (loading) CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
@@ -201,7 +201,7 @@ fun OpenDataExtendedHubView(
                     }
                     if (err != null) item(key = "wb_cat_err") { Text(err!!, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
                     items(results, key = { it.code }) { ind ->
-                        Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
+                        Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) {
                             Row(modifier = Modifier.padding(12.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                     Text(ind.fullName, style = MaterialTheme.typography.titleSmall)
@@ -253,7 +253,7 @@ fun OpenDataExtendedHubView(
                                 MinimalFilterPill(label = stringResource(R.string.odx_bps_mode_tables), selected = modeTable, onClick = { modeTable = true })
                             }
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                TextField(value = kw, onValueChange = { kw = it }, label = { Text(stringResource(R.string.odx_bps_keyword_label)) }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(1f).bringFieldIntoViewOnFocus())
+                                TextField(value = kw, onValueChange = { kw = it }, label = { Text(stringResource(R.string.odx_bps_keyword_label)) }, singleLine = true, shape = MaterialTheme.shapes.medium, colors = fieldColors, modifier = Modifier.weight(1f).bringFieldIntoViewOnFocus())
                                 Button(
                                     enabled = !loading,
                                     onClick = {
@@ -269,7 +269,7 @@ fun OpenDataExtendedHubView(
                                             loading = false
                                         }
                                     },
-                                    shape = RoundedCornerShape(10.dp),
+                                    shape = MaterialTheme.shapes.medium,
                                     modifier = Modifier.heightIn(min = 48.dp)
                                 ) {
                                     if (loading) CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
@@ -279,12 +279,12 @@ fun OpenDataExtendedHubView(
                         }
                     }
                     if (err != null) item(key = "bps_err") {
-                        Surface(color = semantic.warningContainer, shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth()) {
+                        Surface(color = semantic.warningContainer, shape = MaterialTheme.shapes.medium, modifier = Modifier.fillMaxWidth()) {
                             Text(err!!, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(12.dp))
                         }
                     }
                     items(itemsList, key = { it.id }) { b ->
-                        Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
+                        Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) {
                             Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Text(b.title, style = MaterialTheme.typography.titleSmall)
                                 if (b.subtitle.isNotBlank()) Text(b.subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -309,7 +309,7 @@ fun OpenDataExtendedHubView(
                 LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     item(key = "who_input") {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            TextField(value = kw, onValueChange = { kw = it }, label = { Text(stringResource(R.string.odx_who_label)) }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(1f).bringFieldIntoViewOnFocus())
+                            TextField(value = kw, onValueChange = { kw = it }, label = { Text(stringResource(R.string.odx_who_label)) }, singleLine = true, shape = MaterialTheme.shapes.medium, colors = fieldColors, modifier = Modifier.weight(1f).bringFieldIntoViewOnFocus())
                             Button(
                                 enabled = !loading && kw.isNotBlank(),
                                 onClick = {
@@ -322,14 +322,14 @@ fun OpenDataExtendedHubView(
                                         loading = false
                                     }
                                 },
-                                shape = RoundedCornerShape(10.dp),
+                                shape = MaterialTheme.shapes.medium,
                                 modifier = Modifier.heightIn(min = 48.dp)
                             ) { Text(stringResource(R.string.odx_search_button)) }
                         }
                     }
                     if (err != null) item(key = "who_err") { Text(err!!, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
                     items(list, key = { it.code }) { w ->
-                        Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
+                        Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) {
                             Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                 Text(w.name, style = MaterialTheme.typography.titleSmall)
                                 Text(stringResource(R.string.odx_who_code_format, w.code), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
@@ -348,7 +348,7 @@ fun OpenDataExtendedHubView(
                 LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     item(key = "dg_input") {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            TextField(value = kw, onValueChange = { kw = it }, label = { Text(stringResource(R.string.odx_dg_label)) }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(1f).bringFieldIntoViewOnFocus())
+                            TextField(value = kw, onValueChange = { kw = it }, label = { Text(stringResource(R.string.odx_dg_label)) }, singleLine = true, shape = MaterialTheme.shapes.medium, colors = fieldColors, modifier = Modifier.weight(1f).bringFieldIntoViewOnFocus())
                             Button(
                                 enabled = !loading && kw.isNotBlank(),
                                 onClick = {
@@ -361,14 +361,14 @@ fun OpenDataExtendedHubView(
                                         loading = false
                                     }
                                 },
-                                shape = RoundedCornerShape(10.dp),
+                                shape = MaterialTheme.shapes.medium,
                                 modifier = Modifier.heightIn(min = 48.dp)
                             ) { Text(stringResource(R.string.odx_search_button)) }
                         }
                     }
                     if (err != null) item(key = "dg_err") { Text(err!!, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
                     items(list, key = { it.id }) { ds ->
-                        Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
+                        Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) {
                             Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Text(ds.title, style = MaterialTheme.typography.titleSmall)
                                 Text(ds.organization, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
@@ -419,7 +419,7 @@ fun OpenDataExtendedHubView(
                                         loading = false
                                     }
                                 },
-                                shape = RoundedCornerShape(10.dp),
+                                shape = MaterialTheme.shapes.medium,
                                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                             ) {
                                 if (loading) CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
@@ -457,7 +457,7 @@ fun OpenDataExtendedHubView(
                                             asBar = rain
                                         )
                                     },
-                                    shape = RoundedCornerShape(10.dp),
+                                    shape = MaterialTheme.shapes.medium,
                                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                                 ) {
                                     Icon(Icons.Outlined.Download, contentDescription = null, modifier = Modifier.size(17.dp))
@@ -486,7 +486,7 @@ fun OpenDataExtendedHubView(
                         ) {
                             Text(stringResource(R.string.odx_ai_assistant_title), style = MaterialTheme.typography.titleSmall)
                             Text(stringResource(R.string.odx_ai_assistant_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            TextField(value = prompt, onValueChange = { prompt = it }, label = { Text(stringResource(R.string.odx_ai_prompt_label)) }, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.fillMaxWidth().bringFieldIntoViewOnFocus())
+                            TextField(value = prompt, onValueChange = { prompt = it }, label = { Text(stringResource(R.string.odx_ai_prompt_label)) }, shape = MaterialTheme.shapes.medium, colors = fieldColors, modifier = Modifier.fillMaxWidth().bringFieldIntoViewOnFocus())
                             Button(
                                 enabled = !loading && prompt.isNotBlank(),
                                 onClick = {
@@ -504,7 +504,7 @@ fun OpenDataExtendedHubView(
                                         }
                                     }
                                 },
-                                shape = RoundedCornerShape(10.dp),
+                                shape = MaterialTheme.shapes.medium,
                                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                             ) {
                                 Icon(Icons.Outlined.Lightbulb, contentDescription = null, modifier = Modifier.size(17.dp))
@@ -526,7 +526,7 @@ private fun TransparencyCard(meta: DataTransparencyMeta, onShowMessage: (String)
     val context = LocalContext.current
     val citationClipLabel = stringResource(R.string.odx_citation_clip_label)
     val citationCopiedMsg = stringResource(R.string.odx_citation_copied_msg)
-    Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
+    Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(stringResource(R.string.odx_transparency_title), style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold))
             Text(stringResource(R.string.odx_transparency_source_format, meta.sourceName, meta.indicatorCode), style = MaterialTheme.typography.bodySmall)
@@ -652,7 +652,7 @@ fun ResearchNewsRssView(
                 CircularProgressIndicator(modifier = Modifier.size(28.dp))
             }
         } else if (currentErr != null) {
-            Surface(color = MaterialTheme.colorScheme.errorContainer, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
+            Surface(color = MaterialTheme.colorScheme.errorContainer, shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(currentErr, style = MaterialTheme.typography.bodySmall)
                     Button(onClick = { load(selectedFeed) }, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.jou_retry_button)) }
@@ -691,12 +691,12 @@ fun ResearchNewsRssView(
         AlertDialog(
             onDismissRequest = { showAddDialog = false },
             containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-            shape = RoundedCornerShape(20.dp),
+            shape = MaterialTheme.shapes.extraLarge,
             title = { Text(stringResource(R.string.nrx_add_feed_dialog_title), style = MaterialTheme.typography.titleMedium) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TextField(value = name, onValueChange = { name = it }, label = { Text(stringResource(R.string.nrx_media_name_label)) }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.fillMaxWidth().autoFocusFieldOnShow(researchNewsRssViewFirstFieldFocus))
-                    TextField(value = url, onValueChange = { url = it }, label = { Text(stringResource(R.string.nrx_feed_url_label)) }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.fillMaxWidth().bringFieldIntoViewOnFocus())
+                    TextField(value = name, onValueChange = { name = it }, label = { Text(stringResource(R.string.nrx_media_name_label)) }, singleLine = true, shape = MaterialTheme.shapes.medium, colors = fieldColors, modifier = Modifier.fillMaxWidth().autoFocusFieldOnShow(researchNewsRssViewFirstFieldFocus))
+                    TextField(value = url, onValueChange = { url = it }, label = { Text(stringResource(R.string.nrx_feed_url_label)) }, singleLine = true, shape = MaterialTheme.shapes.medium, colors = fieldColors, modifier = Modifier.fillMaxWidth().bringFieldIntoViewOnFocus())
                 }
             },
             confirmButton = {

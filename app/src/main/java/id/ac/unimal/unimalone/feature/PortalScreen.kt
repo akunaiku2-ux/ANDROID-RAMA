@@ -285,7 +285,7 @@ fun PortalScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(MaterialTheme.shapes.large)
                     .background(MaterialTheme.colorScheme.surfaceContainerLow)
                     .clickable(onClick = onOpenAccounts)
                     .padding(start = 14.dp, end = 6.dp, top = 4.dp, bottom = 4.dp),
@@ -646,7 +646,7 @@ fun PortalScreen(
                                         )
                                         Button(
                                             onClick = onProbeHttps,
-                                            shape = RoundedCornerShape(12.dp),
+                                            shape = MaterialTheme.shapes.large,
                                             modifier = Modifier
                                                 .fillMaxWidth()
                                                 .heightIn(min = 48.dp)
@@ -660,7 +660,7 @@ fun PortalScreen(
                                                 ExternalIntentHelper.openCampusUrl(context, url, settings.allowPortalHttp)
                                             },
                                             color = MaterialTheme.colorScheme.surfaceContainerLowest,
-                                            shape = RoundedCornerShape(12.dp),
+                                            shape = MaterialTheme.shapes.large,
                                             modifier = Modifier
                                                 .fillMaxWidth()
                                                 .heightIn(min = 48.dp)
@@ -688,7 +688,7 @@ fun PortalScreen(
                                         Surface(
                                             onClick = { tomlPicker.launch(arrayOf("text/plain", "application/octet-stream", "*/*")) },
                                             color = MaterialTheme.colorScheme.surfaceContainerLowest,
-                                            shape = RoundedCornerShape(12.dp),
+                                            shape = MaterialTheme.shapes.large,
                                             modifier = Modifier
                                                 .fillMaxWidth()
                                                 .heightIn(min = 48.dp)
@@ -783,7 +783,7 @@ fun PortalScreen(
                 editingSchedule = null
             },
             containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-            shape = RoundedCornerShape(20.dp),
+            shape = MaterialTheme.shapes.extraLarge,
             title = {
                 Text(
                     text = if (editing != null) "Edit Jadwal" else stringResource(R.string.portal_add_schedule),
@@ -805,7 +805,7 @@ fun PortalScreen(
                         keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
                         isError = nameInvalid,
                         singleLine = true,
-                        shape = RoundedCornerShape(10.dp),
+                        shape = MaterialTheme.shapes.medium,
                         colors = fieldColors,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -816,7 +816,7 @@ fun PortalScreen(
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
                         keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
                         singleLine = true,
-                        shape = RoundedCornerShape(10.dp),
+                        shape = MaterialTheme.shapes.medium,
                         colors = fieldColors,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -842,7 +842,7 @@ fun PortalScreen(
                             keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
                             isError = startFormatInvalid,
                             singleLine = true,
-                            shape = RoundedCornerShape(10.dp),
+                            shape = MaterialTheme.shapes.medium,
                             colors = fieldColors,
                             modifier = Modifier.weight(1f)
                         )
@@ -854,7 +854,7 @@ fun PortalScreen(
                             keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
                             isError = endFormatInvalid || rangeInvalid,
                             singleLine = true,
-                            shape = RoundedCornerShape(10.dp),
+                            shape = MaterialTheme.shapes.medium,
                             colors = fieldColors,
                             modifier = Modifier.weight(1f)
                         )
@@ -879,7 +879,7 @@ fun PortalScreen(
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
                         keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
                         singleLine = true,
-                        shape = RoundedCornerShape(10.dp),
+                        shape = MaterialTheme.shapes.medium,
                         colors = fieldColors,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -890,7 +890,7 @@ fun PortalScreen(
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
                         keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
                         singleLine = true,
-                        shape = RoundedCornerShape(10.dp),
+                        shape = MaterialTheme.shapes.medium,
                         colors = fieldColors,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -899,7 +899,7 @@ fun PortalScreen(
             confirmButton = {
                 Button(
                     enabled = canSave,
-                    shape = RoundedCornerShape(10.dp),
+                    shape = MaterialTheme.shapes.medium,
                     onClick = {
                         if (editing != null) {
                             onUpdateSchedule(

@@ -301,7 +301,7 @@ fun OpenDataSearchToolView(
                     onValueChange = { catalogFilter = it },
                     placeholder = { Text(stringResource(R.string.odx_catalog_filter_placeholder)) },
                     singleLine = true,
-                    shape = RoundedCornerShape(10.dp),
+                    shape = MaterialTheme.shapes.medium,
                     colors = fieldColors,
                     modifier = Modifier.fillMaxWidth().bringFieldIntoViewOnFocus()
                 )
@@ -327,7 +327,7 @@ fun OpenDataSearchToolView(
                         onValueChange = { customCode = it },
                         placeholder = { Text(stringResource(R.string.odx_custom_code_placeholder)) },
                         singleLine = true,
-                        shape = RoundedCornerShape(10.dp),
+                        shape = MaterialTheme.shapes.medium,
                         colors = fieldColors,
                         modifier = Modifier
                             .weight(1f)
@@ -341,7 +341,7 @@ fun OpenDataSearchToolView(
                             }
                         },
                         enabled = customCode.isNotBlank() && !isLoadingSeries,
-                        shape = RoundedCornerShape(10.dp),
+                        shape = MaterialTheme.shapes.medium,
                         modifier = Modifier
                             .heightIn(min = 48.dp)
                             .testTag("data_fetch_button")
@@ -490,7 +490,7 @@ fun OpenDataSearchToolView(
                                 cm.setPrimaryClip(ClipData.newPlainText(csvClipLabel, csv))
                                 onShowMessage(csvCopiedFormat.format(csvClipLabel))
                             },
-                            shape = RoundedCornerShape(12.dp),
+                            shape = MaterialTheme.shapes.large,
                             modifier = Modifier
                                 .weight(1f)
                                 .heightIn(min = 48.dp)
@@ -509,7 +509,7 @@ fun OpenDataSearchToolView(
                                     csv
                                 )
                             },
-                            shape = RoundedCornerShape(12.dp),
+                            shape = MaterialTheme.shapes.large,
                             modifier = Modifier
                                 .weight(1f)
                                 .heightIn(min = 48.dp)
@@ -601,7 +601,7 @@ private fun CompactOptionDropdown(
         Surface(
             onClick = { expanded = true },
             color = MaterialTheme.colorScheme.surfaceContainer,
-            shape = RoundedCornerShape(12.dp),
+            shape = MaterialTheme.shapes.large,
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 48.dp)
@@ -651,7 +651,7 @@ private fun StatMiniCard(
     val semantic = LocalSemanticColors.current
     Column(
         modifier = modifier
-            .clip(RoundedCornerShape(12.dp))
+            .clip(MaterialTheme.shapes.large)
             .background(MaterialTheme.colorScheme.surfaceContainerLow)
             .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(3.dp)
@@ -958,7 +958,7 @@ fun DescriptiveStatsToolView(
                     isError = inputInvalid,
                     supportingText = { if (inputInvalid) Text(stringResource(R.string.field_must_be_number)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
-                    shape = RoundedCornerShape(12.dp),
+                    shape = MaterialTheme.shapes.large,
                     colors = fieldColors,
                     modifier = Modifier
                         .fillMaxWidth()
@@ -1038,7 +1038,7 @@ fun DescriptiveStatsToolView(
                             val summary = rows.joinToString("\n") { "${it.first}: ${it.second}" }
                             copyToClipboard(context, statsClipLabel, summary, onShowMessage)
                         },
-                        shape = RoundedCornerShape(12.dp),
+                        shape = MaterialTheme.shapes.large,
                         modifier = Modifier
                             .fillMaxWidth()
                             .heightIn(min = 48.dp)

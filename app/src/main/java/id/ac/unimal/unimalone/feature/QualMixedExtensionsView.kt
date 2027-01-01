@@ -104,7 +104,7 @@ fun ParticipantAnonymizerSection(
     onSummaryChanged("L7 Informan tersimpan: ${participants.size} (AES-256-GCM)")
 
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Surface(color = semantic.successContainer, shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth()) {
+        Surface(color = semantic.successContainer, shape = MaterialTheme.shapes.medium, modifier = Modifier.fillMaxWidth()) {
             Row(modifier = Modifier.padding(10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Icon(Icons.Outlined.Lock, contentDescription = null, modifier = Modifier.size(18.dp), tint = semantic.onSuccessContainer)
                 Text(
@@ -143,7 +143,7 @@ fun ParticipantAnonymizerSection(
                 realName = ""
                 role = ""
             },
-            shape = RoundedCornerShape(10.dp),
+            shape = MaterialTheme.shapes.medium,
             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("qual_l7_save_participant_button")
         ) { Text(stringResource(R.string.qlx_add_participant_button)) }
 
@@ -159,7 +159,7 @@ fun ParticipantAnonymizerSection(
             val decrypted = remember(p.realNameEncrypted, revealRealNames) {
                 if (revealRealNames && p.realNameEncrypted.isNotBlank()) ParticipantCrypto.decryptRealName(p.realNameEncrypted) else null
             }
-            Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(12.dp), border = BorderStroke(1.dp, semantic.hairline), modifier = Modifier.fillMaxWidth()) {
+            Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = MaterialTheme.shapes.large, border = BorderStroke(1.dp, semantic.hairline), modifier = Modifier.fillMaxWidth()) {
                 Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(modifier = Modifier.weight(1f)) {
                         Text("${p.aliasCode} · ${p.role.ifBlank { stringResource(R.string.qlx_default_role) }}", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
@@ -200,7 +200,7 @@ fun ParticipantAnonymizerSection(
             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
         ) { Text(stringResource(R.string.qlx_anonymize_button)) }
         if (anonymizedOut.isNotBlank()) {
-            Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth()) {
+            Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = MaterialTheme.shapes.medium, modifier = Modifier.fillMaxWidth()) {
                 Text(anonymizedOut, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(10.dp))
             }
         }
@@ -261,7 +261,7 @@ fun FrameworkAndTriangulationSection(
         Text(stringResource(R.string.qlx_framework_title), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
         TextField(value = rawDocs, onValueChange = { rawDocs = it }, minLines = 3, label = { Text(stringResource(R.string.qlx_framework_format_label)) }, colors = fieldColors, modifier = Modifier.fillMaxWidth().bringFieldIntoViewOnFocus())
         framework.rows.forEach { r ->
-            Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth()) {
+            Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = MaterialTheme.shapes.medium, modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(10.dp)) {
                     Text(r.participantId, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold)
                     framework.themes.forEach { t ->
@@ -332,7 +332,7 @@ fun FrameworkAndTriangulationSection(
             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
         ) { Text(stringResource(R.string.qlx_add_triangulation_button)) }
         triRows.forEach { tr ->
-            Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(10.dp), border = BorderStroke(1.dp, semantic.hairline), modifier = Modifier.fillMaxWidth()) {
+            Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = MaterialTheme.shapes.medium, border = BorderStroke(1.dp, semantic.hairline), modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(10.dp)) {
                     Text("${tr.construct} [${tr.convergenceStatus}]", style = MaterialTheme.typography.labelLarge)
                     Text(stringResource(R.string.qlx_triangulation_row_format, tr.interviewEvidence, tr.observationEvidence, tr.documentEvidence), style = MaterialTheme.typography.bodySmall)
@@ -394,7 +394,7 @@ fun AlignmentAndNarrativeSection(
             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
         ) { Text(stringResource(R.string.mmx_add_alignment_button)) }
         alignRows.forEach { a ->
-            Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth()) {
+            Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = MaterialTheme.shapes.medium, modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(10.dp)) {
                     Text("${a.researchQuestion} · ${a.construct}", style = MaterialTheme.typography.labelLarge)
                     Text("QUAN: ${a.quantItem} · QUAL: ${a.interviewPrompt}", style = MaterialTheme.typography.bodySmall)
@@ -403,7 +403,7 @@ fun AlignmentAndNarrativeSection(
         }
 
         Text(stringResource(R.string.mmx_narrative_title), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
-        Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
+        Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) {
             Text(narrative, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(12.dp))
         }
         OutlinedButton(

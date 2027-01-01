@@ -298,12 +298,12 @@ private fun AiHistoryRowCard(
     }
 
     Surface(
-        shape = RoundedCornerShape(12.dp),
+        shape = MaterialTheme.shapes.large,
         color = container,
         border = BorderStroke(if (isActive) 1.dp else 0.75.dp, borderColor),
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
+            .clip(MaterialTheme.shapes.large)
             .clickable(onClick = onOpen)
             .testTag("ai_history_item_${item.id}")
     ) {
