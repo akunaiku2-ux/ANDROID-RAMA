@@ -60,6 +60,7 @@ import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material.icons.outlined.Print
 import androidx.compose.material.icons.outlined.Share
 import id.ac.unimal.unimalone.design.UnimalIconSize
+import com.example.R
 import id.ac.unimal.unimalone.design.UnimalIcons
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button

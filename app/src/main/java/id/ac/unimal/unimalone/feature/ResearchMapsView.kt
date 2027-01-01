@@ -123,6 +123,7 @@ fun ResearchMapsView(
     val scope = rememberCoroutineScope()
     val jsonReadFailedMsg = stringResource(R.string.rmx_json_read_failed_msg)
     val vosInvalidMsg = stringResource(R.string.rmx_vos_invalid_msg)
+    val unexpectedErrorDetail = stringResource(R.string.error_unexpected_detail)
     val sentToCitationMsg = stringResource(R.string.rmx_sent_to_citation_msg)
     val exportSeedTitleFormat = stringResource(R.string.rmx_export_seed_title_format)
     val exportSeedSubtitleFormat = stringResource(R.string.rmx_export_seed_subtitle_format)
@@ -256,17 +257,17 @@ fun ResearchMapsView(
                                     ResearchMapTab.SEED_MAP -> {
                                         BibliometricsEngine.fetchSeedPaperMap(query)
                                             .onSuccess { seedMap = it }
-                                            .onFailure { errorMsg = it.userMessage }
+                                            .onFailure { errorMsg = (it as? AppError)?.userMessage ?: unexpectedErrorDetail }
                                     }
                                     ResearchMapTab.TOPIC_BUBBLES -> {
                                         BibliometricsEngine.fetchTopicBubbles(query)
                                             .onSuccess { topicBubbles = it }
-                                            .onFailure { errorMsg = it.userMessage }
+                                            .onFailure { errorMsg = (it as? AppError)?.userMessage ?: unexpectedErrorDetail }
                                     }
                                     ResearchMapTab.IMPACT_METRICS -> {
                                         BibliometricsEngine.fetchImpactMetricsForQuery(query)
                                             .onSuccess { impactResult = it }
-                                            .onFailure { errorMsg = it.userMessage }
+                                            .onFailure { errorMsg = (it as? AppError)?.userMessage ?: unexpectedErrorDetail }
                                     }
                                     ResearchMapTab.VOS_VIEWER -> Unit
                                 }

@@ -145,6 +145,7 @@ fun MobileThesisUtilsView(
     var isbnLoading by rememberSaveable { mutableStateOf(false) }
     var isbnResult by remember { mutableStateOf<CitationDraft?>(null) }
     var isbnError by rememberSaveable { mutableStateOf<String?>(null) }
+    val unexpectedErrorDetail = stringResource(R.string.error_unexpected_detail)
     var showIsbnScanner by rememberSaveable { mutableStateOf(false) }
 
     val toolId = if (initialTab == ThesisUtilTab.DATA_DOCTOR) "DATA_DOCTOR" else "SKRIPSI_HELPER"
@@ -486,7 +487,7 @@ fun MobileThesisUtilsView(
                                         isbnError = null
                                         DataDoctorEngine.lookupIsbn(isbnInput)
                                             .onSuccess { isbnResult = it }
-                                            .onFailure { isbnError = it.userMessage }
+                                            .onFailure { isbnError = (it as? AppError)?.userMessage ?: unexpectedErrorDetail }
                                         isbnLoading = false
                                     }
                                 },
