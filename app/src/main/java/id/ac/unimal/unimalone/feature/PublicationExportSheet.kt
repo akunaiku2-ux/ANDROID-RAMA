@@ -318,7 +318,7 @@ fun PublicationExportDialog(
                         onShowMessage(resources.getString(R.string.export_pub_success, selectedFormat.label, it.name))
                         onDismiss()
                     }.onFailure { err ->
-                        onShowMessage(resources.getString(R.string.export_pub_error, err.message ?: "?"))
+                        onShowMessage(resources.getString(R.string.export_pub_error, resources.getString(R.string.error_unexpected_detail)))
                     }
                 },
                 shape = RoundedCornerShape(10.dp),

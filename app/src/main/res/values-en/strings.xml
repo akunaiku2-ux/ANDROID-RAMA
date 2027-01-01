@@ -1204,4 +1204,6 @@
     <string name="rmx_export_button">Export</string>
     <string name="rmx_canvas_hint">Pinch to zoom · Drag to pan</string>
     <string name="rama_pdf_full_available">Full PDF available</string>
+    <string name="error_unexpected_detail">an unexpected error occurred</string>
+    <string name="pdf_print_failed">Failed to print PDF.</string>
 </resources>

@@ -124,6 +124,7 @@ fun OpenDataExtendedHubView(
     val wbCodeCopiedFormat = stringResource(R.string.odx_wb_code_copied_format)
     val wbCodeClipLabel = stringResource(R.string.odx_wb_code_clip_label)
     val aiIndicatorFailedFormat = stringResource(R.string.odx_ai_failed_format)
+    val unexpectedErrorDetail = stringResource(R.string.error_unexpected_detail)
 
     var sourceTab by rememberSaveable { mutableIntStateOf(0) }
     val tabResIds = listOf(R.string.odx_tab_worldbank, R.string.odx_tab_wb_search, R.string.odx_tab_bps, R.string.odx_tab_who, R.string.odx_tab_datago, R.string.odx_tab_meteo, R.string.odx_tab_ai)
@@ -497,7 +498,7 @@ fun OpenDataExtendedHubView(
                                                 mode = AiMode.FAST_LITE
                                             ) { output = it.text }
                                         } catch (e: Exception) {
-                                            output = aiIndicatorFailedFormat.format(e.message)
+                                            output = aiIndicatorFailedFormat.format(unexpectedErrorDetail)
                                         } finally {
                                             loading = false
                                         }

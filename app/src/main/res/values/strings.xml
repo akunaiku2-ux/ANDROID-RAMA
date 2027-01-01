@@ -1204,4 +1204,6 @@
     <string name="rmx_export_button">Ekspor</string>
     <string name="rmx_canvas_hint">Cubit untuk zoom · Geser untuk pan</string>
     <string name="rama_pdf_full_available">PDF lengkap tersedia</string>
+    <string name="error_unexpected_detail">terjadi kesalahan tak terduga</string>
+    <string name="pdf_print_failed">Gagal mencetak PDF.</string>
 </resources>

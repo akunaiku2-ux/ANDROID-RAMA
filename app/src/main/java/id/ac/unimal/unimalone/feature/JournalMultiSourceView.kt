@@ -275,7 +275,7 @@ fun JournalMultiSourceView(
                     aiWebSources = upd.sources
                 }
             } catch (e: Exception) {
-                aiWebError = e.message ?: aiWebFailedMsg
+                aiWebError = aiWebFailedMsg
             } finally {
                 aiWebLoading = false
             }
@@ -574,7 +574,7 @@ fun JournalMultiSourceView(
                                         summaryContent = upd.text
                                     }
                                 } catch (e: Exception) {
-                                    summaryContent = summaryFailedFormat.format(e.message ?: networkErrorFallback)
+                                    summaryContent = summaryFailedFormat.format(networkErrorFallback)
                                 } finally {
                                     summaryLoading = false
                                 }

@@ -205,13 +205,13 @@ fun ScannerOcrDialog(
                                     isProcessing = false
                                 }
                                 .addOnFailureListener { e ->
-                                    statusError = "Gagal membaca teks gambar (ML Kit mungkin belum terunduh di perangkat): ${e.message}"
+                                    statusError = "Gagal membaca teks gambar (ML Kit mungkin belum terunduh di perangkat)."
                                     isProcessing = false
                                 }
                         }
                     }
                     .addOnFailureListener { e ->
-                        statusError = "Gagal memindai barcode: ${e.message}"
+                        statusError = "Gagal memindai barcode."
                         isProcessing = false
                     }
             } else {
@@ -224,12 +224,12 @@ fun ScannerOcrDialog(
                         isProcessing = false
                     }
                     .addOnFailureListener { e ->
-                        statusError = "OCR gagal (pastikan Google Play Services tersedia): ${e.message}"
+                        statusError = "OCR gagal (pastikan Google Play Services tersedia)."
                         isProcessing = false
                     }
             }
         } catch (e: Exception) {
-            statusError = "Tidak dapat membuka gambar: ${e.message}"
+            statusError = "Tidak dapat membuka gambar."
             isProcessing = false
         }
     }
@@ -458,7 +458,7 @@ private fun LiveCameraPreview(
                 cameraProvider.unbindAll()
                 cameraProvider.bindToLifecycle(lifecycleOwner, CameraSelector.DEFAULT_BACK_CAMERA, preview, analysis)
             } catch (e: Exception) {
-                onCameraError("Kamera tidak tersedia di perangkat ini: ${e.message}. Gunakan Pilih Foto atau input manual.")
+                onCameraError("Kamera tidak tersedia di perangkat ini. Gunakan Pilih Foto atau input manual.")
             }
         }, ContextCompat.getMainExecutor(context))
     }

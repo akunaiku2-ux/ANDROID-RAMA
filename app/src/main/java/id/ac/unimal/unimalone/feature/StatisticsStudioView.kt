@@ -130,6 +130,7 @@ fun StatisticsStudioView(
     val xlsxLoadedFormat = stringResource(R.string.stu_xlsx_loaded)
     val csvLoadedMsg = stringResource(R.string.stu_csv_loaded)
     val fileFailedFormat = stringResource(R.string.stu_file_failed)
+    val unexpectedErrorDetail = stringResource(R.string.error_unexpected_detail)
     val dataClearedMsg = stringResource(R.string.stu_data_cleared)
     val sampleWarningText = stringResource(R.string.stu_warn_sample_data)
     val smallSampleWarningFormat = stringResource(R.string.stu_warn_small_sample)
@@ -177,7 +178,7 @@ fun StatisticsStudioView(
                     onIsSampleActiveChange(false)
                     onShowMessage(csvLoadedMsg)
                 }
-            }.onFailure { onShowMessage(fileFailedFormat.format(it.message)) }
+            }.onFailure { onShowMessage(fileFailedFormat.format(unexpectedErrorDetail)) }
         }
     }
 

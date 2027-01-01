@@ -244,7 +244,7 @@ private fun printPdfFile(context: Context, file: File) {
                 }
                 callback.onWriteFinished(arrayOf(PageRange.ALL_PAGES))
             } catch (e: Exception) {
-                callback.onWriteFailed(e.message)
+                callback.onWriteFailed(context.getString(R.string.pdf_print_failed))
             }
         }
     }

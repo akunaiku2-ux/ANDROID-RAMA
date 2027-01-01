@@ -160,7 +160,7 @@ fun ResearchMapsView(
                 isSampleActive = true
                 errorMsg = null
             }.onFailure { err ->
-                errorMsg = err.message
+                errorMsg = vosInvalidMsg
             }
         },
         onClearSample = {
@@ -202,7 +202,7 @@ fun ResearchMapsView(
                 }
             }
             res.onSuccess { vosNetwork = it }
-                .onFailure { errorMsg = it.message ?: vosInvalidMsg }
+                .onFailure { errorMsg = vosInvalidMsg }
             isLoading = false
         }
     }
@@ -256,17 +256,17 @@ fun ResearchMapsView(
                                     ResearchMapTab.SEED_MAP -> {
                                         BibliometricsEngine.fetchSeedPaperMap(query)
                                             .onSuccess { seedMap = it }
-                                            .onFailure { errorMsg = it.message }
+                                            .onFailure { errorMsg = it.userMessage }
                                     }
                                     ResearchMapTab.TOPIC_BUBBLES -> {
                                         BibliometricsEngine.fetchTopicBubbles(query)
                                             .onSuccess { topicBubbles = it }
-                                            .onFailure { errorMsg = it.message }
+                                            .onFailure { errorMsg = it.userMessage }
                                     }
                                     ResearchMapTab.IMPACT_METRICS -> {
                                         BibliometricsEngine.fetchImpactMetricsForQuery(query)
                                             .onSuccess { impactResult = it }
-                                            .onFailure { errorMsg = it.message }
+                                            .onFailure { errorMsg = it.userMessage }
                                     }
                                     ResearchMapTab.VOS_VIEWER -> Unit
                                 }

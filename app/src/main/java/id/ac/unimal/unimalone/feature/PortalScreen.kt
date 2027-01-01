@@ -176,7 +176,7 @@ fun PortalScreen(
             readResult.onSuccess { (text, name) ->
                 onImportSchedules(text, name)
             }.onFailure { err ->
-                onShowMessage(err.message ?: "Gagal membaca file jadwal CSV/.ics.")
+                onShowMessage("Gagal membaca file jadwal CSV/.ics.")
             }
         }
     }
@@ -203,7 +203,7 @@ fun PortalScreen(
             readResult.onSuccess { text ->
                 onImportToml(text)
             }.onFailure { err ->
-                onShowMessage(err.message ?: "Gagal membaca file selector TOML.")
+                onShowMessage("Gagal membaca file selector TOML.")
             }
         }
     }
