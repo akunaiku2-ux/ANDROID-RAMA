@@ -1321,4 +1321,6 @@
     <string name="pdf_jump_go">Buka</string>
     <string name="settings_high_contrast">Kontras tinggi</string>
     <string name="settings_high_contrast_hint">Garis tepi (hairline/outline) lebih tegas agar terbaca pengguna low-vision.</string>
+    <string name="home_tile_empty">Kosong</string>
+    <string name="home_tile_saved">Tersimpan</string>
 </resources>

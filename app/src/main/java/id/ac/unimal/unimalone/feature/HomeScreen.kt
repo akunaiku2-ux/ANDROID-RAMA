@@ -356,10 +356,10 @@ fun HomeScreen(
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         SummaryTile(
-                            icon = Icons.Outlined.BookmarkBorder,
+                            icon = UnimalIcons.BookmarkOutline,
                             value = "$bookmarkCount",
                             label = stringResource(R.string.quick_bookmarks),
-                            footnote = if (bookmarkCount == 0) "Kosong" else "Tersimpan",
+                            footnote = stringResource(if (bookmarkCount == 0) R.string.home_tile_empty else R.string.home_tile_saved),
                             isActive = bookmarkCount > 0,
                             onClick = onOpenBookmarks,
                             modifier = Modifier.weight(1f)

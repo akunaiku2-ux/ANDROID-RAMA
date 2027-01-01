@@ -448,22 +448,22 @@ object CitationAndStatsUtils {
         return sorted[lower] + fraction * (sorted[upper] - sorted[lower])
     }
 
-    fun formatCompactNumber(value: Double): String {
+    fun formatCompactNumber(value: Double, locale: Locale = Locale.US): String {
         val absVal = kotlin.math.abs(value)
         return when {
-            absVal >= 1_000_000_000 -> String.format(Locale.US, "%.2fB", value / 1_000_000_000.0)
-            absVal >= 1_000_000 -> String.format(Locale.US, "%.2fM", value / 1_000_000.0)
-            absVal >= 10_000 -> String.format(Locale.US, "%.1fK", value / 1_000.0)
-            absVal >= 100 -> String.format(Locale.US, "%.1f", value)
-            else -> String.format(Locale.US, "%.2f", value)
+            absVal >= 1_000_000_000 -> String.format(locale, "%.2fB", value / 1_000_000_000.0)
+            absVal >= 1_000_000 -> String.format(locale, "%.2fM", value / 1_000_000.0)
+            absVal >= 10_000 -> String.format(locale, "%.1fK", value / 1_000.0)
+            absVal >= 100 -> String.format(locale, "%.1f", value)
+            else -> String.format(locale, "%.2f", value)
         }
     }
 
-    fun formatStatNumber(value: Double): String {
+    fun formatStatNumber(value: Double, locale: Locale = Locale.US): String {
         return if (value % 1.0 == 0.0 && kotlin.math.abs(value) < 1_000_000_000) {
-            String.format(Locale.US, "%.0f", value)
+            String.format(locale, "%.0f", value)
         } else {
-            String.format(Locale.US, "%.4f", value).trimEnd('0').trimEnd('.')
+            String.format(locale, "%.4f", value).trimEnd('0').trimEnd('.').trimEnd(',')
         }
     }
 }

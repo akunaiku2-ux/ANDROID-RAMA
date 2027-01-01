@@ -30,6 +30,8 @@ import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.ArrowDropDown
 import androidx.compose.material.icons.outlined.AutoStories
+import androidx.compose.material.icons.outlined.BookmarkAdd
+import androidx.compose.material.icons.outlined.BookmarkAdded
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material.icons.outlined.CheckCircle
@@ -50,6 +52,7 @@ import androidx.compose.material.icons.outlined.Stop
 import androidx.compose.material.icons.outlined.Sync
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -95,6 +98,8 @@ object UnimalIcons {
     // State toggle pairs
     val BookmarkOutline: ImageVector = Icons.Outlined.BookmarkBorder
     val BookmarkActive: ImageVector = Icons.Filled.Bookmark
+    val BookmarkAdd: ImageVector = Icons.Outlined.BookmarkAdd
+    val BookmarkAdded: ImageVector = Icons.Outlined.BookmarkAdded
     val StarOutline: ImageVector = Icons.Outlined.StarBorder
     val StarActive: ImageVector = Icons.Filled.Star
 
@@ -131,7 +136,7 @@ fun UnimalBrandMark(
     modifier: Modifier = Modifier,
     size: Dp = UnimalIconSize.Hero,
     showTile: Boolean = true,
-    tileColor: Color = UnimalEmeraldBrand,
+    tileColor: Color? = null,
     tint: Color = if (showTile) Color.White else LocalContentColor.current,
     contentDescription: String? = null
 ) {
@@ -140,7 +145,7 @@ fun UnimalBrandMark(
         Surface(
             modifier = modifier.size(size),
             shape = RoundedCornerShape(corner),
-            color = tileColor
+            color = tileColor ?: MaterialTheme.colorScheme.primary
         ) {
             Box(
                 modifier = Modifier.fillMaxSize(),

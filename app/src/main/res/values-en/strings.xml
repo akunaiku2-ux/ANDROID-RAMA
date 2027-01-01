@@ -1321,4 +1321,6 @@
     <string name="pdf_jump_go">Go</string>
     <string name="settings_high_contrast">High contrast</string>
     <string name="settings_high_contrast_hint">Stronger hairline/outline edges for low-vision readability.</string>
+    <string name="home_tile_empty">Empty</string>
+    <string name="home_tile_saved">Saved</string>
 </resources>

@@ -109,6 +109,7 @@ import id.ac.unimal.unimalone.tools.SampleAssetsLoader
 import kotlinx.coroutines.launch
 import id.ac.unimal.unimalone.design.bringFieldIntoViewOnFocus
 import id.ac.unimal.unimalone.design.autoFocusFieldOnShow
+import id.ac.unimal.unimalone.design.UnimalIcons
 import androidx.compose.ui.focus.FocusRequester
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -772,7 +773,7 @@ private fun ArticleMultiCard(
                 )
                 IconButton(onClick = onToggleSave, modifier = Modifier.size(48.dp)) {
                     Icon(
-                        imageVector = if (isSaved) Icons.Outlined.BookmarkAdded else Icons.Outlined.BookmarkAdd,
+                        imageVector = if (isSaved) UnimalIcons.BookmarkAdded else UnimalIcons.BookmarkAdd,
                         contentDescription = stringResource(R.string.jou_bookmark_article_cd),
                         tint = if (isSaved) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
                     )
@@ -845,7 +846,7 @@ private fun ArticleMultiCard(
                     SmallActionChip(Icons.Outlined.LockOpen, "Unpaywall", onUnpaywall)
                     SmallActionChip(Icons.Outlined.VerifiedUser, stringResource(R.string.jou_chip_check_retraction), onCheckRetraction)
                 }
-                SmallActionChip(Icons.Outlined.BookmarkAdd, "+ SLR", onSendSlr)
+                SmallActionChip(UnimalIcons.BookmarkAdd, "+ SLR", onSendSlr)
                 SmallActionChip(
                     if (article.openAccessPdfUrl != null) Icons.Outlined.PictureAsPdf else Icons.AutoMirrored.Outlined.OpenInNew,
                     if (article.openAccessPdfUrl != null) "PDF OA" else stringResource(R.string.jou_chip_open),
