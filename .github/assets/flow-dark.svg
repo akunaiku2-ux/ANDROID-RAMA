@@ -58,7 +58,7 @@
     }
     @keyframes b1 {
       0%,15% { stroke: #475358; }
-      17% { stroke: #A9D9BC; }
+      17% { stroke: #EBCB8B; }
       25%,100% { stroke: #475358; }
     }
     @keyframes p2 {
@@ -97,7 +97,7 @@
     }
     @keyframes b2 {
       0%,37% { stroke: #475358; }
-      39% { stroke: #A9D9BC; }
+      39% { stroke: #F2BE9C; }
       47%,100% { stroke: #475358; }
     }
     @keyframes p3 {
@@ -136,7 +136,7 @@
     }
     @keyframes b3 {
       0%,59% { stroke: #475358; }
-      61% { stroke: #A9D9BC; }
+      61% { stroke: #EEB3C4; }
       69%,100% { stroke: #475358; }
     }
     @keyframes p4 {
@@ -202,7 +202,7 @@
     }
     @keyframes n1 {
       0%,15% { fill-opacity: .85; }
-      17% { fill: #A9D9BC; fill-opacity: 1; }
+      17% { fill: #EBCB8B; fill-opacity: 1; }
       25%,100% { fill-opacity: .85; }
     }
     @keyframes pt2 {
@@ -219,7 +219,7 @@
     }
     @keyframes n2 {
       0%,37% { fill-opacity: .85; }
-      39% { fill: #A9D9BC; fill-opacity: 1; }
+      39% { fill: #F2BE9C; fill-opacity: 1; }
       47%,100% { fill-opacity: .85; }
     }
     @keyframes pt3 {
@@ -236,7 +236,7 @@
     }
     @keyframes n3 {
       0%,59% { fill-opacity: .85; }
-      61% { fill: #A9D9BC; fill-opacity: 1; }
+      61% { fill: #EEB3C4; fill-opacity: 1; }
       69%,100% { fill-opacity: .85; }
     }
     @keyframes pt4 {
@@ -276,78 +276,78 @@
   <circle cx="106" cy="940" r="3" class="mote" style="animation-delay:4s"/>
   <text x="64" y="200" class="mono sec" font-size="14" letter-spacing="1.6">JALUR PORTAL</text>
   <text x="64" y="676" class="mono sec" font-size="14" letter-spacing="1.6">JALUR AI · DATA PUBLIK</text>
-  <rect x="170" y="372" width="620" height="96" rx="22" class="glow" style="animation-name:g1"/>
-  <rect x="170" y="524" width="620" height="96" rx="22" class="glow" style="animation-name:g2"/>
-  <rect x="170" y="848" width="620" height="96" rx="22" class="glow" style="animation-name:g3"/>
-  <rect x="170" y="1000" width="620" height="96" rx="22" class="glow" style="animation-name:g4"/>
+  <rect x="170" y="372" width="620" height="96" rx="22" class="glow" style="animation-name:g1;fill:#EBCB8B"/>
+  <rect x="170" y="524" width="620" height="96" rx="22" class="glow" style="animation-name:g2;fill:#F2BE9C"/>
+  <rect x="170" y="848" width="620" height="96" rx="22" class="glow" style="animation-name:g3;fill:#EEB3C4"/>
+  <rect x="170" y="1000" width="620" height="96" rx="22" class="glow" style="animation-name:g4;fill:#A9D9BC"/>
   <path d="M480,316 L480,360" class="wire"/>
-  <path d="M480,320 L480,358" class="wirepulse" style="animation-name:w1"/>
+  <path d="M480,320 L480,358" class="wirepulse" style="animation-name:w1;stroke:#EBCB8B"/>
   <polygon points="471,358 489,358 480,369" class="head"/>
-  <circle cx="480" cy="324" r="6" class="pkt" style="animation-name:p1"/>
-    <circle cx="480" cy="324" r="4" class="pkt2" style="animation-name:pt1"/>
-    <circle cx="480" cy="324" r="2.5" class="pkt3" style="animation-name:ptt1"/>
+  <circle cx="480" cy="324" r="6" class="pkt" style="animation-name:p1;fill:#EBCB8B"/>
+    <circle cx="480" cy="324" r="4" class="pkt2" style="animation-name:pt1;fill:#EBCB8B"/>
+    <circle cx="480" cy="324" r="2.5" class="pkt3" style="animation-name:ptt1;fill:#EBCB8B"/>
   <circle cx="480" cy="372" r="11" class="ring" style="animation-name:r1"/>
   <path d="M480,468 L480,512" class="wire"/>
-  <path d="M480,472 L480,510" class="wirepulse" style="animation-name:w2"/>
+  <path d="M480,472 L480,510" class="wirepulse" style="animation-name:w2;stroke:#F2BE9C"/>
   <polygon points="471,510 489,510 480,521" class="head"/>
-  <circle cx="480" cy="476" r="6" class="pkt" style="animation-name:p2"/>
-    <circle cx="480" cy="476" r="4" class="pkt2" style="animation-name:pt2"/>
-    <circle cx="480" cy="476" r="2.5" class="pkt3" style="animation-name:ptt2"/>
+  <circle cx="480" cy="476" r="6" class="pkt" style="animation-name:p2;fill:#F2BE9C"/>
+    <circle cx="480" cy="476" r="4" class="pkt2" style="animation-name:pt2;fill:#F2BE9C"/>
+    <circle cx="480" cy="476" r="2.5" class="pkt3" style="animation-name:ptt2;fill:#F2BE9C"/>
   <circle cx="480" cy="524" r="11" class="ring" style="animation-name:r2"/>
   <path d="M480,792 L480,836" class="wire"/>
-  <path d="M480,796 L480,834" class="wirepulse" style="animation-name:w3"/>
+  <path d="M480,796 L480,834" class="wirepulse" style="animation-name:w3;stroke:#EEB3C4"/>
   <polygon points="471,834 489,834 480,845" class="head"/>
-  <circle cx="480" cy="800" r="6" class="pkt" style="animation-name:p3"/>
-    <circle cx="480" cy="800" r="4" class="pkt2" style="animation-name:pt3"/>
-    <circle cx="480" cy="800" r="2.5" class="pkt3" style="animation-name:ptt3"/>
+  <circle cx="480" cy="800" r="6" class="pkt" style="animation-name:p3;fill:#EEB3C4"/>
+    <circle cx="480" cy="800" r="4" class="pkt2" style="animation-name:pt3;fill:#EEB3C4"/>
+    <circle cx="480" cy="800" r="2.5" class="pkt3" style="animation-name:ptt3;fill:#EEB3C4"/>
   <circle cx="480" cy="848" r="11" class="ring" style="animation-name:r3"/>
   <path d="M480,944 L480,988" class="wire"/>
-  <path d="M480,948 L480,986" class="wirepulse" style="animation-name:w4"/>
+  <path d="M480,948 L480,986" class="wirepulse" style="animation-name:w4;stroke:#A9D9BC"/>
   <polygon points="471,986 489,986 480,997" class="head"/>
-  <circle cx="480" cy="952" r="6" class="pkt" style="animation-name:p4"/>
-    <circle cx="480" cy="952" r="4" class="pkt2" style="animation-name:pt4"/>
-    <circle cx="480" cy="952" r="2.5" class="pkt3" style="animation-name:ptt4"/>
+  <circle cx="480" cy="952" r="6" class="pkt" style="animation-name:p4;fill:#A9D9BC"/>
+    <circle cx="480" cy="952" r="4" class="pkt2" style="animation-name:pt4;fill:#A9D9BC"/>
+    <circle cx="480" cy="952" r="2.5" class="pkt3" style="animation-name:ptt4;fill:#A9D9BC"/>
   <circle cx="480" cy="1000" r="11" class="ring" style="animation-name:r4"/>
-  <rect x="170" y="220" width="620" height="96" rx="22" class="node"/>
+  <rect x="170" y="220" width="620" height="96" rx="22" style="fill:#2F3D47" class="node"/>
     <text x="754" y="254" text-anchor="end" class="mono sec" font-size="14" letter-spacing="1">01</text>
-  <circle cx="198" cy="244" r="4" class="acc"/>
+  <circle cx="198" cy="244" r="4" class="acc" style="fill:#A5CDE8"/>
   <text x="480.0" y="264.0" text-anchor="middle" class="mono ink" font-size="25" font-weight="600" letter-spacing=".4">Portal Akademik</text>
   <text x="480.0" y="304.0" text-anchor="middle" class="sans sec" font-size="18">login mahasiswa</text>
-  <rect x="170" y="372" width="620" height="96" rx="22" class="node nodeanim" style="animation-name:b1"/>
+  <rect x="170" y="372" width="620" height="96" rx="22" class="node nodeanim" style="animation-name:b1;fill:#453F2E"/>
     <text x="754" y="406" text-anchor="end" class="mono sec idxanim" style="animation-name:n1" font-size="14" letter-spacing="1">02</text>
-  <circle cx="198" cy="396" r="4" class="acc"/>
+  <circle cx="198" cy="396" r="4" class="acc" style="fill:#EBCB8B"/>
   <text x="480.0" y="416.0" text-anchor="middle" class="mono ink" font-size="25" font-weight="600" letter-spacing=".4">HTTPS-first</text>
   <text x="480.0" y="456.0" text-anchor="middle" class="sans sec" font-size="18">persetujuan HTTP</text>
-  <rect x="192" y="390.0" width="7" height="60" rx="3.5" class="acc"/>
-  <rect x="170" y="524" width="620" height="96" rx="22" class="node nodeanim" style="animation-name:b2"/>
+  <rect x="192" y="390.0" width="7" height="60" rx="3.5" class="acc" style="fill:#EBCB8B"/>
+  <rect x="170" y="524" width="620" height="96" rx="22" class="node nodeanim" style="animation-name:b2;fill:#473A30"/>
     <text x="754" y="558" text-anchor="end" class="mono sec idxanim" style="animation-name:n2" font-size="14" letter-spacing="1">03</text>
-  <circle cx="198" cy="548" r="4" class="acc"/>
+  <circle cx="198" cy="548" r="4" class="acc" style="fill:#F2BE9C"/>
   <text x="480.0" y="568.0" text-anchor="middle" class="mono ink" font-size="25" font-weight="600" letter-spacing=".4">Custom Tabs</text>
   <text x="480.0" y="608.0" text-anchor="middle" class="sans sec" font-size="18">browser eksternal</text>
-  <rect x="170" y="696" width="620" height="96" rx="22" class="node"/>
+  <rect x="170" y="696" width="620" height="96" rx="22" style="fill:#3B3648" class="node"/>
     <text x="754" y="730" text-anchor="end" class="mono sec" font-size="14" letter-spacing="1">04</text>
-  <circle cx="198" cy="720" r="4" class="acc"/>
+  <circle cx="198" cy="720" r="4" class="acc" style="fill:#C3B7EC"/>
   <text x="480.0" y="740.0" text-anchor="middle" class="mono ink" font-size="25" font-weight="600" letter-spacing=".4">Prompt Riset</text>
   <text x="480.0" y="780.0" text-anchor="middle" class="sans sec" font-size="18">abstrak &amp; data publik</text>
-  <rect x="170" y="848" width="620" height="96" rx="22" class="node nodeanim" style="animation-name:b3"/>
+  <rect x="170" y="848" width="620" height="96" rx="22" class="node nodeanim" style="animation-name:b3;fill:#45333B"/>
     <text x="754" y="882" text-anchor="end" class="mono sec idxanim" style="animation-name:n3" font-size="14" letter-spacing="1">05</text>
-  <circle cx="198" cy="872" r="4" class="acc"/>
+  <circle cx="198" cy="872" r="4" class="acc" style="fill:#EEB3C4"/>
   <text x="480.0" y="892.0" text-anchor="middle" class="mono ink" font-size="25" font-weight="600" letter-spacing=".4">PII Guard</text>
   <text x="480.0" y="932.0" text-anchor="middle" class="sans sec" font-size="18">NIM &amp; PII ditahan</text>
-  <rect x="192" y="866.0" width="7" height="60" rx="3.5" class="acc"/>
-  <rect x="170" y="1000" width="620" height="96" rx="22" class="node nodeanim" style="animation-name:b4"/>
+  <rect x="192" y="866.0" width="7" height="60" rx="3.5" class="acc" style="fill:#EEB3C4"/>
+  <rect x="170" y="1000" width="620" height="96" rx="22" class="node nodeanim" style="animation-name:b4;fill:#33423B"/>
     <text x="754" y="1034" text-anchor="end" class="mono sec idxanim" style="animation-name:n4" font-size="14" letter-spacing="1">06</text>
-  <circle cx="198" cy="1024" r="4" class="acc"/>
+  <circle cx="198" cy="1024" r="4" class="acc" style="fill:#A9D9BC"/>
   <text x="480.0" y="1044.0" text-anchor="middle" class="mono ink" font-size="25" font-weight="600" letter-spacing=".4">Firebase AI Logic</text>
   <text x="480.0" y="1084.0" text-anchor="middle" class="sans sec" font-size="18">Google Search Grounding</text>
-  <circle cx="480" cy="372" r="4.5" class="entrydot" style="animation-name:s1"/>
-  <rect x="420" y="432" width="120" height="4" rx="2" class="uline" style="animation-name:u1"/>
-  <circle cx="480" cy="524" r="4.5" class="entrydot" style="animation-name:s2"/>
-  <rect x="420" y="584" width="120" height="4" rx="2" class="uline" style="animation-name:u2"/>
-  <circle cx="480" cy="848" r="4.5" class="entrydot" style="animation-name:s3"/>
-  <rect x="420" y="908" width="120" height="4" rx="2" class="uline" style="animation-name:u3"/>
-  <circle cx="480" cy="1000" r="4.5" class="entrydot" style="animation-name:s4"/>
-  <rect x="420" y="1060" width="120" height="4" rx="2" class="uline" style="animation-name:u4"/>
+  <circle cx="480" cy="372" r="4.5" class="entrydot" style="animation-name:s1;fill:#EBCB8B"/>
+  <rect x="420" y="432" width="120" height="4" rx="2" class="uline" style="animation-name:u1;fill:#EBCB8B"/>
+  <circle cx="480" cy="524" r="4.5" class="entrydot" style="animation-name:s2;fill:#F2BE9C"/>
+  <rect x="420" y="584" width="120" height="4" rx="2" class="uline" style="animation-name:u2;fill:#F2BE9C"/>
+  <circle cx="480" cy="848" r="4.5" class="entrydot" style="animation-name:s3;fill:#EEB3C4"/>
+  <rect x="420" y="908" width="120" height="4" rx="2" class="uline" style="animation-name:u3;fill:#EEB3C4"/>
+  <circle cx="480" cy="1000" r="4.5" class="entrydot" style="animation-name:s4;fill:#A9D9BC"/>
+  <rect x="420" y="1060" width="120" height="4" rx="2" class="uline" style="animation-name:u4;fill:#A9D9BC"/>
 
   <circle cx="68" cy="1134" r="5" class="acc"/>
   <text x="82" y="1140" class="mono sec" font-size="13" letter-spacing=".8">PERMINTAAN</text>

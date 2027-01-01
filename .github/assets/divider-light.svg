@@ -27,11 +27,11 @@
     }
   </style>
   <line x1="24" y1="12" x2="936" y2="12" class="rule"/>
-  <path d="M300,4 L303,12 L300,20 L297,12 Z" class="acc spark" style="animation-delay:0s"/>
-  <path d="M520,4 L523,12 L520,20 L517,12 Z" class="acc spark" style="animation-delay:-1.6s"/>
-  <path d="M740,4 L743,12 L740,20 L737,12 Z" class="acc spark" style="animation-delay:-3.2s"/>
+  <path d="M300,4 L303,12 L300,20 L297,12 Z" class="acc spark" style="fill:#5B97BC;animation-delay:0s"/>
+  <path d="M520,4 L523,12 L520,20 L517,12 Z" class="acc spark" style="fill:#C79A3B;animation-delay:-1.6s"/>
+  <path d="M740,4 L743,12 L740,20 L737,12 Z" class="acc spark" style="fill:#D4879F;animation-delay:-3.2s"/>
   <rect x="24" y="11" width="16" height="2" rx="1" class="acc basepulse"/>
-  <rect x="24" y="11" width="6" height="2" rx="1" class="bead3"/>
-  <rect x="24" y="11" width="6" height="2" rx="1" class="bead2"/>
+  <rect x="24" y="11" width="6" height="2" rx="1" class="bead3" style="fill:#C79A3B"/>
+  <rect x="24" y="11" width="6" height="2" rx="1" class="bead2" style="fill:#5B97BC"/>
   <rect x="24" y="11" width="6" height="2" rx="1" class="bead"/>
 </svg>
