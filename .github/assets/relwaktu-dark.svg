@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="920" viewBox="0 0 960 920" role="img" aria-label="Rel waktu pengingat. Jam tercatat, WorkManager mengingatkan, ponsel menyala lagi, lalu kelas dimulai.">
+  <title>Rel waktu pengingat</title>
+  <desc>Pengingat kelas berjalan dari jam yang tercatat, WorkManager, penyalaan ponsel, sampai kelas dimulai.</desc>
+  <style>
+    .sans { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .ink { fill: #F3EEE3; }
+    .sec { fill: #F3EEE3; fill-opacity: .82; }
+    .acc { fill: #A9D9BC; }
+    .frame { fill: #272D30; stroke: #475358; stroke-width: 1; }
+    .node { fill: #333C40; stroke: #475358; stroke-width: 1; }
+    .rule { stroke: #475358; stroke-width: 1; fill: none; }
+    .wire { stroke: #F3EEE3; stroke-opacity: .55; stroke-width: 1.5; fill: none; }
+    .head { stroke: #F3EEE3; stroke-opacity: .55; stroke-width: 1.5; fill: #F3EEE3; fill-opacity: .55; }
+    .rail { stroke: #A9D9BC; stroke-opacity: .3; stroke-width: 2; fill: none; }
+    .railbead { fill: #A9D9BC; animation: railT 14s cubic-bezier(0.37, 0, 0.63, 1) infinite; transform-box: fill-box; transform-origin: center; }
+    @keyframes railT { 0% { transform: translateY(0); opacity: 0; } 5% { opacity: .95; } 95% { opacity: .95; } 100% { transform: translateY(516px); opacity: 0; } }
+    .handM { animation: spin 12s linear infinite; transform-box: fill-box; transform-origin: center; }
+    .handH { animation: spin 48s linear infinite; transform-box: fill-box; transform-origin: center; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .evcard { animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); animation-iteration-count: infinite; animation-duration: 14s; transform-box: fill-box; transform-origin: center; }
+    .evdot { animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); animation-iteration-count: infinite; animation-duration: 14s; transform-box: fill-box; transform-origin: center; }
+    @keyframes ev1 { 0%,17% { transform: scale(1); } 19% { transform: scale(1.02); } 25%,100% { transform: scale(1); } }
+    @keyframes ed1 { 0%,17% { transform: scale(1); } 18% { transform: scale(1.5); } 23%,100% { transform: scale(1); } }
+    @keyframes ev2 { 0%,41% { transform: scale(1); } 43% { transform: scale(1.02); } 49%,100% { transform: scale(1); } }
+    @keyframes ed2 { 0%,41% { transform: scale(1); } 42% { transform: scale(1.5); } 47%,100% { transform: scale(1); } }
+    @keyframes ev3 { 0%,65% { transform: scale(1); } 67% { transform: scale(1.02); } 73%,100% { transform: scale(1); } }
+    @keyframes ed3 { 0%,65% { transform: scale(1); } 66% { transform: scale(1.5); } 71%,100% { transform: scale(1); } }
+    @keyframes ev4 { 0%,89% { transform: scale(1); } 91% { transform: scale(1.02); } 97%,100% { transform: scale(1); } }
+    @keyframes ed4 { 0%,89% { transform: scale(1); } 90% { transform: scale(1.5); } 95%,100% { transform: scale(1); } }
+    @media (prefers-reduced-motion: reduce) {
+      .railbead, .handM, .handH, .evcard, .evdot { animation: none !important; }
+      .railbead { visibility: hidden; }
+    }
+  </style>
+
+  <rect x="0.5" y="0.5" width="959" height="919" rx="32" class="frame"/>
+  <text x="64" y="68" class="mono ink" font-size="27" font-weight="700" letter-spacing="2.5">REL WAKTU PENGINGAT</text>
+  <text x="64" y="106" class="sans sec" font-size="19">Dari jam yang tercatat sampai ponsel menyala lagi</text>
+  <line x1="64" y1="140" x2="896" y2="140" class="rule"/>
+  <g>
+    <circle cx="480" cy="232" r="56" class="node"/>
+    <circle cx="480" cy="232" r="56" fill="none" stroke="none"/>
+    <g class="handH"><line x1="480" y1="232" x2="462" y2="210" class="wire"/></g>
+    <g class="handM"><line x1="480" y1="232" x2="480" y2="192" class="wire"/></g>
+    <circle cx="480" cy="232" r="5" class="acc"/>
+  </g>
+  <line x1="480" y1="296" x2="480" y2="868" class="rail"/>
+  <circle cx="480" cy="306" r="6" class="railbead"/>
+  <line x1="444" y1="368" x2="472" y2="368" class="wire"/>
+  <circle cx="480" cy="368" r="7" class="evdot" style="fill:#A5CDE8;animation-name:ed1"/>
+  <g class="evcard" style="animation-name:ev1">
+    <rect x="84" y="316" width="360" height="104" rx="20" style="fill:#2F3D47" class="node"/>
+    <circle cx="116" cy="344" r="4.5" style="fill:#A5CDE8"/>
+    <text x="134" y="358" class="sans ink" font-size="21" font-weight="700">Jam tercatat</text>
+    <text x="134" y="388" class="sans sec" font-size="16">Jadwal wajib punya</text>
+    <text x="134" y="410" class="sans sec" font-size="16">jam yang valid</text>
+  </g>
+  <line x1="488" y1="520" x2="516" y2="520" class="wire"/>
+  <circle cx="480" cy="520" r="7" class="evdot" style="fill:#EBCB8B;animation-name:ed2"/>
+  <g class="evcard" style="animation-name:ev2">
+    <rect x="516" y="468" width="360" height="104" rx="20" style="fill:#453F2E" class="node"/>
+    <circle cx="548" cy="496" r="4.5" style="fill:#EBCB8B"/>
+    <text x="566" y="510" class="sans ink" font-size="21" font-weight="700">WorkManager mengingatkan</text>
+    <text x="566" y="540" class="sans sec" font-size="16">Pengingat kelas</text>
+    <text x="566" y="562" class="sans sec" font-size="16">terjadwal otomatis</text>
+  </g>
+  <line x1="444" y1="672" x2="472" y2="672" class="wire"/>
+  <circle cx="480" cy="672" r="7" class="evdot" style="fill:#F2BE9C;animation-name:ed3"/>
+  <g class="evcard" style="animation-name:ev3">
+    <rect x="84" y="620" width="360" height="104" rx="20" style="fill:#473A30" class="node"/>
+    <circle cx="116" cy="648" r="4.5" style="fill:#F2BE9C"/>
+    <text x="134" y="662" class="sans ink" font-size="21" font-weight="700">Ponsel menyala lagi</text>
+    <text x="134" y="692" class="sans sec" font-size="16">BootRescheduleReceiver</text>
+    <text x="134" y="714" class="sans sec" font-size="16">menjadwalkan ulang</text>
+  </g>
+  <line x1="488" y1="824" x2="516" y2="824" class="wire"/>
+  <circle cx="480" cy="824" r="7" class="evdot" style="fill:#A9D9BC;animation-name:ed4"/>
+  <g class="evcard" style="animation-name:ev4">
+    <rect x="516" y="772" width="360" height="104" rx="20" style="fill:#33423B" class="node"/>
+    <circle cx="548" cy="800" r="4.5" style="fill:#A9D9BC"/>
+    <text x="566" y="814" class="sans ink" font-size="21" font-weight="700">Kelas dimulai</text>
+    <text x="566" y="844" class="sans sec" font-size="16">Pengingat tiba</text>
+    <text x="566" y="866" class="sans sec" font-size="16">di jam yang tercatat</text>
+  </g>
+
+</svg>
