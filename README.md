@@ -2,7 +2,7 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/assets/hero-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset=".github/assets/hero-light.svg">
-    <img src=".github/assets/hero-light.svg" alt="Unimal One, rak skripsi yang ikut pulang saat wifi mati" width="740">
+    <img src=".github/assets/hero-light.svg" alt="Unimal One, rak skripsi yang ikut pulang saat wifi mati" width="720">
   </picture>
 </p>
 
@@ -30,7 +30,7 @@ Ia punya satu sifat yang agak keras kepala. Sebelum data meninggalkan perangkat,
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/assets/jendela-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset=".github/assets/jendela-light.svg">
-    <img src=".github/assets/jendela-light.svg" alt="Jendela kampus di malam hari dengan bulan sabit dan jendela menyala pastel" width="860">
+    <img src=".github/assets/jendela-light.svg" alt="Jendela kampus di malam hari dengan bulan sabit dan jendela menyala pastel" width="800">
   </picture>
 </p>
 
@@ -42,7 +42,7 @@ Rak ini tidak menarik seluruh lemari sekaligus. Ia membaca RAMA halaman demi hal
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/assets/arch-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset=".github/assets/arch-light.svg">
-    <img src=".github/assets/arch-light.svg" alt="Alur vertikal OAI-PMH 2.0 dari atas ke bawah lewat OkHttp TLS, OaiXmlParser, Room FTS5, pencarian offline, hingga ekspor sitasi dan aset lokal" width="720">
+    <img src=".github/assets/arch-light.svg" alt="Alur vertikal OAI-PMH 2.0 dari atas ke bawah lewat OkHttp TLS, OaiXmlParser, Room FTS5, pencarian offline, hingga ekspor sitasi dan aset lokal" width="660">
   </picture>
 </p>
 
@@ -68,7 +68,7 @@ Setiap baris di bawah ini bisa kamu cek sendiri di kode atau di [catatan rilis v
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/assets/katalog-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset=".github/assets/katalog-light.svg">
-    <img src=".github/assets/katalog-light.svg" alt="Enam kartu katalog pastel untuk RAMA, Portal Akademik, pencarian dan sitasi, alat akademik, pemindai, dan asisten riset" width="760">
+    <img src=".github/assets/katalog-light.svg" alt="Enam kartu katalog pastel untuk RAMA, Portal Akademik, pencarian dan sitasi, alat akademik, pemindai, dan asisten riset" width="680">
   </picture>
 </p>
 
@@ -78,7 +78,7 @@ Setiap baris di bawah ini bisa kamu cek sendiri di kode atau di [catatan rilis v
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/assets/kompas-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset=".github/assets/kompas-light.svg">
-    <img src=".github/assets/kompas-light.svg" alt="Kompas riset dengan jarum berayun dan empat arah jurnal, open data, RSS, dan peta riset" width="740">
+    <img src=".github/assets/kompas-light.svg" alt="Kompas riset dengan jarum berayun dan empat arah jurnal, open data, RSS, dan peta riset" width="700">
   </picture>
 </p>
 
@@ -88,7 +88,7 @@ Setiap baris di bawah ini bisa kamu cek sendiri di kode atau di [catatan rilis v
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/assets/laci-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset=".github/assets/laci-light.svg">
-    <img src=".github/assets/laci-light.svg" alt="Bingkai ponsel berisi delapan ikon jalan pintas RAMA, Portal, Jadwal, IPK, Pindai, Bookmark, Sitasi, dan Asisten" width="680">
+    <img src=".github/assets/laci-light.svg" alt="Bingkai ponsel berisi delapan ikon jalan pintas RAMA, Portal, Jadwal, IPK, Pindai, Bookmark, Sitasi, dan Asisten" width="620">
   </picture>
 </p>
 
@@ -102,7 +102,7 @@ Dua jalur boleh keluar dari perangkat, dan keduanya melewati satu pintu. Pintu p
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/assets/flow-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset=".github/assets/flow-light.svg">
-    <img src=".github/assets/flow-light.svg" alt="Jalur Portal HTTPS-first dengan persetujuan HTTP, dan jalur AI publik dengan gerbang PII sebelum prompt meninggalkan perangkat" width="720">
+    <img src=".github/assets/flow-light.svg" alt="Jalur Portal HTTPS-first dengan persetujuan HTTP, dan jalur AI publik dengan gerbang PII sebelum prompt meninggalkan perangkat" width="660">
   </picture>
 </p>
 
@@ -112,7 +112,7 @@ Bagian ini sengaja dibuat membosankan, karena angka-angka di bawahnya harus teta
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/assets/zona-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset=".github/assets/zona-light.svg">
-    <img src=".github/assets/zona-light.svg" alt="Peta tiga zona data, permintaan Portal dan RAMA di atas, penjagaan HTTPS dan PII di tengah, lalu data yang menetap di perangkat di bawah" width="720">
+    <img src=".github/assets/zona-light.svg" alt="Peta tiga zona data, permintaan Portal dan RAMA di atas, penjagaan HTTPS dan PII di tengah, lalu data yang menetap di perangkat di bawah" width="660">
   </picture>
 </p>
 
@@ -137,7 +137,7 @@ Pengecualian cleartext untuk `portal.unimal.ac.id` baru dipakai setelah kamu men
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/assets/relwaktu-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset=".github/assets/relwaktu-light.svg">
-    <img src=".github/assets/relwaktu-light.svg" alt="Rel waktu pengingat dari jam yang tercatat, WorkManager, ponsel menyala lagi, sampai kelas dimulai" width="720">
+    <img src=".github/assets/relwaktu-light.svg" alt="Rel waktu pengingat dari jam yang tercatat, WorkManager, ponsel menyala lagi, sampai kelas dimulai" width="640">
   </picture>
 </p>
 
