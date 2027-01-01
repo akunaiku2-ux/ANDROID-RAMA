@@ -67,8 +67,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.ui.res.stringResource
+import com.example.R
 import id.ac.unimal.unimalone.design.rememberSaveableScrollState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -119,28 +123,50 @@ fun JournalMultiSourceView(
     val semantic = LocalSemanticColors.current
     val scope = rememberCoroutineScope()
     val aiService = remember { ResearchAiService() }
+    val copiedFormat = stringResource(R.string.jou_copied_format)
+    val sampleQueryFormat = stringResource(R.string.jou_sample_query_format)
+    val queryRequiredMsg = stringResource(R.string.jou_query_required_msg)
+    val sourceRequiredMsg = stringResource(R.string.jou_source_required_msg)
+    val aiTopicRequiredMsg = stringResource(R.string.jou_ai_topic_required_msg)
+    val aiWebFailedMsg = stringResource(R.string.jou_ai_web_failed_msg)
+    val bookmarkRemovedMsg = stringResource(R.string.jou_bookmark_removed_msg)
+    val bookmarkSavedMsg = stringResource(R.string.jou_bookmark_saved_msg)
+    val abstractUnavailableMsg = stringResource(R.string.sqx_abstract_unavailable)
+    val summaryFailedFormat = stringResource(R.string.jou_summary_failed_format)
+    val networkErrorFallback = stringResource(R.string.jou_network_error_fallback)
+    val doiUnavailableMsg = stringResource(R.string.jou_doi_unavailable_msg)
+    val unpaywallEmailMsg = stringResource(R.string.jou_unpaywall_email_msg)
+    val unpaywallNotFoundMsg = stringResource(R.string.jou_unpaywall_not_found_msg)
+    val retractedWarningMsg = stringResource(R.string.jou_retracted_warning_msg)
+    val retractionSafeMsg = stringResource(R.string.jou_retraction_safe_msg)
+    val sourceLinkUnavailableMsg = stringResource(R.string.jou_source_link_unavailable_msg)
+    val orcidReportNoticeFormat = stringResource(R.string.jou_orcid_report_notice_format)
 
     var query by rememberSaveable { mutableStateOf("") }
     var yearFromText by rememberSaveable { mutableStateOf("") }
     var oaOnly by rememberSaveable { mutableStateOf(false) }
-    var selectedPublisher by remember { mutableStateOf(PublisherFilter.ALL) }
-    var selectedSources by remember {
-        mutableStateOf(setOf(JournalSource.OPENALEX, JournalSource.CROSSREF, JournalSource.DOAJ))
-    }
+    var selectedPublisherOrdinal by rememberSaveable { mutableIntStateOf(PublisherFilter.ALL.ordinal) }
+    val selectedPublisher = PublisherFilter.entries.getOrElse(selectedPublisherOrdinal) { PublisherFilter.ALL }
+    var selectedSources by rememberSaveable(
+        saver = listSaver<Set<JournalSource>, String>(
+            save = { sources -> sources.map { it.name } },
+            restore = { names -> names.mapNotNull { runCatching { JournalSource.valueOf(it) }.getOrNull() }.toSet() }
+        )
+    ) { mutableStateOf(setOf(JournalSource.OPENALEX, JournalSource.CROSSREF, JournalSource.DOAJ)) }
 
     var isLoading by rememberSaveable { mutableStateOf(false) }
     var report by remember { mutableStateOf<MultiSourceSearchReport?>(null) }
-    var errorText by remember { mutableStateOf<String?>(null) }
+    var errorText by rememberSaveable { mutableStateOf<String?>(null) }
 
     // AI Web Grounding state
     var showAiWebGrounding by rememberSaveable { mutableStateOf(false) }
     var aiWebLoading by rememberSaveable { mutableStateOf(false) }
     var aiWebAnswer by rememberSaveable { mutableStateOf("") }
     var aiWebSources by remember { mutableStateOf<List<GroundingSource>>(emptyList()) }
-    var aiWebError by remember { mutableStateOf<String?>(null) }
+    var aiWebError by rememberSaveable { mutableStateOf<String?>(null) }
 
     // Abstract AI summary dialog state
-    var summaryTitle by remember { mutableStateOf<String?>(null) }
+    var summaryTitle by rememberSaveable { mutableStateOf<String?>(null) }
     var summaryContent by rememberSaveable { mutableStateOf("") }
     var summaryLoading by rememberSaveable { mutableStateOf(false) }
 
@@ -163,7 +189,7 @@ fun JournalMultiSourceView(
             val curIdx = presets.journals.indexOf(query)
             val nextQuery = presets.journals[(curIdx + 1) % presets.journals.size]
             query = nextQuery
-            onShowMessage("Contoh kueri asli dimuat: \"$nextQuery\". Tekan Cari untuk memanggil API jurnal live.")
+            onShowMessage(sampleQueryFormat.format(nextQuery))
         },
         onClearSample = {
             query = ""
@@ -190,17 +216,17 @@ fun JournalMultiSourceView(
     fun copyText(label: String, text: String) {
         val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         cm.setPrimaryClip(ClipData.newPlainText(label, text))
-        onShowMessage("$label disalin.")
+        onShowMessage(copiedFormat.format(label))
     }
 
     fun runSearch() {
         val q = query.trim()
         if (q.isEmpty()) {
-            onShowMessage("Masukkan kata kunci pencarian terlebih dahulu.")
+            onShowMessage(queryRequiredMsg)
             return
         }
         if (selectedSources.isEmpty()) {
-            onShowMessage("Pilih minimal satu sumber API.")
+            onShowMessage(sourceRequiredMsg)
             return
         }
         scope.launch {
@@ -230,7 +256,7 @@ fun JournalMultiSourceView(
     fun runAiWebSearch() {
         val q = query.trim()
         if (q.isEmpty()) {
-            onShowMessage("Masukkan topik untuk pencarian web AI.")
+            onShowMessage(aiTopicRequiredMsg)
             return
         }
         showAiWebGrounding = true
@@ -249,7 +275,7 @@ fun JournalMultiSourceView(
                     aiWebSources = upd.sources
                 }
             } catch (e: Exception) {
-                aiWebError = e.message ?: "Gagal menjalankan pencarian web AI."
+                aiWebError = e.message ?: aiWebFailedMsg
             } finally {
                 aiWebLoading = false
             }
@@ -278,7 +304,7 @@ fun JournalMultiSourceView(
                     TextField(
                         value = query,
                         onValueChange = { query = it },
-                        placeholder = { Text("Topik, judul, atau kata kunci") },
+                        placeholder = { Text(stringResource(R.string.jou_query_placeholder)) },
                         singleLine = true,
                         shape = RoundedCornerShape(10.dp),
                         colors = fieldColors,
@@ -290,11 +316,11 @@ fun JournalMultiSourceView(
                         onClick = onOpenApiKeys,
                         modifier = Modifier.size(48.dp)
                     ) {
-                        Icon(Icons.Outlined.Key, contentDescription = "Kelola kunci API")
+                        Icon(Icons.Outlined.Key, contentDescription = stringResource(R.string.jou_api_keys_cd))
                     }
                 }
 
-                Text("Sumber API (multi-sumber & dedup DOI):", style = MaterialTheme.typography.labelMedium)
+                Text(stringResource(R.string.jou_sources_label), style = MaterialTheme.typography.labelMedium)
                 Row(
                     modifier = Modifier.horizontalScroll(rememberSaveableScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -315,7 +341,7 @@ fun JournalMultiSourceView(
                     }
                 }
 
-                Text("Filter Penerbit Besar (Crossref Prefix):", style = MaterialTheme.typography.labelMedium)
+                Text(stringResource(R.string.jou_publisher_filter_label), style = MaterialTheme.typography.labelMedium)
                 Row(
                     modifier = Modifier.horizontalScroll(rememberSaveableScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
@@ -324,7 +350,7 @@ fun JournalMultiSourceView(
                         MinimalFilterPill(
                             label = pub.label,
                             selected = selectedPublisher == pub,
-                            onClick = { selectedPublisher = pub }
+                            onClick = { selectedPublisherOrdinal = pub.ordinal }
                         )
                     }
                 }
@@ -337,7 +363,7 @@ fun JournalMultiSourceView(
                     TextField(
                         value = yearFromText,
                         onValueChange = { if (it.length <= 4) yearFromText = it.filter(Char::isDigit) },
-                        placeholder = { Text("Dari tahun") },
+                        placeholder = { Text(stringResource(R.string.jou_year_from_placeholder)) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                         shape = RoundedCornerShape(10.dp),
@@ -345,7 +371,7 @@ fun JournalMultiSourceView(
                         modifier = Modifier.weight(0.9f)
                     )
                     MinimalFilterPill(
-                        label = "Open Access",
+                        label = stringResource(R.string.jou_open_access),
                         selected = oaOnly,
                         onClick = { oaOnly = !oaOnly }
                     )
@@ -379,7 +405,7 @@ fun JournalMultiSourceView(
                         } else {
                             Icon(Icons.Outlined.Search, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text("Cari Jurnal")
+                            Text(stringResource(R.string.jou_search_journals_button))
                         }
                     }
                     OutlinedButton(
@@ -390,7 +416,7 @@ fun JournalMultiSourceView(
                     ) {
                         Icon(Icons.Outlined.Public, contentDescription = null, modifier = Modifier.size(17.dp))
                         Spacer(Modifier.width(5.dp))
-                        Text("AI Web")
+                        Text(stringResource(R.string.jou_ai_web_button))
                     }
                 }
 
@@ -413,7 +439,7 @@ fun JournalMultiSourceView(
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                                 ) {
-                                    Text("Cari di ${portal.label}", style = MaterialTheme.typography.labelSmall)
+                                    Text(stringResource(R.string.jou_search_in_portal_format, portal.label), style = MaterialTheme.typography.labelSmall)
                                     Icon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = null, modifier = Modifier.size(12.dp))
                                 }
                             }
@@ -439,12 +465,12 @@ fun JournalMultiSourceView(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "Hasil Web Grounding: verifikasi DOI sebelum disitir",
+                            text = stringResource(R.string.jou_grounding_title),
                             style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold),
                             color = MaterialTheme.colorScheme.onSecondaryContainer,
                             modifier = Modifier.weight(1f)
                         )
-                        TextButton(onClick = { showAiWebGrounding = false }) { Text("Tutup") }
+                        TextButton(onClick = { showAiWebGrounding = false }) { Text(stringResource(R.string.jou_close_button)) }
                     }
                     if (aiWebLoading && aiWebAnswer.isBlank()) {
                         CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
@@ -455,7 +481,7 @@ fun JournalMultiSourceView(
                     }
                     if (aiWebSources.isNotEmpty()) {
                         HorizontalDivider(thickness = 0.5.dp, color = semantic.hairline)
-                        Text("Tautan Sumber Asli (groundingMetadata):", style = MaterialTheme.typography.labelSmall)
+                        Text(stringResource(R.string.jou_grounding_sources_label), style = MaterialTheme.typography.labelSmall)
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             aiWebSources.forEach { src ->
                                 Surface(
@@ -486,7 +512,7 @@ fun JournalMultiSourceView(
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         rep.notices.forEach { note ->
                             Text(
-                                text = "ℹ $note",
+                                text = stringResource(R.string.jou_notice_row, note),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -504,7 +530,7 @@ fun JournalMultiSourceView(
                     ) {
                         Column(modifier = Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             rep.sourceErrors.forEach { (src, msg) ->
-                                Text("• ${src.label}: $msg", style = MaterialTheme.typography.bodySmall)
+                                Text(stringResource(R.string.jou_source_error_row, src.label, msg), style = MaterialTheme.typography.bodySmall)
                             }
                         }
                     }
@@ -512,7 +538,7 @@ fun JournalMultiSourceView(
             }
             item(key = "count_summary") {
                 Text(
-                    text = "${rep.articles.size} artikel unik (dari ${rep.rawCountBeforeDedup} hasil sebelum deduplikasi DOI/judul)",
+                    text = stringResource(R.string.jou_articles_count_format, rep.articles.size, rep.rawCountBeforeDedup),
                     style = MaterialTheme.typography.labelMedium.merge(TabularNumericStyle),
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -529,12 +555,12 @@ fun JournalMultiSourceView(
                             if (isSaved) localSavedIds.remove(art.id) else localSavedIds.add(art.id)
                             prefs.edit().putStringSet("ids", localSavedIds.toSet()).apply()
                         }
-                        onShowMessage(if (isSaved) "Bookmark dihapus." else "Artikel disimpan ke bookmark lokal.")
+                        onShowMessage(if (isSaved) bookmarkRemovedMsg else bookmarkSavedMsg)
                     },
                     onSummarizeAi = {
                         summaryTitle = art.title
                         if (art.abstractText.isNullOrBlank()) {
-                            summaryContent = "Abstrak tidak tersedia dari sumber."
+                            summaryContent = abstractUnavailableMsg
                             summaryLoading = false
                         } else {
                             summaryContent = ""
@@ -548,7 +574,7 @@ fun JournalMultiSourceView(
                                         summaryContent = upd.text
                                     }
                                 } catch (e: Exception) {
-                                    summaryContent = "Gagal meringkas: ${e.message ?: "kesalahan jaringan"}"
+                                    summaryContent = summaryFailedFormat.format(e.message ?: networkErrorFallback)
                                 } finally {
                                     summaryLoading = false
                                 }
@@ -556,10 +582,10 @@ fun JournalMultiSourceView(
                         }
                     },
                     onUnpaywall = {
-                        val doi = art.doi ?: return@ArticleMultiCard onShowMessage("DOI tidak tersedia.")
+                        val doi = art.doi ?: return@ArticleMultiCard onShowMessage(doiUnavailableMsg)
                         val email = apiKeyVault.getKey(ExternalApiKey.UNPAYWALL_EMAIL)
                         if (email.isNullOrBlank()) {
-                            onShowMessage("Isi Email Unpaywall dulu di ikon kunci API.")
+                            onShowMessage(unpaywallEmailMsg)
                             onOpenApiKeys()
                             return@ArticleMultiCard
                         }
@@ -570,7 +596,7 @@ fun JournalMultiSourceView(
                                     if (url != null) {
                                         ExternalIntentHelper.openCampusUrl(context, url, false, allowAnyPublicWebSource = true)
                                     } else {
-                                        onShowMessage("Tidak ditemukan versi Open Access legal di Unpaywall.")
+                                        onShowMessage(unpaywallNotFoundMsg)
                                     }
                                 }
                                 is AppResult.Failure -> onShowMessage(res.error.userMessage)
@@ -578,13 +604,10 @@ fun JournalMultiSourceView(
                         }
                     },
                     onCheckRetraction = {
-                        val doi = art.doi ?: return@ArticleMultiCard onShowMessage("DOI tidak tersedia.")
+                        val doi = art.doi ?: return@ArticleMultiCard onShowMessage(doiUnavailableMsg)
                         scope.launch {
                             when (val res = MultiSourceJournalClient.checkRetractionStatus(doi)) {
-                                is AppResult.Success -> onShowMessage(
-                                    if (res.data) "PERINGATAN: Artikel ini terindikasi RETRACTED di Crossref!"
-                                    else "Aman: Tidak ada catatan retraction di Crossref."
-                                )
+                                is AppResult.Success -> onShowMessage(if (res.data) retractedWarningMsg else retractionSafeMsg)
                                 is AppResult.Failure -> onShowMessage(res.error.userMessage)
                             }
                         }
@@ -632,7 +655,7 @@ fun JournalMultiSourceView(
                         if (!url.isNullOrBlank()) {
                             ExternalIntentHelper.openCampusUrl(context, url, false, allowAnyPublicWebSource = true)
                         } else {
-                            onShowMessage("Tautan sumber tidak tersedia.")
+                            onShowMessage(sourceLinkUnavailableMsg)
                         }
                     }
                 )
@@ -650,7 +673,7 @@ fun JournalMultiSourceView(
                     Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(errorText!!, style = MaterialTheme.typography.bodySmall)
                         Button(onClick = { runSearch() }, shape = RoundedCornerShape(10.dp)) {
-                            Text("Coba Ulang")
+                            Text(stringResource(R.string.jou_retry_button))
                         }
                     }
                 }
@@ -663,7 +686,7 @@ fun JournalMultiSourceView(
             onDismissRequest = { summaryTitle = null },
             containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
             shape = RoundedCornerShape(20.dp),
-            title = { Text("Ringkasan Abstrak Asli", style = MaterialTheme.typography.titleMedium) },
+            title = { Text(stringResource(R.string.jou_abstract_summary_title), style = MaterialTheme.typography.titleMedium) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(title, style = MaterialTheme.typography.labelLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -674,7 +697,7 @@ fun JournalMultiSourceView(
                     }
                 }
             },
-            confirmButton = { TextButton(onClick = { summaryTitle = null }) { Text("Tutup") } }
+            confirmButton = { TextButton(onClick = { summaryTitle = null }) { Text(stringResource(R.string.jou_close_button)) } }
         )
     }
 
@@ -683,7 +706,7 @@ fun JournalMultiSourceView(
             onDismissRequest = { showOrcidDialog = false },
             containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
             shape = RoundedCornerShape(20.dp),
-            title = { Text("Tarik Karya ORCID Publik", style = MaterialTheme.typography.titleMedium) },
+            title = { Text(stringResource(R.string.jou_orcid_title), style = MaterialTheme.typography.titleMedium) },
             text = {
                 TextField(
                     value = orcidInput,
@@ -703,15 +726,15 @@ fun JournalMultiSourceView(
                         isLoading = true
                         when (val res = MultiSourceJournalClient.fetchOrcidWorks(id)) {
                             is AppResult.Success -> {
-                                report = MultiSourceSearchReport(res.data, emptyMap(), listOf("Daftar karya publik ORCID $id"), res.data.size)
+                                report = MultiSourceSearchReport(res.data, emptyMap(), listOf(orcidReportNoticeFormat.format(id)), res.data.size)
                             }
                             is AppResult.Failure -> onShowMessage(res.error.userMessage)
                         }
                         isLoading = false
                     }
-                }) { Text("Ambil") }
+                }) { Text(stringResource(R.string.jou_orcid_fetch_button)) }
             },
-            dismissButton = { TextButton(onClick = { showOrcidDialog = false }) { Text("Batal") } }
+            dismissButton = { TextButton(onClick = { showOrcidDialog = false }) { Text(stringResource(R.string.action_cancel)) } }
         )
     }
 }
@@ -732,6 +755,8 @@ private fun ArticleMultiCard(
     onOpenSource: () -> Unit
 ) {
     val semantic = LocalSemanticColors.current
+    val andOthersSuffix = stringResource(R.string.jou_and_others)
+    val citationsFormat = stringResource(R.string.jou_citations_count_format)
     Surface(
         shape = RoundedCornerShape(16.dp),
         color = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -748,7 +773,7 @@ private fun ArticleMultiCard(
                 IconButton(onClick = onToggleSave, modifier = Modifier.size(48.dp)) {
                     Icon(
                         imageVector = if (isSaved) Icons.Outlined.BookmarkAdded else Icons.Outlined.BookmarkAdd,
-                        contentDescription = "Bookmark artikel",
+                        contentDescription = stringResource(R.string.jou_bookmark_article_cd),
                         tint = if (isSaved) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline
                     )
                 }
@@ -759,16 +784,16 @@ private fun ArticleMultiCard(
                     Row(modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Outlined.WarningAmber, contentDescription = null, modifier = Modifier.size(14.dp), tint = MaterialTheme.colorScheme.error)
                         Spacer(Modifier.width(4.dp))
-                        Text("RETRACTED", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.error)
+                        Text(stringResource(R.string.jou_retracted_badge), style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold), color = MaterialTheme.colorScheme.error)
                     }
                 }
             }
 
             val meta = buildList {
-                if (article.authors.isNotEmpty()) add(article.authors.take(3).joinToString(", ") + if (article.authors.size > 3) " dkk." else "")
+                if (article.authors.isNotEmpty()) add(article.authors.take(3).joinToString(", ") + if (article.authors.size > 3) andOthersSuffix else "")
                 article.year?.let { add(it.toString()) }
                 article.venue?.let { add(it) }
-                if (article.citedByCount > 0) add("${article.citedByCount} sitasi")
+                if (article.citedByCount > 0) add(citationsFormat.format(article.citedByCount))
             }.joinToString(" · ")
             if (meta.isNotEmpty()) {
                 Text(meta, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -812,18 +837,18 @@ private fun ArticleMultiCard(
             }
 
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                SmallActionChip(Icons.Outlined.Summarize, "Ringkas AI", onSummarizeAi)
-                SmallActionChip(Icons.Outlined.FormatQuote, "Sitasi", onSendCitation)
+                SmallActionChip(Icons.Outlined.Summarize, stringResource(R.string.jou_chip_summarize_ai), onSummarizeAi)
+                SmallActionChip(Icons.Outlined.FormatQuote, stringResource(R.string.jou_chip_citation), onSendCitation)
                 SmallActionChip(Icons.Outlined.ContentCopy, ".bib", onCopyBib)
                 SmallActionChip(Icons.Outlined.ContentCopy, ".ris", onCopyRis)
                 if (article.doi != null) {
                     SmallActionChip(Icons.Outlined.LockOpen, "Unpaywall", onUnpaywall)
-                    SmallActionChip(Icons.Outlined.VerifiedUser, "Cek Retract", onCheckRetraction)
+                    SmallActionChip(Icons.Outlined.VerifiedUser, stringResource(R.string.jou_chip_check_retraction), onCheckRetraction)
                 }
                 SmallActionChip(Icons.Outlined.BookmarkAdd, "+ SLR", onSendSlr)
                 SmallActionChip(
                     if (article.openAccessPdfUrl != null) Icons.Outlined.PictureAsPdf else Icons.AutoMirrored.Outlined.OpenInNew,
-                    if (article.openAccessPdfUrl != null) "PDF OA" else "Buka",
+                    if (article.openAccessPdfUrl != null) "PDF OA" else stringResource(R.string.jou_chip_open),
                     onOpenSource
                 )
             }
