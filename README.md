@@ -23,7 +23,8 @@ Ada malam ketika skripsi belum kelar, wifi kos sudah diam, dan satu-satunya jend
 
 Ia punya satu sifat yang agak keras kepala. Sebelum data meninggalkan perangkat, ia berhenti sebentar dan bertanya dulu. Nomor induk mahasiswa itu rahasia, dan ia tidak menyerahkannya begitu saja, termasuk kepada layanan AI yang kelihatannya ramah.
 
-> **Disclaimer Tidak Resmi.** Unimal One — Aplikasi Tidak Resmi Pendamping Mahasiswa Universitas Malikussaleh. Aplikasi ini dikembangkan secara independen dan tidak berafiliasi, tidak dikelola, serta tidak mewakili Universitas Malikussaleh atau unit pengelola sistem akademik kampus.
+> [!IMPORTANT]
+> Unimal One adalah aplikasi tidak resmi pendamping mahasiswa Universitas Malikussaleh. Ia dikembangkan secara independen dan tidak berafiliasi, tidak dikelola, serta tidak mewakili Universitas Malikussaleh atau unit pengelola sistem akademik kampus.
 
 <p align="center">
   <picture>
@@ -33,7 +34,7 @@ Ia punya satu sifat yang agak keras kepala. Sebelum data meninggalkan perangkat,
   </picture>
 </p>
 
-Rak ini tidak menarik seluruh lemari sekaligus. Ia membaca RAMA halaman demi halaman, dan kalau sinyal putus di tengah jalan, ia ingat di mana terakhir berhenti. Datestamp dan `resumptionToken` menjaga titik henti itu, jadi kamu tidak perlu mengulang dari halaman pertama.
+Rak ini tidak menarik seluruh lemari sekaligus. Ia membaca RAMA halaman demi halaman, dan kalau sinyal putus di tengah jalan, ia ingat titik terakhir ketika ia berhenti. Datestamp dan `resumptionToken` menjaga titik henti itu, jadi kamu tidak perlu mengulang dari halaman pertama.
 
 <p align="center">
   <picture>
@@ -139,7 +140,7 @@ Alasan setiap izin tercatat di `app/src/main/AndroidManifest.xml`. Panduan pemak
 
 Aturan header lisensi Apache-2.0, catatan dev santai pada berkas sumber, dan isolasi data contoh sintetis ada di [AGENTS.md](AGENTS.md). Agen yang menyentuh repositori ini membaca [.agents/skills/repo-readme/SKILL.md](.agents/skills/repo-readme/SKILL.md) lebih dulu. Kalau fitur atau arsitektur berubah, README dan diagramnya ikut berubah di PR yang sama. Perubahan kecil di dalam kode tidak perlu mengusik surat ini.
 
-Workflow [readme-guard.yml](.github/workflows/readme-guard.yml) memeriksa XML SVG, batas ukuran, `prefers-reduced-motion`, tautan relatif, dan markup gambar di dalam `<p>`. Pengingat sinkronisasi di sana hanya bersifat saran.
+Workflow [readme-guard.yml](.github/workflows/readme-guard.yml) memeriksa XML SVG, batas ukuran, `prefers-reduced-motion`, `transform-box`, tautan relatif, dan markup gambar di dalam `<p>`. Peringatan soal suara prosa di sana hanya bersifat saran, begitu juga pengingat sinkronisasinya.
 
 </details>
 
