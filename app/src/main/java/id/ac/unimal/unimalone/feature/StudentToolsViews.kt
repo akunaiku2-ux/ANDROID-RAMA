@@ -1461,6 +1461,7 @@ fun DescriptiveStatsToolView(
 ) {
     val context = LocalContext.current
     val semantic = LocalSemanticColors.current
+    val statsClipLabel = stringResource(R.string.stats_summary_clip_label)
     var inputText by rememberSaveable { mutableStateOf("") }
 
     val parsedValues = remember(inputText) {
@@ -1613,7 +1614,7 @@ fun DescriptiveStatsToolView(
                     OutlinedButton(
                         onClick = {
                             val summary = rows.joinToString("\n") { "${it.first}: ${it.second}" }
-                            copyToClipboard(context, context.getString(R.string.stats_summary_clip_label), summary, onShowMessage)
+                            copyToClipboard(context, statsClipLabel, summary, onShowMessage)
                         },
                         shape = RoundedCornerShape(12.dp),
                         modifier = Modifier
