@@ -2,12 +2,12 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/assets/hero-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset=".github/assets/hero-light.svg">
-    <img src=".github/assets/hero-light.svg" alt="Unimal One, aplikasi pendamping mahasiswa Universitas Malikussaleh" width="100%">
+    <img src=".github/assets/hero-light.svg" alt="Unimal One: rak skripsi yang ikut pulang saat wifi mati" width="100%">
   </picture>
 </p>
 
 <p align="center">
-  <a href="#arsitektur">Arsitektur</a> · <a href="#kapabilitas">Kapabilitas</a> · <a href="#spesifikasi-dan-privasi">Spesifikasi</a> · <a href="#build-dan-pengujian">Build</a> · <a href="#batasan-yang-diketahui">Batasan</a>
+  <a href="#surat-pembuka">Surat pembuka</a> · <a href="#isi-raknya">Isi rak</a> · <a href="#yang-kujaga">Yang kujaga</a> · <a href="#membangun-dari-sini">Build</a> · <a href="#yang-belum-beres">Batas</a>
 </p>
 
 <p align="center">
@@ -17,91 +17,99 @@
   <img src="https://img.shields.io/badge/versi-1.1.0-0B6E4F?style=flat-square" alt="Versi 1.1.0" height="20">
 </p>
 
-Unimal One menyimpan metadata repositori skripsi RAMA Universitas Malikussaleh di SQLite perangkat, lalu mencarinya lewat FTS5 tanpa koneksi jaringan. Aplikasi ini juga membungkus akses Portal Akademik dengan HTTPS-first, menyediakan kalkulator IPS/IPK dan jadwal kuliah, serta asisten riset untuk data akademik publik. Catatan mahasiswa tidak dikirim ke server pihak ketiga; tidak ada telemetri maupun analitik.
+## Surat pembuka
+
+Kadang skripsi belum selesai, wifi kos sudah putus, dan yang tersisa cuma satu tab Portal yang tak mau membuka halaman. Aku dibuat untuk malam seperti itu: membawa rak RAMA pulang ke SQLite di HP-mu, menyimpan judul dan bookmark supaya kamu bisa mencarinya lagi tanpa sinyal. Aku juga pelit soal NIM. Sebelum sebuah prompt pergi ke layanan AI atau koneksi turun ke HTTP polos, aku bertanya dulu.
 
 > [!IMPORTANT]
 > **Disclaimer Tidak Resmi:** Unimal One — Aplikasi Tidak Resmi Pendamping Mahasiswa Universitas Malikussaleh. Aplikasi ini dikembangkan secara independen dan tidak berafiliasi, tidak dikelola, serta tidak mewakili Universitas Malikussaleh atau unit pengelola sistem akademik kampus.
 
-## Arsitektur
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/divider-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset=".github/assets/divider-light.svg">
+    <img src=".github/assets/divider-light.svg" alt="" width="100%">
+  </picture>
+</p>
 
-Sinkronisasi RAMA berjalan satu arah dari OAI-PMH 2.0 menuju indeks lokal. Diagram ini memperlihatkan jalur datanya.
+Sinkronisasi berjalan satu arah mengikuti cara kamu membaca halaman: dari kiri ke kanan, turun, lalu kembali ke kiri. Kalau jaringan putus di tengah jalan, datestamp dan `resumptionToken` menyimpan titik henti itu supaya kamu tak mengulang dari awal.
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/assets/arch-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset=".github/assets/arch-light.svg">
-    <img src=".github/assets/arch-light.svg" alt="Alur sinkronisasi RAMA dari OAI-PMH 2.0 lewat OkHttp TLS dan OaiXmlParser ke Room FTS5, pencarian offline, dan aset lokal" width="100%">
+    <img src=".github/assets/arch-light.svg" alt="Alur OAI-PMH 2.0 lewat OkHttp TLS, OaiXmlParser, Room FTS5, pencarian offline, hingga ekspor sitasi dan aset lokal" width="100%">
   </picture>
 </p>
 
-Parser `XmlPullParser` streaming memblokir DTD, entitas eksternal, kedalaman berlebih, dan prefix `rdf`. Tabel `rama_records` beserta tabel turunannya ditulis lewat Room dengan `foreign_keys = ON` dan WAL; indeks `rama_records_fts` memakai FTS5 `unicode61 remove_diacritics 2` dengan fallback FTS4 atau LIKE. Pencarian, bookmark, pembukaan lampiran, dan ekspor sitasi membaca database yang sama tanpa permintaan jaringan. Uraian lengkap ada di [overview arsitektur](docs/architecture/overview.md), [alur data](docs/architecture/data-flow.md), dan [skema RAMA](docs/data-model/rama-schema.md).
+`XmlPullParser` membaca metadata sebagai aliran, membatasi kedalaman XML sampai 32 level, dan menolak prefix `rdf`. Hasilnya masuk ke tabel `rama_records` dengan foreign key aktif, lalu dicari lewat `rama_records_fts` (FTS5 `unicode61 remove_diacritics 2`, dengan fallback FTS4 atau LIKE). Pencarian, bookmark, dan ekspor sitasi membaca data yang sudah ada di perangkat. Uraian lengkapnya ada di [overview arsitektur](docs/architecture/overview.md), [alur data](docs/architecture/data-flow.md), dan [skema RAMA](docs/data-model/rama-schema.md).
 
-Dua jalur yang keluar dari perangkat melewati gerbang berbeda:
+## Isi raknya
+
+Yang tercatat di bawah ini semuanya bisa kamu temukan di kode atau di [catatan rilis v1.0.0](dist/release-notes/v1.0.0.md).
+
+| Subsystem | Yang diterapkan | Detail teknis |
+| --- | --- | --- |
+| Repositori RAMA | Sinkronisasi OAI-PMH 2.0 `uketd_dc` dengan fallback ke `oai_dc`, dekode `setSpec`, normalisasi judul, penulis, dan prodi | Prefix `rdf` ditolak; checkpoint memakai datestamp dan `resumptionToken` |
+| Pencarian & sitasi | Pencarian lokal FTS5 dengan fallback FTS4/LIKE, bookmark, ekspor RIS, BibTeX, dan CSV | Pembaca PDF lewat `PdfRenderer`; ekstraksi teks DOCX dengan batas ukuran |
+| Portal Akademik | HTTPS-first dengan persetujuan eksplisit sebelum HTTP, validasi URL yang memblokir IP privat dan loopback, Custom Tabs, sesi terisolasi | Selector di `portal_selectors.toml` berstatus `UNVERIFIED_DEFAULT`; impor profil TOML dibatasi 256 KB |
+| Alat akademik | Kalkulator IP/IPK dengan kebijakan retake `HIGHEST`/`LATEST` dan skenario what-if, jadwal kuliah dengan validasi jam | Pengingat kelas lewat `WorkManager`; `BootRescheduleReceiver` menjadwalkan ulang setelah boot |
+| Pemindai | Pindai barcode dan OCR teks memakai ML Kit, dari kamera atau gambar yang dipilih lewat Photo Picker | Fitur kamera ditandai opsional di manifest (`android:required="false"`) |
+| Asisten riset AI | Firebase AI Logic dengan Google Search Grounding (`gemini-helium`), mode Deep Thinking (`gemini-4-carbon`, `ThinkingLevel.HIGH`), dan fallback cepat (`gemini-3.5-flash-lite`) | Khusus data akademik publik dengan guard anti-NIM/PII; tanpa Firestore dan tanpa Firebase Auth |
+| Antarmuka | 100% Kotlin, Jetpack Compose Material 3, tema Light, Dark, dan AMOLED, bahasa ID/EN yang berganti saat runtime | Token visual ada di [DESIGN.md](DESIGN.md) |
+
+## Yang kujaga
+
+Ada dua jalur yang boleh keluar dari perangkat. Keduanya berhenti di satu gerbang untuk bertanya: satu soal HTTP, satu soal NIM.
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset=".github/assets/flow-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset=".github/assets/flow-light.svg">
-    <img src=".github/assets/flow-light.svg" alt="Gerbang keamanan Portal Akademik lewat HTTPS-first dan Custom Tabs, serta prompt riset lewat PII Guard menuju Firebase AI Logic" width="100%">
+    <img src=".github/assets/flow-light.svg" alt="Jalur Portal HTTPS-first dengan persetujuan HTTP, dan jalur AI publik dengan gerbang PII sebelum prompt meninggalkan perangkat" width="100%">
   </picture>
 </p>
 
-Portal menguji HTTPS terlebih dahulu dan meminta persetujuan eksplisit sebelum HTTP polos diizinkan. Prompt riset melewati pemeriksaan PII/NIM di sisi klien sebelum dikirim ke Firebase AI Logic. Detail ancaman dan kontrolnya ada di [threat model](docs/security/threat-model.md).
-
-## Kapabilitas
-
-| Subsystem | Yang diterapkan | Catatan teknis |
-| --- | --- | --- |
-| Repositori RAMA | Sinkronisasi OAI-PMH 2.0 `uketd_dc` dengan fallback satu kali ke `oai_dc`, dekode `setSpec` hex/literal, deteksi gangguan OCR | Prefix `rdf` diblokir; checkpoint memakai datestamp dan `resumptionToken` |
-| Pencarian & sitasi | Pencarian lokal FTS5 dengan fallback FTS4/LIKE, filter jenjang/prodi/tahun/tier lampiran, bookmark, profil pembimbing dari agregasi kata kunci lokal | Ekspor RIS, BibTeX, dan CSV; pembaca PDF `PdfRenderer`, DOCX via `FileProvider` |
-| Portal Akademik | Uji HTTPS-first, peringatan dan persetujuan HTTP, allowlist host, blokir redirect ke host privat atau loopback, mode Custom Tabs | Profil selector TOML berstatus `UNVERIFIED_DEFAULT`; lihat [status pemetaan](docs/data-model/portal-mapping.md) |
-| Alat akademik | Kalkulator IPS/IPK dengan kebijakan retake `HIGHEST`/`LATEST`, estimasi target IPK, jadwal manual dengan deteksi bentrok WIB | Pengingat kelas `WorkManager` + `BootRescheduleReceiver`; direktori layanan resmi dan cache manager |
-| Pemindai di perangkat | Pindai barcode ISBN/DOI dan OCR tabel/kuesioner memakai ML Kit, lewat kamera atau Photo Picker | Kamera ditandai opsional di manifest (`android:required="false"`) |
-| Asisten riset AI | Firebase AI Logic tanpa API key di klien: `gemini-helium` + Google Search Grounding, `gemini-4-carbon` (`ThinkingLevel.HIGH`), `gemini-3.5-flash-lite` | Khusus data akademik publik dengan guard anti-NIM/PII; tanpa Firestore atau Firebase Auth |
-| Antarmuka | 100% Kotlin, Jetpack Compose Material 3, tema Light/Dark/AMOLED, bahasa ID/EN yang berganti saat runtime | `NavigationBar`/`NavigationRail` adaptif; token visual di [DESIGN.md](DESIGN.md) |
-
-## Spesifikasi dan Privasi
-
 | Item | Nilai terverifikasi |
 | --- | --- |
-| Platform | Android, `minSdk 24`, `compileSdk` dan `targetSdk 37`, Java 11 |
+| Platform | Android, `minSdk 24`, `compileSdk` dan `targetSdk 37`, source/target Java 11 |
 | Toolchain | Gradle wrapper 9.3.1, AGP 9.1.1, Kotlin 2.4.21, Compose BOM 2026.06.01, Room 2.7.0, OkHttp 4.10.0 |
-| ABI rilis | `arm64-v8a` (`ndk.abiFilters` pada `buildTypes.release`) dengan pemeriksaan `Build.SUPPORTED_ABIS` saat runtime |
+| ABI rilis | `arm64-v8a` (`ndk.abiFilters` pada `buildTypes.release`) |
 | Identitas aplikasi | `com.aistudio.unimalone.kxrqvn`, namespace `com.example`, `versionName 1.1.0` / `versionCode 2` |
-| Penyimpanan | Room SQLite + FTS5 (fallback FTS4/LIKE), WAL, `PRAGMA foreign_keys = ON`, DataStore Preferences |
-| Jaringan | Satu klien OkHttp, cleartext global `false`, allowlist host, validasi redirect, batas ukuran respons |
-| Izin manifest | `INTERNET`, `ACCESS_NETWORK_STATE`, `POST_NOTIFICATIONS`, `USE_BIOMETRIC`, `RECEIVE_BOOT_COMPLETED`, `RECORD_AUDIO`, `CAMERA` (opsional) |
-| Proteksi perangkat | `allowBackup="false"`, pengecualian backup/transfer untuk database dan preferensi, Android Keystore AES-256-GCM opsional, App Lock biometrik, `FLAG_SECURE` opsional, log diagnostik teredaksi |
-| Telemetri | Nol telemetri, nol analitik, nol penyimpanan cloud untuk catatan akademik |
-| Lisensi | Apache-2.0; dependensi pihak ketiga dan atribusi data RAMA di [NOTICE](NOTICE) |
+| Penyimpanan | Room SQLite + FTS5 (fallback FTS4/LIKE), DataStore Preferences, foreign key aktif saat konfigurasi database |
+| Jaringan | Cleartext global `false`, satu pengecualian sempit untuk `portal.unimal.ac.id`, allowlist host, validasi URL sebelum setiap permintaan |
+| Izin manifest | `INTERNET`, `ACCESS_NETWORK_STATE`, `POST_NOTIFICATIONS`, `USE_BIOMETRIC`, `RECEIVE_BOOT_COMPLETED`, `RECORD_AUDIO`, `CAMERA` (opsional, `android:required="false"`) |
+| Proteksi perangkat | `allowBackup="false"`, aturan ekstraksi backup dan transfer untuk database, preferensi, dan folder unduhan, brankas AES-256-GCM berbasis Android Keystore untuk API key opsional, App Lock biometrik, `FLAG_SECURE` dinamis, log diagnostik teredaksi |
+| Telemetri | Tidak ada telemetri atau analitik di kode. Tidak ada penyimpanan cloud untuk catatan akademik |
+| Lisensi | Apache-2.0; dependensi pihak ketiga dan atribusi data RAMA ada di [NOTICE](NOTICE) |
 
-Network security config membuka satu pengecualian cleartext sempit untuk `portal.unimal.ac.id`, dan hanya setelah pengguna menyetujuinya di dalam aplikasi saat HTTPS gagal. Kebijakan ini serta daftar aset yang dilindungi tercatat di [privasi](docs/security/privacy.md) dan [threat model](docs/security/threat-model.md).
+Pengecualian cleartext untuk `portal.unimal.ac.id` hanya berlaku setelah kamu menyetujuinya saat HTTPS gagal. Daftar aset yang dilindungi dan ancaman yang dipertimbangkan ada di [privasi](docs/security/privacy.md) dan [threat model](docs/security/threat-model.md).
 
-## Build dan Pengujian
+## Membangun dari sini
 
-Build lokal memerlukan JDK 11 atau lebih baru untuk Gradle wrapper 9.3.1, Android SDK 37, dan `google-services.json` saat task Firebase diproses. Perintah berikut diverifikasi dari `app/build.gradle.kts` dan [catatan rilis v1.0.0](dist/release-notes/v1.0.0.md):
+Siapkan JDK, Android SDK 37, dan `google-services.json` untuk task Firebase. Dua perintah ini diverifikasi dari `app/build.gradle.kts` dan catatan rilis v1.0.0:
 
 ```bash
 ./gradlew :app:testDebugUnitTest
 ./gradlew :app:assembleRelease
 ```
 
-Pada validasi v1.0.0, 19/19 unit test lulus dan `:app:lintVitalRelease` lolos. Pengemasan rilis produksi memerlukan upload keystore lewat `KEYSTORE_PATH`, `STORE_PASSWORD`, dan `KEY_PASSWORD`; bila tidak tersedia, `:app:packageRelease` gagal. Artefak debug-signed `dist/android-arm64/unimal-one-android-debug-v1.0.0.apk` (27 MB, SHA-256 `e65abd399aa4c33d53ade8f6d82ac13e8481d579344c40cab2e57b40fce811ef`) terdokumentasi di [catatan rilis](dist/release-notes/v1.0.0.md), bukan APK rilis bertanda tangan produksi.
+Pada validasi v1.0.0, 19/19 unit test lulus dan `:app:lintVitalRelease` lolos. Build rilis butuh keystore lewat `KEYSTORE_PATH`, `STORE_PASSWORD`, dan `KEY_PASSWORD`; tanpanya `:app:packageRelease` gagal. Catatan rilis mencatat APK debug-signed `unimal-one-android-debug-v1.0.0.apk` (27 MB, SHA-256 `e65abd399aa4c33d53ade8f6d82ac13e8481d579344c40cab2e57b40fce811ef`). File APK itu tidak ada di repositori ini, dan bukan APK rilis bertanda tangan produksi.
 
 <details>
-<summary>Struktur repositori</summary>
+<summary>Isi direktori</summary>
 
 ```text
 app/src/main/java/id/ac/unimal/unimalone/
-  core, domain, security, network, database, rama, portal,
-  academic, ai, design, navigation, feature, settings, tools
-app/src/main/java/com/example/MainActivity.kt
-app/src/main/res/              strings ID/EN, colors, xml keamanan, font, drawable
-app/src/main/assets/           portal_selectors.toml, samples analitik lokal
-docs/                          architecture, data-model, security, adr, user-guide, release
-dist/release-notes/            catatan rilis
-.agents/skills/                skill agen repositori, termasuk repo-readme
-.github/assets/                pasangan SVG Light/Dark untuk README
+  academic, ai, app, core, database, design, domain, feature,
+  navigation, network, portal, rama, security, settings, tools
+app/src/main/java/com/example/   MainActivity.kt, ui/
+app/src/main/res/                strings ID/EN, colors, xml keamanan, font, drawable
+app/src/main/assets/             portal_selectors.toml, samples/ (data contoh lokal)
+docs/                            architecture, data-model, security, adr, user-guide, release
+dist/release-notes/              catatan rilis
+.agents/skills/                  skill agen repositori, termasuk repo-readme
+.github/assets/                  pasangan SVG Light/Dark untuk README
 ```
 
 </details>
@@ -111,29 +119,29 @@ dist/release-notes/            catatan rilis
 
 | Berkas / variabel | Fungsi |
 | --- | --- |
-| `.env.example` | Contoh konfigurasi via plugin secrets; Firebase AI Logic memakai `google-services.json`, bukan `GEMINI_API_KEY` |
-| `app/src/main/assets/portal_selectors.toml` | Profil selector Portal; status bawaan `UNVERIFIED_DEFAULT`, dapat diganti lewat SAF dengan batas impor 256 KB |
+| `.env.example` | Contoh konfigurasi untuk Secrets Gradle Plugin. Firebase AI Logic memakai `google-services.json`, bukan `GEMINI_API_KEY` |
+| `app/src/main/assets/portal_selectors.toml` | Profil selector Portal, status bawaan `UNVERIFIED_DEFAULT`; bisa diganti lewat pemilih berkas dengan batas 256 KB |
 | `KEYSTORE_PATH`, `STORE_PASSWORD`, `KEY_PASSWORD` | Penandatanganan build rilis; tidak disimpan di repositori |
-| `app/src/main/res/xml/network_security_config.xml` | Cleartext global mati, pengecualian sempit `portal.unimal.ac.id` dengan persetujuan pengguna |
+| `app/src/main/res/xml/network_security_config.xml` | Cleartext global mati, pengecualian sempit `portal.unimal.ac.id` |
 | `app/src/main/res/xml/data_extraction_rules.xml` | Mengecualikan database, shared preferences, `no_backup/`, `datastore/`, dan `downloads/` dari backup cloud serta transfer perangkat |
 
-Panduan pemakaian harian ada di [panduan Android](docs/user-guide/android.md); daftar izin dan alasan masing-masing mengikuti `AndroidManifest.xml`.
+Alasan tiap izin ada di `app/src/main/AndroidManifest.xml`. Panduan pemakaian harian ada di [panduan Android](docs/user-guide/android.md).
 
 </details>
 
 <details>
-<summary>Bercontribusi dan pemeliharaan README</summary>
+<summary>Menyunting bersama agen</summary>
 
-Sebelum mengubah kode, baca [AGENTS.md](AGENTS.md) untuk aturan wajib header lisensi Apache-2.0, catatan dev santai pada berkas sumber, dan isolasi data contoh sintetis. Setiap agen yang menyelesaikan tugas atau PR wajib mengevaluasi [.agents/skills/repo-readme/SKILL.md](.agents/skills/repo-readme/SKILL.md) untuk menentukan apakah README dan diagram SVG perlu ikut diperbarui di PR yang sama. Perubahan internal yang tidak mengubah perilaku terdokumentasi tidak perlu memicu pembaruan README.
+Aturan header lisensi Apache-2.0, catatan dev santai pada berkas sumber, dan isolasi data contoh sintetis ada di [AGENTS.md](AGENTS.md). Agen yang menyelesaikan tugas atau PR wajib membuka [.agents/skills/repo-readme/SKILL.md](.agents/skills/repo-readme/SKILL.md) lebih dulu. Perubahan fitur atau arsitektur harus ikut memperbarui surat ini dan diagramnya di PR yang sama. Perubahan kecil di dalam kode tidak perlu mengusiknya.
 
-Workflow [readme-guard.yml](.github/workflows/readme-guard.yml) memvalidasi XML SVG, batas ukuran, `prefers-reduced-motion`, dan tautan relatif; pengingat sinkronisasi bersifat advisori dan tidak menggagalkan refaktor internal.
+Workflow [readme-guard.yml](.github/workflows/readme-guard.yml) memeriksa XML SVG, batas ukuran, `prefers-reduced-motion`, tautan relatif, dan markup gambar di dalam `<p>`. Pengingat sinkronisasi di sana hanya advisori.
 
 </details>
 
 <details>
 <summary>Atribusi, lisensi pihak ketiga, dan notice</summary>
 
-Unimal One dilisensikan di bawah [Apache-2.0](LICENSE), copyright 2027 Sikik AAAA x CPPxCBBxADB.
+Unimal One dilisensikan di bawah [Apache-2.0](LICENSE). Header sumber mencantumkan Copyright 2027 Sikik AAAA x CPPxCBBxADB.
 
 Dependensi: Kotlin Standard Library & kotlinx.coroutines, AndroidX Core/Lifecycle/Activity Compose/Compose Material 3/Navigation Compose/Room/DataStore/WorkManager/Browser/Biometric, OkHttp & Logging Interceptor, Moshi, serta Firebase AI Logic & App Check (Apache-2.0). Font Lora, Plus Jakarta Sans, dan JetBrains Mono (SIL Open Font License 1.1).
 
@@ -141,15 +149,27 @@ Data Attribution: Public metadata fetched directly by the user device from RAMA 
 
 </details>
 
-## Batasan yang diketahui
+## Yang belum beres
+
+Tiga batas yang masih ada di rilis v1.0.0, ditulis apa adanya:
 
 <details>
 <summary>Rincian batasan rilis v1.0.0</summary>
 
-1. **Selector Portal belum terverifikasi.** Profil bawaan `UNVERIFIED_DEFAULT` karena sampel HTML pasca-login belum tersedia. Parsing KRS/KHS/Transkrip native sengaja dinonaktifkan dan tidak ada data akademik contoh yang dikarang. Pengguna dapat memverifikasi HTTPS, menyetujui HTTP bila perlu, mengimpor profil TOML tervalidasi, atau memakai Custom Tabs.
-2. **Release keystore tidak ada di sandbox.** Build rilis bertanda tangan produksi belum dihasilkan; artefak yang terdokumentasi di v1.0.0 adalah APK debug-signed.
-3. **Belum diuji pada perangkat fisik.** Validasi v1.0.0 mencakup unit test, kompilasi, `lintVitalRelease`, dan verifikasi tanda tangan APK, belum uji jaringan live atau perangkat ARM64 fisik.
+1. **Selector Portal belum terverifikasi.** Profil bawaan `UNVERIFIED_DEFAULT` karena sampel HTML pasca-login belum tersedia. Aplikasi tidak mengarang data akademik contoh untuk menutupi selector yang belum terverifikasi. Kamu bisa memverifikasi HTTPS, menyetujui HTTP bila perlu, mengimpor profil TOML tervalidasi, atau memakai Custom Tabs.
+2. **Release keystore tidak ada di sandbox.** Build rilis bertanda tangan produksi belum dihasilkan. Artefak yang tercatat di v1.0.0 adalah APK debug-signed.
+3. **Belum diuji pada perangkat fisik.** Validasi v1.0.0 mencakup unit test, kompilasi, `lintVitalRelease`, dan verifikasi tanda tangan APK. Uji jaringan live dan perangkat ARM64 fisik belum dijalankan.
 
 </details>
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/divider-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset=".github/assets/divider-light.svg">
+    <img src=".github/assets/divider-light.svg" alt="" width="100%">
+  </picture>
+</p>
+
+Raknya tetap di sini, meski wifi-mu belum kembali.
 
 [Apache-2.0](LICENSE) · [NOTICE](NOTICE) · [Catatan rilis v1.0.0](dist/release-notes/v1.0.0.md)
