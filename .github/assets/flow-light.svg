@@ -178,9 +178,87 @@
       83% { stroke: #5E9C7F; }
       91%,100% { stroke: #EADBC6; }
     }
+    .pkt2 { fill: #5E9C7F; fill-opacity: .55; animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); animation-iteration-count: infinite; transform-box: fill-box; transform-origin: center; }
+    .pkt3 { fill: #5E9C7F; fill-opacity: .3; animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); animation-iteration-count: infinite; transform-box: fill-box; transform-origin: center; }
+    .pkt2, .pkt3 { animation-duration: 8s; }
+    .rail { stroke: #5E9C7F; stroke-opacity: .3; stroke-width: 1.5; fill: none; }
+    .railbead { fill: #5E9C7F; animation: rail 18s cubic-bezier(0.37, 0, 0.63, 1) infinite; transform-box: fill-box; transform-origin: center; }
+    .railbead2 { fill: #5E9C7F; fill-opacity: .45; animation: rail 18s cubic-bezier(0.37, 0, 0.63, 1) infinite; animation-delay: -.8s; transform-box: fill-box; transform-origin: center; }
+    @keyframes rail { 0% { transform: translateY(0); opacity: 0; } 5% { opacity: .9; } 95% { opacity: .9; } 100% { transform: translateY(868px); opacity: 0; } }
+    .headsweep { fill: #5E9C7F; animation: sweep 9s cubic-bezier(0.37, 0, 0.63, 1) infinite; transform-box: fill-box; transform-origin: center; }
+    @keyframes sweep { 0% { transform: translateX(0); opacity: 0; } 8% { opacity: .9; } 92% { opacity: .9; } 100% { transform: translateX(712px); opacity: 0; } }
+    .idxanim { animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); animation-iteration-count: infinite; animation-duration: 8s; }
+    @keyframes pt1 {
+      0%,6% { transform: translate(0px, 0px); opacity: 0; }
+      7% { transform: translate(0px, 3px); opacity: .55; }
+      15% { transform: translate(0px, 24px); opacity: .55; }
+      17%,100% { transform: translate(0px, 24px); opacity: 0; }
+    }
+    @keyframes ptt1 {
+      0%,9% { transform: translate(0px, 0px); opacity: 0; }
+      10% { transform: translate(0px, 4px); opacity: .3; }
+      16% { transform: translate(0px, 10px); opacity: .3; }
+      18%,100% { transform: translate(0px, 10px); opacity: 0; }
+    }
+    @keyframes n1 {
+      0%,15% { fill-opacity: .85; }
+      17% { fill: #5E9C7F; fill-opacity: 1; }
+      25%,100% { fill-opacity: .85; }
+    }
+    @keyframes pt2 {
+      0%,28% { transform: translate(0px, 0px); opacity: 0; }
+      29% { transform: translate(0px, 3px); opacity: .55; }
+      37% { transform: translate(0px, 24px); opacity: .55; }
+      39%,100% { transform: translate(0px, 24px); opacity: 0; }
+    }
+    @keyframes ptt2 {
+      0%,31% { transform: translate(0px, 0px); opacity: 0; }
+      32% { transform: translate(0px, 4px); opacity: .3; }
+      38% { transform: translate(0px, 10px); opacity: .3; }
+      40%,100% { transform: translate(0px, 10px); opacity: 0; }
+    }
+    @keyframes n2 {
+      0%,37% { fill-opacity: .85; }
+      39% { fill: #5E9C7F; fill-opacity: 1; }
+      47%,100% { fill-opacity: .85; }
+    }
+    @keyframes pt3 {
+      0%,50% { transform: translate(0px, 0px); opacity: 0; }
+      51% { transform: translate(0px, 3px); opacity: .55; }
+      59% { transform: translate(0px, 24px); opacity: .55; }
+      61%,100% { transform: translate(0px, 24px); opacity: 0; }
+    }
+    @keyframes ptt3 {
+      0%,53% { transform: translate(0px, 0px); opacity: 0; }
+      54% { transform: translate(0px, 4px); opacity: .3; }
+      60% { transform: translate(0px, 10px); opacity: .3; }
+      62%,100% { transform: translate(0px, 10px); opacity: 0; }
+    }
+    @keyframes n3 {
+      0%,59% { fill-opacity: .85; }
+      61% { fill: #5E9C7F; fill-opacity: 1; }
+      69%,100% { fill-opacity: .85; }
+    }
+    @keyframes pt4 {
+      0%,72% { transform: translate(0px, 0px); opacity: 0; }
+      73% { transform: translate(0px, 3px); opacity: .55; }
+      81% { transform: translate(0px, 24px); opacity: .55; }
+      83%,100% { transform: translate(0px, 24px); opacity: 0; }
+    }
+    @keyframes ptt4 {
+      0%,75% { transform: translate(0px, 0px); opacity: 0; }
+      76% { transform: translate(0px, 4px); opacity: .3; }
+      82% { transform: translate(0px, 10px); opacity: .3; }
+      84%,100% { transform: translate(0px, 10px); opacity: 0; }
+    }
+    @keyframes n4 {
+      0%,81% { fill-opacity: .85; }
+      83% { fill: #5E9C7F; fill-opacity: 1; }
+      91%,100% { fill-opacity: .85; }
+    }
     @media (prefers-reduced-motion: reduce) {
-      .pkt, .ring, .glow, .drift, .bead, .bead2, .bead3, .beadR, .breathe, .tw, .halo, .mote, .drawL, .drawR, .drawS, .wirepulse, .entrydot, .uline, .nodeanim, .basepulse { animation: none !important; }
-      .pkt, .ring, .glow, .wirepulse { visibility: hidden; }
+      .pkt, .ring, .glow, .drift, .bead, .bead2, .bead3, .beadR, .breathe, .tw, .halo, .mote, .drawL, .drawR, .drawS, .wirepulse, .entrydot, .uline, .nodeanim, .basepulse, .pkt2, .pkt3, .railbead, .railbead2, .headsweep, .idxanim{ animation: none !important; }
+      .pkt, .ring, .glow, .wirepulse, .pkt2, .pkt3{ visibility: hidden; }
       .bead, .bead2, .bead3, .beadR { opacity: 0; }
     }
   </style>
@@ -189,6 +267,10 @@
   <text x="64" y="80" class="mono ink" font-size="27" font-weight="700" letter-spacing="2.5">GERBANG PERSETUJUAN</text>
   <text x="64" y="118" class="sans sec" font-size="19">Dua jalur keluar, dua tanya yang tak pernah dilewati</text>
   <line x1="64" y1="152" x2="896" y2="152" class="rule"/>
+  <line x1="128" y1="220" x2="128" y2="1096" class="rail"/>
+  <circle cx="128" cy="226" r="3" class="railbead2"/>
+  <circle cx="128" cy="226" r="4.5" class="railbead"/>
+  <rect x="64" y="151" width="120" height="2" rx="1" class="headsweep"/>
   <circle cx="106" cy="380" r="3.5" class="mote" style="animation-delay:0s"/>
   <circle cx="854" cy="640" r="3" class="mote" style="animation-delay:2s"/>
   <circle cx="106" cy="940" r="3" class="mote" style="animation-delay:4s"/>
@@ -202,45 +284,59 @@
   <path d="M480,320 L480,358" class="wirepulse" style="animation-name:w1"/>
   <polygon points="471,358 489,358 480,369" class="head"/>
   <circle cx="480" cy="324" r="6" class="pkt" style="animation-name:p1"/>
+    <circle cx="480" cy="324" r="4" class="pkt2" style="animation-name:pt1"/>
+    <circle cx="480" cy="324" r="2.5" class="pkt3" style="animation-name:ptt1"/>
   <circle cx="480" cy="372" r="11" class="ring" style="animation-name:r1"/>
   <path d="M480,468 L480,512" class="wire"/>
   <path d="M480,472 L480,510" class="wirepulse" style="animation-name:w2"/>
   <polygon points="471,510 489,510 480,521" class="head"/>
   <circle cx="480" cy="476" r="6" class="pkt" style="animation-name:p2"/>
+    <circle cx="480" cy="476" r="4" class="pkt2" style="animation-name:pt2"/>
+    <circle cx="480" cy="476" r="2.5" class="pkt3" style="animation-name:ptt2"/>
   <circle cx="480" cy="524" r="11" class="ring" style="animation-name:r2"/>
   <path d="M480,792 L480,836" class="wire"/>
   <path d="M480,796 L480,834" class="wirepulse" style="animation-name:w3"/>
   <polygon points="471,834 489,834 480,845" class="head"/>
   <circle cx="480" cy="800" r="6" class="pkt" style="animation-name:p3"/>
+    <circle cx="480" cy="800" r="4" class="pkt2" style="animation-name:pt3"/>
+    <circle cx="480" cy="800" r="2.5" class="pkt3" style="animation-name:ptt3"/>
   <circle cx="480" cy="848" r="11" class="ring" style="animation-name:r3"/>
   <path d="M480,944 L480,988" class="wire"/>
   <path d="M480,948 L480,986" class="wirepulse" style="animation-name:w4"/>
   <polygon points="471,986 489,986 480,997" class="head"/>
   <circle cx="480" cy="952" r="6" class="pkt" style="animation-name:p4"/>
+    <circle cx="480" cy="952" r="4" class="pkt2" style="animation-name:pt4"/>
+    <circle cx="480" cy="952" r="2.5" class="pkt3" style="animation-name:ptt4"/>
   <circle cx="480" cy="1000" r="11" class="ring" style="animation-name:r4"/>
   <rect x="170" y="220" width="620" height="96" rx="22" class="node"/>
+    <text x="754" y="254" text-anchor="end" class="mono sec" font-size="14" letter-spacing="1">01</text>
   <circle cx="198" cy="244" r="4" class="acc"/>
   <text x="480.0" y="264.0" text-anchor="middle" class="mono ink" font-size="25" font-weight="600" letter-spacing=".4">Portal Akademik</text>
   <text x="480.0" y="304.0" text-anchor="middle" class="sans sec" font-size="18">login mahasiswa</text>
   <rect x="170" y="372" width="620" height="96" rx="22" class="node nodeanim" style="animation-name:b1"/>
+    <text x="754" y="406" text-anchor="end" class="mono sec idxanim" style="animation-name:n1" font-size="14" letter-spacing="1">02</text>
   <circle cx="198" cy="396" r="4" class="acc"/>
   <text x="480.0" y="416.0" text-anchor="middle" class="mono ink" font-size="25" font-weight="600" letter-spacing=".4">HTTPS-first</text>
   <text x="480.0" y="456.0" text-anchor="middle" class="sans sec" font-size="18">persetujuan HTTP</text>
   <rect x="192" y="390.0" width="7" height="60" rx="3.5" class="acc"/>
   <rect x="170" y="524" width="620" height="96" rx="22" class="node nodeanim" style="animation-name:b2"/>
+    <text x="754" y="558" text-anchor="end" class="mono sec idxanim" style="animation-name:n2" font-size="14" letter-spacing="1">03</text>
   <circle cx="198" cy="548" r="4" class="acc"/>
   <text x="480.0" y="568.0" text-anchor="middle" class="mono ink" font-size="25" font-weight="600" letter-spacing=".4">Custom Tabs</text>
   <text x="480.0" y="608.0" text-anchor="middle" class="sans sec" font-size="18">browser eksternal</text>
   <rect x="170" y="696" width="620" height="96" rx="22" class="node"/>
+    <text x="754" y="730" text-anchor="end" class="mono sec" font-size="14" letter-spacing="1">04</text>
   <circle cx="198" cy="720" r="4" class="acc"/>
   <text x="480.0" y="740.0" text-anchor="middle" class="mono ink" font-size="25" font-weight="600" letter-spacing=".4">Prompt Riset</text>
   <text x="480.0" y="780.0" text-anchor="middle" class="sans sec" font-size="18">abstrak &amp; data publik</text>
   <rect x="170" y="848" width="620" height="96" rx="22" class="node nodeanim" style="animation-name:b3"/>
+    <text x="754" y="882" text-anchor="end" class="mono sec idxanim" style="animation-name:n3" font-size="14" letter-spacing="1">05</text>
   <circle cx="198" cy="872" r="4" class="acc"/>
   <text x="480.0" y="892.0" text-anchor="middle" class="mono ink" font-size="25" font-weight="600" letter-spacing=".4">PII Guard</text>
   <text x="480.0" y="932.0" text-anchor="middle" class="sans sec" font-size="18">NIM &amp; PII ditahan</text>
   <rect x="192" y="866.0" width="7" height="60" rx="3.5" class="acc"/>
   <rect x="170" y="1000" width="620" height="96" rx="22" class="node nodeanim" style="animation-name:b4"/>
+    <text x="754" y="1034" text-anchor="end" class="mono sec idxanim" style="animation-name:n4" font-size="14" letter-spacing="1">06</text>
   <circle cx="198" cy="1024" r="4" class="acc"/>
   <text x="480.0" y="1044.0" text-anchor="middle" class="mono ink" font-size="25" font-weight="600" letter-spacing=".4">Firebase AI Logic</text>
   <text x="480.0" y="1084.0" text-anchor="middle" class="sans sec" font-size="18">Google Search Grounding</text>
