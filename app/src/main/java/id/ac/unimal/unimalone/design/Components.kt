@@ -80,8 +80,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
-import androidx.compose.foundation.relocation.rememberBringIntoViewRequester
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -1126,7 +1126,7 @@ fun rememberSaveableScrollState(initial: Int = 0): ScrollState =
  */
 @Composable
 fun Modifier.bringFieldIntoViewOnFocus(): Modifier {
-    val bringIntoViewRequester = rememberBringIntoViewRequester()
+    val bringIntoViewRequester = remember { BringIntoViewRequester() }
     val scope = rememberCoroutineScope()
     return this
         .bringIntoViewRequester(bringIntoViewRequester)
