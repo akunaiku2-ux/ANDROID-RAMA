@@ -266,6 +266,9 @@ class UnimalDatabaseV3MigrationTest {
         rawDb.close()
         helper.close()
         context.deleteDatabase(dbName)
+        // Penutup eksplisit Unit: deleteDatabase() mengembalikan Boolean, dan
+        // method test JUnit4 wajib void (InvalidTestClassError bila tidak).
+        Unit
     }
 
     private fun assertFalseContainsRawText(prompt: String) {
