@@ -60,6 +60,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl.Companion.toHttpUrl
+import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.ByteArrayInputStream
 import java.net.SocketTimeoutException
@@ -105,7 +106,12 @@ class RamaRepository(
     private val diagnosticLogger: DiagnosticLogger,
     private val xmlParser: OaiXmlParser = OaiXmlParser(),
     private val clock: Clock = SystemClock(),
-    private val webIndexClient: RamaWebIndexClient = RamaWebIndexClient(httpFactory)
+    private val webIndexClient: RamaWebIndexClient = RamaWebIndexClient(httpFactory),
+    // Test seams (F21): endpoint & client injected only by integration tests.
+    // Production always uses AppConstants.RAMA_OAI_ENDPOINT + the factory
+    // campus client (allowlist, redirect cap, secret stripping).
+    private val oaiEndpoint: String = AppConstants.RAMA_OAI_ENDPOINT,
+    private val httpClientOverride: OkHttpClient? = null
 ) {
     private val dao = database.ramaDao()
     private val syncMutex = Mutex()
@@ -356,7 +362,7 @@ class RamaRepository(
     suspend fun fetchRecordDetailLive(oaiIdentifier: String): RamaRecord? = withContext(Dispatchers.IO) {
         val prefixes = listOf("uketd_dc" to MetadataSource.UKETD_DC, "oai_dc" to MetadataSource.OAI_DC)
         for ((prefix, source) in prefixes) {
-            val url = AppConstants.RAMA_OAI_ENDPOINT.toHttpUrl().newBuilder()
+            val url = oaiEndpoint.toHttpUrl().newBuilder()
                 .addQueryParameter("verb", "GetRecord")
                 .addQueryParameter("identifier", oaiIdentifier)
                 .addQueryParameter("metadataPrefix", prefix)
@@ -706,7 +712,7 @@ class RamaRepository(
     }
 
     private suspend fun fetchAndSaveSets() {
-        val url = AppConstants.RAMA_OAI_ENDPOINT.toHttpUrl().newBuilder()
+        val url = oaiEndpoint.toHttpUrl().newBuilder()
             .addQueryParameter("verb", "ListSets")
             .build()
             .toString()
@@ -724,7 +730,7 @@ class RamaRepository(
         fromDatestamp: String?,
         metadataPrefix: String
     ): String {
-        val builder = AppConstants.RAMA_OAI_ENDPOINT.toHttpUrl().newBuilder()
+        val builder = oaiEndpoint.toHttpUrl().newBuilder()
             .addQueryParameter("verb", "ListRecords")
         if (!resumptionToken.isNullOrBlank()) {
             // OkHttp encodes query parameter exactly once
@@ -741,7 +747,7 @@ class RamaRepository(
     private fun executeGet(url: String, maxBytes: Long): AppResult<ByteArray> {
         return try {
             val request = Request.Builder().url(url).get().build()
-            httpFactory.client.newCall(request).execute().use { response ->
+            (httpClientOverride ?: httpFactory.client).newCall(request).execute().use { response ->
                 if (!response.isSuccessful) {
                     return AppResult.Failure(AppError.HttpFailure(response.code))
                 }
