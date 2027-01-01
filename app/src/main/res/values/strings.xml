@@ -26,6 +26,7 @@
     <string name="sample_field_must_be_number">Harus berupa angka (contoh: 0,5)</string>
     <string name="field_must_be_number">Harus berupa angka.</string>
     <string name="field_must_be_integer">Harus berupa bilangan bulat.</string>
+    <string name="field_must_be_between">Harus antara %1$d dan %2$d.</string>
     <string name="rama_detail_loading">Memuat detail karya…</string>
     <string name="confirm_delete_title">Hapus item?</string>
     <string name="confirm_delete_named_body">Hapus %1$s? Tindakan ini tidak dapat dibatalkan.</string>

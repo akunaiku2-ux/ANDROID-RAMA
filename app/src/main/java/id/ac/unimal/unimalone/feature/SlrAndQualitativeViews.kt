@@ -28,6 +28,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
@@ -768,7 +770,7 @@ private fun NumPairRow(
     fieldColors: TextFieldColors
 ) {
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        TextField(value = v1, onValueChange = { c1(it.filter(Char::isDigit)) }, label = { Text(l1) }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(1f))
-        TextField(value = v2, onValueChange = { c2(it.filter(Char::isDigit)) }, label = { Text(l2) }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(1f))
+        TextField(value = v1, onValueChange = { c1(it.filter(Char::isDigit)) }, label = { Text(l1) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(1f))
+        TextField(value = v2, onValueChange = { c2(it.filter(Char::isDigit)) }, label = { Text(l2) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(1f))
     }
 }

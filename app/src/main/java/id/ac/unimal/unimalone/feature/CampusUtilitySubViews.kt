@@ -56,6 +56,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.testTag
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -396,13 +403,17 @@ internal fun TargetGpaSubView(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 Text(stringResource(R.string.tools_tab_target), style = MaterialTheme.typography.titleMedium)
+                val doneSksFocusRequester = remember { FocusRequester() }
+                val remSksFocusRequester = remember { FocusRequester() }
+                val targetFocusRequester = remember { FocusRequester() }
+                val gpaLocalFocusManager = LocalFocusManager.current
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    TextField(value = currentText, onValueChange = { currentText = it }, isError = currentInvalid, shape = RoundedCornerShape(10.dp), colors = fieldColors, label = { Text(stringResource(R.string.gpa_current_gpa)) }, singleLine = true, modifier = Modifier.weight(1f))
-                    TextField(value = doneSksText, onValueChange = { doneSksText = it }, isError = doneInvalid, shape = RoundedCornerShape(10.dp), colors = fieldColors, label = { Text(stringResource(R.string.gpa_completed_sks)) }, singleLine = true, modifier = Modifier.weight(1f))
+                    TextField(value = currentText, onValueChange = { currentText = it }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next), keyboardActions = KeyboardActions(onNext = { doneSksFocusRequester.requestFocus() }), isError = currentInvalid, supportingText = { when { parsedCurrent == null -> Text(stringResource(R.string.field_must_be_number)); currentInvalid -> Text(stringResource(R.string.field_must_be_between, 0, 4)) } }, shape = RoundedCornerShape(10.dp), colors = fieldColors, label = { Text(stringResource(R.string.gpa_current_gpa)) }, singleLine = true, modifier = Modifier.weight(1f))
+                    TextField(value = doneSksText, onValueChange = { doneSksText = it }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next), keyboardActions = KeyboardActions(onNext = { remSksFocusRequester.requestFocus() }), isError = doneInvalid, supportingText = { if (parsedDone == null) Text(stringResource(R.string.field_must_be_integer)) }, shape = RoundedCornerShape(10.dp), colors = fieldColors, label = { Text(stringResource(R.string.gpa_completed_sks)) }, singleLine = true, modifier = Modifier.focusRequester(doneSksFocusRequester).weight(1f))
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    TextField(value = remSksText, onValueChange = { remSksText = it }, isError = remInvalid, shape = RoundedCornerShape(10.dp), colors = fieldColors, label = { Text(stringResource(R.string.gpa_remaining_sks)) }, singleLine = true, modifier = Modifier.weight(1f))
-                    TextField(value = targetText, onValueChange = { targetText = it }, isError = targetInvalid, shape = RoundedCornerShape(10.dp), colors = fieldColors, label = { Text(stringResource(R.string.gpa_target_label)) }, singleLine = true, modifier = Modifier.weight(1f))
+                    TextField(value = remSksText, onValueChange = { remSksText = it }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next), keyboardActions = KeyboardActions(onNext = { targetFocusRequester.requestFocus() }), isError = remInvalid, supportingText = { if (parsedRem == null) Text(stringResource(R.string.field_must_be_integer)) }, shape = RoundedCornerShape(10.dp), colors = fieldColors, label = { Text(stringResource(R.string.gpa_remaining_sks)) }, singleLine = true, modifier = Modifier.focusRequester(remSksFocusRequester).weight(1f))
+                    TextField(value = targetText, onValueChange = { targetText = it }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done), keyboardActions = KeyboardActions(onDone = { gpaLocalFocusManager.clearFocus() }), isError = targetInvalid, supportingText = { when { parsedTarget == null -> Text(stringResource(R.string.field_must_be_number)); targetInvalid -> Text(stringResource(R.string.field_must_be_between, 0, 4)) } }, shape = RoundedCornerShape(10.dp), colors = fieldColors, label = { Text(stringResource(R.string.gpa_target_label)) }, singleLine = true, modifier = Modifier.focusRequester(targetFocusRequester).weight(1f))
                 }
                 if (!targetInputValid) {
                     Text("Isi nilai valid: IPK/Target 0.00–4.00, SKS selesai ≥ 0, dan SKS tersisa > 0.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)

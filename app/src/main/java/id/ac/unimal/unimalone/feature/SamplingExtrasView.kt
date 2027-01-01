@@ -50,6 +50,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.res.stringResource
+import com.example.R
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -256,7 +265,7 @@ fun SamplingEnhancedSuiteView(
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             if (formState.selected != ExtendedSampleFormula.LEMESHOW && formState.selected != ExtendedSampleFormula.RULE_OF_THUMB_REG && formState.selected != ExtendedSampleFormula.ESTIMASI_MEAN) {
-                                TextField(value = formState.popText, onValueChange = { formState.popText = it }, label = { Text("Populasi (N)") }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.fillMaxWidth())
+                                TextField(value = formState.popText, onValueChange = { formState.popText = it }, label = { Text("Populasi (N)") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), isError = formState.popText.isNotBlank() && formState.popText.toDoubleOrNull() == null, supportingText = { if (formState.popText.isNotBlank() && formState.popText.toDoubleOrNull() == null) Text(stringResource(R.string.field_must_be_number)) }, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.fillMaxWidth())
                             }
                             if (formState.selected == ExtendedSampleFormula.ISAAC_MICHAEL) {
                                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -265,11 +274,17 @@ fun SamplingEnhancedSuiteView(
                                     }
                                 }
                             } else if (formState.selected == ExtendedSampleFormula.RULE_OF_THUMB_REG) {
-                                TextField(value = formState.predText, onValueChange = { formState.predText = it }, label = { Text("Jumlah prediktor / indikator (m)") }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.fillMaxWidth())
+                                TextField(value = formState.predText, onValueChange = { formState.predText = it }, label = { Text("Jumlah prediktor / indikator (m)") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), isError = formState.predText.isNotBlank() && formState.predText.toIntOrNull() == null, supportingText = { if (formState.predText.isNotBlank() && formState.predText.toIntOrNull() == null) Text(stringResource(R.string.field_must_be_integer)) }, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.fillMaxWidth())
                             } else {
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    val errTextFocusRequester = remember { FocusRequester() }
+                                    val errTextLocalFocusManager = LocalFocusManager.current
                                     TextField(
                                         value = formState.errText,
+                                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
+                                        keyboardActions = KeyboardActions(onNext = { errTextFocusRequester.requestFocus() }),
+                                        isError = formState.errText.isNotBlank() && formState.errText.toDoubleOrNull() == null,
+                                        supportingText = { if (formState.errText.isNotBlank() && formState.errText.toDoubleOrNull() == null) Text(stringResource(R.string.field_must_be_number)) },
                                         onValueChange = { formState.errText = it },
                                         label = { Text(if (formState.selected == ExtendedSampleFormula.ESTIMASI_MEAN) "Error absolut (E)" else "Margin error (%)") },
                                         singleLine = true,
@@ -278,9 +293,9 @@ fun SamplingEnhancedSuiteView(
                                         modifier = Modifier.weight(1f)
                                     )
                                     if (formState.selected == ExtendedSampleFormula.ESTIMASI_MEAN) {
-                                        TextField(value = formState.sigmaText, onValueChange = { formState.sigmaText = it }, label = { Text("Simpangan baku (σ)") }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(1f))
+                                        TextField(value = formState.sigmaText, onValueChange = { formState.sigmaText = it }, label = { Text("Simpangan baku (σ)") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done), keyboardActions = KeyboardActions(onDone = { errTextLocalFocusManager.clearFocus() }), isError = formState.sigmaText.isNotBlank() && formState.sigmaText.toDoubleOrNull() == null, supportingText = { if (formState.sigmaText.isNotBlank() && formState.sigmaText.toDoubleOrNull() == null) Text(stringResource(R.string.field_must_be_number)) }, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.focusRequester(errTextFocusRequester).weight(1f))
                                     } else if (formState.selected != ExtendedSampleFormula.SLOVIN && formState.selected != ExtendedSampleFormula.YAMANE) {
-                                        TextField(value = formState.propText, onValueChange = { formState.propText = it }, label = { Text("Proporsi (p)") }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(1f))
+                                        TextField(value = formState.propText, onValueChange = { formState.propText = it }, label = { Text("Proporsi (p)") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done), keyboardActions = KeyboardActions(onDone = { errTextLocalFocusManager.clearFocus() }), isError = formState.propText.isNotBlank() && formState.propText.toDoubleOrNull() == null, supportingText = { if (formState.propText.isNotBlank() && formState.propText.toDoubleOrNull() == null) Text(stringResource(R.string.field_must_be_number)) }, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.focusRequester(errTextFocusRequester).weight(1f))
                                     }
                                 }
                                 if (formState.selected != ExtendedSampleFormula.SLOVIN && formState.selected != ExtendedSampleFormula.YAMANE && formState.selected != ExtendedSampleFormula.KREJCIE_MORGAN) {
@@ -343,11 +358,12 @@ fun SamplingEnhancedSuiteView(
                                 .padding(14.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            TextField(value = formState.totalSampleText, onValueChange = { formState.totalSampleText = it.filter(Char::isDigit) }, label = { Text("Total sampel target (n)") }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.fillMaxWidth())
+                            val strataLocalFocusManager = LocalFocusManager.current
+                            TextField(value = formState.totalSampleText, onValueChange = { formState.totalSampleText = it.filter(Char::isDigit) }, label = { Text("Total sampel target (n)") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done), keyboardActions = KeyboardActions(onDone = { strataLocalFocusManager.clearFocus() }), shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.fillMaxWidth())
                             formState.strata.forEachIndexed { idx, (name, pop) ->
                                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                                     TextField(value = name, onValueChange = { formState.strata[idx] = it to pop }, label = { Text("Strata") }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(1.3f))
-                                    TextField(value = pop, onValueChange = { formState.strata[idx] = name to it.filter(Char::isDigit) }, label = { Text("N_h") }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(0.9f))
+                                    TextField(value = pop, onValueChange = { formState.strata[idx] = name to it.filter(Char::isDigit) }, label = { Text("N_h") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done), keyboardActions = KeyboardActions(onDone = { strataLocalFocusManager.clearFocus() }), shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(0.9f))
                                     IconButton(onClick = { if (formState.strata.size > 1) formState.strata.removeAt(idx) }, modifier = Modifier.size(48.dp)) {
                                         Icon(Icons.Outlined.DeleteOutline, contentDescription = "Hapus formState.strata")
                                     }
@@ -416,10 +432,13 @@ fun SamplingEnhancedSuiteView(
                                 .padding(14.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
+                            val nSampFocusRequester = remember { FocusRequester() }
+                            val seedFocusRequester = remember { FocusRequester() }
+                            val randomLocalFocusManager = LocalFocusManager.current
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                TextField(value = formState.nPop, onValueChange = { formState.nPop = it.filter(Char::isDigit) }, label = { Text("Populasi N") }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(1f))
-                                TextField(value = formState.nSamp, onValueChange = { formState.nSamp = it.filter(Char::isDigit) }, label = { Text("Sampel n") }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(1f))
-                                TextField(value = formState.seedText, onValueChange = { formState.seedText = it.filter(Char::isDigit) }, label = { Text("Seed") }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(0.8f))
+                                TextField(value = formState.nPop, onValueChange = { formState.nPop = it.filter(Char::isDigit) }, label = { Text("Populasi N") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next), keyboardActions = KeyboardActions(onNext = { nSampFocusRequester.requestFocus() }), shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(1f))
+                                TextField(value = formState.nSamp, onValueChange = { formState.nSamp = it.filter(Char::isDigit) }, label = { Text("Sampel n") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next), keyboardActions = KeyboardActions(onNext = { seedFocusRequester.requestFocus() }), shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.focusRequester(nSampFocusRequester).weight(1f))
+                                TextField(value = formState.seedText, onValueChange = { formState.seedText = it.filter(Char::isDigit) }, label = { Text("Seed") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done), keyboardActions = KeyboardActions(onDone = { randomLocalFocusManager.clearFocus() }), shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.focusRequester(seedFocusRequester).weight(0.8f))
                             }
                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 MinimalFilterPill(label = "Simple Random", selected = !formState.systematic, onClick = { formState.systematic = false })

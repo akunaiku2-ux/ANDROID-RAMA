@@ -53,6 +53,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import id.ac.unimal.unimalone.design.rememberSaveableScrollState
 import id.ac.unimal.unimalone.design.ConfirmationDialog
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.res.stringResource
 import com.example.R
 import androidx.compose.runtime.rememberCoroutineScope
@@ -156,8 +159,8 @@ fun QualitativeL1ToL8View(
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     TextField(value = raw, onValueChange = { satInputRaw = it }, label = { Text("Tema unik baru per wawancara (pisah koma)") }, singleLine = true, colors = fieldColors, modifier = Modifier.fillMaxWidth())
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TextField(value = baseStr, onValueChange = { baseStr = it }, label = { Text("Base Size") }, singleLine = true, colors = fieldColors, modifier = Modifier.weight(1f))
-                        TextField(value = runStr, onValueChange = { runStr = it }, label = { Text("Run Length") }, singleLine = true, colors = fieldColors, modifier = Modifier.weight(1f))
+                        TextField(value = baseStr, onValueChange = { baseStr = it }, label = { Text("Base Size") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next), isError = baseStr.isNotBlank() && baseStr.toIntOrNull() == null, supportingText = { if (baseStr.isNotBlank() && baseStr.toIntOrNull() == null) Text(stringResource(R.string.field_must_be_integer)) }, colors = fieldColors, modifier = Modifier.weight(1f))
+                        TextField(value = runStr, onValueChange = { runStr = it }, label = { Text("Run Length") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done), isError = runStr.isNotBlank() && runStr.toIntOrNull() == null, supportingText = { if (runStr.isNotBlank() && runStr.toIntOrNull() == null) Text(stringResource(R.string.field_must_be_integer)) }, colors = fieldColors, modifier = Modifier.weight(1f))
                     }
                     sat?.let { s ->
                         val status = s.saturationReachedAtIndex?.let { "Tercapai pada wawancara #${it + 1}" } ?: "Belum mencapai ≤5%"
@@ -516,7 +519,7 @@ fun MixedMethodsSuiteView(
                     freq.forEach { (k, v) -> Text("$k : $v kemunculan", style = MaterialTheme.typography.bodyMedium.merge(TabularNumericStyle)) }
                     HorizontalDivider(color = semantic.hairline)
                     Text("Qualitizing: ubah skor numerik menjadi tipologi (Rendah / Sedang / Tinggi).", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    TextField(value = scoresText, onValueChange = { scoresText = it }, singleLine = true, colors = fieldColors, modifier = Modifier.fillMaxWidth())
+                    TextField(value = scoresText, onValueChange = { scoresText = it }, singleLine = true, isError = scoresText.isNotBlank() && scoresText.split(',', ' ').any { it.isNotBlank() && it.trim().toDoubleOrNull() == null }, supportingText = { if (scoresText.isNotBlank() && scoresText.split(',', ' ').any { it.isNotBlank() && it.trim().toDoubleOrNull() == null }) Text(stringResource(R.string.field_must_be_number)) }, colors = fieldColors, modifier = Modifier.fillMaxWidth())
                     qualitizing.forEach { (bucket, items) ->
                         Text("$bucket: ${items.joinToString(", ").ifBlank { "—" }}", style = MaterialTheme.typography.bodySmall)
                     }
@@ -529,7 +532,7 @@ fun MixedMethodsSuiteView(
                 val extremes = remember(vals) { QualMixedMethodsEngine.selectExtremeCases(vals, 3) }
                 liveMmOut = "Kasus ekstrem terdeteksi: ${extremes.joinToString { "#${it.first + 1}(z=${QualMixedMethodsEngine.fmt(it.second)})" }}"
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TextField(value = numsText, onValueChange = { numsText = it }, label = { Text("Skor kuantitatif responden (pisah koma)") }, colors = fieldColors, modifier = Modifier.fillMaxWidth())
+                    TextField(value = numsText, onValueChange = { numsText = it }, label = { Text("Skor kuantitatif responden (pisah koma)") }, isError = numsText.isNotBlank() && numsText.split(',', ' ').any { it.isNotBlank() && it.trim().toDoubleOrNull() == null }, supportingText = { if (numsText.isNotBlank() && numsText.split(',', ' ').any { it.isNotBlank() && it.trim().toDoubleOrNull() == null }) Text(stringResource(R.string.field_must_be_number)) }, colors = fieldColors, modifier = Modifier.fillMaxWidth())
                     extremes.forEach { (idx, z) ->
                         Text("Kasus #${idx + 1}: nilai=${vals[idx]} · z-score=${QualMixedMethodsEngine.fmt(z)}", style = MaterialTheme.typography.bodyMedium.merge(TabularNumericStyle))
                     }
