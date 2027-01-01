@@ -13,6 +13,7 @@ import android.os.Bundle
 import android.view.WindowManager
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
 import androidx.core.content.ContextCompat
@@ -31,6 +32,8 @@ class MainActivity : FragmentActivity() {
     private lateinit var viewModel: UnimalViewModel
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Splash berlabel: wajib sebelum super.onCreate agar tema splash terpasang.
+        installSplashScreen()
         super.onCreate(savedInstanceState)
 
         // STEP 1 (MANDATORY): Configure Firebase App Check with launch intent BEFORE UI, ViewModels, or Firebase calls
