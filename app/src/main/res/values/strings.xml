@@ -1209,4 +1209,20 @@
     <string name="pdf_print_failed">Gagal mencetak PDF.</string>
     <string name="action_undo">Urungkan</string>
     <string name="gpa_course_deleted_msg">%1$s dihapus.</string>
+    <string name="pdf_close_cd">Tutup pembaca PDF</string>
+    <string name="pdf_search_cd">Cari teks di PDF</string>
+    <string name="pdf_light_mode_cd">Mode baca terang</string>
+    <string name="pdf_dark_mode_cd">Mode baca gelap/invert</string>
+    <string name="pdf_share_cd">Bagikan PDF</string>
+    <string name="pdf_print_cd">Cetak PDF</string>
+    <string name="pdf_open_external_cd">Buka di aplikasi PDF eksternal</string>
+    <string name="pdf_zoom_out_cd">Perkecil</string>
+    <string name="pdf_zoom_in_cd">Perbesar</string>
+    <string name="pdf_fit_screen_cd">Sesuaikan layar</string>
+    <string name="pdf_page_cd">Halaman PDF %1$d dari %2$d</string>
+    <string name="img_close_cd">Tutup pratinjau gambar</string>
+    <string name="img_share_cd">Bagikan gambar</string>
+    <string name="img_open_gallery_cd">Buka di galeri eksternal</string>
+    <string name="img_preview_cd">Pratinjau gambar %1$s</string>
+    <string name="portal_schedule_edit_cd">Ubah jadwal</string>
 </resources>

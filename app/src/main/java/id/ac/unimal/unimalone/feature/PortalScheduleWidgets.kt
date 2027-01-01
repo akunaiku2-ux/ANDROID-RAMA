@@ -139,7 +139,7 @@ fun WeeklyScheduleGrid(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .heightIn(min = 48.dp)
-                                .clickable { onEditSchedule(entry) }
+                                .clickable(onClickLabel = stringResource(R.string.portal_schedule_edit_cd)) { onEditSchedule(entry) }
                         ) {
                             Column(
                                 modifier = Modifier.padding(8.dp),

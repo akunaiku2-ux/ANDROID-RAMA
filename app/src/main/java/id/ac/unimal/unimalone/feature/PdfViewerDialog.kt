@@ -60,6 +60,7 @@ import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material.icons.outlined.Print
 import androidx.compose.material.icons.outlined.Share
 import id.ac.unimal.unimalone.design.UnimalIconSize
+import androidx.compose.ui.res.stringResource
 import com.example.R
 import id.ac.unimal.unimalone.design.UnimalIcons
 import androidx.compose.material3.AlertDialog
@@ -425,7 +426,7 @@ fun PdfViewerDialog(
                                 .size(48.dp)
                                 .testTag("pdf_close_button")
                         ) {
-                            Icon(UnimalIcons.Close, contentDescription = "Tutup pembaca PDF", modifier = Modifier.size(UnimalIconSize.Lg))
+                            Icon(UnimalIcons.Close, contentDescription = stringResource(R.string.pdf_close_cd), modifier = Modifier.size(UnimalIconSize.Lg))
                         }
                     },
                     actions = {
@@ -435,7 +436,7 @@ fun PdfViewerDialog(
                                 .size(48.dp)
                                 .testTag("pdf_search_toggle_button")
                         ) {
-                            Icon(UnimalIcons.Search, contentDescription = "Cari teks di PDF", modifier = Modifier.size(UnimalIconSize.Lg))
+                            Icon(UnimalIcons.Search, contentDescription = stringResource(R.string.pdf_search_cd), modifier = Modifier.size(UnimalIconSize.Lg))
                         }
                         IconButton(
                             onClick = {
@@ -449,7 +450,7 @@ fun PdfViewerDialog(
                         ) {
                             Icon(
                                 imageVector = if (nightInvert) Icons.Outlined.LightMode else Icons.Outlined.DarkMode,
-                                contentDescription = if (nightInvert) "Mode baca terang" else "Mode baca gelap/invert"
+                                contentDescription = if (nightInvert) stringResource(R.string.pdf_light_mode_cd) else stringResource(R.string.pdf_dark_mode_cd)
                             )
                         }
                         IconButton(
@@ -458,7 +459,7 @@ fun PdfViewerDialog(
                                 .size(48.dp)
                                 .testTag("pdf_share_button")
                         ) {
-                            Icon(Icons.Outlined.Share, contentDescription = "Bagikan PDF")
+                            Icon(Icons.Outlined.Share, contentDescription = stringResource(R.string.pdf_share_cd))
                         }
                         IconButton(
                             onClick = { printPdfFile(context, file) },
@@ -466,7 +467,7 @@ fun PdfViewerDialog(
                                 .size(48.dp)
                                 .testTag("pdf_print_button")
                         ) {
-                            Icon(Icons.Outlined.Print, contentDescription = "Cetak PDF")
+                            Icon(Icons.Outlined.Print, contentDescription = stringResource(R.string.pdf_print_cd))
                         }
                         IconButton(
                             onClick = {
@@ -482,7 +483,7 @@ fun PdfViewerDialog(
                         ) {
                             Icon(
                                 Icons.AutoMirrored.Outlined.OpenInNew,
-                                contentDescription = "Buka di aplikasi PDF eksternal"
+                                contentDescription = stringResource(R.string.pdf_open_external_cd)
                             )
                         }
                     }
@@ -775,7 +776,7 @@ fun PdfViewerDialog(
                                             ) {
                                                 Icon(
                                                     UnimalIcons.Remove,
-                                                    contentDescription = "Perkecil",
+                                                    contentDescription = stringResource(R.string.pdf_zoom_out_cd),
                                                     modifier = Modifier.size(UnimalIconSize.Md)
                                                 )
                                             }
@@ -807,7 +808,7 @@ fun PdfViewerDialog(
                                             ) {
                                                 Icon(
                                                     UnimalIcons.Add,
-                                                    contentDescription = "Perbesar",
+                                                    contentDescription = stringResource(R.string.pdf_zoom_in_cd),
                                                     modifier = Modifier.size(UnimalIconSize.Md)
                                                 )
                                             }
@@ -818,7 +819,7 @@ fun PdfViewerDialog(
                                                 ) {
                                                     Icon(
                                                         UnimalIcons.FitScreen,
-                                                        contentDescription = "Sesuaikan layar",
+                                                        contentDescription = stringResource(R.string.pdf_fit_screen_cd),
                                                         modifier = Modifier.size(UnimalIconSize.Md)
                                                     )
                                                 }
@@ -960,7 +961,7 @@ private fun PdfPageCard(
             if (bmp != null && !bmp.isRecycled) {
                 Image(
                     bitmap = bmp.asImageBitmap(),
-                    contentDescription = "Halaman PDF ${pageIndex + 1} dari $totalPages",
+                    contentDescription = stringResource(R.string.pdf_page_cd, pageIndex + 1, totalPages),
                     contentScale = ContentScale.FillWidth,
                     colorFilter = if (nightInvert) NightInvertColorFilter else null,
                     modifier = Modifier.fillMaxSize()
@@ -1054,7 +1055,7 @@ fun ImagePreviewDialog(
                     },
                     navigationIcon = {
                         IconButton(onClick = onDismiss, modifier = Modifier.size(48.dp)) {
-                            Icon(UnimalIcons.Close, contentDescription = "Tutup pratinjau gambar", modifier = Modifier.size(UnimalIconSize.Lg))
+                            Icon(UnimalIcons.Close, contentDescription = stringResource(R.string.img_close_cd), modifier = Modifier.size(UnimalIconSize.Lg))
                         }
                     },
                     actions = {
@@ -1062,13 +1063,13 @@ fun ImagePreviewDialog(
                             onClick = { shareBinaryFile(context, file, mime) },
                             modifier = Modifier.size(48.dp)
                         ) {
-                            Icon(Icons.Outlined.Share, contentDescription = "Bagikan gambar")
+                            Icon(Icons.Outlined.Share, contentDescription = stringResource(R.string.img_share_cd))
                         }
                         IconButton(
                             onClick = { ExternalIntentHelper.openDocumentViaFileProvider(context, file, mime) },
                             modifier = Modifier.size(48.dp)
                         ) {
-                            Icon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = "Buka di galeri eksternal")
+                            Icon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = stringResource(R.string.img_open_gallery_cd))
                         }
                     }
                 )
@@ -1091,7 +1092,7 @@ fun ImagePreviewDialog(
                     else -> {
                         Image(
                             bitmap = bmp.asImageBitmap(),
-                            contentDescription = "Pratinjau gambar ${file.name}",
+                            contentDescription = stringResource(R.string.img_preview_cd, file.name),
                             contentScale = ContentScale.Fit,
                             modifier = Modifier
                                 .fillMaxSize()
