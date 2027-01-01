@@ -45,22 +45,22 @@
   <rect x="0.5" y="0.5" width="959" height="783" rx="36" class="frame"/>
   <text x="912" y="56" text-anchor="end" class="mono sec" font-size="15" letter-spacing="1.6">TIDAK RESMI · ARM64</text>
   <circle cx="480" cy="214" r="168" class="halo"/>
-  <circle cx="300" cy="150" r="4" class="mote" style="animation-delay:0s"/>
-  <circle cx="660" cy="180" r="3.5" class="mote" style="animation-delay:1.5s"/>
-  <circle cx="322" cy="322" r="3" class="mote" style="animation-delay:3s"/>
-  <circle cx="648" cy="332" r="4" class="mote" style="animation-delay:4.5s"/>
+  <circle cx="300" cy="150" r="4" class="mote" style="animation-delay:0s;fill:#A5CDE8"/>
+  <circle cx="660" cy="180" r="3.5" class="mote" style="animation-delay:1.5s;fill:#EBCB8B"/>
+  <circle cx="322" cy="322" r="3" class="mote" style="animation-delay:3s;fill:#F2BE9C"/>
+  <circle cx="648" cy="332" r="4" class="mote" style="animation-delay:4.5s;fill:#C3B7EC"/>
   <g class="orbit">
-    <circle cx="676" cy="214" r="4" class="acc"/>
-    <circle cx="578" cy="384" r="3" class="acc"/>
-    <circle cx="382" cy="384" r="4" class="acc"/>
-    <circle cx="284" cy="214" r="3" class="acc"/>
-    <circle cx="382" cy="44" r="4" class="acc"/>
-    <circle cx="578" cy="44" r="3" class="acc"/>
+    <circle cx="676" cy="214" r="4" class="acc" style="fill:#A9D9BC"/>
+    <circle cx="578" cy="384" r="3" class="acc" style="fill:#A5CDE8"/>
+    <circle cx="382" cy="384" r="4" class="acc" style="fill:#EBCB8B"/>
+    <circle cx="284" cy="214" r="3" class="acc" style="fill:#F2BE9C"/>
+    <circle cx="382" cy="44" r="4" class="acc" style="fill:#C3B7EC"/>
+    <circle cx="578" cy="44" r="3" class="acc" style="fill:#EEB3C4"/>
   </g>
   <g transform="translate(350, 84)">
     <rect x="0" y="0" width="260" height="260" rx="40" class="node"/>
-    <path d="M52,56 L120,56 L120,204 L52,204 Z" pathLength="100" class="wire drawL"/>
-    <path d="M140,56 L208,56 L208,204 L140,204 Z" pathLength="100" class="wire drawR"/>
+    <path d="M52,56 L120,56 L120,204 L52,204 Z" style="fill:#2F3D47" pathLength="100" class="wire drawL"/>
+    <path d="M140,56 L208,56 L208,204 L140,204 Z" style="fill:#453F2E" pathLength="100" class="wire drawR"/>
     <path d="M130,46 L130,214" pathLength="100" class="wire drawS"/>
     <line x1="66" y1="92" x2="104" y2="92" class="rule"/>
     <line x1="66" y1="120" x2="108" y2="120" class="rule"/>
@@ -78,7 +78,7 @@
   <rect x="210" y="639" width="38" height="2" rx="1" class="acc bead2h"/>
 <rect x="210" y="639" width="48" height="2" rx="1" class="acc bead"/>
   <line x1="210" y1="684" x2="750" y2="684" class="rule"/>
-  <rect x="702" y="683" width="48" height="2" rx="1" class="acc beadR"/>
+  <rect x="702" y="683" width="48" height="2" rx="1" class="acc beadR" style="fill:#A5CDE8"/>
   <line x1="210" y1="728" x2="750" y2="728" class="rule"/>
   <line x1="192" y1="640" x2="204" y2="640" class="wire tw"/>
   <line x1="192" y1="684" x2="204" y2="684" class="wire tw" style="animation-delay:-1.5s"/>

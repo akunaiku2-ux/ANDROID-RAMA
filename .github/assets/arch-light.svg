@@ -58,7 +58,7 @@
     }
     @keyframes b1 {
       0%,15% { stroke: #EADBC6; }
-      17% { stroke: #5E9C7F; }
+      17% { stroke: #5B97BC; }
       25%,100% { stroke: #EADBC6; }
     }
     @keyframes p2 {
@@ -97,7 +97,7 @@
     }
     @keyframes b2 {
       0%,33% { stroke: #EADBC6; }
-      35% { stroke: #5E9C7F; }
+      35% { stroke: #C79A3B; }
       43%,100% { stroke: #EADBC6; }
     }
     @keyframes p3 {
@@ -136,7 +136,7 @@
     }
     @keyframes b3 {
       0%,51% { stroke: #EADBC6; }
-      53% { stroke: #5E9C7F; }
+      53% { stroke: #DE9A6B; }
       61%,100% { stroke: #EADBC6; }
     }
     @keyframes p4 {
@@ -175,7 +175,7 @@
     }
     @keyframes b4 {
       0%,69% { stroke: #EADBC6; }
-      71% { stroke: #5E9C7F; }
+      71% { stroke: #9B8CD4; }
       79%,100% { stroke: #EADBC6; }
     }
     @keyframes p5 {
@@ -214,7 +214,7 @@
     }
     @keyframes b5 {
       0%,87% { stroke: #EADBC6; }
-      89% { stroke: #5E9C7F; }
+      89% { stroke: #D4879F; }
       97%,100% { stroke: #EADBC6; }
     }
     .pkt2 { fill: #5E9C7F; fill-opacity: .55; animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); animation-iteration-count: infinite; transform-box: fill-box; transform-origin: center; }
@@ -241,7 +241,7 @@
     }
     @keyframes n1 {
       0%,15% { fill-opacity: .85; }
-      17% { fill: #5E9C7F; fill-opacity: 1; }
+      17% { fill: #5B97BC; fill-opacity: 1; }
       25%,100% { fill-opacity: .85; }
     }
     @keyframes pt2 {
@@ -258,7 +258,7 @@
     }
     @keyframes n2 {
       0%,33% { fill-opacity: .85; }
-      35% { fill: #5E9C7F; fill-opacity: 1; }
+      35% { fill: #C79A3B; fill-opacity: 1; }
       43%,100% { fill-opacity: .85; }
     }
     @keyframes pt3 {
@@ -275,7 +275,7 @@
     }
     @keyframes n3 {
       0%,51% { fill-opacity: .85; }
-      53% { fill: #5E9C7F; fill-opacity: 1; }
+      53% { fill: #DE9A6B; fill-opacity: 1; }
       61%,100% { fill-opacity: .85; }
     }
     @keyframes pt4 {
@@ -292,7 +292,7 @@
     }
     @keyframes n4 {
       0%,69% { fill-opacity: .85; }
-      71% { fill: #5E9C7F; fill-opacity: 1; }
+      71% { fill: #9B8CD4; fill-opacity: 1; }
       79%,100% { fill-opacity: .85; }
     }
     @keyframes pt5 {
@@ -309,7 +309,7 @@
     }
     @keyframes n5 {
       0%,87% { fill-opacity: .85; }
-      89% { fill: #5E9C7F; fill-opacity: 1; }
+      89% { fill: #D4879F; fill-opacity: 1; }
       97%,100% { fill-opacity: .85; }
     }
     @media (prefers-reduced-motion: reduce) {
@@ -330,86 +330,86 @@
   <circle cx="106" cy="310" r="3.5" class="mote" style="animation-delay:0s"/>
   <circle cx="854" cy="560" r="3" class="mote" style="animation-delay:2s"/>
   <circle cx="106" cy="800" r="3" class="mote" style="animation-delay:4s"/>
-  <rect x="170" y="352" width="620" height="100" rx="22" class="glow" style="animation-name:g1"/>
-  <rect x="170" y="512" width="620" height="100" rx="22" class="glow" style="animation-name:g2"/>
-  <rect x="170" y="672" width="620" height="100" rx="22" class="glow" style="animation-name:g3"/>
-  <rect x="170" y="832" width="620" height="100" rx="22" class="glow" style="animation-name:g4"/>
-  <rect x="170" y="992" width="620" height="100" rx="22" class="glow" style="animation-name:g5"/>
+  <rect x="170" y="352" width="620" height="100" rx="22" class="glow" style="animation-name:g1;fill:#5B97BC"/>
+  <rect x="170" y="512" width="620" height="100" rx="22" class="glow" style="animation-name:g2;fill:#C79A3B"/>
+  <rect x="170" y="672" width="620" height="100" rx="22" class="glow" style="animation-name:g3;fill:#DE9A6B"/>
+  <rect x="170" y="832" width="620" height="100" rx="22" class="glow" style="animation-name:g4;fill:#9B8CD4"/>
+  <rect x="170" y="992" width="620" height="100" rx="22" class="glow" style="animation-name:g5;fill:#D4879F"/>
   <path d="M480,292 L480,340" class="wire"/>
-  <path d="M480,296 L480,338" class="wirepulse" style="animation-name:w1"/>
+  <path d="M480,296 L480,338" class="wirepulse" style="animation-name:w1;stroke:#5B97BC"/>
   <polygon points="471,338 489,338 480,349" class="head"/>
-  <circle cx="480" cy="300" r="6" class="pkt" style="animation-name:p1"/>
-    <circle cx="480" cy="300" r="4" class="pkt2" style="animation-name:pt1"/>
-    <circle cx="480" cy="300" r="2.5" class="pkt3" style="animation-name:ptt1"/>
+  <circle cx="480" cy="300" r="6" class="pkt" style="animation-name:p1;fill:#5B97BC"/>
+    <circle cx="480" cy="300" r="4" class="pkt2" style="animation-name:pt1;fill:#5B97BC"/>
+    <circle cx="480" cy="300" r="2.5" class="pkt3" style="animation-name:ptt1;fill:#5B97BC"/>
   <circle cx="480" cy="352" r="11" class="ring" style="animation-name:r1"/>
   <path d="M480,452 L480,500" class="wire"/>
-  <path d="M480,456 L480,498" class="wirepulse" style="animation-name:w2"/>
+  <path d="M480,456 L480,498" class="wirepulse" style="animation-name:w2;stroke:#C79A3B"/>
   <polygon points="471,498 489,498 480,509" class="head"/>
-  <circle cx="480" cy="460" r="6" class="pkt" style="animation-name:p2"/>
-    <circle cx="480" cy="460" r="4" class="pkt2" style="animation-name:pt2"/>
-    <circle cx="480" cy="460" r="2.5" class="pkt3" style="animation-name:ptt2"/>
+  <circle cx="480" cy="460" r="6" class="pkt" style="animation-name:p2;fill:#C79A3B"/>
+    <circle cx="480" cy="460" r="4" class="pkt2" style="animation-name:pt2;fill:#C79A3B"/>
+    <circle cx="480" cy="460" r="2.5" class="pkt3" style="animation-name:ptt2;fill:#C79A3B"/>
   <circle cx="480" cy="512" r="11" class="ring" style="animation-name:r2"/>
   <path d="M480,612 L480,660" class="wire"/>
-  <path d="M480,616 L480,658" class="wirepulse" style="animation-name:w3"/>
+  <path d="M480,616 L480,658" class="wirepulse" style="animation-name:w3;stroke:#DE9A6B"/>
   <polygon points="471,658 489,658 480,669" class="head"/>
-  <circle cx="480" cy="620" r="6" class="pkt" style="animation-name:p3"/>
-    <circle cx="480" cy="620" r="4" class="pkt2" style="animation-name:pt3"/>
-    <circle cx="480" cy="620" r="2.5" class="pkt3" style="animation-name:ptt3"/>
+  <circle cx="480" cy="620" r="6" class="pkt" style="animation-name:p3;fill:#DE9A6B"/>
+    <circle cx="480" cy="620" r="4" class="pkt2" style="animation-name:pt3;fill:#DE9A6B"/>
+    <circle cx="480" cy="620" r="2.5" class="pkt3" style="animation-name:ptt3;fill:#DE9A6B"/>
   <circle cx="480" cy="672" r="11" class="ring" style="animation-name:r3"/>
   <path d="M480,772 L480,820" class="wire"/>
-  <path d="M480,776 L480,818" class="wirepulse" style="animation-name:w4"/>
+  <path d="M480,776 L480,818" class="wirepulse" style="animation-name:w4;stroke:#9B8CD4"/>
   <polygon points="471,818 489,818 480,829" class="head"/>
-  <circle cx="480" cy="780" r="6" class="pkt" style="animation-name:p4"/>
-    <circle cx="480" cy="780" r="4" class="pkt2" style="animation-name:pt4"/>
-    <circle cx="480" cy="780" r="2.5" class="pkt3" style="animation-name:ptt4"/>
+  <circle cx="480" cy="780" r="6" class="pkt" style="animation-name:p4;fill:#9B8CD4"/>
+    <circle cx="480" cy="780" r="4" class="pkt2" style="animation-name:pt4;fill:#9B8CD4"/>
+    <circle cx="480" cy="780" r="2.5" class="pkt3" style="animation-name:ptt4;fill:#9B8CD4"/>
   <circle cx="480" cy="832" r="11" class="ring" style="animation-name:r4"/>
   <path d="M480,932 L480,980" class="wire"/>
-  <path d="M480,936 L480,978" class="wirepulse" style="animation-name:w5"/>
+  <path d="M480,936 L480,978" class="wirepulse" style="animation-name:w5;stroke:#D4879F"/>
   <polygon points="471,978 489,978 480,989" class="head"/>
-  <circle cx="480" cy="940" r="6" class="pkt" style="animation-name:p5"/>
-    <circle cx="480" cy="940" r="4" class="pkt2" style="animation-name:pt5"/>
-    <circle cx="480" cy="940" r="2.5" class="pkt3" style="animation-name:ptt5"/>
+  <circle cx="480" cy="940" r="6" class="pkt" style="animation-name:p5;fill:#D4879F"/>
+    <circle cx="480" cy="940" r="4" class="pkt2" style="animation-name:pt5;fill:#D4879F"/>
+    <circle cx="480" cy="940" r="2.5" class="pkt3" style="animation-name:ptt5;fill:#D4879F"/>
   <circle cx="480" cy="992" r="11" class="ring" style="animation-name:r5"/>
-  <rect x="170" y="192" width="620" height="100" rx="22" class="node"/>
+  <rect x="170" y="192" width="620" height="100" rx="22" style="fill:#E4F0E8" class="node"/>
     <text x="754" y="226" text-anchor="end" class="mono sec" font-size="14" letter-spacing="1">01</text>
-  <circle cx="198" cy="216" r="4" class="acc"/>
+  <circle cx="198" cy="216" r="4" class="acc" style="fill:#5E9C7F"/>
   <text x="480.0" y="238.0" text-anchor="middle" class="mono ink" font-size="25" font-weight="600" letter-spacing=".4">OAI-PMH 2.0</text>
   <text x="480.0" y="278.0" text-anchor="middle" class="sans sec" font-size="18">uketd_dc, oai_dc</text>
-  <rect x="170" y="352" width="620" height="100" rx="22" class="node nodeanim" style="animation-name:b1"/>
+  <rect x="170" y="352" width="620" height="100" rx="22" class="node nodeanim" style="animation-name:b1;fill:#E1EEF7"/>
     <text x="754" y="386" text-anchor="end" class="mono sec idxanim" style="animation-name:n1" font-size="14" letter-spacing="1">02</text>
-  <circle cx="198" cy="376" r="4" class="acc"/>
+  <circle cx="198" cy="376" r="4" class="acc" style="fill:#5B97BC"/>
   <text x="480.0" y="398.0" text-anchor="middle" class="mono ink" font-size="25" font-weight="600" letter-spacing=".4">OkHttp TLS</text>
   <text x="480.0" y="438.0" text-anchor="middle" class="sans sec" font-size="18">allowlist host</text>
-  <rect x="170" y="512" width="620" height="100" rx="22" class="node nodeanim" style="animation-name:b2"/>
+  <rect x="170" y="512" width="620" height="100" rx="22" class="node nodeanim" style="animation-name:b2;fill:#FAF0D7"/>
     <text x="754" y="546" text-anchor="end" class="mono sec idxanim" style="animation-name:n2" font-size="14" letter-spacing="1">03</text>
-  <circle cx="198" cy="536" r="4" class="acc"/>
+  <circle cx="198" cy="536" r="4" class="acc" style="fill:#C79A3B"/>
   <text x="480.0" y="558.0" text-anchor="middle" class="mono ink" font-size="25" font-weight="600" letter-spacing=".4">OaiXmlParser</text>
   <text x="480.0" y="598.0" text-anchor="middle" class="sans sec" font-size="18">kedalaman XML 32 level</text>
-  <rect x="170" y="672" width="620" height="100" rx="22" class="node nodeanim" style="animation-name:b3"/>
+  <rect x="170" y="672" width="620" height="100" rx="22" class="node nodeanim" style="animation-name:b3;fill:#FBEAD9"/>
     <text x="754" y="706" text-anchor="end" class="mono sec idxanim" style="animation-name:n3" font-size="14" letter-spacing="1">04</text>
-  <circle cx="198" cy="696" r="4" class="acc"/>
+  <circle cx="198" cy="696" r="4" class="acc" style="fill:#DE9A6B"/>
   <text x="480.0" y="718.0" text-anchor="middle" class="mono ink" font-size="25" font-weight="600" letter-spacing=".4">Room + FTS5</text>
   <text x="480.0" y="758.0" text-anchor="middle" class="sans sec" font-size="18">unicode61, FTS4/LIKE</text>
-  <rect x="170" y="832" width="620" height="100" rx="22" class="node nodeanim" style="animation-name:b4"/>
+  <rect x="170" y="832" width="620" height="100" rx="22" class="node nodeanim" style="animation-name:b4;fill:#ECE8F8"/>
     <text x="754" y="866" text-anchor="end" class="mono sec idxanim" style="animation-name:n4" font-size="14" letter-spacing="1">05</text>
-  <circle cx="198" cy="856" r="4" class="acc"/>
+  <circle cx="198" cy="856" r="4" class="acc" style="fill:#9B8CD4"/>
   <text x="480.0" y="878.0" text-anchor="middle" class="mono ink" font-size="25" font-weight="600" letter-spacing=".4">Pencarian</text>
   <text x="480.0" y="918.0" text-anchor="middle" class="sans sec" font-size="18">offline, bookmark</text>
-  <rect x="170" y="992" width="620" height="100" rx="22" class="node nodeanim" style="animation-name:b5"/>
+  <rect x="170" y="992" width="620" height="100" rx="22" class="node nodeanim" style="animation-name:b5;fill:#F9E4EA"/>
     <text x="754" y="1026" text-anchor="end" class="mono sec idxanim" style="animation-name:n5" font-size="14" letter-spacing="1">06</text>
-  <circle cx="198" cy="1016" r="4" class="acc"/>
+  <circle cx="198" cy="1016" r="4" class="acc" style="fill:#D4879F"/>
   <text x="480.0" y="1038.0" text-anchor="middle" class="mono ink" font-size="25" font-weight="600" letter-spacing=".4">Sitasi &amp; Aset</text>
   <text x="480.0" y="1078.0" text-anchor="middle" class="sans sec" font-size="18">RIS, BibTeX, CSV</text>
-  <circle cx="480" cy="352" r="4.5" class="entrydot" style="animation-name:s1"/>
-  <rect x="420" y="414" width="120" height="4" rx="2" class="uline" style="animation-name:u1"/>
-  <circle cx="480" cy="512" r="4.5" class="entrydot" style="animation-name:s2"/>
-  <rect x="420" y="574" width="120" height="4" rx="2" class="uline" style="animation-name:u2"/>
-  <circle cx="480" cy="672" r="4.5" class="entrydot" style="animation-name:s3"/>
-  <rect x="420" y="734" width="120" height="4" rx="2" class="uline" style="animation-name:u3"/>
-  <circle cx="480" cy="832" r="4.5" class="entrydot" style="animation-name:s4"/>
-  <rect x="420" y="894" width="120" height="4" rx="2" class="uline" style="animation-name:u4"/>
-  <circle cx="480" cy="992" r="4.5" class="entrydot" style="animation-name:s5"/>
-  <rect x="420" y="1054" width="120" height="4" rx="2" class="uline" style="animation-name:u5"/>
+  <circle cx="480" cy="352" r="4.5" class="entrydot" style="animation-name:s1;fill:#5B97BC"/>
+  <rect x="420" y="414" width="120" height="4" rx="2" class="uline" style="animation-name:u1;fill:#5B97BC"/>
+  <circle cx="480" cy="512" r="4.5" class="entrydot" style="animation-name:s2;fill:#C79A3B"/>
+  <rect x="420" y="574" width="120" height="4" rx="2" class="uline" style="animation-name:u2;fill:#C79A3B"/>
+  <circle cx="480" cy="672" r="4.5" class="entrydot" style="animation-name:s3;fill:#DE9A6B"/>
+  <rect x="420" y="734" width="120" height="4" rx="2" class="uline" style="animation-name:u3;fill:#DE9A6B"/>
+  <circle cx="480" cy="832" r="4.5" class="entrydot" style="animation-name:s4;fill:#9B8CD4"/>
+  <rect x="420" y="894" width="120" height="4" rx="2" class="uline" style="animation-name:u4;fill:#9B8CD4"/>
+  <circle cx="480" cy="992" r="4.5" class="entrydot" style="animation-name:s5;fill:#D4879F"/>
+  <rect x="420" y="1054" width="120" height="4" rx="2" class="uline" style="animation-name:u5;fill:#D4879F"/>
 
   <circle cx="68" cy="1134" r="5" class="acc"/>
   <text x="82" y="1140" class="mono sec" font-size="13" letter-spacing=".8">PAKET OAI-PMH</text>
