@@ -721,7 +721,7 @@ fun AcademicToolsScreen(
                     TextField(value = name, onValueChange = { name = it }, label = { Text(stringResource(R.string.gpa_course_name)) }, singleLine = true, colors = fieldColors, modifier = Modifier.fillMaxWidth())
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         TextField(value = sksText, onValueChange = { sksText = it }, label = { Text(stringResource(R.string.gpa_sks)) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), isError = parsedSks == null || parsedSks !in 1..24, supportingText = { when { parsedSks == null -> Text(stringResource(R.string.field_must_be_integer)); parsedSks !in 1..24 -> Text(stringResource(R.string.field_must_be_between, 1, 24)) } }, colors = fieldColors, modifier = Modifier.weight(1f))
-                        TextField(value = semester, onValueChange = { semester = it }, label = { Text("Semester") }, singleLine = true, colors = fieldColors, modifier = Modifier.weight(1.4f))
+                        TextField(value = semester, onValueChange = { semester = it }, label = { Text(stringResource(R.string.gpa_semester)) }, singleLine = true, colors = fieldColors, modifier = Modifier.weight(1.4f))
                     }
                     TextField(value = code, onValueChange = { code = it }, label = { Text(stringResource(R.string.gpa_course_code_hint)) }, singleLine = true, colors = fieldColors, modifier = Modifier.fillMaxWidth())
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {

@@ -503,4 +503,21 @@
     <string name="sample_loaded_msg">Synthetic sample data loaded. All results computed live locally.</string>
     <string name="sample_cleared_msg">Sample data cleared.</string>
     <string name="sample_ai_badge">Synthetic sample data context</string>
+    <string name="gpa_simulated_local">Simulated GPA (local only)</string>
+    <string name="gpa_result_summary">%1$d credits · %2$s quality points</string>
+    <string name="gpa_semester_value">%1$s: %2$s</string>
+    <string name="gpa_save_scenario_cd">Save scenario</string>
+    <string name="gpa_course_list_title">Course list (%1$d)</string>
+    <string name="gpa_credits_short">%1$d credits</string>
+    <string name="gpa_delete_course_cd">Delete course</string>
+    <string name="gpa_saved_scenarios_title">Saved scenarios (%1$d)</string>
+    <string name="gpa_scenario_summary">GPA %1$s · %2$d credits</string>
+    <string name="gpa_delete_scenario_cd">Delete scenario</string>
+    <string name="gpa_target_invalid_summary">Enter valid values: GPA/Target 0.00–4.00, completed credits ≥ 0, and remaining credits &gt; 0.</string>
+    <string name="gpa_target_min_average">Minimum average: %1$s</string>
+    <string name="gpa_target_out_of_scale">Beyond the 4.00 scale limit</string>
+    <string name="cache_downloaded_files">Downloaded attachments: %1$d files (%2$s MiB)</string>
+    <string name="cache_lru_limit">LRU cache limit: %1$d MiB</string>
+    <string name="cache_protected_bookmarks_count">Protected bookmarks: %1$d items</string>
+    <string name="gpa_semester">Semester</string>
 </resources>

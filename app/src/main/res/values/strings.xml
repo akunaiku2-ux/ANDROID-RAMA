@@ -503,4 +503,21 @@
     <string name="sample_loaded_msg">Data contoh sintetis dimuat. Seluruh hasil dihitung langsung oleh mesin lokal.</string>
     <string name="sample_cleared_msg">Data contoh dikosongkan.</string>
     <string name="sample_ai_badge">Konteks data contoh sintetis</string>
+    <string name="gpa_simulated_local">IPK simulasi (lokal)</string>
+    <string name="gpa_result_summary">%1$d SKS · %2$s mutu</string>
+    <string name="gpa_semester_value">%1$s: %2$s</string>
+    <string name="gpa_save_scenario_cd">Simpan skenario</string>
+    <string name="gpa_course_list_title">Daftar mata kuliah (%1$d)</string>
+    <string name="gpa_credits_short">%1$d SKS</string>
+    <string name="gpa_delete_course_cd">Hapus mata kuliah</string>
+    <string name="gpa_saved_scenarios_title">Skenario tersimpan (%1$d)</string>
+    <string name="gpa_scenario_summary">IPK %1$s · %2$d SKS</string>
+    <string name="gpa_delete_scenario_cd">Hapus skenario</string>
+    <string name="gpa_target_invalid_summary">Isi nilai valid: IPK/Target 0.00–4.00, SKS selesai ≥ 0, dan SKS tersisa &gt; 0.</string>
+    <string name="gpa_target_min_average">Rata-rata minimum: %1$s</string>
+    <string name="gpa_target_out_of_scale">Di luar batas skala 4.00</string>
+    <string name="cache_downloaded_files">Lampiran terunduh: %1$d file (%2$s MiB)</string>
+    <string name="cache_lru_limit">Batas cache LRU: %1$d MiB</string>
+    <string name="cache_protected_bookmarks_count">Bookmark terlindungi: %1$d karya</string>
+    <string name="gpa_semester">Semester</string>
 </resources>

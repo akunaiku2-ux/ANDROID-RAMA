@@ -120,7 +120,7 @@ internal fun GpaCalculatorSubView(
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Text(
-                    text = if (isEnglish) "Simulated GPA (local only)" else "IPK simulasi (lokal)",
+                    text = stringResource(R.string.gpa_simulated_local),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -152,7 +152,7 @@ internal fun GpaCalculatorSubView(
                     strokeCap = StrokeCap.Round
                 )
                 Text(
-                    text = "${gpaResult.totalCredits} SKS · ${String.format(Locale.US, "%.2f", gpaResult.totalQualityPoints)} mutu",
+                    text = stringResource(R.string.gpa_result_summary, gpaResult.totalCredits, String.format(Locale.US, "%.2f", gpaResult.totalQualityPoints)),
                     style = MaterialTheme.typography.bodySmall.merge(TabularNumericStyle),
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -167,7 +167,7 @@ internal fun GpaCalculatorSubView(
                                 shape = RoundedCornerShape(7.dp)
                             ) {
                                 Text(
-                                    text = "$sem: ${String.format(Locale.US, "%.2f", ips)}",
+                                    text = stringResource(R.string.gpa_semester_value, sem, String.format(Locale.US, "%.2f", ips)),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.onSurface,
                                     modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
@@ -222,7 +222,7 @@ internal fun GpaCalculatorSubView(
                         Box(contentAlignment = Alignment.Center) {
                             Icon(
                                 imageVector = Icons.Outlined.Save,
-                                contentDescription = "Simpan skenario",
+                                contentDescription = stringResource(R.string.gpa_save_scenario_cd),
                                 tint = if (activeCourses.isNotEmpty()) MaterialTheme.colorScheme.onSurface
                                 else MaterialTheme.colorScheme.outline.copy(alpha = 0.45f),
                                 modifier = Modifier.size(19.dp)
@@ -252,7 +252,7 @@ internal fun GpaCalculatorSubView(
         if (activeCourses.isNotEmpty()) {
             item(key = "course_group") {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SectionHeader(title = "Daftar mata kuliah (${activeCourses.size})")
+                    SectionHeader(title = stringResource(R.string.gpa_course_list_title, activeCourses.size))
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -270,7 +270,7 @@ internal fun GpaCalculatorSubView(
                                     Text(
                                         text = buildList {
                                             add(course.semester)
-                                            add("${course.credits} SKS")
+                                            add(stringResource(R.string.gpa_credits_short, course.credits))
                                             course.courseCode.takeIf { it.isNotBlank() }?.let { add(it) }
                                         }.joinToString(" · "),
                                         style = MaterialTheme.typography.bodySmall,
@@ -286,7 +286,7 @@ internal fun GpaCalculatorSubView(
                                     )
                                 }
                                 IconButton(onClick = { pendingRemoveCourse = course }, modifier = Modifier.size(48.dp)) {
-                                    Icon(Icons.Outlined.DeleteOutline, contentDescription = "Hapus mata kuliah", tint = MaterialTheme.colorScheme.outline, modifier = Modifier.size(19.dp))
+                                    Icon(Icons.Outlined.DeleteOutline, contentDescription = stringResource(R.string.gpa_delete_course_cd), tint = MaterialTheme.colorScheme.outline, modifier = Modifier.size(19.dp))
                                 }
                                 pendingRemoveCourse?.let { pending ->
                                     ConfirmationDialog(
@@ -312,7 +312,7 @@ internal fun GpaCalculatorSubView(
         if (savedScenarios.isNotEmpty()) {
             item(key = "scenarios_group") {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SectionHeader(title = "Skenario tersimpan (${savedScenarios.size})")
+                    SectionHeader(title = stringResource(R.string.gpa_saved_scenarios_title, savedScenarios.size))
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
@@ -329,13 +329,13 @@ internal fun GpaCalculatorSubView(
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(scenario.name, style = MaterialTheme.typography.titleSmall)
                                     Text(
-                                        text = "IPK ${String.format(Locale.US, "%.2f", scGpa.gpa)} · ${scGpa.totalCredits} SKS",
+                                        text = stringResource(R.string.gpa_scenario_summary, String.format(Locale.US, "%.2f", scGpa.gpa), scGpa.totalCredits),
                                         style = MaterialTheme.typography.bodySmall.merge(TabularNumericStyle),
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
                                 }
                                 IconButton(onClick = { pendingDeleteScenario = scenario }, modifier = Modifier.size(48.dp)) {
-                                    Icon(Icons.Outlined.DeleteOutline, contentDescription = "Hapus skenario", tint = MaterialTheme.colorScheme.outline, modifier = Modifier.size(19.dp))
+                                    Icon(Icons.Outlined.DeleteOutline, contentDescription = stringResource(R.string.gpa_delete_scenario_cd), tint = MaterialTheme.colorScheme.outline, modifier = Modifier.size(19.dp))
                                 }
                                 pendingDeleteScenario?.let { pending ->
                                     ConfirmationDialog(
@@ -377,8 +377,8 @@ internal fun TargetGpaSubView(
     onCalculateTarget: (currentGpa: Double, completedSks: Int, remainingSks: Int, targetGpa: Double) -> Unit
 ) {
     val semantic = LocalSemanticColors.current
-    var currentText by remember { mutableStateOf(if (gpaResult.totalCredits > 0) String.format(Locale.US, "%.2f", gpaResult.gpa) else "3.20") }
-    var doneSksText by remember { mutableStateOf(if (gpaResult.totalCredits > 0) gpaResult.totalCredits.toString() else "80") }
+    var currentText by rememberSaveable { mutableStateOf(if (gpaResult.totalCredits > 0) String.format(Locale.US, "%.2f", gpaResult.gpa) else "3.20") }
+    var doneSksText by rememberSaveable { mutableStateOf(if (gpaResult.totalCredits > 0) gpaResult.totalCredits.toString() else "80") }
     var remSksText by rememberSaveable { mutableStateOf("24") }
     var targetText by rememberSaveable { mutableStateOf("3.50") }
 
@@ -416,7 +416,7 @@ internal fun TargetGpaSubView(
                     TextField(value = targetText, onValueChange = { targetText = it }, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done), keyboardActions = KeyboardActions(onDone = { gpaLocalFocusManager.clearFocus() }), isError = targetInvalid, supportingText = { when { parsedTarget == null -> Text(stringResource(R.string.field_must_be_number)); targetInvalid -> Text(stringResource(R.string.field_must_be_between, 0, 4)) } }, shape = RoundedCornerShape(10.dp), colors = fieldColors, label = { Text(stringResource(R.string.gpa_target_label)) }, singleLine = true, modifier = Modifier.focusRequester(targetFocusRequester).weight(1f))
                 }
                 if (!targetInputValid) {
-                    Text("Isi nilai valid: IPK/Target 0.00–4.00, SKS selesai ≥ 0, dan SKS tersisa > 0.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                    Text(stringResource(R.string.gpa_target_invalid_summary), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                 }
                 Button(
                     enabled = targetInputValid,
@@ -435,7 +435,7 @@ internal fun TargetGpaSubView(
                     ) {
                         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
                             Text(
-                                text = if (targetEstimate.isAchievable) "Rata-rata minimum: ${String.format(Locale.US, "%.2f", targetEstimate.requiredAverage)}" else "Di luar batas skala 4.00",
+                                text = if (targetEstimate.isAchievable) stringResource(R.string.gpa_target_min_average, String.format(Locale.US, "%.2f", targetEstimate.requiredAverage)) else stringResource(R.string.gpa_target_out_of_scale),
                                 style = MaterialTheme.typography.titleSmall.merge(TabularNumericStyle)
                             )
                             Text(targetEstimate.explanation, style = MaterialTheme.typography.bodySmall)
@@ -508,9 +508,9 @@ internal fun CacheManagementSubView(
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Text(stringResource(R.string.cache_summary_title), style = MaterialTheme.typography.titleMedium)
-                Text("Lampiran terunduh: $downloadedFileCount file (${String.format(Locale.US, "%.2f", totalDownloadBytes / (1024.0 * 1024.0))} MiB)", style = MaterialTheme.typography.bodyMedium.merge(TabularNumericStyle))
-                Text("Batas cache LRU: ${settings.cacheLimitMb} MiB", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text("Bookmark terlindungi: $bookmarkCount karya", style = MaterialTheme.typography.bodySmall, color = semantic.success)
+                Text(stringResource(R.string.cache_downloaded_files, downloadedFileCount, String.format(Locale.US, "%.2f", totalDownloadBytes / (1024.0 * 1024.0))), style = MaterialTheme.typography.bodyMedium.merge(TabularNumericStyle))
+                Text(stringResource(R.string.cache_lru_limit, settings.cacheLimitMb), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.cache_protected_bookmarks_count, bookmarkCount), style = MaterialTheme.typography.bodySmall, color = semantic.success)
                 Text(stringResource(R.string.cache_bookmark_protected), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.outline)
                 Spacer(Modifier.height(2.dp))
                 Button(
