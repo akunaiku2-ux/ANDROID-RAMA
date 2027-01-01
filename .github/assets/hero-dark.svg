@@ -1,86 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="784" viewBox="0 0 960 784" role="img" aria-label="Unimal One, folio skripsi yang ikut pulang. Rak RAMA offline, Portal HTTPS-first, dan asisten riset penjaga NIM.">
-  <title>Unimal One</title>
-  <desc>Folio skripsi yang ikut pulang. Rak RAMA offline, Portal HTTPS-first, dan asisten riset penjaga NIM.</desc>
-  <style>
-    .sans { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
-    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-    .ink { fill: #F3EEE3; }
-    .sec { fill: #F3EEE3; fill-opacity: .82; }
-    .acc { fill: #A9D9BC; }
-    .frame { fill: #272D30; stroke: #475358; stroke-width: 1; }
-    .node { fill: #333C40; stroke: #475358; stroke-width: 1; }
-    .rule { stroke: #475358; stroke-width: 1; fill: none; }
-    .wire { stroke: #F3EEE3; stroke-opacity: .55; stroke-width: 1.5; fill: none; }
-    .head { stroke: #F3EEE3; stroke-opacity: .55; stroke-width: 1.5; fill: #F3EEE3; fill-opacity: .55; }
-    .halo { fill: #A9D9BC; opacity: .1; transform-box: fill-box; transform-origin: center; animation: halo 6s ease-in-out infinite; }
-    @keyframes halo { 0%,100% { transform: scale(1); opacity: .07; } 50% { transform: scale(1.06); opacity: .15; } }
-    .mote { fill: #A9D9BC; opacity: .3; animation: mote 6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
-    @keyframes mote { 0%,100% { opacity: .12; transform: scale(.8); } 50% { opacity: .55; transform: scale(1.15); } }
-    .drift { animation: drift 6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
-    @keyframes drift { 0%,100% { transform: translateY(0) rotate(0deg); } 50% { transform: translateY(7px) rotate(1.3deg); } }
-    .drawL { animation: drawL 12s ease-in-out infinite; }
-    @keyframes drawL { 0% { stroke-dasharray: 100; stroke-dashoffset: 100; } 22%,100% { stroke-dasharray: 100; stroke-dashoffset: 0; } }
-    .drawR { animation: drawR 12s ease-in-out infinite; }
-    @keyframes drawR { 0%,12% { stroke-dasharray: 100; stroke-dashoffset: 100; } 34%,100% { stroke-dasharray: 100; stroke-dashoffset: 0; } }
-    .drawS { animation: drawS 12s ease-in-out infinite; }
-    @keyframes drawS { 0%,20% { stroke-dasharray: 100; stroke-dashoffset: 100; } 38%,100% { stroke-dasharray: 100; stroke-dashoffset: 0; } }
-    .bead { animation: bead 9s cubic-bezier(0.37, 0, 0.63, 1) infinite; transform-box: fill-box; transform-origin: center; }
-    @keyframes bead { 0% { transform: translateX(0); opacity: 0; } 8% { opacity: 1; } 88% { opacity: 1; } 100% { transform: translateX(492px); opacity: 0; } }
-    .beadR { animation: beadR 9s cubic-bezier(0.37, 0, 0.63, 1) infinite; animation-delay: -4.5s; transform-box: fill-box; transform-origin: center; }
-    @keyframes beadR { 0% { transform: translateX(0); opacity: 0; } 8% { opacity: 1; } 88% { opacity: 1; } 100% { transform: translateX(-492px); opacity: 0; } }
-    .tw { animation: twinkle 4.5s ease-in-out infinite; }
-    @keyframes twinkle { 0%,100% { opacity: .25; } 50% { opacity: 1; } }
-    .orbit { animation: orbit 28s linear infinite; transform-box: fill-box; transform-origin: center; }
-    @keyframes orbit { to { transform: rotate(360deg); } }
-    .wuline { transform-box: fill-box; transform-origin: center; animation: wuline 12s ease-in-out infinite; }
-    @keyframes wuline { 0%,26% { transform: scaleX(0); opacity: 0; } 36% { opacity: 1; } 52%,92% { transform: scaleX(1); opacity: 1; } 97%,100% { transform: scaleX(1); opacity: 0; } }
-    .bead2h { fill: #A9D9BC; fill-opacity: .45; animation: bead 9s cubic-bezier(0.37, 0, 0.63, 1) infinite; animation-delay: -.7s; transform-box: fill-box; transform-origin: center; }
-    .bead3h { fill: #A9D9BC; fill-opacity: .22; animation: bead 9s cubic-bezier(0.37, 0, 0.63, 1) infinite; animation-delay: -1.4s; transform-box: fill-box; transform-origin: center; }
-    @media (prefers-reduced-motion: reduce) {
-      .pkt, .ring, .glow, .drift, .bead, .bead2, .bead3, .beadR, .breathe, .tw, .halo, .mote, .drawL, .drawR, .drawS, .wirepulse, .entrydot, .uline, .nodeanim, .basepulse, .orbit, .wuline, .bead2h, .bead3h{ animation: none !important; }
-      .pkt, .ring, .glow, .wirepulse, .bead2h, .bead3h{ visibility: hidden; }
-      .bead, .bead2, .bead3, .beadR { opacity: 0; }
-    }
-  </style>
-  <rect x="0.5" y="0.5" width="959" height="783" rx="36" class="frame"/>
-  <text x="912" y="56" text-anchor="end" class="mono sec" font-size="15" letter-spacing="1.6">TIDAK RESMI · ARM64</text>
-  <circle cx="480" cy="214" r="168" class="halo"/>
-  <circle cx="300" cy="150" r="4" class="mote" style="animation-delay:0s;fill:#A5CDE8"/>
-  <circle cx="660" cy="180" r="3.5" class="mote" style="animation-delay:1.5s;fill:#EBCB8B"/>
-  <circle cx="322" cy="322" r="3" class="mote" style="animation-delay:3s;fill:#F2BE9C"/>
-  <circle cx="648" cy="332" r="4" class="mote" style="animation-delay:4.5s;fill:#C3B7EC"/>
-  <g class="orbit">
-    <circle cx="676" cy="214" r="4" class="acc" style="fill:#A9D9BC"/>
-    <circle cx="578" cy="384" r="3" class="acc" style="fill:#A5CDE8"/>
-    <circle cx="382" cy="384" r="4" class="acc" style="fill:#EBCB8B"/>
-    <circle cx="284" cy="214" r="3" class="acc" style="fill:#F2BE9C"/>
-    <circle cx="382" cy="44" r="4" class="acc" style="fill:#C3B7EC"/>
-    <circle cx="578" cy="44" r="3" class="acc" style="fill:#EEB3C4"/>
-  </g>
-  <g transform="translate(350, 84)">
-    <rect x="0" y="0" width="260" height="260" rx="40" class="node"/>
-    <path d="M52,56 L120,56 L120,204 L52,204 Z" style="fill:#2F3D47" pathLength="100" class="wire drawL"/>
-    <path d="M140,56 L208,56 L208,204 L140,204 Z" style="fill:#453F2E" pathLength="100" class="wire drawR"/>
-    <path d="M130,46 L130,214" pathLength="100" class="wire drawS"/>
-    <line x1="66" y1="92" x2="104" y2="92" class="rule"/>
-    <line x1="66" y1="120" x2="108" y2="120" class="rule"/>
-    <line x1="66" y1="148" x2="96" y2="148" class="rule"/>
-    <line x1="154" y1="92" x2="192" y2="92" class="rule"/>
-    <line x1="154" y1="120" x2="188" y2="120" class="rule"/>
-    <line x1="154" y1="148" x2="186" y2="148" class="rule"/>
-    <path d="M176,38 L200,38 L200,196 L188,182 L176,196 Z" class="acc drift"/>
-  </g>
-  <text x="480" y="510" text-anchor="middle" class="sans ink" font-size="76" font-weight="700" letter-spacing="1">UNIMAL ONE</text>
-  <rect x="380" y="526" width="200" height="5" rx="2.5" class="acc wuline"/>
-  <text x="480" y="568" text-anchor="middle" class="sans sec" font-size="30">Rak skripsi yang ikut pulang saat wifi mati</text>
-  <line x1="210" y1="640" x2="750" y2="640" class="rule"/>
-    <rect x="210" y="639" width="28" height="2" rx="1" class="acc bead3h"/>
-  <rect x="210" y="639" width="38" height="2" rx="1" class="acc bead2h"/>
-<rect x="210" y="639" width="48" height="2" rx="1" class="acc bead"/>
-  <line x1="210" y1="684" x2="750" y2="684" class="rule"/>
-  <rect x="702" y="683" width="48" height="2" rx="1" class="acc beadR" style="fill:#A5CDE8"/>
-  <line x1="210" y1="728" x2="750" y2="728" class="rule"/>
-  <line x1="192" y1="640" x2="204" y2="640" class="wire tw"/>
-  <line x1="192" y1="684" x2="204" y2="684" class="wire tw" style="animation-delay:-1.5s"/>
-  <line x1="192" y1="728" x2="204" y2="728" class="wire tw" style="animation-delay:-3s"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 620" width="720" height="620" role="img" aria-label="Unimal One rak skripsi yang ikut pulang saat wifi mati"><title>Unimal One rak skripsi yang ikut pulang saat wifi mati</title><desc>Emblem folio terbuka dengan enam titik pastel mengelilingi halaman dan pita penanda sage melayang pelan</desc><style>.sans{font-family:system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,'Liberation Mono',monospace}
+.tbox{transform-box: fill-box; transform-origin: center;}
+@keyframes halo{0%,100%{transform:scale(1);opacity:.07}50%{transform:scale(1.04);opacity:.15}}
+.halo{animation:halo 6s ease-in-out infinite}
+@keyframes mote{0%,100%{opacity:.35;transform:scale(.82)}50%{opacity:1;transform:scale(1.18)}}
+.mote{animation:mote 5s ease-in-out infinite}
+@keyframes orbit{to{transform:rotate(360deg)}}
+.orbit{animation:orbit 28s linear infinite}
+@keyframes drift{0%,100%{transform:translateY(0) rotate(0deg)}50%{transform:translateY(7px) rotate(1.3deg)}}
+.drift{animation:drift 6s ease-in-out infinite}
+@keyframes wuline{0%{transform:scaleX(0);opacity:0}25%,78%{transform:scaleX(1);opacity:1}100%{transform:scaleX(1);opacity:0}}
+.wuline{animation:wuline 12s cubic-bezier(0.37, 0, 0.63, 1) infinite}@media (prefers-reduced-motion: reduce){.halo,.mote,.orbit,.drift,.wuline{animation:none !important;}}</style><rect x="9.0" y="9.0" width="702.0" height="602.0" rx="26.0" fill="#272D30" stroke="#475358" stroke-width="1.4"/><defs><clipPath id="fc"><rect x="9" y="9" width="702" height="602" rx="26"/></clipPath></defs><g clip-path="url(#fc)"><circle cx="-46.0" cy="-38.0" r="150.0" fill="#2F3D47" fill-opacity="0.55"/><circle cx="770.0" cy="662.0" r="160.0" fill="#3B3648" fill-opacity="0.5"/><circle cx="36.0" cy="150.0" r="3.2" fill="#A9D9BC" fill-opacity="0.55"/><circle cx="52.0" cy="330.0" r="3.2" fill="#A5CDE8" fill-opacity="0.55"/><circle cx="684.0" cy="170.0" r="3.2" fill="#EBCB8B" fill-opacity="0.55"/><circle cx="668.0" cy="350.0" r="3.2" fill="#F2BE9C" fill-opacity="0.55"/><circle cx="36.0" cy="500.0" r="3.2" fill="#C3B7EC" fill-opacity="0.55"/><circle cx="684.0" cy="490.0" r="3.2" fill="#EEB3C4" fill-opacity="0.55"/><rect x="42.0" y="34.0" width="262.0" height="38.0" rx="19.0" fill="#2F3D47" stroke="#A5CDE8" stroke-width="1.4"/><text x="58.0" y="60.0" text-anchor="start" class="mono" font-size="16" font-weight="700" letter-spacing="1" fill="#A5CDE8">TIDAK RESMI · ARM64</text><text x="678.0" y="60.0" text-anchor="end" class="mono" font-size="15" font-weight="700" letter-spacing="2" fill="#F3EEE3" fill-opacity=".82">RAK SKRIPSI</text><circle cx="360.0" cy="252.0" r="146.0" fill="#A9D9BC" fill-opacity="0.1" class="halo tbox"/><circle cx="360.0" cy="252.0" r="138.0" fill="none" stroke="#475358" stroke-width="1.6" stroke-dasharray="6 8"/><g class="orbit tbox"><circle cx="491.2" cy="294.6" r="10.0" fill="#A9D9BC" stroke="#333C40" stroke-width="2.0" fill-opacity="mote tbox"/><circle cx="388.7" cy="387.0" r="10.0" fill="#A5CDE8" stroke="#333C40" stroke-width="2.0" fill-opacity="mote tbox"/><circle cx="257.4" cy="344.3" r="10.0" fill="#EBCB8B" stroke="#333C40" stroke-width="2.0" fill-opacity="mote tbox"/><circle cx="228.8" cy="209.4" r="10.0" fill="#F2BE9C" stroke="#333C40" stroke-width="2.0" fill-opacity="mote tbox"/><circle cx="331.3" cy="117.0" r="10.0" fill="#C3B7EC" stroke="#333C40" stroke-width="2.0" fill-opacity="mote tbox"/><circle cx="462.6" cy="159.7" r="10.0" fill="#EEB3C4" stroke="#333C40" stroke-width="2.0" fill-opacity="mote tbox"/></g><path d="M360 158 C330 138 292 138 256 152 V348 C292 334 330 334 360 354 C390 334 428 334 464 348 V152 C428 138 390 138 360 158 Z" fill="#333C40" stroke="#F3EEE3" stroke-width="2.0" stroke-linecap="round" stroke-linejoin="round" opacity="0.92"/><line x1="360.0" y1="158.0" x2="360.0" y2="354.0" stroke="#475358" stroke-width="2.0" stroke-linecap="round" opacity="1"/><line x1="282.0" y1="196.0" x2="338.0" y2="188.0" stroke="#475358" stroke-width="3.0" stroke-linecap="round" opacity="1"/><line x1="382.0" y1="188.0" x2="438.0" y2="196.0" stroke="#475358" stroke-width="3.0" stroke-linecap="round" opacity="1"/><line x1="282.0" y1="228.0" x2="338.0" y2="220.0" stroke="#475358" stroke-width="3.0" stroke-linecap="round" opacity="1"/><line x1="382.0" y1="220.0" x2="438.0" y2="228.0" stroke="#475358" stroke-width="3.0" stroke-linecap="round" opacity="1"/><line x1="282.0" y1="260.0" x2="338.0" y2="252.0" stroke="#475358" stroke-width="3.0" stroke-linecap="round" opacity="1"/><line x1="382.0" y1="252.0" x2="438.0" y2="260.0" stroke="#475358" stroke-width="3.0" stroke-linecap="round" opacity="1"/><line x1="282.0" y1="292.0" x2="338.0" y2="284.0" stroke="#475358" stroke-width="3.0" stroke-linecap="round" opacity="1"/><line x1="382.0" y1="284.0" x2="438.0" y2="292.0" stroke="#475358" stroke-width="3.0" stroke-linecap="round" opacity="1"/><g class="drift tbox"><path d="M432 142 H468 V282 L450 262 L432 282 Z" fill="#A9D9BC" opacity="1"/></g><text x="360.0" y="458.0" text-anchor="middle" class="sans" font-size="68" font-weight="800" letter-spacing="3" fill="#F3EEE3">UNIMAL ONE</text><rect x="302" y="472" width="116" height="6" rx="3" fill="#A9D9BC" class="wuline tbox"/><text x="360.0" y="510.0" text-anchor="middle" class="sans" font-size="22" font-weight="400" letter-spacing="0" fill="#F3EEE3" fill-opacity=".82">Rak skripsi yang ikut pulang saat wifi mati</text><rect x="42.0" y="536.0" width="150.0" height="48.0" rx="16.0" fill="#33423B" stroke="#A9D9BC" stroke-width="1.5"/><text x="117.0" y="566.0" text-anchor="middle" class="sans" font-size="15" font-weight="700" letter-spacing="0" fill="#F3EEE3">RAMA offline</text><rect x="204.0" y="536.0" width="150.0" height="48.0" rx="16.0" fill="#2F3D47" stroke="#A5CDE8" stroke-width="1.5"/><text x="279.0" y="566.0" text-anchor="middle" class="sans" font-size="15" font-weight="700" letter-spacing="0" fill="#F3EEE3">HTTPS-first</text><rect x="366.0" y="536.0" width="150.0" height="48.0" rx="16.0" fill="#45333B" stroke="#EEB3C4" stroke-width="1.5"/><text x="441.0" y="566.0" text-anchor="middle" class="sans" font-size="15" font-weight="700" letter-spacing="0" fill="#F3EEE3">PII dijaga</text><rect x="528.0" y="536.0" width="150.0" height="48.0" rx="16.0" fill="#473A30" stroke="#F2BE9C" stroke-width="1.5"/><text x="603.0" y="566.0" text-anchor="middle" class="sans" font-size="15" font-weight="700" letter-spacing="0" fill="#F3EEE3">Sitasi siap</text></g></svg>
