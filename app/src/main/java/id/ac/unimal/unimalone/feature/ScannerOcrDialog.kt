@@ -10,6 +10,10 @@ package id.ac.unimal.unimalone.feature
  */
 
 import android.Manifest
+import android.app.Activity
+import android.content.Context
+import android.content.Intent
+import android.provider.Settings
 import android.content.pm.PackageManager
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -28,6 +32,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.widthIn
+import androidx.core.app.ActivityCompat
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -159,6 +165,15 @@ fun ScannerOcrDialog(
     var detectedText by rememberSaveable { mutableStateOf("") }
     var statusError by remember { mutableStateOf<String?>(null) }
     var cameraAvailableError by remember { mutableStateOf<String?>(null) }
+    val scannerPrefs = remember(context) { context.getSharedPreferences("scanner_ocr_prefs", Context.MODE_PRIVATE) }
+    var permPermanentlyDenied by remember {
+        mutableStateOf(
+            !hasCameraPerm && scannerPrefs.getBoolean("camera_asked", false) &&
+                (context as? Activity)?.let {
+                    !ActivityCompat.shouldShowRequestPermissionRationale(it, Manifest.permission.CAMERA)
+                } == true
+        )
+    }
 
     val barcodeScanner = remember { BarcodeScanning.getClient() }
     val textRecognizer = remember { TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS) }
@@ -171,11 +186,24 @@ fun ScannerOcrDialog(
     }
 
     val permDeniedText = stringResource(R.string.scanner_perm_denied)
+    val permDeniedPermanentText = stringResource(R.string.scanner_perm_denied_permanent)
+    val errNoPatternText = stringResource(R.string.scanner_err_no_pattern)
+    val errImageTextFailedText = stringResource(R.string.scanner_err_image_text_failed)
+    val errBarcodeFailedText = stringResource(R.string.scanner_err_barcode_failed)
+    val errNoTextText = stringResource(R.string.scanner_err_no_text)
+    val errOcrFailedText = stringResource(R.string.scanner_err_ocr_failed)
+    val errOpenImageText = stringResource(R.string.scanner_err_open_image)
     val camPermLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         hasCameraPerm = granted
         useLiveCamera = granted
         if (!granted) {
-            statusError = permDeniedText
+            val rationale = (context as? Activity)?.let {
+                ActivityCompat.shouldShowRequestPermissionRationale(it, Manifest.permission.CAMERA)
+            } == true
+            permPermanentlyDenied = scannerPrefs.getBoolean("camera_asked", false) && !rationale
+            statusError = if (permPermanentlyDenied) permDeniedPermanentText else permDeniedText
+        } else {
+            permPermanentlyDenied = false
         }
     }
 
@@ -200,18 +228,18 @@ fun ScannerOcrDialog(
                                     val ocrHit = ScannerOcrParser.extractIsbnOrDoi(visionText.text)
                                     detectedText = ocrHit ?: visionText.text.take(120).trim()
                                     if (ocrHit == null) {
-                                        statusError = "Tidak menemukan pola ISBN/DOI otomatis. Periksa & edit hasil OCR secara manual."
+                                        statusError = errNoPatternText
                                     }
                                     isProcessing = false
                                 }
                                 .addOnFailureListener { e ->
-                                    statusError = "Gagal membaca teks gambar (ML Kit mungkin belum terunduh di perangkat)."
+                                    statusError = errImageTextFailedText
                                     isProcessing = false
                                 }
                         }
                     }
                     .addOnFailureListener { e ->
-                        statusError = "Gagal memindai barcode."
+                        statusError = errBarcodeFailedText
                         isProcessing = false
                     }
             } else {
@@ -219,17 +247,17 @@ fun ScannerOcrDialog(
                     .addOnSuccessListener { visionText ->
                         detectedText = ScannerOcrParser.normalizeOcrTableText(visionText.text)
                         if (detectedText.isBlank()) {
-                            statusError = "Tidak ada teks terbaca pada gambar tersebut."
+                            statusError = errNoTextText
                         }
                         isProcessing = false
                     }
                     .addOnFailureListener { e ->
-                        statusError = "OCR gagal (pastikan Google Play Services tersedia)."
+                        statusError = errOcrFailedText
                         isProcessing = false
                     }
             }
         } catch (e: Exception) {
-            statusError = "Tidak dapat membuka gambar."
+            statusError = errOpenImageText
             isProcessing = false
         }
     }
@@ -248,6 +276,7 @@ fun ScannerOcrDialog(
             border = BorderStroke(1.dp, semantic.hairline),
             modifier = Modifier
                 .fillMaxWidth(0.94f)
+                .widthIn(max = 560.dp)
                 .padding(vertical = 16.dp)
                 .testTag("scanner_ocr_dialog")
         ) {
@@ -280,6 +309,7 @@ fun ScannerOcrDialog(
                 }
 
                 if (useLiveCamera && hasCameraPerm && cameraAvailableError == null) {
+                  Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     LiveCameraPreview(
                         mode = mode,
                         barcodeScanner = barcodeScanner,
@@ -296,6 +326,12 @@ fun ScannerOcrDialog(
                             useLiveCamera = false
                         }
                     )
+                    Text(
+                        text = stringResource(R.string.scanner_camera_preview_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                  }
                 } else {
                     Surface(
                         color = MaterialTheme.colorScheme.surfaceContainerLow,
@@ -320,6 +356,7 @@ fun ScannerOcrDialog(
                                             cameraAvailableError = null
                                             useLiveCamera = true
                                         } else {
+                                            scannerPrefs.edit().putBoolean("camera_asked", true).apply()
                                             camPermLauncher.launch(Manifest.permission.CAMERA)
                                         }
                                     },
@@ -340,6 +377,21 @@ fun ScannerOcrDialog(
                                     Text(stringResource(R.string.scanner_photo_btn))
                                 }
                             }
+                            if (permPermanentlyDenied) {
+                                OutlinedButton(
+                                    onClick = {
+                                        val intent = Intent(
+                                            Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                            Uri.fromParts("package", context.packageName, null)
+                                        ).apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }
+                                        context.startActivity(intent)
+                                    },
+                                    shape = RoundedCornerShape(10.dp),
+                                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("scanner_open_app_settings_button")
+                                ) {
+                                    Text(stringResource(R.string.scanner_open_settings_btn))
+                                }
+                            }
                         }
                     }
                 }
@@ -354,6 +406,26 @@ fun ScannerOcrDialog(
                 statusError?.let { err ->
                     Surface(color = semantic.warningContainer, shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }) {
                         Text(err, style = MaterialTheme.typography.bodySmall, color = semantic.onWarningContainer, modifier = Modifier.padding(10.dp))
+                    }
+                }
+
+                if (detectedText.isNotBlank() && !useLiveCamera) {
+                    OutlinedButton(
+                        onClick = {
+                            detectedText = ""
+                            statusError = null
+                            cameraAvailableError = null
+                            if (hasCameraPerm) {
+                                useLiveCamera = true
+                            } else {
+                                scannerPrefs.edit().putBoolean("camera_asked", true).apply()
+                                camPermLauncher.launch(Manifest.permission.CAMERA)
+                            }
+                        },
+                        shape = RoundedCornerShape(10.dp),
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("scanner_retry_button")
+                    ) {
+                        Text(stringResource(R.string.scanner_retry_btn))
                     }
                 }
 
@@ -409,6 +481,7 @@ private fun LiveCameraPreview(
     val lifecycleOwner = LocalLifecycleOwner.current
     val executor = remember { Executors.newSingleThreadExecutor() }
     val previewView = remember { PreviewView(context) }
+    val cameraUnavailableText = stringResource(R.string.scanner_err_camera_unavailable)
 
     DisposableEffect(Unit) {
         onDispose { executor.shutdown() }
@@ -458,7 +531,7 @@ private fun LiveCameraPreview(
                 cameraProvider.unbindAll()
                 cameraProvider.bindToLifecycle(lifecycleOwner, CameraSelector.DEFAULT_BACK_CAMERA, preview, analysis)
             } catch (e: Exception) {
-                onCameraError("Kamera tidak tersedia di perangkat ini. Gunakan Pilih Foto atau input manual.")
+                onCameraError(cameraUnavailableText)
             }
         }, ContextCompat.getMainExecutor(context))
     }

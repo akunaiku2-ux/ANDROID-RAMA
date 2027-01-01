@@ -80,6 +80,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -1023,7 +1024,7 @@ private fun NativeAiTable(
                                 modifier = Modifier
                                     .width(finalColWidths[col])
                                     .fillMaxHeight()
-                                    .heading()
+                                    .semantics { heading() }
                                     .padding(horizontal = 12.dp, vertical = 10.dp),
                                 contentAlignment = Alignment.CenterStart
                             ) {

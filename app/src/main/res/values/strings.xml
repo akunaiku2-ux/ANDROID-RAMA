@@ -1239,4 +1239,15 @@
     <string name="chart_label_min">Minimum</string>
     <string name="chart_label_max">Maksimum</string>
     <string name="math_formula_cd">Rumus: %1$s</string>
+    <string name="scanner_err_no_pattern">Tidak menemukan pola ISBN/DOI otomatis. Periksa &amp; edit hasil OCR secara manual.</string>
+    <string name="scanner_err_image_text_failed">Gagal membaca teks gambar (ML Kit mungkin belum terunduh di perangkat).</string>
+    <string name="scanner_err_barcode_failed">Gagal memindai barcode.</string>
+    <string name="scanner_err_no_text">Tidak ada teks terbaca pada gambar tersebut.</string>
+    <string name="scanner_err_ocr_failed">OCR gagal (pastikan Google Play Services tersedia).</string>
+    <string name="scanner_err_open_image">Tidak dapat membuka gambar.</string>
+    <string name="scanner_err_camera_unavailable">Kamera tidak tersedia di perangkat ini. Gunakan Pilih Foto atau input manual.</string>
+    <string name="scanner_camera_preview_hint">Arahkan kamera ke kode atau teks. Hasil yang terbaca berhenti otomatis dan dapat diedit di bawah.</string>
+    <string name="scanner_retry_btn">Pindai ulang</string>
+    <string name="scanner_open_settings_btn">Buka Pengaturan aplikasi</string>
+    <string name="scanner_perm_denied_permanent">Izin kamera ditolak permanen. Buka Pengaturan aplikasi untuk mengizinkan kamera, atau gunakan Pilih Foto.</string>
 </resources>

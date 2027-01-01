@@ -1239,4 +1239,15 @@
     <string name="chart_label_min">Minimum</string>
     <string name="chart_label_max">Maximum</string>
     <string name="math_formula_cd">Formula: %1$s</string>
+    <string name="scanner_err_no_pattern">No automatic ISBN/DOI pattern found. Check and edit the OCR result manually.</string>
+    <string name="scanner_err_image_text_failed">Failed to read image text (ML Kit may not be downloaded on this device yet).</string>
+    <string name="scanner_err_barcode_failed">Failed to scan the barcode.</string>
+    <string name="scanner_err_no_text">No readable text was found in that image.</string>
+    <string name="scanner_err_ocr_failed">OCR failed (make sure Google Play Services is available).</string>
+    <string name="scanner_err_open_image">Could not open the image.</string>
+    <string name="scanner_err_camera_unavailable">Camera is unavailable on this device. Use Pick Photo or type manually.</string>
+    <string name="scanner_camera_preview_hint">Point the camera at the code or text. A successful read stops automatically and can be edited below.</string>
+    <string name="scanner_retry_btn">Scan again</string>
+    <string name="scanner_open_settings_btn">Open app settings</string>
+    <string name="scanner_perm_denied_permanent">Camera permission permanently denied. Open app settings to allow the camera, or use Pick Photo.</string>
 </resources>
