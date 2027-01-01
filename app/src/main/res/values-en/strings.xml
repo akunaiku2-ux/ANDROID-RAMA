@@ -627,4 +627,43 @@
     <string name="pm_meta_sub">95%% CI [%1$s, %2$s] · I²=%3$s%% · τ²=%4$s</string>
     <string name="pm_forest_button">Preview &amp; Export Forest Plot (SVG/PDF/PNG)</string>
     <string name="pm_funnel_button">Preview &amp; Export Funnel Plot (SVG/PDF/PNG)</string>
+    <string name="ssx_tab_formula">Formula + LaTeX</string>
+    <string name="ssx_tab_power">Power (G*Power)</string>
+    <string name="ssx_tab_stratified">Stratified</string>
+    <string name="ssx_tab_random">Random Picker</string>
+    <string name="ssx_tab_encyclopedia">Encyclopedia</string>
+    <string name="ssx_formula_title">Formula %1$s</string>
+    <string name="ssx_symbol_notes">Symbol notes: %1$s</string>
+    <string name="ssx_reference">Reference: %1$s</string>
+    <string name="ssx_population_n">Population (N)</string>
+    <string name="ssx_isaac_level">Level %1$d%%</string>
+    <string name="ssx_predictors_m">Number of predictors / indicators (m)</string>
+    <string name="ssx_error_abs">Absolute error (E)</string>
+    <string name="ssx_margin_error">Margin of error (%%)</string>
+    <string name="ssx_sigma">Std. deviation (σ)</string>
+    <string name="ssx_proportion_p">Proportion (p)</string>
+    <string name="ssx_conf_pct">%1$d%%</string>
+    <string name="ssx_result_ceil_title">Rounded Up (ceil):</string>
+    <string name="ssx_result_respondents">%1$d respondents</string>
+    <string name="ssx_substitution_steps">Substitution steps:</string>
+    <string name="ssx_total_sample_target">Target total sample (n)</string>
+    <string name="ssx_stratum">Stratum</string>
+    <string name="ssx_delete_stratum_cd">Delete stratum</string>
+    <string name="ssx_stratum_numbered">Stratum %1$d</string>
+    <string name="ssx_add_stratum">Add Stratum</string>
+    <string name="ssx_col_proportional">Proportional</string>
+    <string name="ssx_col_equal">Equal</string>
+    <string name="ssx_population_n_plain">Population N</string>
+    <string name="ssx_sample_n">Sample n</string>
+    <string name="ssx_seed">Seed</string>
+    <string name="ssx_simple_random">Simple Random</string>
+    <string name="ssx_systematic">Systematic (k = N/n)</string>
+    <string name="ssx_generate_ids">Generate Sample Numbers</string>
+    <string name="ssx_selected_ids">%1$d numbers selected (Seed = %2$s)</string>
+    <string name="ssx_random_csv_clip">Random Sample CSV</string>
+    <string name="ssx_csv_copied_msg">Sample number list copied to clipboard.</string>
+    <string name="ssx_copy_csv_cd">Copy CSV</string>
+    <string name="ssx_when_to_use">When to use: %1$s</string>
+    <string name="ssx_pros_cons">Pros: %1$s · Cons: %2$s</string>
+    <string name="ssx_example">Example: %1$s</string>
 </resources>

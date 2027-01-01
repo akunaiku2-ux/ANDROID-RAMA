@@ -154,7 +154,10 @@ fun SamplingEnhancedSuiteView(
 ) {
     val context = LocalContext.current
     val semantic = LocalSemanticColors.current
-    val subTabs = listOf("Rumus + LaTeX", "Power (G*Power)", "Stratified", "Random Picker", "Ensiklopedia")
+    val subTabResIds = listOf(R.string.ssx_tab_formula, R.string.ssx_tab_power, R.string.ssx_tab_stratified, R.string.ssx_tab_random, R.string.ssx_tab_encyclopedia)
+    val stratumDefaultFormat = stringResource(R.string.ssx_stratum_numbered)
+    val randomCsvClipLabel = stringResource(R.string.ssx_random_csv_clip)
+    val csvCopiedMsg = stringResource(R.string.ssx_csv_copied_msg)
 
     RegisterSampleHandler(
         toolId = "SAMPLE_SIZE",
@@ -187,7 +190,7 @@ fun SamplingEnhancedSuiteView(
             toolId = "SAMPLE_SIZE",
             toolTitle = "Ukuran Sampel",
             category = "Kuantitatif & Statistik",
-            structuredInputs = formState.liveSamplingInputs.ifBlank { "Sub-tab=${subTabs[formState.subTab]}" },
+            structuredInputs = formState.liveSamplingInputs.ifBlank { "Sub-tab=${stringResource(subTabResIds[formState.subTab])}" },
             computedOutputs = formState.liveSamplingOutputs,
             isSampleData = formState.isSampleActive
         )
@@ -201,8 +204,8 @@ fun SamplingEnhancedSuiteView(
                 .padding(bottom = 10.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            subTabs.forEachIndexed { idx, label ->
-                MinimalFilterPill(label = label, selected = formState.subTab == idx, onClick = { formState.subTab = idx })
+            subTabResIds.forEachIndexed { idx, resId ->
+                MinimalFilterPill(label = stringResource(resId), selected = formState.subTab == idx, onClick = { formState.subTab = idx })
             }
         }
 
@@ -248,10 +251,10 @@ fun SamplingEnhancedSuiteView(
                                 .padding(14.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Text("Rumus ${formState.selected.label}", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
+                            Text(stringResource(R.string.ssx_formula_title, formState.selected.label), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
                             MathDisplayBlock(latex = formState.selected.latexFormula)
-                            Text("Keterangan simbol: ${formState.selected.symbols}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text("Rujukan: ${formState.selected.reference}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.outline)
+                            Text(stringResource(R.string.ssx_symbol_notes, formState.selected.symbols), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(stringResource(R.string.ssx_reference, formState.selected.reference), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.outline)
                         }
                     }
 
@@ -265,16 +268,16 @@ fun SamplingEnhancedSuiteView(
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             if (formState.selected != ExtendedSampleFormula.LEMESHOW && formState.selected != ExtendedSampleFormula.RULE_OF_THUMB_REG && formState.selected != ExtendedSampleFormula.ESTIMASI_MEAN) {
-                                TextField(value = formState.popText, onValueChange = { formState.popText = it }, label = { Text("Populasi (N)") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), isError = formState.popText.isNotBlank() && formState.popText.toDoubleOrNull() == null, supportingText = { if (formState.popText.isNotBlank() && formState.popText.toDoubleOrNull() == null) Text(stringResource(R.string.field_must_be_number)) }, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.fillMaxWidth())
+                                TextField(value = formState.popText, onValueChange = { formState.popText = it }, label = { Text(stringResource(R.string.ssx_population_n)) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal), isError = formState.popText.isNotBlank() && formState.popText.toDoubleOrNull() == null, supportingText = { if (formState.popText.isNotBlank() && formState.popText.toDoubleOrNull() == null) Text(stringResource(R.string.field_must_be_number)) }, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.fillMaxWidth())
                             }
                             if (formState.selected == ExtendedSampleFormula.ISAAC_MICHAEL) {
                                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                     listOf(1, 5, 10).forEach { e ->
-                                        MinimalFilterPill(label = "Taraf $e%", selected = formState.isaacErr == e, onClick = { formState.isaacErr = e })
+                                        MinimalFilterPill(label = stringResource(R.string.ssx_isaac_level, e), selected = formState.isaacErr == e, onClick = { formState.isaacErr = e })
                                     }
                                 }
                             } else if (formState.selected == ExtendedSampleFormula.RULE_OF_THUMB_REG) {
-                                TextField(value = formState.predText, onValueChange = { formState.predText = it }, label = { Text("Jumlah prediktor / indikator (m)") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), isError = formState.predText.isNotBlank() && formState.predText.toIntOrNull() == null, supportingText = { if (formState.predText.isNotBlank() && formState.predText.toIntOrNull() == null) Text(stringResource(R.string.field_must_be_integer)) }, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.fillMaxWidth())
+                                TextField(value = formState.predText, onValueChange = { formState.predText = it }, label = { Text(stringResource(R.string.ssx_predictors_m)) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), isError = formState.predText.isNotBlank() && formState.predText.toIntOrNull() == null, supportingText = { if (formState.predText.isNotBlank() && formState.predText.toIntOrNull() == null) Text(stringResource(R.string.field_must_be_integer)) }, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.fillMaxWidth())
                             } else {
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                     val errTextFocusRequester = remember { FocusRequester() }
@@ -286,22 +289,22 @@ fun SamplingEnhancedSuiteView(
                                         isError = formState.errText.isNotBlank() && formState.errText.toDoubleOrNull() == null,
                                         supportingText = { if (formState.errText.isNotBlank() && formState.errText.toDoubleOrNull() == null) Text(stringResource(R.string.field_must_be_number)) },
                                         onValueChange = { formState.errText = it },
-                                        label = { Text(if (formState.selected == ExtendedSampleFormula.ESTIMASI_MEAN) "Error absolut (E)" else "Margin error (%)") },
+                                        label = { Text(stringResource(if (formState.selected == ExtendedSampleFormula.ESTIMASI_MEAN) R.string.ssx_error_abs else R.string.ssx_margin_error)) },
                                         singleLine = true,
                                         shape = RoundedCornerShape(10.dp),
                                         colors = fieldColors,
                                         modifier = Modifier.weight(1f)
                                     )
                                     if (formState.selected == ExtendedSampleFormula.ESTIMASI_MEAN) {
-                                        TextField(value = formState.sigmaText, onValueChange = { formState.sigmaText = it }, label = { Text("Simpangan baku (σ)") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done), keyboardActions = KeyboardActions(onDone = { errTextLocalFocusManager.clearFocus() }), isError = formState.sigmaText.isNotBlank() && formState.sigmaText.toDoubleOrNull() == null, supportingText = { if (formState.sigmaText.isNotBlank() && formState.sigmaText.toDoubleOrNull() == null) Text(stringResource(R.string.field_must_be_number)) }, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.focusRequester(errTextFocusRequester).weight(1f))
+                                        TextField(value = formState.sigmaText, onValueChange = { formState.sigmaText = it }, label = { Text(stringResource(R.string.ssx_sigma)) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done), keyboardActions = KeyboardActions(onDone = { errTextLocalFocusManager.clearFocus() }), isError = formState.sigmaText.isNotBlank() && formState.sigmaText.toDoubleOrNull() == null, supportingText = { if (formState.sigmaText.isNotBlank() && formState.sigmaText.toDoubleOrNull() == null) Text(stringResource(R.string.field_must_be_number)) }, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.focusRequester(errTextFocusRequester).weight(1f))
                                     } else if (formState.selected != ExtendedSampleFormula.SLOVIN && formState.selected != ExtendedSampleFormula.YAMANE) {
-                                        TextField(value = formState.propText, onValueChange = { formState.propText = it }, label = { Text("Proporsi (p)") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done), keyboardActions = KeyboardActions(onDone = { errTextLocalFocusManager.clearFocus() }), isError = formState.propText.isNotBlank() && formState.propText.toDoubleOrNull() == null, supportingText = { if (formState.propText.isNotBlank() && formState.propText.toDoubleOrNull() == null) Text(stringResource(R.string.field_must_be_number)) }, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.focusRequester(errTextFocusRequester).weight(1f))
+                                        TextField(value = formState.propText, onValueChange = { formState.propText = it }, label = { Text(stringResource(R.string.ssx_proportion_p)) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done), keyboardActions = KeyboardActions(onDone = { errTextLocalFocusManager.clearFocus() }), isError = formState.propText.isNotBlank() && formState.propText.toDoubleOrNull() == null, supportingText = { if (formState.propText.isNotBlank() && formState.propText.toDoubleOrNull() == null) Text(stringResource(R.string.field_must_be_number)) }, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.focusRequester(errTextFocusRequester).weight(1f))
                                     }
                                 }
                                 if (formState.selected != ExtendedSampleFormula.SLOVIN && formState.selected != ExtendedSampleFormula.YAMANE && formState.selected != ExtendedSampleFormula.KREJCIE_MORGAN) {
                                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                         listOf(90.0, 95.0, 99.0).forEach { c ->
-                                            MinimalFilterPill(label = "${c.toInt()}%", selected = formState.confPct == c, onClick = { formState.confPct = c })
+                                            MinimalFilterPill(label = stringResource(R.string.ssx_conf_pct, c.toInt()), selected = formState.confPct == c, onClick = { formState.confPct = c })
                                         }
                                     }
                                 }
@@ -318,13 +321,13 @@ fun SamplingEnhancedSuiteView(
                                 .padding(16.dp),
                             verticalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
-                            Text("Hasil Pembulatan ke Atas (ceil):", style = MaterialTheme.typography.labelMedium)
+                            Text(stringResource(R.string.ssx_result_ceil_title), style = MaterialTheme.typography.labelMedium)
                             Text(
-                                text = "${res.roundedSample} responden",
+                                text = stringResource(R.string.ssx_result_respondents, res.roundedSample),
                                 style = MaterialTheme.typography.headlineMedium.merge(TabularNumericStyle).copy(fontWeight = FontWeight.Bold),
                                 color = MaterialTheme.colorScheme.onPrimaryContainer
                             )
-                            Text("Langkah substitusi:", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold))
+                            Text(stringResource(R.string.ssx_substitution_steps), style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold))
                             Text(res.substitutionText, style = MaterialTheme.typography.bodySmall)
                             res.caveat?.let {
                                 Surface(color = semantic.warningContainer, shape = RoundedCornerShape(8.dp)) {
@@ -359,20 +362,20 @@ fun SamplingEnhancedSuiteView(
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             val strataLocalFocusManager = LocalFocusManager.current
-                            TextField(value = formState.totalSampleText, onValueChange = { formState.totalSampleText = it.filter(Char::isDigit) }, label = { Text("Total sampel target (n)") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done), keyboardActions = KeyboardActions(onDone = { strataLocalFocusManager.clearFocus() }), shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.fillMaxWidth())
+                            TextField(value = formState.totalSampleText, onValueChange = { formState.totalSampleText = it.filter(Char::isDigit) }, label = { Text(stringResource(R.string.ssx_total_sample_target)) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done), keyboardActions = KeyboardActions(onDone = { strataLocalFocusManager.clearFocus() }), shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.fillMaxWidth())
                             formState.strata.forEachIndexed { idx, (name, pop) ->
                                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-                                    TextField(value = name, onValueChange = { formState.strata[idx] = it to pop }, label = { Text("Strata") }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(1.3f))
+                                    TextField(value = name, onValueChange = { formState.strata[idx] = it to pop }, label = { Text(stringResource(R.string.ssx_stratum)) }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(1.3f))
                                     TextField(value = pop, onValueChange = { formState.strata[idx] = name to it.filter(Char::isDigit) }, label = { Text("N_h") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done), keyboardActions = KeyboardActions(onDone = { strataLocalFocusManager.clearFocus() }), shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(0.9f))
                                     IconButton(onClick = { if (formState.strata.size > 1) formState.strata.removeAt(idx) }, modifier = Modifier.size(48.dp)) {
-                                        Icon(Icons.Outlined.DeleteOutline, contentDescription = "Hapus formState.strata")
+                                        Icon(Icons.Outlined.DeleteOutline, contentDescription = stringResource(R.string.ssx_delete_stratum_cd))
                                     }
                                 }
                             }
-                            Button(onClick = { formState.strata.add("Strata ${formState.strata.size + 1}" to "100") }, shape = RoundedCornerShape(10.dp)) {
+                            Button(onClick = { formState.strata.add(stratumDefaultFormat.format(formState.strata.size + 1) to "100") }, shape = RoundedCornerShape(10.dp)) {
                                 Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.size(16.dp))
                                 Spacer(Modifier.width(5.dp))
-                                Text("Tambah Strata")
+                                Text(stringResource(R.string.ssx_add_stratum))
                             }
                         }
                     }
@@ -387,10 +390,10 @@ fun SamplingEnhancedSuiteView(
                             verticalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
                             Row(modifier = Modifier.fillMaxWidth()) {
-                                Text("Strata", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold), modifier = Modifier.weight(1.3f))
+                                Text(stringResource(R.string.ssx_stratum), style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold), modifier = Modifier.weight(1.3f))
                                 Text("N_h", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold), modifier = Modifier.weight(0.7f))
-                                Text("Proporsional", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold), modifier = Modifier.weight(1f))
-                                Text("Equal", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold), modifier = Modifier.weight(0.7f))
+                                Text(stringResource(R.string.ssx_col_proportional), style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold), modifier = Modifier.weight(1f))
+                                Text(stringResource(R.string.ssx_col_equal), style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold), modifier = Modifier.weight(0.7f))
                             }
                             HorizontalDivider(thickness = 0.5.dp, color = semantic.hairline)
                             allocations.forEach { a ->
@@ -436,13 +439,13 @@ fun SamplingEnhancedSuiteView(
                             val seedFocusRequester = remember { FocusRequester() }
                             val randomLocalFocusManager = LocalFocusManager.current
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                TextField(value = formState.nPop, onValueChange = { formState.nPop = it.filter(Char::isDigit) }, label = { Text("Populasi N") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next), keyboardActions = KeyboardActions(onNext = { nSampFocusRequester.requestFocus() }), shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(1f))
-                                TextField(value = formState.nSamp, onValueChange = { formState.nSamp = it.filter(Char::isDigit) }, label = { Text("Sampel n") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next), keyboardActions = KeyboardActions(onNext = { seedFocusRequester.requestFocus() }), shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.focusRequester(nSampFocusRequester).weight(1f))
-                                TextField(value = formState.seedText, onValueChange = { formState.seedText = it.filter(Char::isDigit) }, label = { Text("Seed") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done), keyboardActions = KeyboardActions(onDone = { randomLocalFocusManager.clearFocus() }), shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.focusRequester(seedFocusRequester).weight(0.8f))
+                                TextField(value = formState.nPop, onValueChange = { formState.nPop = it.filter(Char::isDigit) }, label = { Text(stringResource(R.string.ssx_population_n_plain)) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next), keyboardActions = KeyboardActions(onNext = { nSampFocusRequester.requestFocus() }), shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(1f))
+                                TextField(value = formState.nSamp, onValueChange = { formState.nSamp = it.filter(Char::isDigit) }, label = { Text(stringResource(R.string.ssx_sample_n)) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next), keyboardActions = KeyboardActions(onNext = { seedFocusRequester.requestFocus() }), shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.focusRequester(nSampFocusRequester).weight(1f))
+                                TextField(value = formState.seedText, onValueChange = { formState.seedText = it.filter(Char::isDigit) }, label = { Text(stringResource(R.string.ssx_seed)) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done), keyboardActions = KeyboardActions(onDone = { randomLocalFocusManager.clearFocus() }), shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.focusRequester(seedFocusRequester).weight(0.8f))
                             }
                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                MinimalFilterPill(label = "Simple Random", selected = !formState.systematic, onClick = { formState.systematic = false })
-                                MinimalFilterPill(label = "Systematic (k = N/n)", selected = formState.systematic, onClick = { formState.systematic = true })
+                                MinimalFilterPill(label = stringResource(R.string.ssx_simple_random), selected = !formState.systematic, onClick = { formState.systematic = false })
+                                MinimalFilterPill(label = stringResource(R.string.ssx_systematic), selected = formState.systematic, onClick = { formState.systematic = true })
                             }
                             Button(
                                 onClick = {
@@ -456,7 +459,7 @@ fun SamplingEnhancedSuiteView(
                             ) {
                                 Icon(Icons.Outlined.Shuffle, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(6.dp))
-                                Text("Hasilkan Nomor Sampel")
+                                Text(stringResource(R.string.ssx_generate_ids))
                             }
                         }
                     }
@@ -470,13 +473,13 @@ fun SamplingEnhancedSuiteView(
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                                Text("Terpilih ${ids.size} nomor (Seed = $formState.seedText)", style = MaterialTheme.typography.titleSmall)
+                                Text(stringResource(R.string.ssx_selected_ids, ids.size, formState.seedText), style = MaterialTheme.typography.titleSmall)
                                 IconButton(onClick = {
                                     val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                                    cm.setPrimaryClip(ClipData.newPlainText("Sampel Acak CSV", ids.joinToString(",")))
-                                    onShowMessage("Daftar nomor sampel CSV disalin.")
+                                    cm.setPrimaryClip(ClipData.newPlainText(randomCsvClipLabel, ids.joinToString(",")))
+                                    onShowMessage(csvCopiedMsg)
                                 }, modifier = Modifier.size(48.dp)) {
-                                    Icon(Icons.Outlined.ContentCopy, contentDescription = "Salin CSV")
+                                    Icon(Icons.Outlined.ContentCopy, contentDescription = stringResource(R.string.ssx_copy_csv_cd))
                                 }
                             }
                             Text(ids.joinToString(", "), style = MaterialTheme.typography.bodySmall.merge(TabularNumericStyle))
@@ -501,9 +504,9 @@ fun SamplingEnhancedSuiteView(
                                     }
                                 }
                                 Text(t.definition, style = MaterialTheme.typography.bodySmall)
-                                Text("Kapan dipakai: ${t.whenToUse}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                Text("Kelebihan: ${t.pros} · Kekurangan: ${t.cons}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                Text("Contoh: ${t.example}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                                Text(stringResource(R.string.ssx_when_to_use, t.whenToUse), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(stringResource(R.string.ssx_pros_cons, t.pros, t.cons), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                Text(stringResource(R.string.ssx_example, t.example), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                             }
                         }
                     }

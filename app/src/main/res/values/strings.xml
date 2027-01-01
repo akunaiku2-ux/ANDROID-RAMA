@@ -627,4 +627,43 @@
     <string name="pm_meta_sub">95%% CI [%1$s, %2$s] · I²=%3$s%% · τ²=%4$s</string>
     <string name="pm_forest_button">Pratinjau &amp; Ekspor Forest Plot (SVG/PDF/PNG)</string>
     <string name="pm_funnel_button">Pratinjau &amp; Ekspor Funnel Plot (SVG/PDF/PNG)</string>
+    <string name="ssx_tab_formula">Rumus + LaTeX</string>
+    <string name="ssx_tab_power">Power (G*Power)</string>
+    <string name="ssx_tab_stratified">Stratified</string>
+    <string name="ssx_tab_random">Random Picker</string>
+    <string name="ssx_tab_encyclopedia">Ensiklopedia</string>
+    <string name="ssx_formula_title">Rumus %1$s</string>
+    <string name="ssx_symbol_notes">Keterangan simbol: %1$s</string>
+    <string name="ssx_reference">Rujukan: %1$s</string>
+    <string name="ssx_population_n">Populasi (N)</string>
+    <string name="ssx_isaac_level">Taraf %1$d%%</string>
+    <string name="ssx_predictors_m">Jumlah prediktor / indikator (m)</string>
+    <string name="ssx_error_abs">Error absolut (E)</string>
+    <string name="ssx_margin_error">Margin error (%%)</string>
+    <string name="ssx_sigma">Simpangan baku (σ)</string>
+    <string name="ssx_proportion_p">Proporsi (p)</string>
+    <string name="ssx_conf_pct">%1$d%%</string>
+    <string name="ssx_result_ceil_title">Hasil Pembulatan ke Atas (ceil):</string>
+    <string name="ssx_result_respondents">%1$d responden</string>
+    <string name="ssx_substitution_steps">Langkah substitusi:</string>
+    <string name="ssx_total_sample_target">Total sampel target (n)</string>
+    <string name="ssx_stratum">Strata</string>
+    <string name="ssx_delete_stratum_cd">Hapus strata</string>
+    <string name="ssx_stratum_numbered">Strata %1$d</string>
+    <string name="ssx_add_stratum">Tambah Strata</string>
+    <string name="ssx_col_proportional">Proporsional</string>
+    <string name="ssx_col_equal">Equal</string>
+    <string name="ssx_population_n_plain">Populasi N</string>
+    <string name="ssx_sample_n">Sampel n</string>
+    <string name="ssx_seed">Seed</string>
+    <string name="ssx_simple_random">Simple Random</string>
+    <string name="ssx_systematic">Systematic (k = N/n)</string>
+    <string name="ssx_generate_ids">Hasilkan Nomor Sampel</string>
+    <string name="ssx_selected_ids">Terpilih %1$d nomor (Seed = %2$s)</string>
+    <string name="ssx_random_csv_clip">Sampel Acak CSV</string>
+    <string name="ssx_csv_copied_msg">Daftar nomor sampel CSV disalin.</string>
+    <string name="ssx_copy_csv_cd">Salin CSV</string>
+    <string name="ssx_when_to_use">Kapan dipakai: %1$s</string>
+    <string name="ssx_pros_cons">Kelebihan: %1$s · Kekurangan: %2$s</string>
+    <string name="ssx_example">Contoh: %1$s</string>
 </resources>
