@@ -20,6 +20,8 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -246,7 +248,11 @@ fun OnboardingScreen(
                                             horizontalArrangement = Arrangement.SpaceBetween,
                                             modifier = Modifier
                                                 .fillMaxWidth()
-                                                .clickable { selectedSync = mode }
+                                                .selectable(
+                                                    selected = selected,
+                                                    onClick = { selectedSync = mode },
+                                                    role = Role.RadioButton
+                                                )
                                                 .padding(horizontal = 16.dp, vertical = 14.dp)
                                         ) {
                                             Text(

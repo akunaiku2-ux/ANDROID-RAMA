@@ -70,6 +70,7 @@ import androidx.annotation.StringRes
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -583,11 +584,15 @@ fun WorkingsAccordion(
         modifier = modifier.fillMaxWidth()
     ) {
         Column {
+            val accordionStateDescription = stringResource(if (expanded) R.string.tool_collapse else R.string.tool_expand)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(min = 48.dp)
                     .clickable { expanded = !expanded }
+                    .semantics {
+                        stateDescription = accordionStateDescription
+                    }
                     .padding(horizontal = 14.dp, vertical = 10.dp),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically
