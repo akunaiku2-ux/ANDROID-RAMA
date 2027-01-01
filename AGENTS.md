@@ -58,3 +58,9 @@ Taruh komentar tepat di bawah deklarasi `<?xml ...?>` (atau di baris paling atas
 ## Pemisahan Data Contoh Sintetis
 - Sumber live eksternal (Jurnal multi-sumber, Open Data/World Bank/BPS/WHO, RSS Berita, dan RAMA live) tidak boleh dipalsukan — hanya preset kueri asli.
 - Data sintetis hanya untuk alat analisis lokal, wajib ditempatkan di `app/src/main/assets/samples/` (total `<= 1 MB`), memakai pengenal fiktif, diproses mesin komputasi asli, berlabel jelas, terisolasi dari data user, dan menyertakan penanda saat dikirim ke AI maupun opsi watermark pada ekspor grafik.
+
+## Pemeliharaan README Otomatis (Wajib Dievaluasi)
+- Sebelum menyelesaikan tugas atau PR apa pun, agen wajib mengevaluasi [`.agents/skills/repo-readme/SKILL.md`](.agents/skills/repo-readme/SKILL.md) dan matriks `MUST UPDATE` / `SKIP` di dalamnya.
+- Bila perubahan menyangkut fitur, arsitektur, SDK/ABI, perintah build/test, izin, keamanan/privasi, disclaimer, lisensi, atau artefak rilis, perbarui `README.md` dan pasangan `.github/assets/*-dark.svg` + `*-light.svg` yang terpengaruh **di commit/PR yang sama**.
+- Perubahan internal trivial dengan perilaku terdokumentasi yang sama tidak perlu mengubah README; catat `README: N/A (<alasan>)` di ringkasan PR.
+- Aturan ini melengkapi, tidak menggantikan, aturan header lisensi dan isolasi data sintetis di atas.
