@@ -28,11 +28,13 @@ Ia punya satu sifat yang agak keras kepala. Sebelum data meninggalkan perangkat,
 
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/divider-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset=".github/assets/divider-light.svg">
-    <img src=".github/assets/divider-light.svg" alt="" width="100%">
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/jendela-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset=".github/assets/jendela-light.svg">
+    <img src=".github/assets/jendela-light.svg" alt="Jendela kampus di malam hari dengan bulan sabit dan jendela menyala pastel" width="860">
   </picture>
 </p>
+
+<p align="center"><sub>Jendela kampus setelah sebagian lorong gelap, satu dua masih menyala untuk bab yang belum selesai.</sub></p>
 
 Rak ini tidak menarik seluruh lemari sekaligus. Ia membaca RAMA halaman demi halaman, dan kalau sinyal putus di tengah jalan, ia ingat titik terakhir ketika ia berhenti. Datestamp dan `resumptionToken` menjaga titik henti itu, jadi kamu tidak perlu mengulang dari halaman pertama.
 
@@ -62,6 +64,16 @@ Setiap baris di bawah ini bisa kamu cek sendiri di kode atau di [catatan rilis v
 | Asisten riset | Hanya membaca data akademik publik. Penjaga NIM dan PII berdiri di depan sebelum apa pun dikirim | Firebase AI Logic dengan Google Search Grounding (`gemini-helium`), Deep Thinking (`gemini-4-carbon`, `ThinkingLevel.HIGH`), dan mode cepat (`gemini-3.5-flash-lite`). Tanpa Firestore dan tanpa Firebase Auth |
 | Antarmuka | Ditulis seluruhnya dengan Kotlin dan Jetpack Compose Material 3. Tema Light, Dark, dan AMOLED tersedia, dan bahasa Indonesia atau Inggris bisa berganti saat aplikasi berjalan | Token visual ada di [DESIGN.md](DESIGN.md) |
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/katalog-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset=".github/assets/katalog-light.svg">
+    <img src=".github/assets/katalog-light.svg" alt="Enam kartu katalog pastel untuk RAMA, Portal Akademik, pencarian dan sitasi, alat akademik, pemindai, dan asisten riset" width="760">
+  </picture>
+</p>
+
+<p align="center"><sub>Setiap kartu adalah satu rak dengan warnanya sendiri, supaya mata bisa menunjuk satu per satu tanpa membaca ulang dari awal.</sub></p>
+
 ## Hal-hal yang dijaga
 
 Dua jalur boleh keluar dari perangkat, dan keduanya melewati satu pintu. Pintu pertama bertanya soal HTTP, pintu kedua bertanya soal NIM. Tanpa jawabanmu, tidak ada yang berangkat.
@@ -90,6 +102,16 @@ Bagian ini sengaja dibuat membosankan, karena angka-angka di bawahnya harus teta
 | Lisensi | Apache-2.0. Dependensi pihak ketiga dan atribusi data RAMA tercantum di [NOTICE](NOTICE) |
 
 Pengecualian cleartext untuk `portal.unimal.ac.id` baru dipakai setelah kamu menyetujuinya saat HTTPS gagal. Aset yang dilindungi dan ancaman yang diperhitungkan ada di [privasi](docs/security/privacy.md) dan [threat model](docs/security/threat-model.md).
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/relwaktu-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset=".github/assets/relwaktu-light.svg">
+    <img src=".github/assets/relwaktu-light.svg" alt="Rel waktu pengingat dari jam yang tercatat, WorkManager, ponsel menyala lagi, sampai kelas dimulai" width="720">
+  </picture>
+</p>
+
+<p align="center"><sub>Pengingatnya turun lewat satu rel waktu, dari jam yang tercatat sampai ponsel yang baru menyala lagi.</sub></p>
 
 ## Dari sini kamu bisa merakitnya
 
