@@ -65,6 +65,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.snapshots.SnapshotStateList
+import androidx.compose.ui.res.stringResource
+import com.example.R
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -111,7 +115,10 @@ fun SlrScreeningToolView(
     val toolsVm = LocalResearchToolsViewModel.current
     val dbSlrRecords = toolsVm?.slrRecords?.collectAsStateWithLifecycle()?.value.orEmpty()
     var tab by rememberSaveable { mutableIntStateOf(0) }
-    val tabs = listOf("Screening", "PRISMA 2020", "Cohen's κ", "RoB Plot")
+    val tabResIds = listOf(R.string.sqx_tab_screening, R.string.sqx_tab_prisma, R.string.sqx_tab_kappa, R.string.sqx_tab_rob)
+    val risNoneMsg = stringResource(R.string.sqx_ris_none_valid)
+    val risAddedFormat = stringResource(R.string.sqx_ris_added_format)
+    val robStudyNumberedFormat = stringResource(R.string.sqx_rob_study_numbered)
     val records = remember { mutableStateListOf<SlrRecord>().apply { addAll(incomingRecords) } }
     var exportScene by remember { mutableStateOf<ExportFigureScene?>(null) }
     var isSampleActive by rememberSaveable { mutableStateOf(false) }
@@ -152,7 +159,7 @@ fun SlrScreeningToolView(
             toolId = "SLR_PRISMA",
             toolTitle = "SLR & PRISMA 2020",
             category = "Kualitatif, Wawancara & SLR",
-            structuredInputs = "Tab=${tabs[tab]}, Total=${records.size}, Include=${records.count { it.decision == ScreeningDecision.INCLUDE }}, Maybe=${records.count { it.decision == ScreeningDecision.MAYBE }}, Exclude=${records.count { it.decision == ScreeningDecision.EXCLUDE }}",
+            structuredInputs = "Tab=${stringResource(tabResIds[tab])}, Total=${records.size}, Include=${records.count { it.decision == ScreeningDecision.INCLUDE }}, Maybe=${records.count { it.decision == ScreeningDecision.MAYBE }}, Exclude=${records.count { it.decision == ScreeningDecision.EXCLUDE }}",
             computedOutputs = "Daftar SLR tersimpan lokal: ${records.size} artikel.",
             rawTextSnippet = records.take(5).joinToString("\n") { "${it.title} (${it.year}) [${it.decision.label}]" }.takeIf { it.isNotBlank() },
             isSampleData = isSampleActive
@@ -167,8 +174,8 @@ fun SlrScreeningToolView(
                 .padding(bottom = 10.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            tabs.forEachIndexed { i, label ->
-                MinimalFilterPill(label = label, selected = tab == i, onClick = { tab = i })
+            tabResIds.forEachIndexed { i, resId ->
+                MinimalFilterPill(label = stringResource(resId), selected = tab == i, onClick = { tab = i })
             }
         }
 
@@ -187,10 +194,10 @@ fun SlrScreeningToolView(
                 ) {
                     item(key = "slr_counts") {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                            StatPill("Total: ${records.size}", MaterialTheme.colorScheme.surfaceContainerHigh, Modifier.weight(1f))
-                            StatPill("Include: $incCount", semantic.successContainer, Modifier.weight(1f))
-                            StatPill("Maybe: $maybeCount", semantic.warningContainer, Modifier.weight(1f))
-                            StatPill("Exclude: $excCount", MaterialTheme.colorScheme.errorContainer, Modifier.weight(1f))
+                            StatPill(stringResource(R.string.sqx_stat_total, records.size), MaterialTheme.colorScheme.surfaceContainerHigh, Modifier.weight(1f))
+                            StatPill(stringResource(R.string.sqx_stat_include, incCount), semantic.successContainer, Modifier.weight(1f))
+                            StatPill(stringResource(R.string.sqx_stat_maybe, maybeCount), semantic.warningContainer, Modifier.weight(1f))
+                            StatPill(stringResource(R.string.sqx_stat_exclude, excCount), MaterialTheme.colorScheme.errorContainer, Modifier.weight(1f))
                         }
                     }
 
@@ -205,11 +212,11 @@ fun SlrScreeningToolView(
                                 modifier = Modifier.fillMaxWidth()
                             ) {
                                 Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    Text("${safeIdx + 1} / ${records.size} · ${rec.decision.label}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                                    Text(stringResource(R.string.sqx_record_counter, safeIdx + 1, records.size, rec.decision.label), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                                     Text(rec.title, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold))
                                     Text("${rec.authors} (${rec.year})", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     Text(
-                                        text = rec.abstractText.ifBlank { "Abstrak tidak tersedia dari sumber." },
+                                        text = rec.abstractText.ifBlank { stringResource(R.string.sqx_abstract_unavailable) },
                                         style = MaterialTheme.typography.bodySmall
                                     )
                                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
@@ -222,7 +229,7 @@ fun SlrScreeningToolView(
                                             },
                                             shape = RoundedCornerShape(10.dp),
                                             modifier = Modifier.weight(1f).heightIn(min = 48.dp)
-                                        ) { Text("Include") }
+                                        ) { Text(stringResource(R.string.sqx_decision_include)) }
                                         OutlinedButton(
                                             onClick = {
                                                 val updated = rec.copy(decision = ScreeningDecision.MAYBE)
@@ -232,7 +239,7 @@ fun SlrScreeningToolView(
                                             },
                                             shape = RoundedCornerShape(10.dp),
                                             modifier = Modifier.weight(1f).heightIn(min = 48.dp)
-                                        ) { Text("Maybe") }
+                                        ) { Text(stringResource(R.string.sqx_decision_maybe)) }
                                         OutlinedButton(
                                             onClick = {
                                                 val updated = rec.copy(decision = ScreeningDecision.EXCLUDE)
@@ -242,11 +249,11 @@ fun SlrScreeningToolView(
                                             },
                                             shape = RoundedCornerShape(10.dp),
                                             modifier = Modifier.weight(1f).heightIn(min = 48.dp)
-                                        ) { Text("Exclude") }
+                                        ) { Text(stringResource(R.string.sqx_decision_exclude)) }
                                     }
                                     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                        OutlinedButton(enabled = safeIdx > 0, onClick = { currentIdx = safeIdx - 1 }) { Text("Sebelumnya") }
-                                        OutlinedButton(enabled = safeIdx < records.lastIndex, onClick = { currentIdx = safeIdx + 1 }) { Text("Berikutnya") }
+                                        OutlinedButton(enabled = safeIdx > 0, onClick = { currentIdx = safeIdx - 1 }) { Text(stringResource(R.string.sqx_previous)) }
+                                        OutlinedButton(enabled = safeIdx < records.lastIndex, onClick = { currentIdx = safeIdx + 1 }) { Text(stringResource(R.string.sqx_next)) }
                                     }
                                 }
                             }
@@ -262,13 +269,13 @@ fun SlrScreeningToolView(
                                 .padding(14.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Text("Impor Teks .RIS (atau kirim langsung dari Artikel Jurnal)", style = MaterialTheme.typography.titleSmall)
+                            Text(stringResource(R.string.sqx_ris_import_title), style = MaterialTheme.typography.titleSmall)
                             TextField(
                                 value = risImport,
                                 onValueChange = { risImport = it },
                                 minLines = 3,
                                 maxLines = 6,
-                                placeholder = { Text("TY  - JOUR\nTI  - Judul artikel...\nAU  - Penulis\nPY  - 2024\nER  -") },
+                                placeholder = { Text(stringResource(R.string.sqx_ris_placeholder)) },
                                 shape = RoundedCornerShape(10.dp),
                                 colors = fieldColors,
                                 modifier = Modifier.fillMaxWidth()
@@ -277,16 +284,16 @@ fun SlrScreeningToolView(
                                 onClick = {
                                     val parsed = SlrAndQualitativeEngine.parseRisToSlr(risImport)
                                     if (parsed.isEmpty()) {
-                                        onShowMessage("Tidak ada entri RIS valid ditemukan.")
+                                        onShowMessage(risNoneMsg)
                                     } else {
                                         records.addAll(parsed)
                                         risImport = ""
-                                        onShowMessage("${parsed.size} rekaman ditambahkan ke antrean screening.")
+                                        onShowMessage(risAddedFormat.format(parsed.size))
                                     }
                                 },
                                 shape = RoundedCornerShape(10.dp),
                                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                            ) { Text("Impor ke Antrean Screening") }
+                            ) { Text(stringResource(R.string.sqx_ris_import_button)) }
                         }
                     }
                 }
@@ -342,7 +349,7 @@ fun SlrScreeningToolView(
                             ) {
                                 Column(modifier = Modifier.padding(10.dp)) {
                                     Text(
-                                        if (valid.isBalanced) "Keseimbangan angka PRISMA 2020 valid." else "Perlu diperbaiki:",
+                                        stringResource(if (valid.isBalanced) R.string.sqx_prisma_valid else R.string.sqx_prisma_fix_needed),
                                         style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold)
                                     )
                                     valid.issues.forEach { Text("• $it", style = MaterialTheme.typography.bodySmall) }
@@ -355,7 +362,7 @@ fun SlrScreeningToolView(
                             ) {
                                 Icon(Icons.Outlined.Download, contentDescription = null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(6.dp))
-                                Text("Ekspor PRISMA (SVG / PDF / 300–600 DPI)")
+                                Text(stringResource(R.string.sqx_prisma_export_button))
                             }
                         }
                     }
@@ -365,11 +372,11 @@ fun SlrScreeningToolView(
                             modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(12.dp),
                             verticalArrangement = Arrangement.spacedBy(6.dp)
                         ) {
-                            NumPairRow("Database", idDb, { idDb = it }, "Sumber lain", idOther, { idOther = it }, fieldColors)
-                            NumPairRow("Duplikat dihapus", dup, { dup = it }, "Di-screening", scr, { scr = it }, fieldColors)
-                            NumPairRow("Eksklusi screening", excScr, { excScr = it }, "Diminta teks penuh", sought, { sought = it }, fieldColors)
-                            NumPairRow("Tidak terambil", notRet, { notRet = it }, "Dinilai kelayakan", elig, { elig = it }, fieldColors)
-                            NumPairRow("Eksklusi teks penuh", excFt, { excFt = it }, "Studi termasuk", incl, { incl = it }, fieldColors)
+                            NumPairRow(stringResource(R.string.sqx_prisma_database), idDb, { idDb = it }, stringResource(R.string.sqx_prisma_other_sources), idOther, { idOther = it }, fieldColors)
+                            NumPairRow(stringResource(R.string.sqx_prisma_duplicates), dup, { dup = it }, stringResource(R.string.sqx_prisma_screened), scr, { scr = it }, fieldColors)
+                            NumPairRow(stringResource(R.string.sqx_prisma_screen_exclusions), excScr, { excScr = it }, stringResource(R.string.sqx_prisma_fulltexts_sought), sought, { sought = it }, fieldColors)
+                            NumPairRow(stringResource(R.string.sqx_prisma_not_retrieved), notRet, { notRet = it }, stringResource(R.string.sqx_prisma_assessed), elig, { elig = it }, fieldColors)
+                            NumPairRow(stringResource(R.string.sqx_prisma_fulltext_exclusions), excFt, { excFt = it }, stringResource(R.string.sqx_prisma_included), incl, { incl = it }, fieldColors)
                         }
                     }
                 }
@@ -390,15 +397,15 @@ fun SlrScreeningToolView(
                             modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(14.dp),
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
-                            Text("Kesepakatan 2 Penilai (Cohen's κ)", style = MaterialTheme.typography.titleSmall)
-                            NumPairRow("Keduanya Include (a)", a, { a = it }, "P1 Inc / P2 Exc (b)", b, { b = it }, fieldColors)
-                            NumPairRow("P1 Exc / P2 Inc (c)", c, { c = it }, "Keduanya Exclude (d)", d, { d = it }, fieldColors)
+                            Text(stringResource(R.string.sqx_kappa_title), style = MaterialTheme.typography.titleSmall)
+                            NumPairRow(stringResource(R.string.sqx_kappa_both_include), a, { a = it }, stringResource(R.string.sqx_kappa_p1inc_p2exc), b, { b = it }, fieldColors)
+                            NumPairRow(stringResource(R.string.sqx_kappa_p1exc_p2inc), c, { c = it }, stringResource(R.string.sqx_kappa_both_exclude), d, { d = it }, fieldColors)
                             res?.let { k ->
                                 Surface(color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.6f), shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
                                     Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                                        Text("κ = ${String.format(Locale.US, "%.3f", k.kappa)}", style = MaterialTheme.typography.headlineSmall.merge(TabularNumericStyle).copy(fontWeight = FontWeight.Bold))
-                                        Text("Landis & Koch: ${k.interpretation}", style = MaterialTheme.typography.bodySmall)
-                                        Text("P(o) = ${String.format(Locale.US, "%.3f", k.observedAgreement)} · P(e) = ${String.format(Locale.US, "%.3f", k.expectedAgreement)}", style = MaterialTheme.typography.labelSmall.merge(TabularNumericStyle))
+                                        Text(stringResource(R.string.sqx_kappa_value, String.format(Locale.US, "%.3f", k.kappa)), style = MaterialTheme.typography.headlineSmall.merge(TabularNumericStyle).copy(fontWeight = FontWeight.Bold))
+                                        Text(stringResource(R.string.sqx_kappa_landis, k.interpretation), style = MaterialTheme.typography.bodySmall)
+                                        Text(stringResource(R.string.sqx_kappa_po_pe, String.format(Locale.US, "%.3f", k.observedAgreement), String.format(Locale.US, "%.3f", k.expectedAgreement)), style = MaterialTheme.typography.labelSmall.merge(TabularNumericStyle))
                                     }
                                 }
                             }
@@ -409,7 +416,26 @@ fun SlrScreeningToolView(
 
             else -> {
                 val domains = listOf("D1 Random", "D2 Deviasi", "D3 Missing", "D4 Ukur", "D5 Lapor")
-                val rows = remember {
+                val rows = rememberSaveable(
+                    saver = listSaver<SnapshotStateList<RobStudyRow>, String>(
+                        save = { list ->
+                            list.map { r -> r.studyLabel + "\u0002" + r.domainJudgments.joinToString(",") { it.ordinal.toString() } }
+                        },
+                        restore = { saved ->
+                            mutableStateListOf<RobStudyRow>().apply {
+                                addAll(saved.mapNotNull { entry ->
+                                    val parts = entry.split("\u0002")
+                                    if (parts.size == 2) {
+                                        RobStudyRow(
+                                            parts[0],
+                                            parts[1].split(",").mapNotNull { it.toIntOrNull() }.map { RobJudgment.entries.getOrElse(it) { RobJudgment.LOW } }
+                                        )
+                                    } else null
+                                })
+                            }
+                        }
+                    )
+                ) {
                     mutableStateListOf(
                         RobStudyRow("Studi A (2023)", listOf(RobJudgment.LOW, RobJudgment.LOW, RobJudgment.SOME_CONCERNS, RobJudgment.LOW, RobJudgment.LOW)),
                         RobStudyRow("Studi B (2024)", listOf(RobJudgment.SOME_CONCERNS, RobJudgment.LOW, RobJudgment.HIGH, RobJudgment.SOME_CONCERNS, RobJudgment.LOW))
@@ -429,13 +455,13 @@ fun SlrScreeningToolView(
                                 }
                             }
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                OutlinedButton(onClick = { rows.add(RobStudyRow("Studi ${rows.size + 1}", List(5) { RobJudgment.LOW })) }) {
+                                OutlinedButton(onClick = { rows.add(RobStudyRow(robStudyNumberedFormat.format(rows.size + 1), List(5) { RobJudgment.LOW })) }) {
                                     Icon(Icons.Outlined.Add, contentDescription = null, modifier = Modifier.size(16.dp))
                                     Spacer(Modifier.width(4.dp))
-                                    Text("Studi")
+                                    Text(stringResource(R.string.sqx_rob_add_study))
                                 }
                                 Button(onClick = { exportScene = scene }, modifier = Modifier.weight(1f)) {
-                                    Text("Ekspor Traffic-Light")
+                                    Text(stringResource(R.string.sqx_rob_export_button))
                                 }
                             }
                         }
@@ -492,11 +518,40 @@ fun QualitativeToolsContent(
     val context = LocalContext.current
     val semantic = LocalSemanticColors.current
     var tab by rememberSaveable { mutableIntStateOf(0) }
-    val tabs = listOf("Informan", "Panduan & Memo", "Voice-to-Memo", "Coding & Matrix")
+    val tabResIds = listOf(R.string.sqx_qual_tab_participants, R.string.sqx_qual_tab_guide_memo, R.string.sqx_qual_tab_voice, R.string.sqx_qual_tab_coding)
+    val micDeniedMsg = stringResource(R.string.sqx_mic_denied_msg)
+    val micGrantedMsg = stringResource(R.string.sqx_mic_granted_msg)
+    val speechUnavailableMsg = stringResource(R.string.sqx_speech_unavailable_msg)
+    val speechErrorFormat = stringResource(R.string.sqx_speech_error_format)
+    val segmentCodedFormat = stringResource(R.string.sqx_segment_coded_msg)
 
     var memoText by rememberSaveable { mutableStateOf("") }
     var isListening by rememberSaveable { mutableStateOf(false) }
-    val docs = remember { mutableStateListOf<CodedDocument>() }
+    val docs = rememberSaveable(
+        saver = listSaver<SnapshotStateList<CodedDocument>, String>(
+            save = { list ->
+                list.map { doc ->
+                    doc.informantId + "\u0002" + doc.rawText + "\u0002" + doc.spans.joinToString("\u0003") { sp ->
+                        listOf(sp.startChar.toString(), sp.endChar.toString(), sp.codeLabel, sp.excerpt, sp.memo).joinToString("\u0004")
+                    }
+                }
+            },
+            restore = { saved ->
+                mutableStateListOf<CodedDocument>().apply {
+                    addAll(saved.mapNotNull { entry ->
+                        val parts = entry.split("\u0002")
+                        if (parts.size >= 3) {
+                            val spans = if (parts[2].isEmpty()) emptyList() else parts[2].split("\u0003").mapNotNull { sp ->
+                                val f = sp.split("\u0004")
+                                if (f.size == 5) CodingSpan(f[0].toIntOrNull() ?: 0, f[1].toIntOrNull() ?: 0, f[2], f[3], f[4]) else null
+                            }
+                            CodedDocument(parts[0], parts[1], spans)
+                        } else null
+                    })
+                }
+            }
+        )
+    ) { mutableStateListOf<CodedDocument>() }
     val toolsVm = LocalResearchToolsViewModel.current
     val dbParticipantCount = toolsVm?.qualParticipants?.collectAsStateWithLifecycle()?.value?.size ?: 0
     val dbCodeCount = toolsVm?.qualCodes?.collectAsStateWithLifecycle()?.value?.size ?: 0
@@ -532,7 +587,7 @@ fun QualitativeToolsContent(
             toolId = "QUALITATIVE",
             toolTitle = "Wawancara & Koding",
             category = "Kualitatif, Wawancara & SLR",
-            structuredInputs = "Tab=${tabs[tab]}, Dokumen=${docs.size}, Informan tersimpan=$dbParticipantCount, Kode=$dbCodeCount",
+            structuredInputs = "Tab=${stringResource(tabResIds[tab])}, Dokumen=${docs.size}, Informan tersimpan=$dbParticipantCount, Kode=$dbCodeCount",
             computedOutputs = "Transkrip/memo panjang ${memoText.length} karakter; ${docs.sumOf { it.spans.size }} segmen terkode.",
             rawTextSnippet = memoText.takeIf { it.isNotBlank() }?.take(2000),
             isSampleData = isSampleActive
@@ -548,9 +603,9 @@ fun QualitativeToolsContent(
     }
     val micPermLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (!granted) {
-            onShowMessage("Izin mikrofon ditolak. Anda tetap dapat menempelkan teks transkrip secara manual.")
+            onShowMessage(micDeniedMsg)
         } else {
-            onShowMessage("Izin mikrofon aktif. Ketuk Rekam Memo kembali.")
+            onShowMessage(micGrantedMsg)
         }
     }
 
@@ -562,8 +617,8 @@ fun QualitativeToolsContent(
                 .padding(bottom = 10.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            tabs.forEachIndexed { i, label ->
-                MinimalFilterPill(label = label, selected = tab == i, onClick = { tab = i })
+            tabResIds.forEachIndexed { i, resId ->
+                MinimalFilterPill(label = stringResource(resId), selected = tab == i, onClick = { tab = i })
             }
         }
 
@@ -573,17 +628,24 @@ fun QualitativeToolsContent(
                     Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(14.dp), modifier = Modifier.fillMaxWidth()) {
                         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(g.design, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
-                            Text("Rentang umum: ${g.typicalRange}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
-                            Text("Teknik: ${g.samplingStrategy}", style = MaterialTheme.typography.bodySmall)
-                            Text("Kejenuhan data: ${g.saturationPrinciple}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            Text("Rujukan: ${g.references}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.outline)
+                            Text(stringResource(R.string.sqx_guide_range, g.typicalRange), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                            Text(stringResource(R.string.sqx_guide_technique, g.samplingStrategy), style = MaterialTheme.typography.bodySmall)
+                            Text(stringResource(R.string.sqx_guide_saturation, g.saturationPrinciple), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text(stringResource(R.string.sqx_guide_reference, g.references), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.outline)
                         }
                     }
                 }
             }
 
             1 -> {
-                val questions = remember { mutableStateListOf("Bagaimana pengalaman utama Anda terkait topik ini?", "Hambatan apa yang paling sering muncul di lapangan?") }
+                val questions = rememberSaveable(
+                    saver = listSaver<SnapshotStateList<String>, String>(
+                        save = { list -> list.toList() },
+                        restore = { saved -> mutableStateListOf<String>().apply { addAll(saved) } }
+                    )
+                ) {
+                    mutableStateListOf("Bagaimana pengalaman utama Anda terkait topik ini?", "Hambatan apa yang paling sering muncul di lapangan?")
+                }
                 var newQ by rememberSaveable { mutableStateOf("") }
                 LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     item(key = "q_builder") {
@@ -591,14 +653,14 @@ fun QualitativeToolsContent(
                             modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(14.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Text("Panduan Wawancara Semi-Terstruktur", style = MaterialTheme.typography.titleSmall)
-                            TextField(value = newQ, onValueChange = { newQ = it }, label = { Text("Tambah pertanyaan per tema") }, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.fillMaxWidth())
-                            Button(onClick = { if (newQ.isNotBlank()) { questions.add(newQ.trim()); newQ = "" } }, shape = RoundedCornerShape(10.dp)) { Text("Tambah Pertanyaan") }
+                            Text(stringResource(R.string.sqx_guide_title), style = MaterialTheme.typography.titleSmall)
+                            TextField(value = newQ, onValueChange = { newQ = it }, label = { Text(stringResource(R.string.sqx_new_question_label)) }, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.fillMaxWidth())
+                            Button(onClick = { if (newQ.isNotBlank()) { questions.add(newQ.trim()); newQ = "" } }, shape = RoundedCornerShape(10.dp)) { Text(stringResource(R.string.sqx_add_question_button)) }
                         }
                     }
                     items(questions.size, key = { i -> "q_${i}_${questions[i].hashCode()}" }) { i ->
                         Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
-                            Text("${i + 1}. ${questions[i]}", style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(12.dp))
+                            Text(stringResource(R.string.cit_batch_row, i + 1, questions[i]), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(12.dp))
                         }
                     }
                 }
@@ -611,7 +673,7 @@ fun QualitativeToolsContent(
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         Surface(color = semantic.warningContainer, shape = RoundedCornerShape(8.dp), modifier = Modifier.fillMaxWidth()) {
-                            Text("Pengingat etik: pastikan Anda telah memperoleh persetujuan (informed consent) sebelum merekam wawancara.", style = MaterialTheme.typography.labelSmall, color = semantic.onWarningContainer, modifier = Modifier.padding(10.dp))
+                            Text(stringResource(R.string.sqx_ethics_reminder), style = MaterialTheme.typography.labelSmall, color = semantic.onWarningContainer, modifier = Modifier.padding(10.dp))
                         }
                         Button(
                             onClick = {
@@ -621,7 +683,7 @@ fun QualitativeToolsContent(
                                     return@Button
                                 }
                                 if (recognizer == null) {
-                                    onShowMessage("Layanan pengenalan suara tidak tersedia di perangkat ini.")
+                                    onShowMessage(speechUnavailableMsg)
                                     return@Button
                                 }
                                 if (isListening) {
@@ -635,7 +697,7 @@ fun QualitativeToolsContent(
                                             if (hits.isNotEmpty()) memoText = (memoText + "\n" + hits.first()).trim()
                                             isListening = false
                                         }
-                                        override fun onError(error: Int) { isListening = false; onShowMessage("Gagal mengenali suara (kode $error).") }
+                                        override fun onError(error: Int) { isListening = false; onShowMessage(speechErrorFormat.format(error)) }
                                         override fun onBeginningOfSpeech() {}
                                         override fun onRmsChanged(rmsdB: Float) {}
                                         override fun onBufferReceived(buffer: ByteArray?) {}
@@ -655,9 +717,9 @@ fun QualitativeToolsContent(
                         ) {
                             Icon(if (isListening) Icons.Outlined.Stop else Icons.Outlined.Mic, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text(if (isListening) "Hentikan Rekaman" else "Rekam Voice-to-Memo")
+                            Text(stringResource(if (isListening) R.string.sqx_record_stop else R.string.sqx_record_voice_memo))
                         }
-                        TextField(value = memoText, onValueChange = { memoText = it }, minLines = 5, maxLines = 10, label = { Text("Transkrip / Catatan Lapangan") }, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.fillMaxWidth())
+                        TextField(value = memoText, onValueChange = { memoText = it }, minLines = 5, maxLines = 10, label = { Text(stringResource(R.string.sqx_transcript_label)) }, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.fillMaxWidth())
                     }
                 }
             }
@@ -677,15 +739,15 @@ fun QualitativeToolsContent(
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                TextField(value = infId, onValueChange = { infId = it }, label = { Text("ID Informan") }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(0.7f))
-                                TextField(value = codeLabel, onValueChange = { codeLabel = it }, label = { Text("Label Kode") }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(1.3f))
+                                TextField(value = infId, onValueChange = { infId = it }, label = { Text(stringResource(R.string.sqx_informant_id_label)) }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(0.7f))
+                                TextField(value = codeLabel, onValueChange = { codeLabel = it }, label = { Text(stringResource(R.string.sqx_code_label_label)) }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(1.3f))
                             }
-                            TextField(value = snippet, onValueChange = { snippet = it }, minLines = 2, label = { Text("Kutipan kalimat wawancara") }, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.fillMaxWidth())
+                            TextField(value = snippet, onValueChange = { snippet = it }, minLines = 2, label = { Text(stringResource(R.string.sqx_excerpt_label)) }, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.fillMaxWidth())
                             OutlinedButton(
                                 onClick = { showOcrScanner = true },
                                 shape = RoundedCornerShape(10.dp),
                                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                            ) { Text("Scan OCR Kuesioner / Catatan Lapangan") }
+                            ) { Text(stringResource(R.string.sqx_scan_questionnaire_button)) }
                             Button(
                                 onClick = {
                                     if (snippet.isNotBlank() && codeLabel.isNotBlank()) {
@@ -698,12 +760,12 @@ fun QualitativeToolsContent(
                                             docs.add(CodedDocument(infId.trim().ifBlank { "P01" }, snippet.trim(), listOf(span)))
                                         }
                                         snippet = ""
-                                        onShowMessage("Segmen berhasil diberi kode \"$codeLabel\".")
+                                        onShowMessage(segmentCodedFormat.format(codeLabel))
                                     }
                                 },
                                 shape = RoundedCornerShape(10.dp),
                                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                            ) { Text("Simpan Kode Segmen") }
+                            ) { Text(stringResource(R.string.sqx_save_code_button)) }
                         }
                     }
 
@@ -713,7 +775,7 @@ fun QualitativeToolsContent(
                                 modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(14.dp),
                                 verticalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
-                                Text("Frekuensi Kode Tema", style = MaterialTheme.typography.titleSmall)
+                                Text(stringResource(R.string.sqx_code_frequency_title), style = MaterialTheme.typography.titleSmall)
                                 val maxF = freq.values.maxOrNull()?.coerceAtLeast(1) ?: 1
                                 freq.forEach { (label, count) ->
                                     Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -731,9 +793,9 @@ fun QualitativeToolsContent(
                                     }
                                 }
                                 HorizontalDivider(thickness = 0.5.dp, modifier = Modifier.padding(vertical = 4.dp))
-                                Text("Code Matrix (${matrix.size} informan × ${codes.size} kode)", style = MaterialTheme.typography.labelLarge)
+                                Text(stringResource(R.string.sqx_code_matrix_title, matrix.size, codes.size), style = MaterialTheme.typography.labelLarge)
                                 matrix.forEach { (inf, rowMap) ->
-                                    Text("$inf: " + codes.joinToString(" · ") { c -> "$c=${rowMap[c] ?: 0}" }, style = MaterialTheme.typography.bodySmall)
+                                    Text(stringResource(R.string.sqx_matrix_row, inf, codes.joinToString(" · ") { c -> "$c=${rowMap[c] ?: 0}" }), style = MaterialTheme.typography.bodySmall)
                                 }
                             }
                         }
