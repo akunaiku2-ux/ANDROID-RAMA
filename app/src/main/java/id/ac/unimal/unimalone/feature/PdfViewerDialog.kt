@@ -129,6 +129,7 @@ import androidx.compose.foundation.layout.heightIn
 
 private const val PDF_PREFS_NAME = "rama_pdf_prefs"
 private const val PDF_DARK_MODE_KEY = "night_invert_enabled"
+private const val PDF_GESTURE_HINT_KEY = "gesture_hint_shown"
 
 private val NightInvertColorFilter = ColorFilter.colorMatrix(
     ColorMatrix(
@@ -257,15 +258,25 @@ private fun printPdfFile(context: Context, file: File) {
  * Best-effort plain ASCII/literal text scan inside PDF stream bytes (uncompressed text runs only).
  * Honestly reports when text cannot be extracted from compressed or scanned PDFs.
  */
-private suspend fun searchUncompressedPdfText(file: File, query: String): Pair<Int, String> =
+private data class PdfSearchLabels(
+    val emptyQuery: String,
+    val tooLarge: String,
+    val readFailed: String,
+    val compressed: String,
+    val foundTemplate: String,
+    val notFoundTemplate: String,
+    val compressedNote: String
+)
+
+private suspend fun searchUncompressedPdfText(file: File, query: String, labels: PdfSearchLabels): Pair<Int, String> =
     withContext(Dispatchers.IO) {
         val needle = query.trim().lowercase()
-        if (needle.isEmpty()) return@withContext 0 to "Masukkan kata kunci pencarian."
+        if (needle.isEmpty()) return@withContext 0 to labels.emptyQuery
         if (file.length() > 16L * 1024L * 1024L) {
-            return@withContext 0 to "Ukuran PDF > 16 MB; gunakan aplikasi pembaca eksternal untuk pencarian penuh."
+            return@withContext 0 to labels.tooLarge
         }
         val bytes = runCatching { file.readBytes() }.getOrNull()
-            ?: return@withContext 0 to "Gagal membaca file PDF."
+            ?: return@withContext 0 to labels.readFailed
         val latin = String(bytes, Charsets.ISO_8859_1)
         val hasFlate = latin.contains("/FlateDecode")
         val literalText = Regex("""\(([^()\\]{2,120})\)""")
@@ -273,7 +284,7 @@ private suspend fun searchUncompressedPdfText(file: File, query: String): Pair<I
             .map { it.groupValues[1] }
             .joinToString(" ")
         if (literalText.isBlank() && hasFlate) {
-            return@withContext 0 to "PDF menggunakan kompresi aliran/scan gambar; pencarian cepat tidak mendeteksi teks terbuka. Gunakan fitur Ringkas AI atau buka di aplikasi eksternal."
+            return@withContext 0 to labels.compressed
         }
         val lower = literalText.lowercase()
         var idx = 0
@@ -286,10 +297,10 @@ private suspend fun searchUncompressedPdfText(file: File, query: String): Pair<I
             if (count >= 500) break
         }
         val msg = if (count > 0) {
-            "Ditemukan ~$count kecocokan teks literal untuk \"$query\"."
+            String.format(labels.foundTemplate, count, query)
         } else {
-            val note = if (hasFlate) " (Sebagian isi PDF terkompresi/scan; buka eksternal untuk pencarian penuh.)" else ""
-            "Tidak ditemukan kecocokan teks literal untuk \"$query\".$note"
+            val note = if (hasFlate) labels.compressedNote else ""
+            String.format(labels.notFoundTemplate, query) + note
         }
         count to msg
     }
@@ -323,6 +334,18 @@ fun PdfViewerDialog(
     var showSearchBar by rememberSaveable { mutableStateOf(false) }
     var searchQuery by rememberSaveable { mutableStateOf("") }
     var searchStatus by remember { mutableStateOf<String?>(null) }
+    val pdfSearchLabels = PdfSearchLabels(
+        emptyQuery = stringResource(R.string.pdf_search_empty),
+        tooLarge = stringResource(R.string.pdf_search_too_large),
+        readFailed = stringResource(R.string.pdf_search_read_failed),
+        compressed = stringResource(R.string.pdf_search_compressed),
+        foundTemplate = stringResource(R.string.pdf_search_found),
+        notFoundTemplate = stringResource(R.string.pdf_search_not_found),
+        compressedNote = stringResource(R.string.pdf_search_compressed_note)
+    )
+    var showGestureHint by remember(file) {
+        mutableStateOf(!prefs.getBoolean(PDF_GESTURE_HINT_KEY, false))
+    }
     var isSearchingText by rememberSaveable { mutableStateOf(false) }
 
     val currentPage by remember {
@@ -412,7 +435,7 @@ fun PdfViewerDialog(
                             val total = session?.pageCount ?: 0
                             if (total > 0) {
                                 Text(
-                                    text = "Halaman $currentPage dari $total · ${(scale * 100).roundToInt()}%",
+                                    text = stringResource(R.string.pdf_page_indicator, currentPage, total, (scale * 100).roundToInt()),
                                     style = MaterialTheme.typography.labelSmall.merge(TabularNumericStyle),
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -500,6 +523,44 @@ fun PdfViewerDialog(
                     .imePadding()
                     .padding(padding)
             ) {
+                AnimatedVisibility(visible = showGestureHint && session != null) {
+                    Surface(
+                        color = MaterialTheme.colorScheme.surfaceContainer,
+                        tonalElevation = 2.dp
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 12.dp, vertical = 8.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Text(
+                                text = stringResource(R.string.pdf_gesture_hint_title),
+                                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold)
+                            )
+                            Text(
+                                text = stringResource(R.string.pdf_gesture_hint_body),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.End
+                            ) {
+                                TextButton(
+                                    onClick = {
+                                        prefs.edit().putBoolean(PDF_GESTURE_HINT_KEY, true).apply()
+                                        showGestureHint = false
+                                    },
+                                    modifier = Modifier.heightIn(min = 48.dp).testTag("pdf_gesture_hint_ok_button")
+                                ) {
+                                    Text(stringResource(R.string.pdf_gesture_hint_ok))
+                                }
+                            }
+                        }
+                    }
+                }
+
                 AnimatedVisibility(visible = showSearchBar) {
                     Surface(
                         color = MaterialTheme.colorScheme.surfaceContainer,
@@ -518,14 +579,14 @@ fun PdfViewerDialog(
                                 OutlinedTextField(
                                     value = searchQuery,
                                     onValueChange = { searchQuery = it },
-                                    placeholder = { Text("Cari kata dalam teks PDF…") },
+                                    placeholder = { Text(stringResource(R.string.pdf_search_hint)) },
                                     singleLine = true,
                                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                                     keyboardActions = KeyboardActions(onSearch = {
                                         if (searchQuery.isNotBlank()) {
                                             scope.launch {
                                                 isSearchingText = true
-                                                val (_, msg) = searchUncompressedPdfText(file, searchQuery)
+                                                val (_, msg) = searchUncompressedPdfText(file, searchQuery, pdfSearchLabels)
                                                 searchStatus = msg
                                                 isSearchingText = false
                                             }
@@ -540,14 +601,14 @@ fun PdfViewerDialog(
                                     onClick = {
                                         scope.launch {
                                             isSearchingText = true
-                                            val (_, msg) = searchUncompressedPdfText(file, searchQuery)
+                                            val (_, msg) = searchUncompressedPdfText(file, searchQuery, pdfSearchLabels)
                                             searchStatus = msg
                                             isSearchingText = false
                                         }
                                     },
                                     modifier = Modifier.testTag("pdf_search_run_button").heightIn(min = 48.dp)
                                 ) {
-                                    Text(if (isSearchingText) "…" else "Cari")
+                                    Text(if (isSearchingText) "…" else stringResource(R.string.pdf_search_run))
                                 }
                             }
                             searchStatus?.let {

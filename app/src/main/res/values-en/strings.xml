@@ -1250,4 +1250,17 @@
     <string name="scanner_retry_btn">Scan again</string>
     <string name="scanner_open_settings_btn">Open app settings</string>
     <string name="scanner_perm_denied_permanent">Camera permission permanently denied. Open app settings to allow the camera, or use Pick Photo.</string>
+    <string name="pdf_gesture_hint_title">Gesture guide</string>
+    <string name="pdf_gesture_hint_body">Double-tap: quick zoom in/out. Pinch with two fingers: zoom. Drag with two fingers (or one finger while zoomed): pan the view. Swipe vertically: move between pages.</string>
+    <string name="pdf_gesture_hint_ok">Got it</string>
+    <string name="pdf_page_indicator">Page %1$d of %2$d · %3$d%%</string>
+    <string name="pdf_search_hint">Search for words in the PDF text…</string>
+    <string name="pdf_search_run">Search</string>
+    <string name="pdf_search_empty">Enter a search keyword.</string>
+    <string name="pdf_search_too_large">PDF size &gt; 16 MB; use an external reader app for full search.</string>
+    <string name="pdf_search_read_failed">Failed to read the PDF file.</string>
+    <string name="pdf_search_compressed">This PDF uses stream compression/image scans; quick search cannot detect open text. Use the AI Summary feature or open in an external app.</string>
+    <string name="pdf_search_found">Found ~%1$d literal text matches for \"%2$s\".</string>
+    <string name="pdf_search_not_found">No literal text matches found for \"%1$s\".</string>
+    <string name="pdf_search_compressed_note"> (Part of the PDF is compressed/scanned; open externally for full search.)</string>
 </resources>

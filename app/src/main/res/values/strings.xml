@@ -1250,4 +1250,17 @@
     <string name="scanner_retry_btn">Pindai ulang</string>
     <string name="scanner_open_settings_btn">Buka Pengaturan aplikasi</string>
     <string name="scanner_perm_denied_permanent">Izin kamera ditolak permanen. Buka Pengaturan aplikasi untuk mengizinkan kamera, atau gunakan Pilih Foto.</string>
+    <string name="pdf_gesture_hint_title">Petunjuk gestur</string>
+    <string name="pdf_gesture_hint_body">Ketuk dua kali: perbesar/perkecil cepat. Cubitan dua jari: zoom. Seret dua jari (atau satu jari saat sudah diperbesar): geser tampilan. Geser vertikal: berpindah halaman.</string>
+    <string name="pdf_gesture_hint_ok">Mengerti</string>
+    <string name="pdf_page_indicator">Halaman %1$d dari %2$d · %3$d%%</string>
+    <string name="pdf_search_hint">Cari kata dalam teks PDF…</string>
+    <string name="pdf_search_run">Cari</string>
+    <string name="pdf_search_empty">Masukkan kata kunci pencarian.</string>
+    <string name="pdf_search_too_large">Ukuran PDF &gt; 16 MB; gunakan aplikasi pembaca eksternal untuk pencarian penuh.</string>
+    <string name="pdf_search_read_failed">Gagal membaca file PDF.</string>
+    <string name="pdf_search_compressed">PDF menggunakan kompresi aliran/scan gambar; pencarian cepat tidak mendeteksi teks terbuka. Gunakan fitur Ringkas AI atau buka di aplikasi eksternal.</string>
+    <string name="pdf_search_found">Ditemukan ~%1$d kecocokan teks literal untuk \"%2$s\".</string>
+    <string name="pdf_search_not_found">Tidak ditemukan kecocokan teks literal untuk \"%1$s\".</string>
+    <string name="pdf_search_compressed_note"> (Sebagian isi PDF terkompresi/scan; buka eksternal untuk pencarian penuh.)</string>
 </resources>
