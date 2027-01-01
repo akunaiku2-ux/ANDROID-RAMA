@@ -11,10 +11,10 @@
 </p>
 
 <p align="center">
-  ![Lisensi Apache-2.0](https://img.shields.io/badge/lisensi-Apache--2.0-0B6E4F?style=flat-square)
-  ![Android minSdk 24 dan arm64-v8a](https://img.shields.io/badge/Android-minSdk%2024%20%7C%20arm64--v8a-111113?style=flat-square)
-  ![100% Kotlin dan Compose Material 3](https://img.shields.io/badge/Kotlin-100%25%20%7C%20Compose%20M3-111113?style=flat-square)
-  ![Versi 1.1.0](https://img.shields.io/badge/versi-1.1.0-0B6E4F?style=flat-square)
+  <img src="https://img.shields.io/badge/lisensi-Apache--2.0-0B6E4F?style=flat-square" alt="Lisensi Apache-2.0" height="20">
+  <img src="https://img.shields.io/badge/Android-minSdk%2024%20%7C%20arm64--v8a-111113?style=flat-square" alt="Android minSdk 24 dan arm64-v8a" height="20">
+  <img src="https://img.shields.io/badge/Kotlin-100%25%20%7C%20Compose%20M3-111113?style=flat-square" alt="100% Kotlin dan Compose Material 3" height="20">
+  <img src="https://img.shields.io/badge/versi-1.1.0-0B6E4F?style=flat-square" alt="Versi 1.1.0" height="20">
 </p>
 
 Unimal One menyimpan metadata repositori skripsi RAMA Universitas Malikussaleh di SQLite perangkat, lalu mencarinya lewat FTS5 tanpa koneksi jaringan. Aplikasi ini juga membungkus akses Portal Akademik dengan HTTPS-first, menyediakan kalkulator IPS/IPK dan jadwal kuliah, serta asisten riset untuk data akademik publik. Catatan mahasiswa tidak dikirim ke server pihak ketiga; tidak ada telemetri maupun analitik.
