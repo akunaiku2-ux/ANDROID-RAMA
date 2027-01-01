@@ -48,7 +48,7 @@ import id.ac.unimal.unimalone.core.formatUtcIso
         ThesisChecklistItemEntity::class
     ],
     version = 3,
-    exportSchema = false
+    exportSchema = true
 )
 abstract class UnimalDatabase : RoomDatabase() {
     abstract fun ramaDao(): RamaDao

@@ -184,6 +184,90 @@ class UnimalDatabaseV3MigrationTest {
         assertNull(registry.get("STATS_STUDIO"))
     }
 
+    /**
+     * Rantai migrasi penuh v1 -> v2 -> v3 gaya SQL mentah: data yang ditulis di v2
+     * (riwayat AI) selamat melewati MIGRATION_2_3, dan jejak versi tercatat lengkap.
+     * Melengkapi test 2->3 di atas yang hanya memeriksa bentuk tabel baru.
+     */
+    @Test
+    fun `migration chain 1 to 2 to 3 preserves ai history data`() = runBlocking {
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val dbName = "migration_chain_test_${System.nanoTime()}.db"
+        context.deleteDatabase(dbName)
+
+        // Fixture v1 minimal: hanya schema_migrations (tabel inti v1 TIDAK disentuh
+        // kedua migrasi, jadi bentuk tabel lain di luar cakupan rantai ini).
+        val helper = FrameworkSQLiteOpenHelperFactory().create(
+            SupportSQLiteOpenHelper.Configuration.builder(context)
+                .name(dbName)
+                .callback(object : SupportSQLiteOpenHelper.Callback(1) {
+                    override fun onCreate(db: SupportSQLiteDatabase) {
+                        db.execSQL(
+                            """
+                            CREATE TABLE IF NOT EXISTS `schema_migrations` (
+                                `version` INTEGER NOT NULL,
+                                `applied_at_utc` TEXT NOT NULL,
+                                `description` TEXT NOT NULL,
+                                PRIMARY KEY(`version`)
+                            )
+                            """.trimIndent()
+                        )
+                        db.execSQL(
+                            "INSERT OR IGNORE INTO schema_migrations (version, applied_at_utc, description) " +
+                                "VALUES (1, '2026-01-01T00:00:00Z', 'Initial Unimal One v1 schema with FTS support')"
+                        )
+                    }
+
+                    override fun onUpgrade(db: SupportSQLiteDatabase, oldVersion: Int, newVersion: Int) = Unit
+                })
+                .build()
+        )
+        val rawDb = helper.writableDatabase
+
+        // v1 -> v2: tabel AI terbentuk
+        UnimalDatabase.MIGRATION_1_2.migrate(rawDb)
+        rawDb.execSQL(
+            "INSERT INTO ai_conversations (id, title, kind, oai_identifier, attachment_label, mode_name, preview_text, message_count, created_at_ms, updated_at_ms) " +
+                "VALUES ('conv-1', 'Ringkasan Skripsi', 'SUMMARY', 'oai:xyz', null, 'GENERAL', 'pratinjau', 2, 1000, 2000)"
+        )
+        rawDb.execSQL(
+            "INSERT INTO ai_messages (id, conversation_id, role, display_text, model_text, attachment_label, sources_json, mode_name, is_error, created_at_ms, sequence_index) " +
+                "VALUES ('msg-1', 'conv-1', 'USER', 'Ringkas ini', 'Ringkas ini', null, '[]', null, 0, 1000, 0)"
+        )
+
+        // v2 -> v3: tabel riset terbentuk, data AI v2 selamat
+        UnimalDatabase.MIGRATION_2_3.migrate(rawDb)
+
+        val tables = mutableSetOf<String>()
+        rawDb.query("SELECT name FROM sqlite_master WHERE type='table'").use { c ->
+            while (c.moveToNext()) tables.add(c.getString(0))
+        }
+        assertTrue(tables.contains("ai_conversations"))
+        assertTrue(tables.contains("ai_messages"))
+        assertTrue(tables.contains("journal_bookmarks"))
+        assertTrue(tables.contains("thesis_checklist_items"))
+
+        rawDb.query("SELECT title, message_count FROM ai_conversations WHERE id = 'conv-1'").use { c ->
+            assertTrue(c.moveToFirst())
+            assertEquals("Ringkasan Skripsi", c.getString(0))
+            assertEquals(2, c.getInt(1))
+        }
+        rawDb.query("SELECT COUNT(*) FROM ai_messages WHERE conversation_id = 'conv-1'").use { c ->
+            assertTrue(c.moveToFirst())
+            assertEquals(1, c.getInt(0))
+        }
+
+        val versions = mutableSetOf<Int>()
+        rawDb.query("SELECT version FROM schema_migrations").use { c ->
+            while (c.moveToNext()) versions.add(c.getInt(0))
+        }
+        assertEquals(setOf(1, 2, 3), versions)
+
+        rawDb.close()
+        helper.close()
+        context.deleteDatabase(dbName)
+    }
+
     private fun assertFalseContainsRawText(prompt: String) {
         assertTrue(!prompt.contains("raw csv secret"))
     }
