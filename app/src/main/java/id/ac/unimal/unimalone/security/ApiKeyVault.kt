@@ -91,6 +91,11 @@ class ApiKeyVault(private val context: Context) {
 
     private val lock = Any()
 
+    // A-05: an existing but undecryptable vault is "corrupted", never silently "empty".
+    private var vaultCorrupted: Boolean = false
+
+    fun isVaultCorrupted(): Boolean = synchronized(lock) { vaultCorrupted }
+
     private val isKeystoreReady: Boolean
         get() = try {
             val ks = KeyStore.getInstance("AndroidKeyStore")
@@ -124,6 +129,8 @@ class ApiKeyVault(private val context: Context) {
         if (!isKeystoreReady) return false
         val cleaned = value.trim()
         val current = readAllLocked().toMutableMap()
+        // Never overwrite an undecryptable vault: that would destroy keys we failed to read.
+        if (vaultCorrupted) return false
         if (cleaned.isEmpty()) {
             current.remove(apiKey.id)
         } else {
@@ -138,6 +145,7 @@ class ApiKeyVault(private val context: Context) {
                 vaultFile.writeBytes(ByteArray(vaultFile.length().toInt().coerceAtMost(4096)))
                 vaultFile.delete()
             }
+            vaultCorrupted = false
             true
         } catch (_: Exception) {
             false
@@ -149,7 +157,10 @@ class ApiKeyVault(private val context: Context) {
         return try {
             val content = vaultFile.readText(Charsets.UTF_8)
             val parts = content.split(":", limit = 2)
-            if (parts.size != 2) return emptyMap()
+            if (parts.size != 2) {
+                vaultCorrupted = true
+                return emptyMap()
+            }
             val iv = Base64.decode(parts[0], Base64.NO_WRAP)
             val ciphertext = Base64.decode(parts[1], Base64.NO_WRAP)
             val cipher = Cipher.getInstance("AES/GCM/NoPadding")
@@ -162,8 +173,10 @@ class ApiKeyVault(private val context: Context) {
                 val v = json.optString(k, "").trim()
                 if (v.isNotEmpty()) out[k] = v
             }
+            vaultCorrupted = false
             out
         } catch (_: Exception) {
+            vaultCorrupted = true
             emptyMap()
         }
     }

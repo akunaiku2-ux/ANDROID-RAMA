@@ -136,7 +136,12 @@ class ResearchToolsRepository(
         notes: String
     ): Boolean {
         val encryptedName = when {
-            realNamePlain.isNotBlank() -> ParticipantCrypto.encryptRealName(realNamePlain)
+            realNamePlain.isNotBlank() -> {
+                val encrypted = ParticipantCrypto.encryptRealName(realNamePlain)
+                // A-05: encryption failure must never overwrite the stored name with "".
+                if (encrypted.isEmpty()) return false
+                encrypted
+            }
             else -> existingEncryptedName
         }
         dao.upsertQualParticipant(

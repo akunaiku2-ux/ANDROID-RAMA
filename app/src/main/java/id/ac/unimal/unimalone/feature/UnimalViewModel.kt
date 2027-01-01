@@ -61,6 +61,7 @@ import id.ac.unimal.unimalone.rama.RamaNormalizer
 import id.ac.unimal.unimalone.security.AccountService
 import id.ac.unimal.unimalone.security.AccountSummary
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -374,6 +375,15 @@ class UnimalViewModel(application: Application) : AndroidViewModel(application) 
         }
         cm.setPrimaryClip(clip)
         _statusMessage.value = "Password disalin secara privat ke papan klip."
+        // A-05: best-effort clipboard TTL — clear if our password is still the clip content.
+        viewModelScope.launch {
+            delay(60_000L)
+            runCatching {
+                val current = cm.primaryClip
+                val text = current?.getItemAt(0)?.text?.toString()
+                if (text == creds.second) cm.clearPrimaryClip()
+            }
+        }
     }
 
     fun filterRamaBookmarked() {
