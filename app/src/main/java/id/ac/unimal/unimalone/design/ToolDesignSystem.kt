@@ -325,6 +325,17 @@ fun ToolScaffold(
             text = {
                 Column(modifier = Modifier.verticalScroll(rememberSaveableScrollState())) {
                     Text(
+                        text = stringResource(R.string.tool_glossary_title),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text = stringResource(R.string.tool_glossary_body),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 4.dp, bottom = 12.dp)
+                    )
+                    Text(
                         text = guideText,
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant

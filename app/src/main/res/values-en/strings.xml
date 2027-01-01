@@ -300,6 +300,8 @@
     <string name="tools_select_empty_pane">Select a research tool on the left to begin analysis.</string>
     <string name="tools_added_to_slr">Added to SLR screening list (%1$d).</string>
     <string name="tool_back_to_list">Back to tools list</string>
+    <string name="tool_glossary_title">Term glossary</string>
+    <string name="tool_glossary_body">Cumulative GPA (IPK) — overall grade average; semester GPA (IPS) — per-semester average; effect size — standardized magnitude of an effect; statistical power — chance of detecting a real effect; PRISMA — systematic-review reporting standard; FDR — expected proportion of false positives; heterogeneity — variation across studies; saturation — point where new data adds no new themes.</string>
     <string name="tool_info_desc">Tool guide &amp; formulas</string>
     <string name="tool_pin_add">Pin to favorites</string>
     <string name="tool_pin_remove">Remove from favorites</string>

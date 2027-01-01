@@ -300,6 +300,8 @@
     <string name="tools_select_empty_pane">Pilih alat riset di panel kiri untuk memulai analisis.</string>
     <string name="tools_added_to_slr">Ditambahkan ke daftar SLR (%1$d).</string>
     <string name="tool_back_to_list">Kembali ke daftar alat</string>
+    <string name="tool_glossary_title">Glosarium istilah</string>
+    <string name="tool_glossary_body">IPK — indeks prestasi kumulatif; IPS — indeks prestasi semester; effect size — besar pengaruh terstandardisasi; kekuatan uji (power) — peluang mendeteksi efek nyata; PRISMA — standar pelaporan tinjauan sistematis; FDR — proporsi harapan temuan positif palsu; heterogenitas — variasi antarstudi; saturasi — titik data baru tidak lagi menambah tema.</string>
     <string name="tool_info_desc">Panduan &amp; rumus alat</string>
     <string name="tool_pin_add">Sematkan ke favorit</string>
     <string name="tool_pin_remove">Lepas sematan favorit</string>
