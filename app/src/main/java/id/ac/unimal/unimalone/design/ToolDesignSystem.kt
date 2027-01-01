@@ -350,7 +350,7 @@ fun AiToolChip(
     ClampedChromeDensity {
         Surface(
             onClick = onClick,
-            shape = RoundedCornerShape(8.dp),
+            shape = MaterialTheme.shapes.small,
             color = MaterialTheme.colorScheme.surfaceContainer,
             modifier = modifier.heightIn(min = 48.dp)
         ) {
@@ -386,7 +386,7 @@ fun VerifiedBadge(
     ClampedChromeDensity {
         Surface(
             color = MaterialTheme.colorScheme.surfaceContainer,
-            shape = RoundedCornerShape(6.dp),
+            shape = MaterialTheme.shapes.extraSmall,
             modifier = modifier
         ) {
             Text(
@@ -410,7 +410,7 @@ fun ToolInputCard(
 ) {
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainerLow,
-        shape = RoundedCornerShape(12.dp),
+        shape = MaterialTheme.shapes.large,
         modifier = modifier.fillMaxWidth()
     ) {
         Column(
@@ -443,7 +443,7 @@ fun MetricHeroCard(
     val semantic = LocalSemanticColors.current
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainer,
-        shape = RoundedCornerShape(20.dp),
+        shape = MaterialTheme.shapes.extraLarge,
         modifier = modifier.fillMaxWidth()
     ) {
         Column(
@@ -497,7 +497,7 @@ fun SampleDataBanner(
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         contentColor = semantic.warning,
-        shape = RoundedCornerShape(8.dp),
+        shape = MaterialTheme.shapes.small,
         border = BorderStroke(0.5.dp, semantic.hairline),
         modifier = modifier.fillMaxWidth().testTag("sample_data_banner")
     ) {

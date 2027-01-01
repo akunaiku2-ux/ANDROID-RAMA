@@ -10,4 +10,4 @@ Layers:
 - `portal/`: `PortalSelectorEngine` with `UNVERIFIED_DEFAULT` TOML profile and official campus directory.
 - `academic/`: `AcademicEngine`, `AcademicRepository`, `ClassReminderWorker`.
 - `ai/`: `ResearchAiService` (Firebase AI Logic, public data only).
-- `design/` & `navigation/` & `feature/`: Material 3 Academic Deep Forest theme, adaptive NavigationBar/NavigationRail, 6 screen groups.
+- `design/` & `navigation/` & `feature/`: Material 3 Quiet Swiss theme (8 token-driven palettes + high-contrast mode), adaptive bottom-bar/rail chrome (`useRail` on wide screens; custom bars, not stock NavigationBar/NavigationRail), 6 screen groups.

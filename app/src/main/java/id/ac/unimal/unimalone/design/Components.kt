@@ -127,7 +127,7 @@ fun SwissSegmentedControl(
         Row(
             modifier = modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(10.dp))
+                .clip(MaterialTheme.shapes.medium)
                 .background(MaterialTheme.colorScheme.surfaceContainer)
                 .padding(3.dp),
             horizontalArrangement = Arrangement.spacedBy(2.dp)
@@ -144,7 +144,7 @@ fun SwissSegmentedControl(
                     modifier = Modifier
                         .weight(1f)
                         .heightIn(min = 48.dp)
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(MaterialTheme.shapes.small)
                         .background(bg)
                         .selectable(
                             selected = selected,
@@ -192,7 +192,7 @@ fun MinimalFilterPill(
         Box(
             modifier = modifier
                 .heightIn(min = 48.dp)
-                .clip(RoundedCornerShape(10.dp))
+                .clip(MaterialTheme.shapes.medium)
                 .selectable(
                     selected = selected,
                     onClick = {
@@ -206,7 +206,7 @@ fun MinimalFilterPill(
             Surface(
                 color = bg,
                 contentColor = fg,
-                shape = RoundedCornerShape(8.dp)
+                shape = MaterialTheme.shapes.small
             ) {
                 Box(
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
@@ -237,7 +237,7 @@ fun GroupedHairlineList(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
+            .clip(MaterialTheme.shapes.large)
             .background(MaterialTheme.colorScheme.surfaceContainerLow),
         content = content
     )
@@ -413,7 +413,7 @@ fun StatusBadge(
     Surface(
         color = containerColor,
         contentColor = contentColor,
-        shape = RoundedCornerShape(6.dp),
+        shape = MaterialTheme.shapes.extraSmall,
         modifier = modifier
     ) {
         Row(
@@ -495,7 +495,7 @@ fun SecureWarningBanner(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
+            .clip(MaterialTheme.shapes.large)
             .background(
                 if (isError) MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.55f)
                 else MaterialTheme.colorScheme.surfaceContainerLow
@@ -608,7 +608,7 @@ fun ErrorStateCard(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
+            .clip(MaterialTheme.shapes.large)
             .background(MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.6f))
             .padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -989,7 +989,7 @@ fun AttachmentRow(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(bottom = 10.dp)
-                    .clip(RoundedCornerShape(10.dp))
+                    .clip(MaterialTheme.shapes.medium)
                     .background(MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.65f))
                     .padding(horizontal = 10.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -1049,7 +1049,7 @@ fun ConfirmationDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        shape = RoundedCornerShape(20.dp),
+        shape = MaterialTheme.shapes.extraLarge,
         title = { Text(title, style = MaterialTheme.typography.titleLarge) },
         text = { Text(body, style = MaterialTheme.typography.bodyMedium) },
         confirmButton = {
