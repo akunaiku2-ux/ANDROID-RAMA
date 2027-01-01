@@ -1,0 +1,177 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="320" viewBox="0 0 960 320" role="img" aria-label="Alur sinkronisasi RAMA offline: OAI-PMH 2.0 melewati OkHttp TLS dan OaiXmlParser ke Room FTS5 lalu pencarian lokal dan ekspor sitasi.">
+  <title id="t">Alur sinkronisasi RAMA offline</title>
+  <desc id="d">OAI-PMH 2.0 melewati OkHttp TLS dan OaiXmlParser ke Room FTS5 lalu pencarian lokal dan ekspor sitasi.</desc>
+  <style>
+    .sans { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .ink { fill: #111113; }
+    .sec { fill: #111113; fill-opacity: .72; }
+    .acc { fill: #0B6E4F; }
+    .frame { fill: #FFFFFF; stroke: #EAEAEF; stroke-width: 1; }
+    .node { fill: #F4F4F5; stroke: #EAEAEF; stroke-width: 1; }
+    .wire { stroke: #111113; stroke-opacity: .45; stroke-width: 1.5; fill: none; }
+    .head { stroke: #111113; stroke-opacity: .45; stroke-width: 1.5; fill: #111113; fill-opacity: .45; }
+    .pkt { fill: #0B6E4F; animation-timing-function: linear; animation-iteration-count: infinite; }
+    .ring { fill: none; stroke: #0B6E4F; stroke-width: 1.5; opacity: 0; transform-box: fill-box; transform-origin: center; animation-timing-function: linear; animation-iteration-count: infinite; }
+    .glow { fill: #0B6E4F; opacity: 0; animation-timing-function: linear; animation-iteration-count: infinite; }
+    .pkt, .ring, .glow { animation-duration: 8s; }
+    @keyframes p1 {
+      0%,2% { transform: translate(0); opacity: 0; }
+      3% { opacity: 1; }
+      14% { transform: translate(32px, 0px); opacity: 1; }
+      15%,100% { transform: translate(32px, 0px); opacity: 0; }
+    }
+    @keyframes r1 {
+      0%,14% { opacity: 0; transform: scale(0.4); }
+      15% { opacity: .9; transform: scale(0.6); }
+      22% { opacity: 0; transform: scale(1.5); }
+      100% { opacity: 0; transform: scale(1.5); }
+    }
+    @keyframes g1 {
+      0%,14% { opacity: 0; }
+      16% { opacity: .14; }
+      21%,100% { opacity: 0; }
+    }
+    @keyframes p2 {
+      0%,18% { transform: translate(0); opacity: 0; }
+      19% { opacity: 1; }
+      31% { transform: translate(32px, 0px); opacity: 1; }
+      32%,100% { transform: translate(32px, 0px); opacity: 0; }
+    }
+    @keyframes r2 {
+      0%,31% { opacity: 0; transform: scale(0.4); }
+      32% { opacity: .9; transform: scale(0.6); }
+      39% { opacity: 0; transform: scale(1.5); }
+      100% { opacity: 0; transform: scale(1.5); }
+    }
+    @keyframes g2 {
+      0%,31% { opacity: 0; }
+      33% { opacity: .14; }
+      38%,100% { opacity: 0; }
+    }
+    @keyframes p3 {
+      0%,35% { transform: translate(0); opacity: 0; }
+      36% { opacity: 1; }
+      48% { transform: translate(32px, 0px); opacity: 1; }
+      49%,100% { transform: translate(32px, 0px); opacity: 0; }
+    }
+    @keyframes r3 {
+      0%,48% { opacity: 0; transform: scale(0.4); }
+      49% { opacity: .9; transform: scale(0.6); }
+      56% { opacity: 0; transform: scale(1.5); }
+      100% { opacity: 0; transform: scale(1.5); }
+    }
+    @keyframes g3 {
+      0%,48% { opacity: 0; }
+      50% { opacity: .14; }
+      55%,100% { opacity: 0; }
+    }
+    @keyframes p4 {
+      0%,52% { transform: translate(0); opacity: 0; }
+      53% { opacity: 1; }
+      65% { transform: translate(32px, 0px); opacity: 1; }
+      66%,100% { transform: translate(32px, 0px); opacity: 0; }
+    }
+    @keyframes r4 {
+      0%,65% { opacity: 0; transform: scale(0.4); }
+      66% { opacity: .9; transform: scale(0.6); }
+      73% { opacity: 0; transform: scale(1.5); }
+      100% { opacity: 0; transform: scale(1.5); }
+    }
+    @keyframes g4 {
+      0%,65% { opacity: 0; }
+      67% { opacity: .14; }
+      72%,100% { opacity: 0; }
+    }
+    @keyframes p5 {
+      0%,68% { transform: translate(0); opacity: 0; }
+      69% { opacity: 1; }
+      80% { transform: translate(0px, 20px); opacity: 1; }
+      81%,100% { transform: translate(0px, 20px); opacity: 0; }
+    }
+    @keyframes r5 {
+      0%,80% { opacity: 0; transform: scale(0.4); }
+      81% { opacity: .9; transform: scale(0.6); }
+      88% { opacity: 0; transform: scale(1.5); }
+      100% { opacity: 0; transform: scale(1.5); }
+    }
+    @keyframes g5 {
+      0%,80% { opacity: 0; }
+      82% { opacity: .14; }
+      87%,100% { opacity: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .pkt, .ring, .glow, .beam, .breath, .tick { animation: none !important; }
+      .pkt, .ring, .glow { visibility: hidden; }
+      .beam { opacity: 0; }
+    }
+  </style>
+  <rect x="0.5" y="0.5" width="959" height="319" rx="12" class="frame"/>
+  <text x="32" y="44" class="mono ink" font-size="17" font-weight="700" letter-spacing="2">ALUR RAMA OFFLINE</text>
+  <text x="32" y="68" class="sans sec" font-size="13">Sinkronisasi OAI-PMH 2.0 menjadi indeks FTS5 di perangkat</text>
+  <rect x="216" y="132" width="148" height="64" rx="8" class="glow" style="animation-name:g1"/>
+  <rect x="408" y="132" width="148" height="64" rx="8" class="glow" style="animation-name:g2"/>
+  <rect x="600" y="132" width="148" height="64" rx="8" class="glow" style="animation-name:g3"/>
+  <rect x="792" y="132" width="148" height="64" rx="8" class="glow" style="animation-name:g4"/>
+  <rect x="792" y="228" width="148" height="52" rx="8" class="glow" style="animation-name:g5"/>
+  <path d="M176,164 L208,164" class="wire"/>
+  <polygon points="208,160 214,164 208,168" class="head"/>
+  <path d="M368,164 L400,164" class="wire"/>
+  <polygon points="400,160 406,164 400,168" class="head"/>
+  <path d="M560,164 L592,164" class="wire"/>
+  <polygon points="592,160 598,164 592,168" class="head"/>
+  <path d="M752,164 L784,164" class="wire"/>
+  <polygon points="784,160 790,164 784,168" class="head"/>
+  <path d="M866,200 L866,220" class="wire"/>
+  <polygon points="862,220 866,226 870,220" class="head"/>
+  <g>
+    <rect x="24" y="132" width="148" height="64" rx="8" class="node"/>
+    <circle cx="38" cy="148" r="2.5" class="acc"/>
+    <text x="98" y="160" text-anchor="middle" class="mono ink" font-size="13" font-weight="600" letter-spacing=".4">OAI-PMH 2.0</text>
+    <text x="98" y="180" text-anchor="middle" class="sans sec" font-size="11">uketd_dc</text>
+  </g>
+  <g>
+    <rect x="216" y="132" width="148" height="64" rx="8" class="node"/>
+    <circle cx="230" cy="148" r="2.5" class="acc"/>
+    <text x="290" y="160" text-anchor="middle" class="mono ink" font-size="13" font-weight="600" letter-spacing=".4">OkHttp TLS</text>
+    <text x="290" y="180" text-anchor="middle" class="sans sec" font-size="11">host allowlist</text>
+  </g>
+  <g>
+    <rect x="408" y="132" width="148" height="64" rx="8" class="node"/>
+    <circle cx="422" cy="148" r="2.5" class="acc"/>
+    <text x="482" y="160" text-anchor="middle" class="mono ink" font-size="13" font-weight="600" letter-spacing=".4">OaiXmlParser</text>
+    <text x="482" y="180" text-anchor="middle" class="sans sec" font-size="11">DTD, rdf diblokir</text>
+  </g>
+  <g>
+    <rect x="600" y="132" width="148" height="64" rx="8" class="node"/>
+    <circle cx="614" cy="148" r="2.5" class="acc"/>
+    <text x="674" y="160" text-anchor="middle" class="mono ink" font-size="13" font-weight="600" letter-spacing=".4">Room + FTS5</text>
+    <text x="674" y="180" text-anchor="middle" class="sans sec" font-size="11">WAL, checkpoint</text>
+  </g>
+  <g>
+    <rect x="792" y="132" width="148" height="64" rx="8" class="node"/>
+    <circle cx="806" cy="148" r="2.5" class="acc"/>
+    <text x="866" y="160" text-anchor="middle" class="mono ink" font-size="13" font-weight="600" letter-spacing=".4">Pencarian</text>
+    <text x="866" y="180" text-anchor="middle" class="sans sec" font-size="11">RIS/BibTeX/CSV</text>
+  </g>
+  <g>
+    <rect x="792" y="228" width="148" height="52" rx="8" class="node"/>
+    <circle cx="806" cy="244" r="2.5" class="acc"/>
+    <text x="866" y="250" text-anchor="middle" class="mono ink" font-size="13" font-weight="600" letter-spacing=".4">Aset Lokal</text>
+    <text x="866" y="270" text-anchor="middle" class="sans sec" font-size="11">PDF, DOCX, sitasi</text>
+  </g>
+  <circle cx="176" cy="164" r="4" class="pkt" style="animation-name:p1"/>
+  <circle cx="218" cy="164" r="6" class="ring" style="animation-name:r1"/>
+  <circle cx="368" cy="164" r="4" class="pkt" style="animation-name:p2"/>
+  <circle cx="410" cy="164" r="6" class="ring" style="animation-name:r2"/>
+  <circle cx="560" cy="164" r="4" class="pkt" style="animation-name:p3"/>
+  <circle cx="602" cy="164" r="6" class="ring" style="animation-name:r3"/>
+  <circle cx="752" cy="164" r="4" class="pkt" style="animation-name:p4"/>
+  <circle cx="794" cy="164" r="6" class="ring" style="animation-name:r4"/>
+  <circle cx="866" cy="204" r="4" class="pkt" style="animation-name:p5"/>
+  <circle cx="866" cy="224" r="6" class="ring" style="animation-name:r5"/>
+  <circle cx="36" cy="292" r="3" class="acc"/>
+  <text x="48" y="296" class="mono sec" font-size="10" letter-spacing=".6">PAKET SINKRONISASI</text>
+  <line x1="264" y1="292" x2="284" y2="292" class="wire"/>
+  <text x="296" y="296" class="mono sec" font-size="10" letter-spacing=".6">KONEKSI LOKAL / TLS</text>
+</svg>
