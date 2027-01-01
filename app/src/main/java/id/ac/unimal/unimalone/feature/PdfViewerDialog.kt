@@ -50,7 +50,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -87,14 +86,12 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
@@ -129,11 +126,6 @@ import kotlin.math.roundToInt
 
 private const val PDF_PREFS_NAME = "rama_pdf_prefs"
 private const val PDF_DARK_MODE_KEY = "night_invert_enabled"
-
-private val OffsetSaver = Saver<Offset, FloatArray>(
-    save = { floatArrayOf(it.x, it.y) },
-    restore = { Offset(it[0], it[1]) }
-)
 
 private val NightInvertColorFilter = ColorFilter.colorMatrix(
     ColorMatrix(
@@ -319,7 +311,8 @@ fun PdfViewerDialog(
     var restoredInitialPage by rememberSaveable(file) { mutableStateOf(false) }
 
     var scale by rememberSaveable { mutableFloatStateOf(1f) }
-    var offset by rememberSaveable(saver = OffsetSaver) { mutableStateOf(Offset.Zero) }
+    var offsetX by rememberSaveable { mutableFloatStateOf(0f) }
+    var offsetY by rememberSaveable { mutableFloatStateOf(0f) }
     var showJumpDialog by rememberSaveable { mutableStateOf(false) }
     var showSliderBar by rememberSaveable { mutableStateOf(false) }
     var nightInvert by remember { mutableStateOf(prefs.getBoolean(PDF_DARK_MODE_KEY, false)) }
@@ -377,21 +370,21 @@ fun PdfViewerDialog(
 
     fun resetZoom() {
         scale = 1f
-        offset = Offset.Zero
+        offsetX = 0f
+        offsetY = 0f
     }
 
     fun setZoom(nextZoom: Float, maxPanX: Float, maxPanY: Float) {
         val clamped = nextZoom.coerceIn(1f, 4.5f)
         scale = clamped
         if (clamped <= 1.01f) {
-            offset = Offset.Zero
+            offsetX = 0f
+            offsetY = 0f
         } else {
             val limX = ((clamped - 1f) * maxPanX).coerceAtLeast(0f)
             val limY = ((clamped - 1f) * maxPanY).coerceAtLeast(0f)
-            offset = Offset(
-                x = offset.x.coerceIn(-limX, limX),
-                y = offset.y.coerceIn(-limY, limY)
-            )
+            offsetX = offsetX.coerceIn(-limX, limX)
+            offsetY = offsetY.coerceIn(-limY, limY)
         }
     }
 
@@ -633,10 +626,8 @@ fun PdfViewerDialog(
                                                     val limX = (targetScale - 1f) * halfWidth
                                                     val limY = (targetScale - 1f) * halfHeight
                                                     scale = targetScale
-                                                    offset = Offset(
-                                                        x = dx.coerceIn(-limX, limX),
-                                                        y = dy.coerceIn(-limY, limY)
-                                                    )
+                                                    offsetX = dx.coerceIn(-limX, limX)
+                                                    offsetY = dy.coerceIn(-limY, limY)
                                                 }
                                             }
                                         )
@@ -653,25 +644,25 @@ fun PdfViewerDialog(
                                                     val nextScale = (scale * zoomChange).coerceIn(1f, 4.5f)
                                                     scale = nextScale
                                                     if (nextScale <= 1.01f) {
-                                                        offset = Offset.Zero
+                                                        offsetX = 0f
+                                                        offsetY = 0f
                                                     } else {
                                                         val limX = (nextScale - 1f) * halfWidth
                                                         val limY = (nextScale - 1f) * halfHeight
-                                                        offset = Offset(
-                                                            x = (offset.x + panChange.x).coerceIn(-limX, limX),
-                                                            y = (offset.y + panChange.y).coerceIn(-limY, limY)
-                                                        )
+                                                        offsetX = (offsetX + panChange.x).coerceIn(-limX, limX)
+                                                        offsetY = (offsetY + panChange.y).coerceIn(-limY, limY)
                                                     }
                                                     event.changes.forEach { if (it.positionChanged()) it.consume() }
                                                 } else if (pointerCount == 1 && scale > 1.05f) {
                                                     val panChange = event.calculatePan()
                                                     val limX = (scale - 1f) * halfWidth
                                                     val limY = (scale - 1f) * halfHeight
-                                                    val nextX = (offset.x + panChange.x).coerceIn(-limX, limX)
-                                                    val nextY = (offset.y + panChange.y).coerceIn(-limY, limY)
-                                                    val consumedX = abs(nextX - offset.x) > 0.25f
-                                                    val consumedY = abs(nextY - offset.y) > 0.25f
-                                                    offset = Offset(nextX, nextY)
+                                                    val nextX = (offsetX + panChange.x).coerceIn(-limX, limX)
+                                                    val nextY = (offsetY + panChange.y).coerceIn(-limY, limY)
+                                                    val consumedX = abs(nextX - offsetX) > 0.25f
+                                                    val consumedY = abs(nextY - offsetY) > 0.25f
+                                                    offsetX = nextX
+                                                    offsetY = nextY
                                                     if (consumedX || consumedY) {
                                                         event.changes.forEach { if (it.positionChanged()) it.consume() }
                                                     }
@@ -695,8 +686,8 @@ fun PdfViewerDialog(
                                         .graphicsLayer {
                                             scaleX = scale
                                             scaleY = scale
-                                            translationX = offset.x
-                                            translationY = offset.y
+                                            translationX = offsetX
+                                            translationY = offsetY
                                         }
                                 ) {
                                     items(
@@ -1020,7 +1011,8 @@ fun ImagePreviewDialog(
     var bitmap by remember(file) { mutableStateOf<Bitmap?>(null) }
     var errorMsg by remember(file) { mutableStateOf<String?>(null) }
     var scale by rememberSaveable { mutableFloatStateOf(1f) }
-    var offset by rememberSaveable(saver = OffsetSaver) { mutableStateOf(Offset.Zero) }
+    var offsetX by rememberSaveable { mutableFloatStateOf(0f) }
+    var offsetY by rememberSaveable { mutableFloatStateOf(0f) }
 
     val mime = remember(file.extension) {
         if (file.extension.equals("png", true)) "image/png" else "image/jpeg"
@@ -1104,7 +1096,7 @@ fun ImagePreviewDialog(
                                 .pointerInput(halfW, halfH) {
                                     detectTapGestures(onDoubleTap = {
                                         if (scale > 1.15f) {
-                                            scale = 1f; offset = Offset.Zero
+                                            scale = 1f; offsetX = 0f; offsetY = 0f
                                         } else {
                                             scale = 2.5f
                                         }
@@ -1119,11 +1111,13 @@ fun ImagePreviewDialog(
                                                 val z = event.calculateZoom()
                                                 val p = event.calculatePan()
                                                 scale = (scale * z).coerceIn(1f, 4f)
-                                                if (scale <= 1.01f) offset = Offset.Zero
-                                                else offset = Offset(
-                                                    (offset.x + p.x).coerceIn(-(scale - 1f) * halfW, (scale - 1f) * halfW),
-                                                    (offset.y + p.y).coerceIn(-(scale - 1f) * halfH, (scale - 1f) * halfH)
-                                                )
+                                                if (scale <= 1.01f) {
+                                                    offsetX = 0f
+                                                    offsetY = 0f
+                                                } else {
+                                                    offsetX = (offsetX + p.x).coerceIn(-(scale - 1f) * halfW, (scale - 1f) * halfW)
+                                                    offsetY = (offsetY + p.y).coerceIn(-(scale - 1f) * halfH, (scale - 1f) * halfH)
+                                                }
                                                 event.changes.forEach { if (it.positionChanged()) it.consume() }
                                             }
                                         } while (event.changes.any { it.pressed })
@@ -1132,8 +1126,8 @@ fun ImagePreviewDialog(
                                 .graphicsLayer {
                                     scaleX = scale
                                     scaleY = scale
-                                    translationX = offset.x
-                                    translationY = offset.y
+                                    translationX = offsetX
+                                    translationY = offsetY
                                 }
                         )
                     }
