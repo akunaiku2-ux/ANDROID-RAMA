@@ -68,6 +68,8 @@ import androidx.compose.ui.unit.dp
 import id.ac.unimal.unimalone.ai.AiContextPayload
 import id.ac.unimal.unimalone.ai.PublishAiContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import com.example.R
 import id.ac.unimal.unimalone.design.ConfirmationDialog
 import id.ac.unimal.unimalone.design.LocalSemanticColors
@@ -605,6 +607,10 @@ fun StatisticsStudioView(
                         sourceFootnote = chartSourceFootnote
                     )
                 }
+                val chartPreviewSummary = stringResource(
+                    R.string.chart_preview_summary,
+                    "${chartType.label}: ${table.headers.getOrNull(safeX) ?: chartDataFallback}"
+                )
 
                 LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     item(key = "chart_picker") {
@@ -625,6 +631,7 @@ fun StatisticsStudioView(
                                     .aspectRatio(1.55f)
                                     .clip(RoundedCornerShape(10.dp))
                                     .border(0.75.dp, semantic.hairline, RoundedCornerShape(10.dp))
+                                    .semantics { contentDescription = chartPreviewSummary }
                             ) {
                                 Canvas(modifier = Modifier.matchParentSize()) {
                                     PublicationExportEngine.drawToCanvas(

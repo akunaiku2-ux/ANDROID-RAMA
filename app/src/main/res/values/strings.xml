@@ -1225,4 +1225,18 @@
     <string name="img_open_gallery_cd">Buka di galeri eksternal</string>
     <string name="img_preview_cd">Pratinjau gambar %1$s</string>
     <string name="portal_schedule_edit_cd">Ubah jadwal</string>
+    <string name="chart_data_title">Data grafik</string>
+    <string name="chart_summary_timeseries">Grafik %1$s: %2$d tahun (%3$d sampai %4$d).</string>
+    <string name="chart_row_year">%1$d — %2$s: %3$s</string>
+    <string name="chart_summary_power">Kurva power: %1$d titik, daya target %2$s.</string>
+    <string name="chart_row_power">N=%1$d: %2$s</string>
+    <string name="chart_summary_histogram">Histogram: n=%1$d, rerata %2$s, median %3$s.</string>
+    <string name="chart_preview_summary">Pratinjau grafik %1$s.</string>
+    <string name="chart_row_label_value">%1$s: %2$s</string>
+    <string name="chart_label_n">n</string>
+    <string name="chart_label_mean">Rerata</string>
+    <string name="chart_label_median">Median</string>
+    <string name="chart_label_min">Minimum</string>
+    <string name="chart_label_max">Maksimum</string>
+    <string name="math_formula_cd">Rumus: %1$s</string>
 </resources>

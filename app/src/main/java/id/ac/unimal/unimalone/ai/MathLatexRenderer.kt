@@ -10,6 +10,10 @@ package id.ac.unimal.unimalone.ai
  */
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import com.example.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
@@ -543,12 +547,17 @@ fun MathDisplayBlock(
     val borderColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f)
     val bgColor = MaterialTheme.colorScheme.surfaceContainerLow
 
+    val formulaDescription = stringResource(
+        R.string.math_formula_cd, MathLatexParser.toUnicodeFallback(latex)
+    )
+
     Box(
         modifier = modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(12.dp))
             .background(bgColor)
             .border(0.75.dp, borderColor, RoundedCornerShape(12.dp))
+            .clearAndSetSemantics { contentDescription = formulaDescription }
             .horizontalScroll(scroll)
             .padding(horizontal = 16.dp, vertical = 14.dp),
         contentAlignment = Alignment.Center

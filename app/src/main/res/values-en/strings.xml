@@ -1225,4 +1225,18 @@
     <string name="img_open_gallery_cd">Open in external gallery</string>
     <string name="img_preview_cd">Image preview %1$s</string>
     <string name="portal_schedule_edit_cd">Edit schedule</string>
+    <string name="chart_data_title">Chart data</string>
+    <string name="chart_summary_timeseries">Chart %1$s: %2$d years (%3$d to %4$d).</string>
+    <string name="chart_row_year">%1$d — %2$s: %3$s</string>
+    <string name="chart_summary_power">Power curve: %1$d points, target power %2$s.</string>
+    <string name="chart_row_power">N=%1$d: %2$s</string>
+    <string name="chart_summary_histogram">Histogram: n=%1$d, mean %2$s, median %3$s.</string>
+    <string name="chart_preview_summary">Chart preview %1$s.</string>
+    <string name="chart_row_label_value">%1$s: %2$s</string>
+    <string name="chart_label_n">n</string>
+    <string name="chart_label_mean">Mean</string>
+    <string name="chart_label_median">Median</string>
+    <string name="chart_label_min">Minimum</string>
+    <string name="chart_label_max">Maximum</string>
+    <string name="math_formula_cd">Formula: %1$s</string>
 </resources>

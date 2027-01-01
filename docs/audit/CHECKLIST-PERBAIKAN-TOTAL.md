@@ -8,7 +8,7 @@
 > 3. “100% per tahap” = semua sub-item tahap itu `[x]`; tahap tidak boleh ditutup dengan sub-item parsial yang disembunyikan.
 > 4. Bila implementasi ternyata menutup hanya sebagian ID (mis. interceptor bersama, bukan satu instance client), tulis jujur di kolom Catatan — jangan centang penuh.
 
-**Terakhir diperbarui:** 31 Desember 2026 — **Fase 1 TUNTAS** (49/97) + **Fase 2 berjalan**: batch Y1–Y6 + Z1a (pisah baris-klik/fokus-balik) + Z2 (undo Snackbar) hijau di GitHub Actions (CI 53162560815); PR #1 kembali MERGEABLE pasca merge `main` histori baru (`d2f109a`, CI 53150887631). Progres: **56/97 sub-item (57,7%)**. Sisa Fase 2: audit/walkthrough TalkBack perangkat (R-07#5/#6). Fase 3 dimulai: ResearchMaps reset/clamp/label (Z3), label ikon PDF/gambar terlokalisasi (Z4).
+**Terakhir diperbarui:** 31 Desember 2026 — **Fase 1 TUNTAS** (49/97) + **Fase 2 berjalan**: batch Y1–Y6 + Z1a (pisah baris-klik/fokus-balik) + Z2 (undo Snackbar) hijau di GitHub Actions (CI 53162560815); PR #1 kembali MERGEABLE pasca merge `main` histori baru (`d2f109a`, CI 53150887631). Progres: **58/97 sub-item (59,8%)**. Sisa Fase 2: audit/walkthrough TalkBack perangkat (R-07#5/#6). Fase 3: ResearchMaps (Z3), label ikon PDF/gambar (Z4), grafik+rumus+header tabel AI (Z5) tuntas; tersisa legenda gestur/ringkasan teks PDF, penyatuan chrome PDF/gambar + uji 360dp, dan ScannerOcrDialog.
 **Cara hitung progres:** (sub-item `[x]` ÷ total sub-item di file ini) × 100%. Total dihitung **per token ceklis pada baris butir** (22 token alat pada checklist per-alat dihitung satu-satu): 97 sub-item. (Hitungan lama per baris = 80; diselaraskan 31 Des 2026 — 19/80 lama ≡ 19/97 token sebelum centang Fase 1 hari ini.)
 
 ---
@@ -117,11 +117,11 @@
 
 ## FASE 3 — Viewer, grafik, rumus bisa dikonsumsi non-visual (R-09)
 
-- [ ] PDF: halaman/zoom/mode selamat dari rotasi (ikut R-05); legenda gestur sekali jalan; pencarian jujur soal PDF terkompresi; ringkasan teks halaman untuk TalkBack sejauh teks tertanam tersedia.
-- [ ] Chrome pemirsa PDF & gambar disatukan (hindari duplikasi Scaffold/toolbar); ikon bar atas PDF diberi label + uji 360dp.
+- [ ] PDF: halaman/zoom/mode selamat dari rotasi (ikut R-05); legenda gestur sekali jalan; pencarian jujur soal PDF terkompresi; ringkasan teks halaman untuk TalkBack sejauh teks tertanam tersedia. *Status:* **sebagian** — keadaan halaman/zoom/mode sudah saveable + halaman terakhir persisten (Fase 1); label halaman "Halaman PDF x dari y" kini terlokalisasi (Z4). Legenda gestur sekali jalan, kejujuran pencarian PDF terkompresi, dan ringkasan teks halaman (butuh ekstraksi teks — `PdfRenderer` Android tidak menyediakannya) belum — belum dicentang.
+- [ ] Chrome pemirsa PDF & gambar disatukan (hindari duplikasi Scaffold/toolbar); ikon bar atas PDF diberi label + uji 360dp. *Status:* **label tuntas, penyatuan chrome belum** — Z4 `85285ee` (CI 53164113094): seluruh ikon bar atas PDF & pratinjau gambar memakai string terlokalisasi ID+EN (`pdf_*_cd`, `img_*_cd`, paritas 1154); penyatuan chrome PDF/gambar dan uji lebar 360dp belum dikerjakan.
 - [x] `ResearchMapsView`: tombol reset-view + clamp pan/zoom; label Canvas mengikuti density/fontScale. — **Bukti:** Z3 `6b33a62` (CI 53162560815): tombol `rm_reset_view_button` (`rmx_reset_view` ID+EN) mengembalikan skala/offset; pan di-clamp ±ukuran kanvas; label dibaca dari `12.dp` × `fontScale` ter-clamp 0,85–1,6 (sebelumnya px mentah `22f`).
-- [ ] `PublicationCharts` & pratinjau grafik Stats: `contentDescription` ringkasan data + tabel data pendamping yang bisa dibaca TalkBack.
-- [ ] `MathDisplayBlock`: teks alternatif unicode (`toUnicodeFallback`) sebagai semantik; tabel AI (`NativeAiTable`) punya header semantics.
+- [x] `PublicationCharts` & pratinjau grafik Stats: `contentDescription` ringkasan data + tabel data pendamping yang bisa dibaca TalkBack. — **Bukti:** Z5 (pada HEAD Z4 `85285ee` + patch ini): ketiga grafik publikasi (time-series, power curve, histogram) membawa semantik ringkasan pada kanvas (`chart_summary_*` ID+EN) dan tabel data pendamping berupa teks asli di bawah grafik (`chart_data_title`, baris per tahun/per N/statistik); pratinjau grafik Stats membawa ringkasan `chart_preview_summary` (tabel data sumbernya adalah langkah editor tabel pada layar yang sama).
+- [x] `MathDisplayBlock`: teks alternatif unicode (`toUnicodeFallback`) sebagai semantik; tabel AI (`NativeAiTable`) punya header semantics. — **Bukti:** Z5: `MathDisplayBlock` kini `clearAndSetSemantics` satu simpul dengan `math_formula_cd` ("Rumus: …"/"Formula: …" + `toUnicodeFallback(latex)`) sehingga TalkBack membaca rumus utuh, bukan fragmen; sel header `NativeAiTable` diberi `heading()`.
 - [ ] `ScannerOcrDialog`: max-width tablet, penjelasan TalkBack untuk pratinjau kamera, tombol “pindai ulang”, jalan ke Pengaturan aplikasi saat izin ditolak permanen, pesan error terlokalisasi.
 
 ---

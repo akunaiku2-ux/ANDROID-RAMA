@@ -10,6 +10,10 @@ package id.ac.unimal.unimalone.feature
  */
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import com.example.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -261,12 +265,17 @@ fun PublicationTimeSeriesChart(
 
         if (allYears.isNotEmpty()) {
             val span = (axis.max - axis.min).takeIf { it > 1e-12 } ?: 1.0
+            val chartSummary = stringResource(
+                R.string.chart_summary_timeseries, title, allYears.size,
+                allYears.first(), allYears.last()
+            )
             val dashEffect = remember { PathEffect.dashPathEffect(floatArrayOf(6f, 6f), 0f) }
 
             Canvas(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(215.dp)
+                    .semantics { contentDescription = chartSummary }
                     .pointerInput(allYears) {
                         detectTapGestures { pos ->
                             val leftPad = 48.dp.toPx()
@@ -512,6 +521,38 @@ fun PublicationTimeSeriesChart(
             style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.5.sp),
             color = MaterialTheme.colorScheme.outline
         )
+
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+                text = stringResource(R.string.chart_data_title),
+                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            allYears.forEach { yr ->
+                primaryMap[yr]?.let { pt ->
+                    Text(
+                        text = stringResource(
+                            R.string.chart_row_year, yr, primaryLabel,
+                            CitationAndStatsUtils.formatStatNumber(pt.value)
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                if (comparisonLabel != null) {
+                    compareMap[yr]?.let { pt ->
+                        Text(
+                            text = stringResource(
+                                R.string.chart_row_year, yr, comparisonLabel,
+                                CitationAndStatsUtils.formatStatNumber(pt.value)
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -579,10 +620,15 @@ fun PublicationPowerCurveChart(
             style = MaterialTheme.typography.labelSmall.copy(fontStyle = FontStyle.Italic),
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
+        val powerSummary = stringResource(
+            R.string.chart_summary_power, curvePoints.size,
+            String.format(Locale.US, "%.0f%%", targetPower * 100)
+        )
         Canvas(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(190.dp)
+                .semantics { contentDescription = powerSummary }
         ) {
             val leftPad = 38.dp.toPx()
             val rightPad = 14.dp.toPx()
@@ -663,6 +709,23 @@ fun PublicationPowerCurveChart(
             drawCircle(color = bgCard, radius = 6.dp.toPx(), center = Offset(reqX, targetY))
             drawCircle(color = primaryColor, radius = 4.2.dp.toPx(), center = Offset(reqX, targetY))
         }
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+                text = stringResource(R.string.chart_data_title),
+                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            curvePoints.forEach { pt ->
+                Text(
+                    text = stringResource(
+                        R.string.chart_row_power, pt.sampleSize,
+                        String.format(Locale.US, "%.2f", pt.power)
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
         Spacer(Modifier.height(0.dp))
     }
 }
@@ -721,10 +784,16 @@ fun PublicationHistogramChart(
             LegendSwatch(color = meanColor, label = "Mean (${CitationAndStatsUtils.formatStatNumber(mean)})", isBar = false)
             LegendSwatch(color = medianColor, label = "Median (${CitationAndStatsUtils.formatStatNumber(median)})", isBar = false)
         }
+        val histSummary = stringResource(
+            R.string.chart_summary_histogram, values.size,
+            CitationAndStatsUtils.formatStatNumber(mean),
+            CitationAndStatsUtils.formatStatNumber(median)
+        )
         Canvas(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(175.dp)
+                .semantics { contentDescription = histSummary }
         ) {
             val leftPad = 32.dp.toPx()
             val rightPad = 12.dp.toPx()
@@ -766,6 +835,39 @@ fun PublicationHistogramChart(
             drawText(mMin, topLeft = Offset(leftPad, topPad + plotH + 5.dp.toPx()))
             val mMaxX = textMeasurer.measure(CitationAndStatsUtils.formatCompactNumber(maxV), style = axisTextStyle)
             drawText(mMaxX, topLeft = Offset(leftPad + plotW - mMaxX.size.width, topPad + plotH + 5.dp.toPx()))
+        }
+
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+                text = stringResource(R.string.chart_data_title),
+                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Text(
+                text = stringResource(R.string.chart_row_label_value, stringResource(R.string.chart_label_n), values.size.toString()),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Text(
+                text = stringResource(R.string.chart_row_label_value, stringResource(R.string.chart_label_mean), CitationAndStatsUtils.formatStatNumber(mean)),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Text(
+                text = stringResource(R.string.chart_row_label_value, stringResource(R.string.chart_label_median), CitationAndStatsUtils.formatStatNumber(median)),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Text(
+                text = stringResource(R.string.chart_row_label_value, stringResource(R.string.chart_label_min), CitationAndStatsUtils.formatStatNumber(minV)),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Text(
+                text = stringResource(R.string.chart_row_label_value, stringResource(R.string.chart_label_max), CitationAndStatsUtils.formatStatNumber(maxV)),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 }
