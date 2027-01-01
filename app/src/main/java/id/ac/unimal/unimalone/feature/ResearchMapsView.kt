@@ -257,17 +257,17 @@ fun ResearchMapsView(
                                     ResearchMapTab.SEED_MAP -> {
                                         BibliometricsEngine.fetchSeedPaperMap(query)
                                             .onSuccess { seedMap = it }
-                                            .onFailure { errorMsg = (it as? AppError)?.userMessage ?: unexpectedErrorDetail }
+                                            .onFailure { errorMsg = (it as? id.ac.unimal.unimalone.core.AppError)?.userMessage ?: unexpectedErrorDetail }
                                     }
                                     ResearchMapTab.TOPIC_BUBBLES -> {
                                         BibliometricsEngine.fetchTopicBubbles(query)
                                             .onSuccess { topicBubbles = it }
-                                            .onFailure { errorMsg = (it as? AppError)?.userMessage ?: unexpectedErrorDetail }
+                                            .onFailure { errorMsg = (it as? id.ac.unimal.unimalone.core.AppError)?.userMessage ?: unexpectedErrorDetail }
                                     }
                                     ResearchMapTab.IMPACT_METRICS -> {
                                         BibliometricsEngine.fetchImpactMetricsForQuery(query)
                                             .onSuccess { impactResult = it }
-                                            .onFailure { errorMsg = (it as? AppError)?.userMessage ?: unexpectedErrorDetail }
+                                            .onFailure { errorMsg = (it as? id.ac.unimal.unimalone.core.AppError)?.userMessage ?: unexpectedErrorDetail }
                                     }
                                     ResearchMapTab.VOS_VIEWER -> Unit
                                 }

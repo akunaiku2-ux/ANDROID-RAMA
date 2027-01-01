@@ -487,7 +487,7 @@ fun MobileThesisUtilsView(
                                         isbnError = null
                                         DataDoctorEngine.lookupIsbn(isbnInput)
                                             .onSuccess { isbnResult = it }
-                                            .onFailure { isbnError = (it as? AppError)?.userMessage ?: unexpectedErrorDetail }
+                                            .onFailure { isbnError = (it as? id.ac.unimal.unimalone.core.AppError)?.userMessage ?: unexpectedErrorDetail }
                                         isbnLoading = false
                                     }
                                 },
