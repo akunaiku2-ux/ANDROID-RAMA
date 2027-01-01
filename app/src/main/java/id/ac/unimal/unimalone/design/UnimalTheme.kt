@@ -852,9 +852,7 @@ fun UnimalOneTheme(
         }
     }
 
-    val appLocale = runCatching {
-        LocalConfiguration.current.locales.takeIf { !it.isEmpty }?.get(0)
-    }.getOrNull() ?: Locale.US
+    val appLocale = LocalConfiguration.current.locales.takeIf { !it.isEmpty }?.get(0) ?: Locale.US
 
     CompositionLocalProvider(
         LocalSemanticColors provides semantic,
