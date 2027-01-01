@@ -51,7 +51,6 @@ import androidx.compose.material.icons.outlined.Summarize
 import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Switch
@@ -68,12 +67,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.foundation.ScrollState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -108,7 +104,6 @@ import id.ac.unimal.unimalone.domain.RamaRecord
 import id.ac.unimal.unimalone.domain.RamaSyncProgress
 import id.ac.unimal.unimalone.domain.SyncStatus
 import id.ac.unimal.unimalone.rama.RamaNormalizer
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 /**
@@ -227,41 +222,6 @@ fun MinimalFilterPill(
 }
 
 /**
- * Canonical flat Carbon Ink Primary CTA (10.dp radius, min 48.dp touch target).
- */
-@Composable
-fun PrimaryInkButton(
-    label: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-    icon: ImageVector? = null
-) {
-    Button(
-        onClick = onClick,
-        enabled = enabled,
-        shape = RoundedCornerShape(10.dp),
-        colors = ButtonDefaults.buttonColors(
-            containerColor = MaterialTheme.colorScheme.primary,
-            contentColor = MaterialTheme.colorScheme.onPrimary
-        ),
-        elevation = ButtonDefaults.buttonElevation(0.dp, 0.dp, 0.dp, 0.dp, 0.dp),
-        modifier = modifier.heightIn(min = 48.dp)
-    ) {
-        if (icon != null) {
-            Icon(imageVector = icon, contentDescription = null, modifier = Modifier.size(17.dp))
-            Spacer(Modifier.width(8.dp))
-        }
-        Text(
-            text = label,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            style = MaterialTheme.typography.labelLarge
-        )
-    }
-}
-
-/**
  * Canonical neutral grouped container with 12.dp outer radius (no card-in-card nesting).
  */
 @Composable
@@ -340,29 +300,6 @@ fun AccountMonogram(
         Box(modifier = modifier, contentAlignment = Alignment.Center) {
             content()
         }
-    }
-}
-
-/**
- * Quiet calm entrance choreography.
- */
-@Composable
-fun StaggeredEntrance(
-    index: Int,
-    modifier: Modifier = Modifier,
-    content: @Composable () -> Unit
-) {
-    var visible by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) {
-        if (index > 0) delay((index.coerceAtMost(4) * 20L))
-        visible = true
-    }
-    AnimatedVisibility(
-        visible = visible,
-        modifier = modifier,
-        enter = fadeIn(animationSpec = spring(stiffness = Spring.StiffnessMedium))
-    ) {
-        content()
     }
 }
 
