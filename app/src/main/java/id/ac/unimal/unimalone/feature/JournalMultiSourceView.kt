@@ -70,7 +70,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.ui.res.stringResource
 import com.example.R
 import id.ac.unimal.unimalone.design.rememberSaveableScrollState
@@ -147,12 +146,9 @@ fun JournalMultiSourceView(
     var oaOnly by rememberSaveable { mutableStateOf(false) }
     var selectedPublisherOrdinal by rememberSaveable { mutableIntStateOf(PublisherFilter.ALL.ordinal) }
     val selectedPublisher = PublisherFilter.entries.getOrElse(selectedPublisherOrdinal) { PublisherFilter.ALL }
-    var selectedSources by rememberSaveable(
-        saver = listSaver<Set<JournalSource>, String>(
-            save = { sources -> sources.map { it.name } },
-            restore = { names -> names.mapNotNull { runCatching { JournalSource.valueOf(it) }.getOrNull() }.toSet() }
-        )
-    ) { mutableStateOf(setOf(JournalSource.OPENALEX, JournalSource.CROSSREF, JournalSource.DOAJ)) }
+    var selectedSourcesCsv by rememberSaveable { mutableStateOf("OPENALEX,CROSSREF,DOAJ") }
+    val selectedSources = selectedSourcesCsv.split(',').mapNotNull { runCatching { JournalSource.valueOf(it.trim()) }.getOrNull() }.toSet()
+        .ifEmpty { setOf(JournalSource.OPENALEX, JournalSource.CROSSREF, JournalSource.DOAJ) }
 
     var isLoading by rememberSaveable { mutableStateOf(false) }
     var report by remember { mutableStateOf<MultiSourceSearchReport?>(null) }
@@ -331,11 +327,11 @@ fun JournalMultiSourceView(
                             label = if (src.requiresKey) "${src.label} *" else src.label,
                             selected = active,
                             onClick = {
-                                selectedSources = if (active && selectedSources.size > 1) {
+                                selectedSourcesCsv = (if (active && selectedSources.size > 1) {
                                     selectedSources - src
                                 } else {
                                     selectedSources + src
-                                }
+                                }).joinToString(",") { it.name }
                             }
                         )
                     }
