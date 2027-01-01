@@ -135,6 +135,40 @@ class HttpClientFactory(
             .build()
     }
 
+    /**
+     * R-02: satu-satunya jalur pembuatan klien untuk API publik (OpenAlex, Crossref,
+     * WorldBank, RSS, dst). Cookie-free & tanpa cache HTTP; HTTPS-only lewat
+     * [HttpPolicy.PUBLIC_HTTPS] pada interceptor yang sama dengan klien kampus.
+     * Timeout dalam detik; callTimeoutSec null = tanpa batas panggilan (perilaku lama klien alat).
+     */
+    fun createPublicHttpsClient(
+        connectTimeoutSec: Int = 20,
+        readTimeoutSec: Int = 35,
+        callTimeoutSec: Int? = 55,
+        userAgent: String? = null,
+        acceptHeader: String? = null
+    ): OkHttpClient {
+        val builder = OkHttpClient.Builder()
+            .connectTimeout(connectTimeoutSec, TimeUnit.SECONDS)
+            .readTimeout(readTimeoutSec, TimeUnit.SECONDS)
+            .followRedirects(false)
+            .followSslRedirects(false)
+            .addInterceptor(
+                SecurityPolicyInterceptor(allowPortalHttpProvider, onDiagnosticLog, HttpPolicy.PUBLIC_HTTPS)
+            )
+        if (callTimeoutSec != null) builder.callTimeout(callTimeoutSec, TimeUnit.SECONDS)
+        if (userAgent != null || acceptHeader != null) {
+            builder.addInterceptor { chain ->
+                val req = chain.request().newBuilder().apply {
+                    userAgent?.let { header("User-Agent", it) }
+                    acceptHeader?.let { header("Accept", it) }
+                }.build()
+                chain.proceed(req)
+            }
+        }
+        return builder.build()
+    }
+
     fun clearPortalSession() {
         cookieJar.clearAll()
         runCatching { httpCache?.evictAll() }
@@ -154,17 +188,36 @@ internal class UserAgentInterceptor : Interceptor {
     }
 }
 
+/**
+ * Mode kebijakan interceptor jaringan bersama (R-02): CAMPUS = allowlist host
+ * Unimal (+ consent HTTP khusus Portal); PUBLIC_HTTPS = HTTPS-only untuk API
+ * publik mana pun (tanpa allowlist, tetap tanpa IP privat/port aneh).
+ * Batas redirect, strip rahasia lintas-host, dan larangan downgrade berlaku di keduanya.
+ */
+internal enum class HttpPolicy {
+    CAMPUS,
+    PUBLIC_HTTPS
+}
+
 internal class SecurityPolicyInterceptor(
     private val allowPortalHttpProvider: () -> Boolean,
-    private val onDiagnosticLog: (String, String, String) -> Unit
+    private val onDiagnosticLog: (String, String, String) -> Unit,
+    private val policy: HttpPolicy = HttpPolicy.CAMPUS
 ) : Interceptor {
+
+    private fun validateForPolicy(url: String): UrlValidationResult = when (policy) {
+        HttpPolicy.CAMPUS -> UrlSecurityValidator.validateUrl(
+            url, allowPortalHttp = allowPortalHttpProvider()
+        )
+        HttpPolicy.PUBLIC_HTTPS -> UrlSecurityValidator.validatePublicHttpsUrl(url)
+    }
     override fun intercept(chain: Interceptor.Chain): Response {
         var request = chain.request()
         var redirectCount = 0
 
         while (true) {
             val urlStr = request.url.toString()
-            when (val validation = UrlSecurityValidator.validateUrl(urlStr, allowPortalHttp = allowPortalHttpProvider())) {
+            when (val validation = validateForPolicy(urlStr)) {
                 is UrlValidationResult.Blocked -> {
                     onDiagnosticLog("WARN", "NETWORK", LogRedactor.redact("Blocked URL host=${request.url.host} reason=${validation.reason}"))
                     throw SecurityPolicyException(
@@ -202,10 +255,7 @@ internal class SecurityPolicyInterceptor(
                             .forEach { removeAllQueryParameters(it) }
                     }.build()
                 }
-                val redirectValidation = UrlSecurityValidator.validateUrl(
-                    resolved.toString(),
-                    allowPortalHttp = allowPortalHttpProvider()
-                )
+                val redirectValidation = validateForPolicy(resolved.toString())
                 if (redirectValidation is UrlValidationResult.Blocked) {
                     onDiagnosticLog("WARN", "NETWORK", LogRedactor.redact("Blocked redirect to host=${resolved.host}"))
                     throw SecurityPolicyException(AppError.RedirectNotAllowed())

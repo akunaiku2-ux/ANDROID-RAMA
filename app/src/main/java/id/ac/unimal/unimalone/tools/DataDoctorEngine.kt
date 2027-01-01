@@ -11,14 +11,12 @@ package id.ac.unimal.unimalone.tools
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import id.ac.unimal.unimalone.network.SecurityPolicyInterceptor
+import id.ac.unimal.unimalone.network.HttpClientFactory
 import id.ac.unimal.unimalone.network.readBoundedUtf8
-import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONObject
 import java.util.Calendar
 import java.util.Locale
-import java.util.concurrent.TimeUnit
 import kotlin.math.ceil
 
 /**
@@ -76,13 +74,9 @@ object DataDoctorEngine {
 
     private const val MAX_RESPONSE_BYTES = 4L * 1024L * 1024L
 
-    private val client = OkHttpClient.Builder()
-        .connectTimeout(12, TimeUnit.SECONDS)
-        .readTimeout(20, TimeUnit.SECONDS)
-        .followRedirects(false)
-        .followSslRedirects(false)
-        .addInterceptor(SecurityPolicyInterceptor({ false }, { _, _, _ -> }))
-        .build()
+    private val client = HttpClientFactory().createPublicHttpsClient(
+        connectTimeoutSec = 12, readTimeoutSec = 20, callTimeoutSec = null
+    )
 
     val defaultSkripsiChecklist: List<SkripsiChecklistItem> = listOf(
         SkripsiChecklistItem("b1_latar", "Bab I", "Latar belakang didukung data & fenomena terbaru"),

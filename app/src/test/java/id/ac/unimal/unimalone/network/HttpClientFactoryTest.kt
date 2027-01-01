@@ -161,4 +161,87 @@ class HttpClientFactoryTest {
         }
         assertTrue(err is AppError.ResponseTooLarge)
     }
+
+    // ---- Kebijakan publik (R-02): HTTPS-only, tanpa allowlist kampus ----
+
+    private fun publicInterceptor() =
+        SecurityPolicyInterceptor({ false }, { _, _, _ -> }, HttpPolicy.PUBLIC_HTTPS)
+
+    @Test
+    fun publicHttpsAllowedToAnyPublicHost() {
+        val req = request("https://api.openalex.org/works?search=skripsi")
+        val chain = FakeChain(req, listOf(canned(req, 200)))
+        val response = publicInterceptor().intercept(chain)
+        assertEquals(200, response.code)
+        assertEquals(1, chain.requests.size)
+    }
+
+    @Test
+    fun publicHttpBlockedBeforeProceed() {
+        val req = request("http://api.openalex.org/works")
+        val chain = FakeChain(req, listOf(canned(req, 200)))
+        val err = expectBlocked { publicInterceptor().intercept(chain) }
+        assertTrue(err is AppError.HostNotAllowed)
+        assertTrue(chain.requests.isEmpty())
+    }
+
+    @Test
+    fun publicPrivateIpBlocked() {
+        val req = request("https://127.0.0.1/admin")
+        val chain = FakeChain(req, listOf(canned(req, 200)))
+        val err = expectBlocked { publicInterceptor().intercept(chain) }
+        assertTrue(err is AppError.HostNotAllowed)
+        assertTrue(chain.requests.isEmpty())
+    }
+
+    @Test
+    fun publicNonStandardPortBlocked() {
+        val req = request("https://api.openalex.org:8443/works")
+        val chain = FakeChain(req, listOf(canned(req, 200)))
+        val err = expectBlocked { publicInterceptor().intercept(chain) }
+        assertTrue(err is AppError.HostNotAllowed)
+        assertTrue(chain.requests.isEmpty())
+    }
+
+    @Test
+    fun publicRedirectDowngradeBlocked() {
+        val req = request("https://api.openalex.org/a")
+        val chain = FakeChain(req, listOf(canned(req, 302, "http://api.openalex.org/b")))
+        val err = expectBlocked { publicInterceptor().intercept(chain) }
+        assertTrue(err is AppError.RedirectNotAllowed)
+    }
+
+    @Test
+    fun publicCrossHostRedirectStripsSecretQueryParams() {
+        val req = request("https://api.openalex.org/a?api_key=secret")
+        val chain = FakeChain(
+            req,
+            listOf(
+                canned(req, 302, "https://api.crossref.org/b?api_key=secret&ok=1"),
+                canned(req, 200)
+            )
+        )
+        val response = publicInterceptor().intercept(chain)
+        assertEquals(200, response.code)
+        val second = chain.requests[1]
+        assertEquals("api.crossref.org", second.url.host)
+        assertNull("api_key must not leak cross-host", second.url.queryParameter("api_key"))
+        assertEquals("1", second.url.queryParameter("ok"))
+    }
+
+    @Test
+    fun factoryPublicClientHasExpectedShape() {
+        val client = HttpClientFactory().createPublicHttpsClient(
+            connectTimeoutSec = 12,
+            readTimeoutSec = 18,
+            callTimeoutSec = null,
+            userAgent = "UA-Test",
+            acceptHeader = "application/json"
+        )
+        assertEquals(12_000, client.connectTimeoutMillis)
+        assertEquals(18_000, client.readTimeoutMillis)
+        assertEquals(false, client.followRedirects())
+        assertEquals(false, client.followSslRedirects())
+        assertTrue(client.interceptors().any { it is SecurityPolicyInterceptor })
+    }
 }

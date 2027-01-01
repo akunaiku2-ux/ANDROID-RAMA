@@ -14,7 +14,7 @@ import id.ac.unimal.unimalone.core.AppResult
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
-import id.ac.unimal.unimalone.network.SecurityPolicyInterceptor
+import id.ac.unimal.unimalone.network.HttpClientFactory
 import id.ac.unimal.unimalone.network.readBoundedBytes
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -26,7 +26,6 @@ import java.net.UnknownHostException
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
-import java.util.concurrent.TimeUnit
 
 data class BpsItem(
     val id: String,
@@ -93,21 +92,13 @@ object OpenDataExtendedClient {
     )
 
     private val client: OkHttpClient by lazy {
-        OkHttpClient.Builder()
-            .connectTimeout(12, TimeUnit.SECONDS)
-            .readTimeout(20, TimeUnit.SECONDS)
-            .followRedirects(false)
-            .followSslRedirects(false)
-            .addInterceptor(SecurityPolicyInterceptor({ false }, { _, _, _ -> }))
-            .addInterceptor { chain ->
-                chain.proceed(
-                    chain.request().newBuilder()
-                        .header("User-Agent", USER_AGENT)
-                        .header("Accept", "application/json")
-                        .build()
-                )
-            }
-            .build()
+        HttpClientFactory().createPublicHttpsClient(
+            connectTimeoutSec = 12,
+            readTimeoutSec = 20,
+            callTimeoutSec = null,
+            userAgent = USER_AGENT,
+            acceptHeader = "application/json"
+        )
     }
 
     fun todayIso(): String = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())

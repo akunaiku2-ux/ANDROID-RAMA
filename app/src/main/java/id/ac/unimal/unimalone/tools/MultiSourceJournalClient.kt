@@ -18,7 +18,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
-import id.ac.unimal.unimalone.network.SecurityPolicyInterceptor
+import id.ac.unimal.unimalone.network.HttpClientFactory
 import id.ac.unimal.unimalone.network.readBoundedBytes
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -29,7 +29,6 @@ import java.io.StringReader
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
 import java.util.Locale
-import java.util.concurrent.TimeUnit
 import kotlin.math.max
 
 enum class JournalSource(
@@ -120,21 +119,13 @@ object MultiSourceJournalClient {
     private var lastS2RequestMs = 0L
 
     private val client: OkHttpClient by lazy {
-        OkHttpClient.Builder()
-            .connectTimeout(12, TimeUnit.SECONDS)
-            .readTimeout(20, TimeUnit.SECONDS)
-            .followRedirects(false)
-            .followSslRedirects(false)
-            .addInterceptor(SecurityPolicyInterceptor({ false }, { _, _, _ -> }))
-            .addInterceptor { chain ->
-                chain.proceed(
-                    chain.request().newBuilder()
-                        .header("User-Agent", USER_AGENT)
-                        .header("Accept", "application/json, application/atom+xml, text/xml;q=0.9, */*;q=0.5")
-                        .build()
-                )
-            }
-            .build()
+        HttpClientFactory().createPublicHttpsClient(
+            connectTimeoutSec = 12,
+            readTimeoutSec = 20,
+            callTimeoutSec = null,
+            userAgent = USER_AGENT,
+            acceptHeader = "application/json, application/atom+xml, text/xml;q=0.9, */*;q=0.5"
+        )
     }
 
     fun buildExternalDeepLinks(query: String): List<DeepLinkPortal> {

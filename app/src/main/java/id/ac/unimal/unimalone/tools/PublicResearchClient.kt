@@ -14,7 +14,7 @@ import id.ac.unimal.unimalone.core.AppResult
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
-import id.ac.unimal.unimalone.network.SecurityPolicyInterceptor
+import id.ac.unimal.unimalone.network.HttpClientFactory
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONArray
@@ -22,7 +22,6 @@ import org.json.JSONObject
 import java.io.IOException
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
-import java.util.concurrent.TimeUnit
 
 data class JournalArticle(
     val id: String,
@@ -170,14 +169,9 @@ object PublicResearchClient {
 
     // Strictly cookie-free HTTPS-only client for public zero-key scholarly/open-data APIs
     private val publicClient: OkHttpClient by lazy {
-        OkHttpClient.Builder()
-            .connectTimeout(15, TimeUnit.SECONDS)
-            .readTimeout(25, TimeUnit.SECONDS)
-            .callTimeout(30, TimeUnit.SECONDS)
-            .followRedirects(false)
-            .followSslRedirects(false)
-            .addInterceptor(SecurityPolicyInterceptor({ false }, { _, _, _ -> }))
-            .build()
+        HttpClientFactory().createPublicHttpsClient(
+            connectTimeoutSec = 15, readTimeoutSec = 25, callTimeoutSec = 30
+        )
     }
 
     suspend fun searchOpenAlexArticles(

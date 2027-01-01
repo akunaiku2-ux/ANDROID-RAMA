@@ -14,7 +14,7 @@ import id.ac.unimal.unimalone.core.AppError
 import id.ac.unimal.unimalone.core.AppResult
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import id.ac.unimal.unimalone.network.SecurityPolicyInterceptor
+import id.ac.unimal.unimalone.network.HttpClientFactory
 import id.ac.unimal.unimalone.network.readBoundedBytes
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -23,7 +23,6 @@ import java.io.IOException
 import java.io.StringReader
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
-import java.util.concurrent.TimeUnit
 
 data class NewsFeedSource(
     val id: String,
@@ -58,21 +57,13 @@ object RssFeedClient {
     )
 
     private val client: OkHttpClient by lazy {
-        OkHttpClient.Builder()
-            .connectTimeout(12, TimeUnit.SECONDS)
-            .readTimeout(18, TimeUnit.SECONDS)
-            .followRedirects(false)
-            .followSslRedirects(false)
-            .addInterceptor(SecurityPolicyInterceptor({ false }, { _, _, _ -> }))
-            .addInterceptor { chain ->
-                chain.proceed(
-                    chain.request().newBuilder()
-                        .header("User-Agent", USER_AGENT)
-                        .header("Accept", "application/rss+xml, application/atom+xml, application/xml, text/xml")
-                        .build()
-                )
-            }
-            .build()
+        HttpClientFactory().createPublicHttpsClient(
+            connectTimeoutSec = 12,
+            readTimeoutSec = 18,
+            callTimeoutSec = null,
+            userAgent = USER_AGENT,
+            acceptHeader = "application/rss+xml, application/atom+xml, application/xml, text/xml"
+        )
     }
 
     suspend fun fetchFeed(source: NewsFeedSource): AppResult<List<NewsFeedItem>> = withContext(Dispatchers.IO) {
