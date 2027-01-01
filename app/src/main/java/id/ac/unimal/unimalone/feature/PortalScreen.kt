@@ -208,7 +208,10 @@ fun PortalScreen(
         }
     }
 
-    val scheduleAnalysis = remember(schedules) { AcademicEngine.detectScheduleConflicts(schedules) }
+    val scheduleDayLabels = DayOfWeekId.entries.associateWith { stringResource(it.labelRes) }
+    val scheduleAnalysis = remember(schedules, scheduleDayLabels) {
+        AcademicEngine.detectScheduleConflicts(schedules) { scheduleDayLabels[it] ?: it.name }
+    }
     val activePortal = remember(accounts) {
         accounts.firstOrNull { it.service == AccountService.PORTAL && it.isActive }
     }
@@ -420,7 +423,7 @@ fun PortalScreen(
                             if (scheduleAnalysis.incompleteEntries.isNotEmpty()) {
                                 item(key = "incomplete") {
                                     SecureWarningBanner(
-                                        title = "Waktu belum lengkap",
+                                        title = stringResource(R.string.portal_schedule_incomplete_title),
                                         body = stringResource(R.string.portal_schedule_incomplete)
                                     )
                                 }
@@ -493,7 +496,7 @@ fun PortalScreen(
                                 item(key = "sched_group") {
                                     GroupedHairlineList {
                                         schedules.forEachIndexed { idx, entry ->
-                                            val dayLabel = if (settings.language == AppLanguage.ENGLISH) entry.dayOfWeek.labelEn else entry.dayOfWeek.labelId
+                                            val dayLabel = stringResource(entry.dayOfWeek.labelRes)
                                             Row(
                                                 modifier = Modifier
                                                     .fillMaxWidth()
@@ -565,7 +568,7 @@ fun PortalScreen(
                                                 ) {
                                                     Icon(
                                                         imageVector = Icons.Outlined.DeleteOutline,
-                                                        contentDescription = "Hapus jadwal",
+                                                        contentDescription = stringResource(R.string.portal_delete_schedule_cd),
                                                         tint = MaterialTheme.colorScheme.outline,
                                                         modifier = Modifier.size(19.dp)
                                                     )
@@ -813,7 +816,7 @@ fun PortalScreen(
                         verticalArrangement = Arrangement.spacedBy(5.dp)
                     ) {
                         DayOfWeekId.entries.forEach { d ->
-                            val shortLabel = (if (settings.language == AppLanguage.ENGLISH) d.labelEn else d.labelId).take(3)
+                            val shortLabel = stringResource(d.labelRes).take(3)
                             MinimalFilterPill(
                                 label = shortLabel,
                                 selected = day == d,

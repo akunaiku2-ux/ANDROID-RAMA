@@ -15,6 +15,7 @@ import id.ac.unimal.unimalone.domain.GradeDiff
 import id.ac.unimal.unimalone.domain.GradeEntry
 import id.ac.unimal.unimalone.domain.RetakePolicy
 import id.ac.unimal.unimalone.domain.ScheduleConflict
+import id.ac.unimal.unimalone.domain.DayOfWeekId
 import id.ac.unimal.unimalone.domain.ScheduleEntry
 import id.ac.unimal.unimalone.domain.TargetGpaEstimate
 import java.util.Calendar
@@ -143,7 +144,10 @@ object AcademicEngine {
         val incompleteEntries: List<ScheduleEntry>
     )
 
-    fun detectScheduleConflicts(entries: List<ScheduleEntry>): ScheduleAnalysis {
+    fun detectScheduleConflicts(
+        entries: List<ScheduleEntry>,
+        dayLabel: (DayOfWeekId) -> String = { it.name }
+    ): ScheduleAnalysis {
         val incomplete = mutableListOf<ScheduleEntry>()
         val valid = mutableListOf<Pair<ScheduleEntry, Pair<Int, Int>>>()
 
@@ -165,7 +169,7 @@ object AcademicEngine {
                 if (first.dayOfWeek != second.dayOfWeek) continue
                 // Overlap rule for half-open intervals [start, end)
                 if (rangeA.first < rangeB.second && rangeB.first < rangeA.second) {
-                    val reason = "${first.dayOfWeek.labelId}: ${first.startTime}–${first.endTime} WIB bertumpuk dengan ${second.startTime}–${second.endTime} WIB"
+                    val reason = "${dayLabel(first.dayOfWeek)}: ${first.startTime}–${first.endTime} WIB bertumpuk dengan ${second.startTime}–${second.endTime} WIB"
                     conflicts.add(ScheduleConflict(first, second, reason))
                 }
             }

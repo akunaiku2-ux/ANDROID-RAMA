@@ -10,6 +10,7 @@ package id.ac.unimal.unimalone.portal
  */
 
 import android.content.Context
+import com.example.R
 import id.ac.unimal.unimalone.core.AppConstants
 import id.ac.unimal.unimalone.core.AppError
 import id.ac.unimal.unimalone.core.AppResult
@@ -89,14 +90,14 @@ class PortalSelectorEngine(
     }
 
     fun officialCampusDirectory(): List<CampusLink> = listOf(
-        CampusLink("portal", "Portal Akademik", "KRS, KHS, jadwal, transkrip, cuti & bimbingan", "KRS, KHS, schedule, transcript & advising", AppConstants.PORTAL_HTTPS_URL, "Akademik"),
-        CampusLink("rama", "RAMA Repository", "Repositori karya ilmiah mahasiswa Unimal", "Unimal student thesis repository", AppConstants.RAMA_BASE_URL, "Riset"),
-        CampusLink("elearning", "E-Learning Unimal", "Sistem pembelajaran daring & tugas kuliah", "Online learning & coursework platform", "https://elearning.unimal.ac.id/", "Akademik"),
-        CampusLink("library", "Perpustakaan Unimal", "Katalog buku & layanan pustaka digital", "Library catalog & digital resources", "https://library.unimal.ac.id/", "Riset"),
-        CampusLink("simail", "SIMAIL", "Layanan surat-menyurat akademik", "Academic correspondence service", "https://simail.unimal.ac.id/", "Administrasi"),
-        CampusLink("mail", "Email Kampus", "Layanan email resmi mahasiswa/dosen", "Official campus email service", "https://mail.unimal.ac.id/", "Komunikasi"),
-        CampusLink("ukt", "Portal UKT", "Informasi pembayaran Uang Kuliah Tunggal", "Tuition fee payment information", "https://ukt.unimal.ac.id/", "Keuangan"),
-        CampusLink("pumaba", "PUMABA", "Informasi penerimaan mahasiswa baru", "New student admissions info", "https://pumaba.unimal.ac.id/", "Informasi")
+        CampusLink("portal", "Portal Akademik", R.string.campus_sub_portal, AppConstants.PORTAL_HTTPS_URL, "Akademik"),
+        CampusLink("rama", "RAMA Repository", R.string.campus_sub_rama, AppConstants.RAMA_BASE_URL, "Riset"),
+        CampusLink("elearning", "E-Learning Unimal", R.string.campus_sub_elearning, "https://elearning.unimal.ac.id/", "Akademik"),
+        CampusLink("library", "Perpustakaan Unimal", R.string.campus_sub_library, "https://library.unimal.ac.id/", "Riset"),
+        CampusLink("simail", "SIMAIL", R.string.campus_sub_simail, "https://simail.unimal.ac.id/", "Administrasi"),
+        CampusLink("mail", "Email Kampus", R.string.campus_sub_mail, "https://mail.unimal.ac.id/", "Komunikasi"),
+        CampusLink("ukt", "Portal UKT", R.string.campus_sub_ukt, "https://ukt.unimal.ac.id/", "Keuangan"),
+        CampusLink("pumaba", "PUMABA", R.string.campus_sub_pumaba, "https://pumaba.unimal.ac.id/", "Informasi")
     )
 
     companion object {

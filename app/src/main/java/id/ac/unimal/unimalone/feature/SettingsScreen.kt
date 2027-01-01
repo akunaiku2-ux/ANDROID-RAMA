@@ -125,7 +125,6 @@ fun SettingsScreen(
     }
     var rateLimitSlider by rememberSaveable(settings.ramaRateLimitMs) { mutableFloatStateOf(settings.ramaRateLimitMs.toFloat()) }
     var cacheLimitSlider by rememberSaveable(settings.cacheLimitMb) { mutableFloatStateOf(settings.cacheLimitMb.toFloat()) }
-    val isEnglish = settings.language == AppLanguage.ENGLISH
     val lockUnavailableMessage = stringResource(R.string.settings_lock_unavailable)
     val notifPermDeniedMessage = stringResource(R.string.settings_notif_perm_denied)
     val dynamicOffSwitchedFormat = stringResource(R.string.settings_dynamic_off_switched)
@@ -170,8 +169,7 @@ fun SettingsScreen(
                     ) {
                         val activeLabel = when {
                             dynamicActive -> stringResource(R.string.settings_palette_dynamic)
-                            isEnglish -> settings.colorPalette.labelEn
-                            else -> settings.colorPalette.labelId
+                            else -> stringResource(settings.colorPalette.labelRes)
                         }
                         val themeLabel = when (settings.themeMode) {
                             ThemeMode.SYSTEM -> stringResource(R.string.settings_theme_mode_system)
@@ -361,6 +359,7 @@ fun SettingsScreen(
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             ColorPalette.entries.forEach { palette ->
+                                val paletteLabel = stringResource(palette.labelRes)
                                 val selected = settings.colorPalette == palette && !dynamicActive
                                 val swatchColor = paletteSwatchColor(palette)
                                 val checkTint = if (swatchColor.luminance() > 0.45f) id.ac.unimal.unimalone.design.QuietCarbonInk else Color.White
@@ -373,7 +372,6 @@ fun SettingsScreen(
                                         .clickable {
                                             onColorPaletteChange(palette)
                                             if (dynamicActive) {
-                                                val paletteLabel = if (isEnglish) palette.labelEn else palette.labelId
                                                 onShowMessage(dynamicOffSwitchedFormat.format(paletteLabel))
                                             }
                                         }
@@ -397,14 +395,14 @@ fun SettingsScreen(
                                         if (selected) {
                                             Icon(
                                                 imageVector = UnimalIcons.Check,
-                                                contentDescription = if (isEnglish) palette.labelEn else palette.labelId,
+                                                contentDescription = paletteLabel,
                                                 tint = checkTint,
                                                 modifier = Modifier.size(UnimalIconSize.Sm)
                                             )
                                         }
                                     }
                                     Text(
-                                        text = if (isEnglish) palette.labelEn else palette.labelId,
+                                        text = paletteLabel,
                                         style = MaterialTheme.typography.labelSmall.copy(
                                             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal
                                         ),

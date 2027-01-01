@@ -212,7 +212,7 @@ fun JournalSearchToolView(
                                     color = MaterialTheme.colorScheme.onPrimary
                                 )
                             } else {
-                                Icon(UnimalIcons.Search, contentDescription = "Cari artikel", modifier = Modifier.size(UnimalIconSize.Md))
+                                Icon(UnimalIcons.Search, contentDescription = stringResource(R.string.jou_search_article_cd), modifier = Modifier.size(UnimalIconSize.Md))
                             }
                         }
                     }

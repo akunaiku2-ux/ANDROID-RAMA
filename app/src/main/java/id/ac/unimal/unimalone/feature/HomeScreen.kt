@@ -270,7 +270,7 @@ fun HomeScreen(
                         }
                     } else {
                         val upcoming = AcademicEngine.findNextUpcomingClass(schedules) ?: schedules.first()
-                        val dayLabel = if (settings.language == AppLanguage.ENGLISH) upcoming.dayOfWeek.labelEn else upcoming.dayOfWeek.labelId
+                        val dayLabel = stringResource(upcoming.dayOfWeek.labelRes)
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
@@ -445,7 +445,7 @@ fun HomeScreen(
                                         overflow = TextOverflow.Ellipsis
                                     )
                                     Text(
-                                        text = if (settings.language == AppLanguage.ENGLISH) link.subtitleEn else link.subtitleId,
+                                        text = stringResource(link.subtitleRes),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         maxLines = 1,

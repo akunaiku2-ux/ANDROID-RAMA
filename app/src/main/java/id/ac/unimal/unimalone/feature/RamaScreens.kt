@@ -627,7 +627,7 @@ fun RamaDetailScreen(
             )
             AnimatedBookmarkIconButton(
                 isBookmarked = record.isBookmarked,
-                contentDescription = "Bookmark",
+                contentDescription = stringResource(R.string.rama_bookmark_cd),
                 onClick = onToggleBookmark,
                 inactiveTint = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.testTag("detail_bookmark_button")
@@ -1191,7 +1191,7 @@ private fun <T> FilterDropdownBox(
                 }
                 Icon(
                     imageVector = UnimalIcons.ArrowDropDown,
-                    contentDescription = "Pilih $label",
+                    contentDescription = stringResource(R.string.rama_pick_label_cd, label),
                     modifier = Modifier.size(UnimalIconSize.Md)
                 )
             }

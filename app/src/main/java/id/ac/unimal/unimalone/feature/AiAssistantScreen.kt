@@ -178,7 +178,7 @@ fun AiAssistantScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.History,
-                        contentDescription = "Riwayat ringkasan dan percakapan",
+                        contentDescription = stringResource(R.string.ai_history_open_cd),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(21.dp)
                     )
@@ -761,7 +761,7 @@ private fun AssistantMessageBlock(
                             )
                             Icon(
                                 imageVector = Icons.AutoMirrored.Outlined.OpenInNew,
-                                contentDescription = "Buka sumber",
+                                contentDescription = stringResource(R.string.ai_open_source_cd),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(13.dp)
                             )

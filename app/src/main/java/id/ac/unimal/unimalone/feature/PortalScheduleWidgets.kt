@@ -92,7 +92,7 @@ fun WeeklyScheduleGrid(
     ) {
         days.forEach { day ->
             val items = byDay[day].orEmpty()
-            val label = if (language == AppLanguage.ENGLISH) day.labelEn else day.labelId
+            val label = stringResource(day.labelRes)
             Column(
                 modifier = Modifier
                     .width(136.dp)

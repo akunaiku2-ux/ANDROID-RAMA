@@ -5,6 +5,9 @@
  */
 package id.ac.unimal.unimalone.domain
 
+import androidx.annotation.StringRes
+import com.example.R
+
 /**
  * Model domain bersih buat record RAMA, status akses lampiran, nama penulis, dan metadata — bebas embel-embel database biar gampang dipakai lintas layer.
  */
@@ -191,14 +194,14 @@ data class PortalSnapshot(
     val isStale: Boolean = false
 )
 
-enum class DayOfWeekId(val labelId: String, val labelEn: String, val order: Int) {
-    MONDAY("Senin", "Monday", 1),
-    TUESDAY("Selasa", "Tuesday", 2),
-    WEDNESDAY("Rabu", "Wednesday", 3),
-    THURSDAY("Kamis", "Thursday", 4),
-    FRIDAY("Jumat", "Friday", 5),
-    SATURDAY("Sabtu", "Saturday", 6),
-    SUNDAY("Minggu", "Sunday", 7)
+enum class DayOfWeekId(@StringRes val labelRes: Int, val order: Int) {
+    MONDAY(R.string.day_label_monday, 1),
+    TUESDAY(R.string.day_label_tuesday, 2),
+    WEDNESDAY(R.string.day_label_wednesday, 3),
+    THURSDAY(R.string.day_label_thursday, 4),
+    FRIDAY(R.string.day_label_friday, 5),
+    SATURDAY(R.string.day_label_saturday, 6),
+    SUNDAY(R.string.day_label_sunday, 7)
 }
 
 data class ScheduleEntry(
@@ -286,8 +289,7 @@ data class TargetGpaEstimate(
 data class CampusLink(
     val id: String,
     val title: String,
-    val subtitleId: String,
-    val subtitleEn: String,
+    @StringRes val subtitleRes: Int,
     val url: String,
     val category: String
 )
@@ -296,15 +298,15 @@ enum class ThemeMode {
     SYSTEM, LIGHT, DARK, AMOLED
 }
 
-enum class ColorPalette(val labelId: String, val labelEn: String) {
-    EMERALD("Zamrud", "Emerald"),
-    OCEAN("Samudra", "Ocean"),
-    INDIGO("Nila", "Indigo"),
-    CRIMSON("Marun", "Crimson"),
-    AMBER("Emas", "Amber"),
-    SAGE("Sage", "Sage"),
-    PLUM("Ametis", "Plum"),
-    SLATE("Monokrom", "Slate")
+enum class ColorPalette(@StringRes val labelRes: Int) {
+    EMERALD(R.string.palette_label_emerald),
+    OCEAN(R.string.palette_label_ocean),
+    INDIGO(R.string.palette_label_indigo),
+    CRIMSON(R.string.palette_label_crimson),
+    AMBER(R.string.palette_label_amber),
+    SAGE(R.string.palette_label_sage),
+    PLUM(R.string.palette_label_plum),
+    SLATE(R.string.palette_label_slate)
 }
 
 enum class AppLanguage(val code: String) {

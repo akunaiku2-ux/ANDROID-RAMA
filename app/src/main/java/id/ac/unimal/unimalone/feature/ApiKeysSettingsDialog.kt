@@ -161,7 +161,7 @@ fun ApiKeysSettingsDialog(
                                 if (isSet) {
                                     Icon(
                                         imageVector = Icons.Outlined.CheckCircle,
-                                        contentDescription = "Tersimpan",
+                                        contentDescription = stringResource(R.string.apikeys_saved_cd),
                                         tint = semantic.success,
                                         modifier = Modifier.size(15.dp)
                                     )

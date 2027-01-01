@@ -1009,7 +1009,7 @@ fun AttachmentRow(
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.Summarize,
-                        contentDescription = "Ringkas dokumen ini",
+                        contentDescription = stringResource(R.string.cd_summarize_doc),
                         tint = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.size(19.dp)
                     )
@@ -1024,7 +1024,7 @@ fun AttachmentRow(
                 ) {
                     Icon(
                         imageVector = UnimalIcons.Close,
-                        contentDescription = "Batalkan unduhan",
+                        contentDescription = stringResource(R.string.cd_cancel_download),
                         tint = MaterialTheme.colorScheme.error,
                         modifier = Modifier.size(UnimalIconSize.Md)
                     )
