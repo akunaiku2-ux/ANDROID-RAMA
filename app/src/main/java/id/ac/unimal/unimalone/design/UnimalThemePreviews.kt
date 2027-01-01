@@ -21,6 +21,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.tooling.preview.PreviewParameter
 import androidx.compose.ui.tooling.preview.PreviewParameterProvider
 import androidx.compose.ui.unit.dp
+import com.example.R
 import id.ac.unimal.unimalone.domain.ColorPalette
 import id.ac.unimal.unimalone.domain.ThemeMode
 
@@ -58,7 +59,7 @@ private fun UnimalPreviewHost(palette: ColorPalette, mode: ThemeMode, highContra
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        text = stringResource(id.ac.unimal.unimalone.R.string.home_greeting),
+                        text = stringResource(R.string.home_greeting),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
