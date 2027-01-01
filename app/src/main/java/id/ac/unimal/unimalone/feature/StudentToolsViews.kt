@@ -475,26 +475,35 @@ fun OpenDataSearchToolView(
     val context = LocalContext.current
     val semantic = LocalSemanticColors.current
     val scope = rememberCoroutineScope()
+    val wbIndicatorsLoadedFormat = stringResource(R.string.odx_wb_indicators_loaded_format)
+    val csvClipLabel = stringResource(R.string.odx_csv_clip_label)
+    val csvCopiedFormat = stringResource(R.string.odx_csv_copied_format)
 
     val categories = remember {
         listOf("Semua", "Ekonomi", "Sosial", "Pendidikan", "Lingkungan", "Pertanian", "Kesehatan", "Teknologi")
     }
     var selectedCategory by rememberSaveable { mutableStateOf("Ekonomi") }
     var countryCode by rememberSaveable { mutableStateOf("IDN") }
-    var compareCountryCode by remember { mutableStateOf<String?>("WLD") }
-    var selectedIndicator by remember { mutableStateOf(PublicResearchClient.indicatorPresets.first()) }
+    var compareCountryCode by rememberSaveable { mutableStateOf<String?>("WLD") }
+    var selectedIndicatorCode by rememberSaveable { mutableStateOf(PublicResearchClient.indicatorPresets.first().code) }
     var customCode by rememberSaveable { mutableStateOf("") }
     var catalogFilter by rememberSaveable { mutableStateOf("") }
-    var chartMode by remember { mutableStateOf(PublicationChartMode.LINE) }
+    var chartModeOrdinal by rememberSaveable { mutableIntStateOf(PublicationChartMode.LINE.ordinal) }
+    val chartMode = PublicationChartMode.entries.getOrElse(chartModeOrdinal) { PublicationChartMode.LINE }
 
     var isLoadingSeries by rememberSaveable { mutableStateOf(false) }
-    var errorMsg by remember { mutableStateOf<String?>(null) }
+    var errorMsg by rememberSaveable { mutableStateOf<String?>(null) }
     var primarySeries by remember { mutableStateOf<DataSeriesResult?>(null) }
     var compareSeries by remember { mutableStateOf<DataSeriesResult?>(null) }
 
     var liveCatalog by remember { mutableStateOf<List<IndicatorPreset>>(emptyList()) }
+    val selectedIndicator = remember(selectedIndicatorCode, liveCatalog) {
+        liveCatalog.firstOrNull { it.code == selectedIndicatorCode }
+            ?: PublicResearchClient.indicatorPresets.firstOrNull { it.code == selectedIndicatorCode }
+            ?: IndicatorPreset(selectedIndicatorCode, selectedIndicatorCode, selectedIndicatorCode, "", "Kustom")
+    }
     var isLoadingCatalog by rememberSaveable { mutableStateOf(false) }
-    var activeTopicId by remember { mutableStateOf<String?>(null) }
+    var activeTopicId by rememberSaveable { mutableStateOf<String?>(null) }
 
     fun loadSeries(indicatorCode: String, c1: String, c2: String?) {
         scope.launch {
@@ -555,23 +564,23 @@ fun OpenDataSearchToolView(
                     .padding(14.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                SectionHeader(title = "Data Terbuka Realtime (World Bank API)")
+                SectionHeader(title = stringResource(R.string.odx_wb_realtime_title))
 
                 // Country + Comparison selector row
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     CompactOptionDropdown(
-                        label = "Negara utama",
+                        label = stringResource(R.string.odx_country_primary_label),
                         selectedValue = PublicResearchClient.countryOptions.firstOrNull { it.code == countryCode }?.label ?: countryCode,
                         options = PublicResearchClient.countryOptions.map { it.code to it.label },
                         onSelect = { countryCode = it },
                         modifier = Modifier.weight(1f)
                     )
                     CompactOptionDropdown(
-                        label = "Pembanding",
+                        label = stringResource(R.string.odx_country_compare_label),
                         selectedValue = compareCountryCode?.let { cc ->
                             PublicResearchClient.countryOptions.firstOrNull { it.code == cc }?.label ?: cc
-                        } ?: "Tidak ada",
-                        options = listOf("" to "Tidak ada") + PublicResearchClient.countryOptions
+                        } ?: stringResource(R.string.odx_none_label),
+                        options = listOf("" to stringResource(R.string.odx_none_label)) + PublicResearchClient.countryOptions
                             .filter { it.code != countryCode }
                             .map { it.code to it.label },
                         onSelect = { compareCountryCode = it.ifBlank { null } },
@@ -581,14 +590,24 @@ fun OpenDataSearchToolView(
 
                 // Category chips for 32 curated datasets
                 Text(
-                    text = "Kategori data (${PublicResearchClient.indicatorPresets.size} indikator pilihan):",
+                    text = stringResource(R.string.odx_categories_label_format, PublicResearchClient.indicatorPresets.size),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.outline
                 )
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     items(categories, key = { it }) { cat ->
                         MinimalFilterPill(
-                            label = cat,
+                            label = stringResource(when (cat) {
+                                "Semua" -> R.string.odx_cat_all
+                                "Ekonomi" -> R.string.odx_cat_economy
+                                "Sosial" -> R.string.odx_cat_social
+                                "Pendidikan" -> R.string.odx_cat_education
+                                "Lingkungan" -> R.string.odx_cat_environment
+                                "Pertanian" -> R.string.odx_cat_agriculture
+                                "Kesehatan" -> R.string.odx_cat_health
+                                "Teknologi" -> R.string.odx_cat_technology
+                                else -> R.string.odx_cat_all
+                            }),
                             selected = activeTopicId == null && selectedCategory == cat,
                             onClick = {
                                 activeTopicId = null
@@ -600,14 +619,14 @@ fun OpenDataSearchToolView(
 
                 // Live World Bank Topic Catalog Browser (fetches real indicators directly from api.worldbank.org/v2/topic/<id>/indicator)
                 Text(
-                    text = "Jelajahi katalog langsung dari web World Bank:",
+                    text = stringResource(R.string.odx_browse_catalog_label),
                     style = MaterialTheme.typography.labelSmall,
                     color = MaterialTheme.colorScheme.outline
                 )
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     items(PublicResearchClient.worldBankTopics, key = { it.id }) { topic ->
                         MinimalFilterPill(
-                            label = "Web: ${topic.label}",
+                            label = stringResource(R.string.odx_topic_pill_format, topic.label),
                             selected = activeTopicId == topic.id,
                             onClick = {
                                 scope.launch {
@@ -616,7 +635,7 @@ fun OpenDataSearchToolView(
                                     when (val res = PublicResearchClient.fetchWorldBankTopicCatalog(topic.id, topic.label)) {
                                         is AppResult.Success -> {
                                             liveCatalog = res.data
-                                            onShowMessage("${res.data.size} indikator dimuat dari World Bank.")
+                                            onShowMessage(wbIndicatorsLoadedFormat.format(res.data.size))
                                         }
                                         is AppResult.Failure -> {
                                             onShowMessage(res.error.userMessage)
@@ -632,7 +651,7 @@ fun OpenDataSearchToolView(
                 if (isLoadingCatalog) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
-                        Text("Memuat katalog indikator dari api.worldbank.org…", style = MaterialTheme.typography.labelSmall)
+                        Text(stringResource(R.string.odx_loading_catalog_label), style = MaterialTheme.typography.labelSmall)
                     }
                 }
 
@@ -640,7 +659,7 @@ fun OpenDataSearchToolView(
                 TextField(
                     value = catalogFilter,
                     onValueChange = { catalogFilter = it },
-                    placeholder = { Text("Saring nama indikator atau kode…") },
+                    placeholder = { Text(stringResource(R.string.odx_catalog_filter_placeholder)) },
                     singleLine = true,
                     shape = RoundedCornerShape(10.dp),
                     colors = fieldColors,
@@ -653,7 +672,7 @@ fun OpenDataSearchToolView(
                         MinimalFilterPill(
                             label = preset.shortLabel,
                             selected = selectedIndicator.code == preset.code,
-                            onClick = { selectedIndicator = preset }
+                            onClick = { selectedIndicatorCode = preset.code }
                         )
                     }
                 }
@@ -666,7 +685,7 @@ fun OpenDataSearchToolView(
                     TextField(
                         value = customCode,
                         onValueChange = { customCode = it },
-                        placeholder = { Text("Atau kode indikator manual (mis. SH.STA.MMRT)") },
+                        placeholder = { Text(stringResource(R.string.odx_custom_code_placeholder)) },
                         singleLine = true,
                         shape = RoundedCornerShape(10.dp),
                         colors = fieldColors,
@@ -678,7 +697,7 @@ fun OpenDataSearchToolView(
                         onClick = {
                             val code = customCode.trim().uppercase()
                             if (code.isNotEmpty()) {
-                                selectedIndicator = IndicatorPreset(code, code, code, "", "Kustom")
+                                selectedIndicatorCode = code
                             }
                         },
                         enabled = customCode.isNotBlank() && !isLoadingSeries,
@@ -687,7 +706,7 @@ fun OpenDataSearchToolView(
                             .heightIn(min = 48.dp)
                             .testTag("data_fetch_button")
                     ) {
-                        Text("Muat")
+                        Text(stringResource(R.string.odx_load_button))
                     }
                 }
             }
@@ -702,7 +721,7 @@ fun OpenDataSearchToolView(
                 ) {
                     CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
                     Spacer(Modifier.width(10.dp))
-                    Text("Mengambil data langsung dari World Bank…", style = MaterialTheme.typography.bodySmall)
+                    Text(stringResource(R.string.odx_loading_series_label), style = MaterialTheme.typography.bodySmall)
                 }
             }
         } else if (errorMsg != null) {
@@ -728,12 +747,12 @@ fun OpenDataSearchToolView(
                                 MinimalFilterPill(
                                     label = mode.label,
                                     selected = chartMode == mode,
-                                    onClick = { chartMode = mode }
+                                    onClick = { chartModeOrdinal = mode.ordinal }
                                 )
                             }
                         }
                         Text(
-                            text = "${active.points.size} titik data",
+                            text = stringResource(R.string.odx_data_points_format, active.points.size),
                             style = MaterialTheme.typography.labelSmall.merge(TabularNumericStyle),
                             color = MaterialTheme.colorScheme.outline
                         )
@@ -743,19 +762,19 @@ fun OpenDataSearchToolView(
                 item(key = "data_publication_chart") {
                     val comp = compareSeries
                     PublicationTimeSeriesChart(
-                        figureNumber = "Gambar 1.",
+                        figureNumber = stringResource(R.string.odx_figure_one),
                         title = active.indicatorName,
                         subtitle = if (comp != null) {
-                            "Perbandingan ${active.countryName} vs ${comp.countryName} (${active.indicatorCode})"
+                            stringResource(R.string.odx_chart_compare_format, active.countryName, comp.countryName, active.indicatorCode)
                         } else {
-                            "${active.countryName} (${active.indicatorCode})"
+                            stringResource(R.string.odx_chart_single_format, active.countryName, active.indicatorCode)
                         },
                         primaryLabel = active.countryName,
                         primaryPoints = active.points,
                         comparisonLabel = comp?.countryName,
                         comparisonPoints = comp?.points.orEmpty(),
                         chartMode = chartMode,
-                        sourceText = "World Bank Open Data API (${active.indicatorCode})"
+                        sourceText = stringResource(R.string.odx_wb_source_format, active.indicatorCode)
                     )
                 }
 
@@ -772,11 +791,11 @@ fun OpenDataSearchToolView(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         StatMiniCard(
-                            label = "Terbaru (${latest.year})",
+                            label = stringResource(R.string.odx_latest_label_format, latest.year),
                             value = CitationAndStatsUtils.formatCompactNumber(latest.value),
                             sub = if (delta != null) {
                                 val sign = if (delta > 0) "+" else ""
-                                "$sign${CitationAndStatsUtils.formatCompactNumber(delta)} vs ${previous!!.year}"
+                                stringResource(R.string.odx_delta_format, sign, CitationAndStatsUtils.formatCompactNumber(delta), previous!!.year)
                             } else "—",
                             trend = when {
                                 delta == null || delta == 0.0 -> 0
@@ -786,9 +805,9 @@ fun OpenDataSearchToolView(
                             modifier = Modifier.weight(1f)
                         )
                         StatMiniCard(
-                            label = "Rata-rata",
+                            label = stringResource(R.string.odx_average_label),
                             value = CitationAndStatsUtils.formatCompactNumber(meanVal),
-                            sub = "Rentang ${active.points.last().year}–${latest.year}",
+                            sub = stringResource(R.string.odx_range_format, active.points.last().year, latest.year),
                             trend = 0,
                             modifier = Modifier.weight(1f)
                         )
@@ -800,7 +819,7 @@ fun OpenDataSearchToolView(
                     ) {
                         minPt?.let {
                             StatMiniCard(
-                                label = "Terendah (${it.year})",
+                                label = stringResource(R.string.odx_lowest_label_format, it.year),
                                 value = CitationAndStatsUtils.formatCompactNumber(it.value),
                                 sub = active.countryName,
                                 trend = -1,
@@ -809,7 +828,7 @@ fun OpenDataSearchToolView(
                         }
                         maxPt?.let {
                             StatMiniCard(
-                                label = "Tertinggi (${it.year})",
+                                label = stringResource(R.string.odx_highest_label_format, it.year),
                                 value = CitationAndStatsUtils.formatCompactNumber(it.value),
                                 sub = active.countryName,
                                 trend = 1,
@@ -827,7 +846,9 @@ fun OpenDataSearchToolView(
                         OutlinedButton(
                             onClick = {
                                 val csv = buildCsv(active, compareSeries)
-                                copyToClipboard(context, "Data CSV", csv, onShowMessage)
+                                val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                                cm.setPrimaryClip(ClipData.newPlainText(csvClipLabel, csv))
+                                onShowMessage(csvCopiedFormat.format(csvClipLabel))
                             },
                             shape = RoundedCornerShape(12.dp),
                             modifier = Modifier
@@ -836,7 +857,7 @@ fun OpenDataSearchToolView(
                         ) {
                             Icon(Icons.Outlined.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text("Salin CSV")
+                            Text(stringResource(R.string.odx_copy_csv_button))
                         }
                         Button(
                             onClick = {
@@ -855,7 +876,7 @@ fun OpenDataSearchToolView(
                         ) {
                             Icon(Icons.Outlined.Share, contentDescription = null, modifier = Modifier.size(16.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text("Ekspor CSV")
+                            Text(stringResource(R.string.odx_export_csv_button))
                         }
                     }
                 }
@@ -870,10 +891,10 @@ fun OpenDataSearchToolView(
                             .padding(14.dp),
                         verticalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        SectionHeader(title = "Tabel Data Tahunan")
+                        SectionHeader(title = stringResource(R.string.odx_yearly_table_title))
                         Row(modifier = Modifier.fillMaxWidth()) {
                             Text(
-                                text = "Tahun",
+                                text = stringResource(R.string.odx_year_header),
                                 style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
                                 modifier = Modifier.weight(0.9f)
                             )
