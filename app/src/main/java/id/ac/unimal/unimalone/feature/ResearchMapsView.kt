@@ -56,6 +56,10 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.annotation.StringRes
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.ui.res.stringResource
+import com.example.R
 import id.ac.unimal.unimalone.design.rememberSaveableScrollState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -96,11 +100,11 @@ import kotlin.math.ln
 import kotlin.math.max
 import kotlin.math.sqrt
 
-private enum class ResearchMapTab(val label: String) {
-    SEED_MAP("Seed Paper"),
-    TOPIC_BUBBLES("Peta Topik"),
-    IMPACT_METRICS("Metrik Dampak"),
-    VOS_VIEWER("VOSviewer JSON")
+private enum class ResearchMapTab(@StringRes val labelRes: Int) {
+    SEED_MAP(R.string.rmx_tab_seed),
+    TOPIC_BUBBLES(R.string.rmx_tab_topics),
+    IMPACT_METRICS(R.string.rmx_tab_impact),
+    VOS_VIEWER(R.string.rmx_tab_vos)
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -113,11 +117,24 @@ fun ResearchMapsView(
     val context = LocalContext.current
     val semantic = LocalSemanticColors.current
     val scope = rememberCoroutineScope()
+    val jsonReadFailedMsg = stringResource(R.string.rmx_json_read_failed_msg)
+    val vosInvalidMsg = stringResource(R.string.rmx_vos_invalid_msg)
+    val sentToCitationMsg = stringResource(R.string.rmx_sent_to_citation_msg)
+    val exportSeedTitleFormat = stringResource(R.string.rmx_export_seed_title_format)
+    val exportSeedSubtitleFormat = stringResource(R.string.rmx_export_seed_subtitle_format)
+    val exportSeedFootnote = stringResource(R.string.rmx_export_seed_footnote)
+    val exportTopicTitleFormat = stringResource(R.string.rmx_export_topic_title_format)
+    val exportTopicSubtitleFormat = stringResource(R.string.rmx_export_topic_subtitle_format)
+    val exportTopicFootnote = stringResource(R.string.rmx_export_topic_footnote)
+    val exportVosSubtitleFormat = stringResource(R.string.rmx_export_vos_subtitle_format)
+    val exportVosFootnote = stringResource(R.string.rmx_export_vos_footnote)
+    val worksCountFormat = stringResource(R.string.rmx_works_count_format)
 
-    var activeTab by remember { mutableStateOf(ResearchMapTab.SEED_MAP) }
+    var activeTabOrdinal by rememberSaveable { mutableIntStateOf(ResearchMapTab.SEED_MAP.ordinal) }
+    val activeTab = ResearchMapTab.entries.getOrElse(activeTabOrdinal) { ResearchMapTab.SEED_MAP }
     var query by rememberSaveable { mutableStateOf("") }
     var isLoading by rememberSaveable { mutableStateOf(false) }
-    var errorMsg by remember { mutableStateOf<String?>(null) }
+    var errorMsg by rememberSaveable { mutableStateOf<String?>(null) }
 
     var seedMap by remember { mutableStateOf<SeedPaperMapResult?>(null) }
     var topicBubbles by remember { mutableStateOf<List<TopicBubbleItem>>(emptyList()) }
@@ -135,7 +152,7 @@ fun ResearchMapsView(
                 BibliometricsEngine.parseVosViewerJson(raw).getOrThrow()
             }.onSuccess { net ->
                 vosNetwork = net
-                activeTab = ResearchMapTab.VOS_VIEWER
+                activeTabOrdinal = ResearchMapTab.VOS_VIEWER.ordinal
                 isSampleActive = true
                 errorMsg = null
             }.onFailure { err ->
@@ -156,7 +173,7 @@ fun ResearchMapsView(
             toolId = "RESEARCH_MAPS",
             toolTitle = "Peta Riset & Metrik",
             category = "Data Terbuka, Berita & Peta Riset",
-            structuredInputs = "Tab=${activeTab.label}, Kueri='$query'",
+            structuredInputs = "Tab=${stringResource(activeTab.labelRes)}, Kueri='$query'",
             computedOutputs = buildString {
                 seedMap?.let { appendLine("Seed Map: ${it.seed.title}, Node=${it.nodes.size}, Edge=${it.edges.size}") }
                 if (topicBubbles.isNotEmpty()) appendLine("Topik Bubble: ${topicBubbles.size} klaster")
@@ -176,12 +193,12 @@ fun ResearchMapsView(
             val res = withContext(Dispatchers.IO) {
                 runCatching {
                     val txt = context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
-                        ?: error("Tidak dapat membaca file JSON.")
+                        ?: error(jsonReadFailedMsg)
                     BibliometricsEngine.parseVosViewerJson(txt).getOrThrow()
                 }
             }
             res.onSuccess { vosNetwork = it }
-                .onFailure { errorMsg = it.message ?: "File VOSviewer tidak valid." }
+                .onFailure { errorMsg = it.message ?: vosInvalidMsg }
             isLoading = false
         }
     }
@@ -198,9 +215,9 @@ fun ResearchMapsView(
             ) {
                 ResearchMapTab.entries.forEach { tab ->
                     MinimalFilterPill(
-                        label = tab.label,
+                        label = stringResource(tab.labelRes),
                         selected = activeTab == tab,
-                        onClick = { activeTab = tab; errorMsg = null }
+                        onClick = { activeTabOrdinal = tab.ordinal; errorMsg = null }
                     )
                 }
             }
@@ -210,9 +227,9 @@ fun ResearchMapsView(
             item(key = "rm_search") {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     val hint = when (activeTab) {
-                        ResearchMapTab.SEED_MAP -> "DOI (10.xxxx/...) atau judul makalah acuan"
-                        ResearchMapTab.TOPIC_BUBBLES -> "Kata kunci topik (mis. stunting aceh, machine learning)"
-                        ResearchMapTab.IMPACT_METRICS -> "Nama penulis atau topik untuk metrik h/g/m/e/AWCR"
+                        ResearchMapTab.SEED_MAP -> stringResource(R.string.rmx_hint_seed)
+                        ResearchMapTab.TOPIC_BUBBLES -> stringResource(R.string.rmx_hint_topics)
+                        ResearchMapTab.IMPACT_METRICS -> stringResource(R.string.rmx_hint_impact)
                         ResearchMapTab.VOS_VIEWER -> ""
                     }
                     TextField(
@@ -260,7 +277,7 @@ fun ResearchMapsView(
                             Icon(Icons.Outlined.Search, contentDescription = null, modifier = Modifier.size(18.dp))
                         }
                         Spacer(Modifier.width(8.dp))
-                        Text(if (isLoading) "Mengambil data OpenAlex..." else "Bangun Peta dari OpenAlex")
+                        Text(stringResource(if (isLoading) R.string.rmx_loading_openalex else R.string.rmx_build_map_button))
                     }
                 }
             }
@@ -273,7 +290,7 @@ fun ResearchMapsView(
                 ) {
                     Icon(Icons.Outlined.FolderOpen, contentDescription = null, modifier = Modifier.size(18.dp))
                     Spacer(Modifier.width(8.dp))
-                    Text("Pilih File Jaringan VOSviewer (.json)")
+                    Text(stringResource(R.string.rmx_vos_pick_button))
                 }
             }
         }
@@ -301,16 +318,16 @@ fun ResearchMapsView(
                 if (map != null) {
                     item(key = "seed_canvas") {
                         InteractiveNetworkCanvas(
-                            title = "Peta Seed-Paper (Prior → Seed → Derivative)",
+                            title = stringResource(R.string.rmx_seed_canvas_title),
                             nodes = map.nodes,
                             edges = map.edges,
                             onExport = {
                                 exportScene = BibliometricsEngine.buildNetworkScene(
-                                    title = "Seed-Paper Map: ${map.seed.title.take(32)}",
-                                    subtitle = "${map.nodes.size} karya · OpenAlex API",
+                                    title = exportSeedTitleFormat.format(map.seed.title.take(32)),
+                                    subtitle = exportSeedSubtitleFormat.format(map.nodes.size),
                                     nodes = map.nodes,
                                     edges = map.edges,
-                                    sourceFootnote = "Sumber: OpenAlex Graph API (https://api.openalex.org)."
+                                    sourceFootnote = exportSeedFootnote,
                                 )
                             }
                         )
@@ -329,7 +346,7 @@ fun ResearchMapsView(
                             ) {
                                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                     Text(
-                                        text = "${node.role} · ${if (node.year > 0) node.year else "t.t."} · ${node.citations} sitasi",
+                                        text = stringResource(R.string.rmx_node_meta_format, node.role, if (node.year > 0) node.year.toString() else stringResource(R.string.rmx_year_unknown), node.citations),
                                         style = MaterialTheme.typography.labelSmall,
                                         color = MaterialTheme.colorScheme.primary
                                     )
@@ -347,11 +364,11 @@ fun ResearchMapsView(
                                                 doi = node.doi.orEmpty()
                                             )
                                         )
-                                        onShowMessage("Dikirim ke Generator Sitasi.")
+                                        onShowMessage(sentToCitationMsg)
                                     },
                                     modifier = Modifier.heightIn(min = 48.dp)
                                 ) {
-                                    Icon(Icons.Outlined.FormatQuote, contentDescription = "Kirim ke sitasi", modifier = Modifier.size(16.dp))
+                                    Icon(Icons.Outlined.FormatQuote, contentDescription = stringResource(R.string.rmx_send_to_citation_cd), modifier = Modifier.size(16.dp))
                                 }
                             }
                         }
@@ -364,20 +381,20 @@ fun ResearchMapsView(
                     item(key = "topic_canvas") {
                         val bibNodes = remember(topicBubbles) {
                             topicBubbles.map {
-                                BibWorkNode(it.id, it.label, 0, it.worksCount, 1, "${it.worksCount} karya", role = "Topik", x = it.x, y = it.y, cluster = it.cluster)
+                                BibWorkNode(it.id, it.label, 0, it.worksCount, 1, worksCountFormat.format(it.worksCount), role = "Topik", x = it.x, y = it.y, cluster = it.cluster)
                             }
                         }
                         InteractiveNetworkCanvas(
-                            title = "Distribusi Klaster Topik OpenAlex",
+                            title = stringResource(R.string.rmx_topic_canvas_title),
                             nodes = bibNodes,
                             edges = emptyList(),
                             onExport = {
                                 exportScene = BibliometricsEngine.buildNetworkScene(
-                                    title = "Peta Topik: ${query.take(28)}",
-                                    subtitle = "${bibNodes.size} topik utama OpenAlex",
+                                    title = exportTopicTitleFormat.format(query.take(28)),
+                                    subtitle = exportTopicSubtitleFormat.format(bibNodes.size),
                                     nodes = bibNodes,
                                     edges = emptyList(),
-                                    sourceFootnote = "Sumber: OpenAlex group_by=primary_topic.id."
+                                    sourceFootnote = exportTopicFootnote,
                                 )
                             }
                         )
@@ -395,7 +412,7 @@ fun ResearchMapsView(
                             ) {
                                 Text(t.label, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f), maxLines = 2)
                                 Text(
-                                    "${t.worksCount} karya",
+                                    worksCountFormat.format(t.worksCount),
                                     style = MaterialTheme.typography.labelLarge.merge(TabularNumericStyle),
                                     color = MaterialTheme.colorScheme.primary
                                 )
@@ -416,10 +433,10 @@ fun ResearchMapsView(
                             modifier = Modifier.fillMaxWidth()
                         ) {
                             Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                                Text("Metrik Dampak (gaya Publish or Perish)", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
+                                Text(stringResource(R.string.rmx_impact_title), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
                                 FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    MetricChip("Karya", "${m.papersCount}")
-                                    MetricChip("Total Sitasi", "${m.totalCitations}")
+                                    MetricChip(stringResource(R.string.rmx_metric_works), "${m.papersCount}")
+                                    MetricChip(stringResource(R.string.rmx_metric_total_citations), "${m.totalCitations}")
                                     MetricChip("h-index", "${m.hIndex}")
                                     MetricChip("g-index", "${m.gIndex}")
                                     MetricChip("m-quotient", BibliometricsEngine.formatDecimal(m.mQuotient))
@@ -428,7 +445,7 @@ fun ResearchMapsView(
                                     MetricChip("AWCR", BibliometricsEngine.formatDecimal(m.awcr))
                                 }
                                 Text(
-                                    "Rentang aktif: ${m.spanYears} tahun · Rata-rata: ${BibliometricsEngine.formatDecimal(m.meanCitations)} sitasi/karya.",
+                                    stringResource(R.string.rmx_impact_summary_format, m.spanYears, BibliometricsEngine.formatDecimal(m.meanCitations)),
                                     style = MaterialTheme.typography.bodySmall,
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -462,16 +479,16 @@ fun ResearchMapsView(
                 if (vn != null) {
                     item(key = "vos_canvas") {
                         InteractiveNetworkCanvas(
-                            title = "VOSviewer (${vn.nodes.size} simpul · ${vn.clusterCount} klaster · ${vn.edges.size} relasi)",
+                            title = stringResource(R.string.rmx_vos_canvas_title_format, vn.nodes.size, vn.clusterCount, vn.edges.size),
                             nodes = vn.nodes,
                             edges = vn.edges,
                             onExport = {
                                 exportScene = BibliometricsEngine.buildNetworkScene(
                                     title = "VOSviewer Network",
-                                    subtitle = "${vn.nodes.size} simpul · ${vn.clusterCount} klaster",
+                                    subtitle = exportVosSubtitleFormat.format(vn.nodes.size, vn.clusterCount),
                                     nodes = vn.nodes,
                                     edges = vn.edges,
-                                    sourceFootnote = "Sumber: Impor file jaringan VOSviewer JSON."
+                                    sourceFootnote = exportVosFootnote,
                                 )
                             }
                         )
@@ -479,7 +496,7 @@ fun ResearchMapsView(
                 } else {
                     item(key = "vos_hint") {
                         Text(
-                            "Pilih file jaringan resmi VOSviewer (.json) untuk menampilkan peta simpul interaktif yang bisa di-zoom dan diekspor ke SVG/PDF/PNG.",
+                            stringResource(R.string.rmx_vos_hint),
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -525,7 +542,8 @@ private fun InteractiveNetworkCanvas(
     val labelColor = MaterialTheme.colorScheme.onSurface
     val hintColor = MaterialTheme.colorScheme.onSurfaceVariant
     var scale by rememberSaveable { mutableFloatStateOf(1f) }
-    var offset by remember { mutableStateOf(Offset.Zero) }
+    var offsetX by rememberSaveable { mutableFloatStateOf(0f) }
+    var offsetY by rememberSaveable { mutableFloatStateOf(0f) }
     val palette = remember {
         listOf(
             Color(0xFF0072B2),
@@ -560,7 +578,7 @@ private fun InteractiveNetworkCanvas(
             ) {
                 Icon(Icons.Outlined.Download, contentDescription = null, modifier = Modifier.size(16.dp))
                 Spacer(Modifier.width(4.dp))
-                Text("Ekspor")
+                Text(stringResource(R.string.rmx_export_button))
             }
         }
         Box(
@@ -573,7 +591,8 @@ private fun InteractiveNetworkCanvas(
                 .pointerInput(Unit) {
                     detectTransformGestures { _, pan, zoom, _ ->
                         scale = (scale * zoom).coerceIn(0.8f, 4.0f)
-                        offset += pan
+                        offsetX += pan.x
+                        offsetY += pan.y
                     }
                 }
         ) {
@@ -585,7 +604,7 @@ private fun InteractiveNetworkCanvas(
                 fun mapPt(nx: Double, ny: Double): Offset {
                     val bx = (pad + nx.toFloat() * w) - size.width / 2f
                     val by = (pad + ny.toFloat() * h) - size.height / 2f
-                    return Offset(size.width / 2f + bx * scale + offset.x, size.height / 2f + by * scale + offset.y)
+                    return Offset(size.width / 2f + bx * scale + offsetX, size.height / 2f + by * scale + offsetY)
                 }
 
                 edges.forEach { e ->
@@ -612,7 +631,7 @@ private fun InteractiveNetworkCanvas(
                 }
             }
             Text(
-                "Cubit untuk zoom · Geser untuk pan",
+                stringResource(R.string.rmx_canvas_hint),
                 style = MaterialTheme.typography.labelSmall,
                 color = hintColor,
                 modifier = Modifier.align(Alignment.BottomEnd).padding(8.dp)
