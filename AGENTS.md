@@ -61,6 +61,6 @@ Taruh komentar tepat di bawah deklarasi `<?xml ...?>` (atau di baris paling atas
 
 ## Pemeliharaan README Otomatis (Wajib Dievaluasi)
 - Setiap agen yang membaca, menyunting, atau menyelesaikan PR di repositori ini wajib memuat dan mengevaluasi [`.agents/skills/repo-readme/SKILL.md`](.agents/skills/repo-readme/SKILL.md), termasuk sidik jari suara dan matriks `MUST UPDATE` / `SKIP` di dalamnya.
-- Bila perubahan menyangkut fitur, arsitektur, SDK/ABI, perintah build/test, izin, keamanan/privasi, disclaimer, lisensi, atau artefak rilis, perbarui `README.md` dan pasangan `.github/assets/*-dark.svg` + `*-light.svg` yang terpengaruh **di commit/PR yang sama**, dengan tetap menjaga suara Epistolary (`aku`/`kamu`, puitis yang tenang) dan palet `DESIGN.md`.
+- Bila perubahan menyangkut fitur, arsitektur, SDK/ABI, perintah build/test, izin, keamanan/privasi, disclaimer, lisensi, atau artefak rilis, perbarui `README.md` dan pasangan `.github/assets/*-dark.svg` + `*-light.svg` yang terpengaruh **di commit/PR yang sama**, dengan tetap menjaga suara Epistolary (sapaan `kamu`, aplikasi disebut `Unimal One` atau `ia`, tanpa kata `aku`, puitis yang tenang) dan palet `DESIGN.md`.
 - Perubahan internal trivial dengan perilaku terdokumentasi yang sama tidak perlu mengubah README; catat `README: N/A (<alasan>)` di ringkasan PR.
 - Aturan ini melengkapi, tidak menggantikan, aturan header lisensi dan isolasi data sintetis di atas.

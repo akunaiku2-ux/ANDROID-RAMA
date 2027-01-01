@@ -147,6 +147,19 @@ jobs:
           if re.search(r'\.(?:mp4|mov|webm|gif)\b', clean, re.I):
               errors.append('README.md: video/GIF embed is not allowed by this design system')
 
+          # 9: README voice rules. The word "aku" is banned outright (whole word only,
+          # so words like "saku" or "berlaku" are not flagged). Colons are banned in
+          # prose, but URLs, HTML tags, and inline code are exempt because their syntax
+          # needs the colon. Fenced code was already removed above.
+          for lineno, line in enumerate(clean.splitlines(), 1):
+              if re.search(r'\baku\b', line, re.I):
+                  errors.append(f'README.md: line {lineno} uses the banned word "aku"')
+              prose = re.sub(r'https?://\S+', '', line)
+              prose = re.sub(r'<[^>]+>', '', prose)
+              prose = re.sub(r'`[^`]*`', '', prose)
+              if ':' in prose:
+                  errors.append(f'README.md: line {lineno} has a colon in prose (titik dua is banned)')
+
           for err in errors:
               print(f'::error::{err}')
           if errors:
