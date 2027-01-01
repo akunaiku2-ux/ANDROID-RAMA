@@ -91,7 +91,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.saveable.SaveableStateProvider
+import androidx.navigation.compose.rememberSaveableStateHolder
 import id.ac.unimal.unimalone.design.rememberSaveableScrollState
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -359,6 +359,7 @@ fun AcademicToolsScreen(
     } else null
 
     var activeTool by rememberSaveable { mutableStateOf<StudentTool?>(null) }
+    val toolSaveableStateHolder = rememberSaveableStateHolder()
     var searchQuery by rememberSaveable { mutableStateOf("") }
     var selectedDomainFilter by rememberSaveable { mutableStateOf<ToolAccentDomain?>(null) }
     var showOnlyFavorites by rememberSaveable { mutableStateOf(false) }
@@ -502,7 +503,7 @@ fun AcademicToolsScreen(
         ) {
             CompositionLocalProvider(LocalIsSampleDataActive provides (isSampleActive && !isLiveSourceTool)) {
               // Keyed saveable registry: each tool's field state survives switching tools, rotation, and process death.
-              SaveableStateProvider(currentTool.name) {
+              toolSaveableStateHolder.saveableState(currentTool.name) {
                 when (currentTool) {
                     StudentTool.JOURNALS -> JournalMultiSourceView(
                         apiKeyVault = apiKeyVault,
