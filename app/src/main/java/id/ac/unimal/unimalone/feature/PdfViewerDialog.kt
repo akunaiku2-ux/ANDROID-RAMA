@@ -26,6 +26,10 @@ import android.util.LruCache
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.expandIn
+import androidx.compose.animation.shrinkOut
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -47,8 +51,9 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -59,6 +64,8 @@ import androidx.compose.material.icons.outlined.LightMode
 import androidx.compose.material.icons.outlined.Print
 import androidx.compose.material.icons.outlined.Share
 import id.ac.unimal.unimalone.design.UnimalIconSize
+import androidx.compose.ui.res.stringResource
+import com.example.R
 import id.ac.unimal.unimalone.design.UnimalIcons
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -85,13 +92,14 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.asImageBitmap
@@ -111,6 +119,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.FileProvider
 import id.ac.unimal.unimalone.app.ExternalIntentHelper
+import id.ac.unimal.unimalone.design.LocalReducedMotion
 import id.ac.unimal.unimalone.design.TabularNumericStyle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -122,9 +131,11 @@ import java.io.FileInputStream
 import java.io.FileOutputStream
 import kotlin.math.abs
 import kotlin.math.roundToInt
+import androidx.compose.foundation.layout.heightIn
 
 private const val PDF_PREFS_NAME = "rama_pdf_prefs"
 private const val PDF_DARK_MODE_KEY = "night_invert_enabled"
+private const val PDF_GESTURE_HINT_KEY = "gesture_hint_shown"
 
 private val NightInvertColorFilter = ColorFilter.colorMatrix(
     ColorMatrix(
@@ -242,7 +253,7 @@ private fun printPdfFile(context: Context, file: File) {
                 }
                 callback.onWriteFinished(arrayOf(PageRange.ALL_PAGES))
             } catch (e: Exception) {
-                callback.onWriteFailed(e.message)
+                callback.onWriteFailed(context.getString(R.string.pdf_print_failed))
             }
         }
     }
@@ -253,15 +264,25 @@ private fun printPdfFile(context: Context, file: File) {
  * Best-effort plain ASCII/literal text scan inside PDF stream bytes (uncompressed text runs only).
  * Honestly reports when text cannot be extracted from compressed or scanned PDFs.
  */
-private suspend fun searchUncompressedPdfText(file: File, query: String): Pair<Int, String> =
+private data class PdfSearchLabels(
+    val emptyQuery: String,
+    val tooLarge: String,
+    val readFailed: String,
+    val compressed: String,
+    val foundTemplate: String,
+    val notFoundTemplate: String,
+    val compressedNote: String
+)
+
+private suspend fun searchUncompressedPdfText(file: File, query: String, labels: PdfSearchLabels): Pair<Int, String> =
     withContext(Dispatchers.IO) {
         val needle = query.trim().lowercase()
-        if (needle.isEmpty()) return@withContext 0 to "Masukkan kata kunci pencarian."
+        if (needle.isEmpty()) return@withContext 0 to labels.emptyQuery
         if (file.length() > 16L * 1024L * 1024L) {
-            return@withContext 0 to "Ukuran PDF > 16 MB; gunakan aplikasi pembaca eksternal untuk pencarian penuh."
+            return@withContext 0 to labels.tooLarge
         }
         val bytes = runCatching { file.readBytes() }.getOrNull()
-            ?: return@withContext 0 to "Gagal membaca file PDF."
+            ?: return@withContext 0 to labels.readFailed
         val latin = String(bytes, Charsets.ISO_8859_1)
         val hasFlate = latin.contains("/FlateDecode")
         val literalText = Regex("""\(([^()\\]{2,120})\)""")
@@ -269,7 +290,7 @@ private suspend fun searchUncompressedPdfText(file: File, query: String): Pair<I
             .map { it.groupValues[1] }
             .joinToString(" ")
         if (literalText.isBlank() && hasFlate) {
-            return@withContext 0 to "PDF menggunakan kompresi aliran/scan gambar; pencarian cepat tidak mendeteksi teks terbuka. Gunakan fitur Ringkas AI atau buka di aplikasi eksternal."
+            return@withContext 0 to labels.compressed
         }
         val lower = literalText.lowercase()
         var idx = 0
@@ -282,13 +303,43 @@ private suspend fun searchUncompressedPdfText(file: File, query: String): Pair<I
             if (count >= 500) break
         }
         val msg = if (count > 0) {
-            "Ditemukan ~$count kecocokan teks literal untuk \"$query\"."
+            String.format(labels.foundTemplate, count, query)
         } else {
-            val note = if (hasFlate) " (Sebagian isi PDF terkompresi/scan; buka eksternal untuk pencarian penuh.)" else ""
-            "Tidak ditemukan kecocokan teks literal untuk \"$query\".$note"
+            val note = if (hasFlate) labels.compressedNote else ""
+            String.format(labels.notFoundTemplate, query) + note
         }
         count to msg
     }
+
+@Composable
+private fun PreviewCloseButton(onClick: () -> Unit, contentDescription: String, testTag: String) {
+    IconButton(
+        onClick = onClick,
+        modifier = Modifier.size(48.dp).testTag(testTag)
+    ) {
+        Icon(UnimalIcons.Close, contentDescription = contentDescription, modifier = Modifier.size(UnimalIconSize.Lg))
+    }
+}
+
+@Composable
+private fun PreviewTopAction(
+    icon: ImageVector,
+    contentDescription: String,
+    testTag: String,
+    largeIcon: Boolean = false,
+    onClick: () -> Unit
+) {
+    IconButton(
+        onClick = onClick,
+        modifier = Modifier.size(48.dp).testTag(testTag)
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = contentDescription,
+            modifier = if (largeIcon) Modifier.size(UnimalIconSize.Lg) else Modifier
+        )
+    }
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -298,27 +349,42 @@ fun PdfViewerDialog(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    val reducedMotion = LocalReducedMotion.current
     val prefs = remember(context) { context.getSharedPreferences(PDF_PREFS_NAME, Context.MODE_PRIVATE) }
     val pageKey = remember(file.absolutePath) { "last_page_${file.absolutePath.hashCode()}" }
     val initialSavedPage = remember(pageKey) { prefs.getInt(pageKey, 0).coerceAtLeast(0) }
 
-    val listState = rememberLazyListState()
+    val listState = rememberSaveable(saver = LazyListState.Saver) { LazyListState() }
 
-    var errorMsg by remember { mutableStateOf<String?>(null) }
-    var isOpening by remember { mutableStateOf(true) }
+    var errorMsg by rememberSaveable { mutableStateOf<String?>(null) }
+    var isOpening by rememberSaveable { mutableStateOf(true) }
     var session by remember { mutableStateOf<PdfSession?>(null) }
-    var restoredInitialPage by remember(file) { mutableStateOf(false) }
+    var restoredInitialPage by rememberSaveable(file) { mutableStateOf(false) }
 
-    var scale by remember { mutableFloatStateOf(1f) }
-    var offset by remember { mutableStateOf(Offset.Zero) }
-    var showJumpDialog by remember { mutableStateOf(false) }
-    var showSliderBar by remember { mutableStateOf(false) }
+    var scale by rememberSaveable { mutableFloatStateOf(1f) }
+    var offsetX by rememberSaveable { mutableFloatStateOf(0f) }
+    var offsetY by rememberSaveable { mutableFloatStateOf(0f) }
+    var showJumpDialog by rememberSaveable { mutableStateOf(false) }
+    var showSliderBar by rememberSaveable { mutableStateOf(false) }
     var nightInvert by remember { mutableStateOf(prefs.getBoolean(PDF_DARK_MODE_KEY, false)) }
 
-    var showSearchBar by remember { mutableStateOf(false) }
-    var searchQuery by remember { mutableStateOf("") }
+    var showSearchBar by rememberSaveable { mutableStateOf(false) }
+    var searchQuery by rememberSaveable { mutableStateOf("") }
     var searchStatus by remember { mutableStateOf<String?>(null) }
-    var isSearchingText by remember { mutableStateOf(false) }
+    val pdfSearchLabels = PdfSearchLabels(
+        emptyQuery = stringResource(R.string.pdf_search_empty),
+        tooLarge = stringResource(R.string.pdf_search_too_large),
+        readFailed = stringResource(R.string.pdf_search_read_failed),
+        compressed = stringResource(R.string.pdf_search_compressed),
+        foundTemplate = stringResource(R.string.pdf_search_found),
+        notFoundTemplate = stringResource(R.string.pdf_search_not_found),
+        compressedNote = stringResource(R.string.pdf_search_compressed_note)
+    )
+    var showGestureHint by remember(file) {
+        mutableStateOf(!prefs.getBoolean(PDF_GESTURE_HINT_KEY, false))
+    }
+    val pdfOpenFailedText = stringResource(R.string.pdf_open_failed)
+    var isSearchingText by rememberSaveable { mutableStateOf(false) }
 
     val currentPage by remember {
         derivedStateOf { (listState.firstVisibleItemIndex + 1).coerceAtLeast(1) }
@@ -347,7 +413,7 @@ fun PdfViewerDialog(
                 listState.scrollToItem(initialSavedPage)
             }
         }.onFailure {
-            errorMsg = "Gagal membuka dokumen PDF. File mungkin rusak atau bukan PDF valid."
+            errorMsg = pdfOpenFailedText
         }
         isOpening = false
     }
@@ -368,21 +434,21 @@ fun PdfViewerDialog(
 
     fun resetZoom() {
         scale = 1f
-        offset = Offset.Zero
+        offsetX = 0f
+        offsetY = 0f
     }
 
     fun setZoom(nextZoom: Float, maxPanX: Float, maxPanY: Float) {
         val clamped = nextZoom.coerceIn(1f, 4.5f)
         scale = clamped
         if (clamped <= 1.01f) {
-            offset = Offset.Zero
+            offsetX = 0f
+            offsetY = 0f
         } else {
             val limX = ((clamped - 1f) * maxPanX).coerceAtLeast(0f)
             val limY = ((clamped - 1f) * maxPanY).coerceAtLeast(0f)
-            offset = Offset(
-                x = offset.x.coerceIn(-limX, limX),
-                y = offset.y.coerceIn(-limY, limY)
-            )
+            offsetX = offsetX.coerceIn(-limX, limX)
+            offsetY = offsetY.coerceIn(-limY, limY)
         }
     }
 
@@ -407,7 +473,7 @@ fun PdfViewerDialog(
                             val total = session?.pageCount ?: 0
                             if (total > 0) {
                                 Text(
-                                    text = "Halaman $currentPage dari $total · ${(scale * 100).roundToInt()}%",
+                                    text = stringResource(R.string.pdf_page_indicator, currentPage, total, (scale * 100).roundToInt()),
                                     style = MaterialTheme.typography.labelSmall.merge(TabularNumericStyle),
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
@@ -415,24 +481,20 @@ fun PdfViewerDialog(
                         }
                     },
                     navigationIcon = {
-                        IconButton(
+                        PreviewCloseButton(
                             onClick = onDismiss,
-                            modifier = Modifier
-                                .size(48.dp)
-                                .testTag("pdf_close_button")
-                        ) {
-                            Icon(UnimalIcons.Close, contentDescription = "Tutup pembaca PDF", modifier = Modifier.size(UnimalIconSize.Lg))
-                        }
+                            contentDescription = stringResource(R.string.pdf_close_cd),
+                            testTag = "pdf_close_button"
+                        )
                     },
                     actions = {
-                        IconButton(
-                            onClick = { showSearchBar = !showSearchBar },
-                            modifier = Modifier
-                                .size(48.dp)
-                                .testTag("pdf_search_toggle_button")
-                        ) {
-                            Icon(UnimalIcons.Search, contentDescription = "Cari teks di PDF", modifier = Modifier.size(UnimalIconSize.Lg))
-                        }
+                        PreviewTopAction(
+                            icon = UnimalIcons.Search,
+                            contentDescription = stringResource(R.string.pdf_search_cd),
+                            testTag = "pdf_search_toggle_button",
+                            largeIcon = true,
+                            onClick = { showSearchBar = !showSearchBar }
+                        )
                         IconButton(
                             onClick = {
                                 val next = !nightInvert
@@ -445,42 +507,33 @@ fun PdfViewerDialog(
                         ) {
                             Icon(
                                 imageVector = if (nightInvert) Icons.Outlined.LightMode else Icons.Outlined.DarkMode,
-                                contentDescription = if (nightInvert) "Mode baca terang" else "Mode baca gelap/invert"
+                                contentDescription = if (nightInvert) stringResource(R.string.pdf_light_mode_cd) else stringResource(R.string.pdf_dark_mode_cd)
                             )
                         }
-                        IconButton(
-                            onClick = { shareBinaryFile(context, file, "application/pdf") },
-                            modifier = Modifier
-                                .size(48.dp)
-                                .testTag("pdf_share_button")
-                        ) {
-                            Icon(Icons.Outlined.Share, contentDescription = "Bagikan PDF")
-                        }
-                        IconButton(
-                            onClick = { printPdfFile(context, file) },
-                            modifier = Modifier
-                                .size(48.dp)
-                                .testTag("pdf_print_button")
-                        ) {
-                            Icon(Icons.Outlined.Print, contentDescription = "Cetak PDF")
-                        }
-                        IconButton(
+                        PreviewTopAction(
+                            icon = Icons.Outlined.Share,
+                            contentDescription = stringResource(R.string.pdf_share_cd),
+                            testTag = "pdf_share_button",
+                            onClick = { shareBinaryFile(context, file, "application/pdf") }
+                        )
+                        PreviewTopAction(
+                            icon = Icons.Outlined.Print,
+                            contentDescription = stringResource(R.string.pdf_print_cd),
+                            testTag = "pdf_print_button",
+                            onClick = { printPdfFile(context, file) }
+                        )
+                        PreviewTopAction(
+                            icon = Icons.AutoMirrored.Outlined.OpenInNew,
+                            contentDescription = stringResource(R.string.pdf_open_external_cd),
+                            testTag = "pdf_open_external_button",
                             onClick = {
                                 ExternalIntentHelper.openDocumentViaFileProvider(
                                     context,
                                     file,
                                     "application/pdf"
                                 )
-                            },
-                            modifier = Modifier
-                                .size(48.dp)
-                                .testTag("pdf_open_external_button")
-                        ) {
-                            Icon(
-                                Icons.AutoMirrored.Outlined.OpenInNew,
-                                contentDescription = "Buka di aplikasi PDF eksternal"
-                            )
-                        }
+                            }
+                        )
                     }
                 )
             }
@@ -492,9 +545,56 @@ fun PdfViewerDialog(
                         if (nightInvert) Color(0xFF141416)
                         else MaterialTheme.colorScheme.surfaceContainerHighest
                     )
+                    .imePadding()
                     .padding(padding)
             ) {
-                AnimatedVisibility(visible = showSearchBar) {
+                AnimatedVisibility(
+                    visible = showGestureHint && session != null,
+                    enter = if (reducedMotion) EnterTransition.None else fadeIn() + expandIn(),
+                    exit = if (reducedMotion) ExitTransition.None else fadeOut() + shrinkOut()
+                ) {
+                    Surface(
+                        color = MaterialTheme.colorScheme.surfaceContainer,
+                        tonalElevation = 2.dp
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 12.dp, vertical = 8.dp),
+                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                        ) {
+                            Text(
+                                text = stringResource(R.string.pdf_gesture_hint_title),
+                                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold)
+                            )
+                            Text(
+                                text = stringResource(R.string.pdf_gesture_hint_body),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.End
+                            ) {
+                                TextButton(
+                                    onClick = {
+                                        prefs.edit().putBoolean(PDF_GESTURE_HINT_KEY, true).apply()
+                                        showGestureHint = false
+                                    },
+                                    modifier = Modifier.heightIn(min = 48.dp).testTag("pdf_gesture_hint_ok_button")
+                                ) {
+                                    Text(stringResource(R.string.pdf_gesture_hint_ok))
+                                }
+                            }
+                        }
+                    }
+                }
+
+                AnimatedVisibility(
+                    visible = showSearchBar,
+                    enter = if (reducedMotion) EnterTransition.None else fadeIn() + expandIn(),
+                    exit = if (reducedMotion) ExitTransition.None else fadeOut() + shrinkOut()
+                ) {
                     Surface(
                         color = MaterialTheme.colorScheme.surfaceContainer,
                         tonalElevation = 2.dp
@@ -512,14 +612,14 @@ fun PdfViewerDialog(
                                 OutlinedTextField(
                                     value = searchQuery,
                                     onValueChange = { searchQuery = it },
-                                    placeholder = { Text("Cari kata dalam teks PDF…") },
+                                    placeholder = { Text(stringResource(R.string.pdf_search_hint)) },
                                     singleLine = true,
                                     keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                                     keyboardActions = KeyboardActions(onSearch = {
                                         if (searchQuery.isNotBlank()) {
                                             scope.launch {
                                                 isSearchingText = true
-                                                val (_, msg) = searchUncompressedPdfText(file, searchQuery)
+                                                val (_, msg) = searchUncompressedPdfText(file, searchQuery, pdfSearchLabels)
                                                 searchStatus = msg
                                                 isSearchingText = false
                                             }
@@ -534,14 +634,14 @@ fun PdfViewerDialog(
                                     onClick = {
                                         scope.launch {
                                             isSearchingText = true
-                                            val (_, msg) = searchUncompressedPdfText(file, searchQuery)
+                                            val (_, msg) = searchUncompressedPdfText(file, searchQuery, pdfSearchLabels)
                                             searchStatus = msg
                                             isSearchingText = false
                                         }
                                     },
-                                    modifier = Modifier.testTag("pdf_search_run_button")
+                                    modifier = Modifier.testTag("pdf_search_run_button").heightIn(min = 48.dp)
                                 ) {
-                                    Text(if (isSearchingText) "…" else "Cari")
+                                    Text(if (isSearchingText) "…" else stringResource(R.string.pdf_search_run))
                                 }
                             }
                             searchStatus?.let {
@@ -585,7 +685,7 @@ fun PdfViewerDialog(
                                 ) {
                                     CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
                                     Text(
-                                        text = "Membuka dokumen…",
+                                        text = stringResource(R.string.pdf_opening),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant
                                     )
@@ -623,10 +723,8 @@ fun PdfViewerDialog(
                                                     val limX = (targetScale - 1f) * halfWidth
                                                     val limY = (targetScale - 1f) * halfHeight
                                                     scale = targetScale
-                                                    offset = Offset(
-                                                        x = dx.coerceIn(-limX, limX),
-                                                        y = dy.coerceIn(-limY, limY)
-                                                    )
+                                                    offsetX = dx.coerceIn(-limX, limX)
+                                                    offsetY = dy.coerceIn(-limY, limY)
                                                 }
                                             }
                                         )
@@ -643,25 +741,25 @@ fun PdfViewerDialog(
                                                     val nextScale = (scale * zoomChange).coerceIn(1f, 4.5f)
                                                     scale = nextScale
                                                     if (nextScale <= 1.01f) {
-                                                        offset = Offset.Zero
+                                                        offsetX = 0f
+                                                        offsetY = 0f
                                                     } else {
                                                         val limX = (nextScale - 1f) * halfWidth
                                                         val limY = (nextScale - 1f) * halfHeight
-                                                        offset = Offset(
-                                                            x = (offset.x + panChange.x).coerceIn(-limX, limX),
-                                                            y = (offset.y + panChange.y).coerceIn(-limY, limY)
-                                                        )
+                                                        offsetX = (offsetX + panChange.x).coerceIn(-limX, limX)
+                                                        offsetY = (offsetY + panChange.y).coerceIn(-limY, limY)
                                                     }
                                                     event.changes.forEach { if (it.positionChanged()) it.consume() }
                                                 } else if (pointerCount == 1 && scale > 1.05f) {
                                                     val panChange = event.calculatePan()
                                                     val limX = (scale - 1f) * halfWidth
                                                     val limY = (scale - 1f) * halfHeight
-                                                    val nextX = (offset.x + panChange.x).coerceIn(-limX, limX)
-                                                    val nextY = (offset.y + panChange.y).coerceIn(-limY, limY)
-                                                    val consumedX = abs(nextX - offset.x) > 0.25f
-                                                    val consumedY = abs(nextY - offset.y) > 0.25f
-                                                    offset = Offset(nextX, nextY)
+                                                    val nextX = (offsetX + panChange.x).coerceIn(-limX, limX)
+                                                    val nextY = (offsetY + panChange.y).coerceIn(-limY, limY)
+                                                    val consumedX = abs(nextX - offsetX) > 0.25f
+                                                    val consumedY = abs(nextY - offsetY) > 0.25f
+                                                    offsetX = nextX
+                                                    offsetY = nextY
                                                     if (consumedX || consumedY) {
                                                         event.changes.forEach { if (it.positionChanged()) it.consume() }
                                                     }
@@ -685,8 +783,8 @@ fun PdfViewerDialog(
                                         .graphicsLayer {
                                             scaleX = scale
                                             scaleY = scale
-                                            translationX = offset.x
-                                            translationY = offset.y
+                                            translationX = offsetX
+                                            translationY = offsetY
                                         }
                                 ) {
                                     items(
@@ -713,7 +811,11 @@ fun PdfViewerDialog(
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.spacedBy(6.dp)
                             ) {
-                                AnimatedVisibility(visible = showSliderBar && activeSession.pageCount > 1) {
+                                AnimatedVisibility(
+                    visible = showSliderBar && activeSession.pageCount > 1,
+                    enter = if (reducedMotion) EnterTransition.None else fadeIn() + expandIn(),
+                    exit = if (reducedMotion) ExitTransition.None else fadeOut() + shrinkOut()
+                ) {
                                     Surface(
                                         shape = RoundedCornerShape(18.dp),
                                         color = MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0.96f),
@@ -749,8 +851,8 @@ fun PdfViewerDialog(
 
                                 AnimatedVisibility(
                                     visible = true,
-                                    enter = fadeIn(),
-                                    exit = fadeOut()
+                                    enter = if (reducedMotion) EnterTransition.None else fadeIn(),
+                                    exit = if (reducedMotion) ExitTransition.None else fadeOut()
                                 ) {
                                     Surface(
                                         shape = RoundedCornerShape(24.dp),
@@ -772,14 +874,14 @@ fun PdfViewerDialog(
                                             ) {
                                                 Icon(
                                                     UnimalIcons.Remove,
-                                                    contentDescription = "Perkecil",
+                                                    contentDescription = stringResource(R.string.pdf_zoom_out_cd),
                                                     modifier = Modifier.size(UnimalIconSize.Md)
                                                 )
                                             }
                                             Surface(
                                                 onClick = { resetZoom() },
                                                 color = Color.Transparent,
-                                                shape = RoundedCornerShape(10.dp),
+                                                shape = MaterialTheme.shapes.medium,
                                                 modifier = Modifier
                                                     .height(48.dp)
                                                     .testTag("pdf_zoom_reset_button")
@@ -804,7 +906,7 @@ fun PdfViewerDialog(
                                             ) {
                                                 Icon(
                                                     UnimalIcons.Add,
-                                                    contentDescription = "Perbesar",
+                                                    contentDescription = stringResource(R.string.pdf_zoom_in_cd),
                                                     modifier = Modifier.size(UnimalIconSize.Md)
                                                 )
                                             }
@@ -815,7 +917,7 @@ fun PdfViewerDialog(
                                                 ) {
                                                     Icon(
                                                         UnimalIcons.FitScreen,
-                                                        contentDescription = "Sesuaikan layar",
+                                                        contentDescription = stringResource(R.string.pdf_fit_screen_cd),
                                                         modifier = Modifier.size(UnimalIconSize.Md)
                                                     )
                                                 }
@@ -857,17 +959,17 @@ fun PdfViewerDialog(
     if (showJumpDialog && session != null) {
         val total = session!!.pageCount
         var input by remember { mutableStateOf(currentPage.toString()) }
-        var sliderVal by remember { mutableFloatStateOf(currentPage.toFloat()) }
+        var sliderVal by rememberSaveable { mutableFloatStateOf(currentPage.toFloat()) }
         val parsed = input.trim().toIntOrNull()
         val isValid = parsed != null && parsed in 1..total
 
         AlertDialog(
             onDismissRequest = { showJumpDialog = false },
-            title = { Text("Loncat ke halaman") },
+            title = { Text(stringResource(R.string.pdf_jump_title)) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        text = "Masukkan nomor halaman atau geser slider (1–$total).",
+                        text = stringResource(R.string.pdf_jump_hint, total),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -909,13 +1011,13 @@ fun PdfViewerDialog(
                             listState.scrollToItem(target.coerceIn(0, total - 1))
                         }
                     }
-                ) {
-                    Text("Buka")
+                , modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text(stringResource(R.string.pdf_jump_go))
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showJumpDialog = false }) {
-                    Text("Batal")
+                TextButton(onClick = { showJumpDialog = false }, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text(stringResource(R.string.action_cancel))
                 }
             }
         )
@@ -947,7 +1049,7 @@ private fun PdfPageCard(
     ) {
         Surface(
             color = if (nightInvert) Color(0xFF1F1F22) else Color.White,
-            shape = RoundedCornerShape(6.dp),
+            shape = MaterialTheme.shapes.extraSmall,
             shadowElevation = 3.dp,
             modifier = Modifier
                 .fillMaxWidth()
@@ -957,7 +1059,7 @@ private fun PdfPageCard(
             if (bmp != null && !bmp.isRecycled) {
                 Image(
                     bitmap = bmp.asImageBitmap(),
-                    contentDescription = "Halaman PDF ${pageIndex + 1} dari $totalPages",
+                    contentDescription = stringResource(R.string.pdf_page_cd, pageIndex + 1, totalPages),
                     contentScale = ContentScale.FillWidth,
                     colorFilter = if (nightInvert) NightInvertColorFilter else null,
                     modifier = Modifier.fillMaxSize()
@@ -979,7 +1081,7 @@ private fun PdfPageCard(
         }
         Surface(
             color = Color.Black.copy(alpha = 0.56f),
-            shape = RoundedCornerShape(8.dp),
+            shape = MaterialTheme.shapes.small,
             modifier = Modifier
                 .align(Alignment.TopEnd)
                 .padding(8.dp)
@@ -1009,12 +1111,15 @@ fun ImagePreviewDialog(
     val context = LocalContext.current
     var bitmap by remember(file) { mutableStateOf<Bitmap?>(null) }
     var errorMsg by remember(file) { mutableStateOf<String?>(null) }
-    var scale by remember { mutableFloatStateOf(1f) }
-    var offset by remember { mutableStateOf(Offset.Zero) }
+    var scale by rememberSaveable { mutableFloatStateOf(1f) }
+    var offsetX by rememberSaveable { mutableFloatStateOf(0f) }
+    var offsetY by rememberSaveable { mutableFloatStateOf(0f) }
 
     val mime = remember(file.extension) {
         if (file.extension.equals("png", true)) "image/png" else "image/jpeg"
     }
+
+    val imgLoadFailedText = stringResource(R.string.img_load_failed)
 
     LaunchedEffect(file) {
         val loaded = withContext(Dispatchers.IO) {
@@ -1030,7 +1135,7 @@ fun ImagePreviewDialog(
                     ?: error("Format gambar tidak dapat dibaca.")
             }
         }
-        loaded.onSuccess { bitmap = it }.onFailure { errorMsg = "Gagal memuat pratinjau gambar." }
+        loaded.onSuccess { bitmap = it }.onFailure { errorMsg = imgLoadFailedText }
     }
 
     Dialog(
@@ -1049,23 +1154,25 @@ fun ImagePreviewDialog(
                         )
                     },
                     navigationIcon = {
-                        IconButton(onClick = onDismiss, modifier = Modifier.size(48.dp)) {
-                            Icon(UnimalIcons.Close, contentDescription = "Tutup pratinjau gambar", modifier = Modifier.size(UnimalIconSize.Lg))
-                        }
+                        PreviewCloseButton(
+                            onClick = onDismiss,
+                            contentDescription = stringResource(R.string.img_close_cd),
+                            testTag = "img_close_button"
+                        )
                     },
                     actions = {
-                        IconButton(
-                            onClick = { shareBinaryFile(context, file, mime) },
-                            modifier = Modifier.size(48.dp)
-                        ) {
-                            Icon(Icons.Outlined.Share, contentDescription = "Bagikan gambar")
-                        }
-                        IconButton(
-                            onClick = { ExternalIntentHelper.openDocumentViaFileProvider(context, file, mime) },
-                            modifier = Modifier.size(48.dp)
-                        ) {
-                            Icon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = "Buka di galeri eksternal")
-                        }
+                        PreviewTopAction(
+                            icon = Icons.Outlined.Share,
+                            contentDescription = stringResource(R.string.img_share_cd),
+                            testTag = "img_share_button",
+                            onClick = { shareBinaryFile(context, file, mime) }
+                        )
+                        PreviewTopAction(
+                            icon = Icons.AutoMirrored.Outlined.OpenInNew,
+                            contentDescription = stringResource(R.string.img_open_gallery_cd),
+                            testTag = "img_open_external_button",
+                            onClick = { ExternalIntentHelper.openDocumentViaFileProvider(context, file, mime) }
+                        )
                     }
                 )
             }
@@ -1087,14 +1194,14 @@ fun ImagePreviewDialog(
                     else -> {
                         Image(
                             bitmap = bmp.asImageBitmap(),
-                            contentDescription = "Pratinjau gambar ${file.name}",
+                            contentDescription = stringResource(R.string.img_preview_cd, file.name),
                             contentScale = ContentScale.Fit,
                             modifier = Modifier
                                 .fillMaxSize()
                                 .pointerInput(halfW, halfH) {
                                     detectTapGestures(onDoubleTap = {
                                         if (scale > 1.15f) {
-                                            scale = 1f; offset = Offset.Zero
+                                            scale = 1f; offsetX = 0f; offsetY = 0f
                                         } else {
                                             scale = 2.5f
                                         }
@@ -1109,11 +1216,13 @@ fun ImagePreviewDialog(
                                                 val z = event.calculateZoom()
                                                 val p = event.calculatePan()
                                                 scale = (scale * z).coerceIn(1f, 4f)
-                                                if (scale <= 1.01f) offset = Offset.Zero
-                                                else offset = Offset(
-                                                    (offset.x + p.x).coerceIn(-(scale - 1f) * halfW, (scale - 1f) * halfW),
-                                                    (offset.y + p.y).coerceIn(-(scale - 1f) * halfH, (scale - 1f) * halfH)
-                                                )
+                                                if (scale <= 1.01f) {
+                                                    offsetX = 0f
+                                                    offsetY = 0f
+                                                } else {
+                                                    offsetX = (offsetX + p.x).coerceIn(-(scale - 1f) * halfW, (scale - 1f) * halfW)
+                                                    offsetY = (offsetY + p.y).coerceIn(-(scale - 1f) * halfH, (scale - 1f) * halfH)
+                                                }
                                                 event.changes.forEach { if (it.positionChanged()) it.consume() }
                                             }
                                         } while (event.changes.any { it.pressed })
@@ -1122,8 +1231,8 @@ fun ImagePreviewDialog(
                                 .graphicsLayer {
                                     scaleX = scale
                                     scaleY = scale
-                                    translationX = offset.x
-                                    translationY = offset.y
+                                    translationX = offsetX
+                                    translationY = offsetY
                                 }
                         )
                     }

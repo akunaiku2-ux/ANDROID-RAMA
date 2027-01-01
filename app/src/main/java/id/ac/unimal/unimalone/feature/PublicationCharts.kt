@@ -10,6 +10,12 @@ package id.ac.unimal.unimalone.feature
  */
 
 import androidx.compose.foundation.Canvas
+import androidx.annotation.StringRes
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import com.example.R
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
@@ -67,9 +73,9 @@ import kotlin.math.log10
 import kotlin.math.pow
 import kotlin.math.roundToInt
 
-enum class PublicationChartMode(val label: String) {
-    LINE("Garis"),
-    BAR("Batang")
+enum class PublicationChartMode(@StringRes val labelRes: Int) {
+    LINE(R.string.chart_mode_line),
+    BAR(R.string.chart_mode_bar)
 }
 
 private data class NiceAxis(
@@ -130,7 +136,7 @@ private fun niceNum(range: Double, round: Boolean): Double {
  */
 @Composable
 fun PublicationTimeSeriesChart(
-    figureNumber: String = "Gambar 1.",
+    figureNumber: String? = null,
     title: String,
     subtitle: String,
     primaryLabel: String,
@@ -149,6 +155,7 @@ fun PublicationTimeSeriesChart(
     val labelColor = MaterialTheme.colorScheme.onSurfaceVariant
     val bgCard = MaterialTheme.colorScheme.surfaceContainerLowest
     val textMeasurer = rememberTextMeasurer()
+    val chartLocale = LocalConfiguration.current.locales.takeIf { !it.isEmpty }?.get(0) ?: Locale.US
 
     val primaryChrono = remember(primaryPoints) { primaryPoints.sortedBy { it.year } }
     val compareChrono = remember(comparisonPoints) { comparisonPoints.sortedBy { it.year } }
@@ -188,7 +195,7 @@ fun PublicationTimeSeriesChart(
         // Publication-style figure header
         Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
-                text = "$figureNumber $title",
+                text = "${figureNumber ?: stringResource(R.string.chart_figure_1)} $title",
                 style = MaterialTheme.typography.titleSmall.copy(
                     fontWeight = FontWeight.Bold,
                     lineHeight = 19.sp
@@ -220,7 +227,7 @@ fun PublicationTimeSeriesChart(
             val cVal = compareMap[inspectedYear]?.value
             Surface(
                 color = MaterialTheme.colorScheme.surfaceContainer,
-                shape = RoundedCornerShape(8.dp),
+                shape = MaterialTheme.shapes.small,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Row(
@@ -229,20 +236,20 @@ fun PublicationTimeSeriesChart(
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Text(
-                        text = "Tahun $inspectedYear",
+                        text = stringResource(R.string.chart_inspected_year, inspectedYear),
                         style = MaterialTheme.typography.labelSmall.merge(TabularNumericStyle).copy(fontWeight = FontWeight.Bold),
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     if (pVal != null) {
                         Text(
-                            text = "$primaryLabel: ${CitationAndStatsUtils.formatCompactNumber(pVal)}",
+                            text = "$primaryLabel: ${CitationAndStatsUtils.formatCompactNumber(pVal, chartLocale)}",
                             style = MaterialTheme.typography.labelSmall.merge(TabularNumericStyle),
                             color = primaryColor
                         )
                     }
                     if (cVal != null && !comparisonLabel.isNullOrBlank()) {
                         Text(
-                            text = "$comparisonLabel: ${CitationAndStatsUtils.formatCompactNumber(cVal)}",
+                            text = "$comparisonLabel: ${CitationAndStatsUtils.formatCompactNumber(cVal, chartLocale)}",
                             style = MaterialTheme.typography.labelSmall.merge(TabularNumericStyle),
                             color = compareColor,
                             maxLines = 1,
@@ -253,7 +260,7 @@ fun PublicationTimeSeriesChart(
             }
         } else {
             Text(
-                text = "Ketuk atau geser grafik untuk melihat nilai eksak per tahun.",
+                text = stringResource(R.string.chart_touch_hint),
                 style = MaterialTheme.typography.labelSmall,
                 color = MaterialTheme.colorScheme.outline
             )
@@ -261,12 +268,17 @@ fun PublicationTimeSeriesChart(
 
         if (allYears.isNotEmpty()) {
             val span = (axis.max - axis.min).takeIf { it > 1e-12 } ?: 1.0
+            val chartSummary = stringResource(
+                R.string.chart_summary_timeseries, title, allYears.size,
+                allYears.first(), allYears.last()
+            )
             val dashEffect = remember { PathEffect.dashPathEffect(floatArrayOf(6f, 6f), 0f) }
 
             Canvas(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(215.dp)
+                    .semantics { contentDescription = chartSummary }
                     .pointerInput(allYears) {
                         detectTapGestures { pos ->
                             val leftPad = 48.dp.toPx()
@@ -318,7 +330,7 @@ fun PublicationTimeSeriesChart(
                         strokeWidth = if (isZero) 1.5f else 1f,
                         pathEffect = if (isZero) null else dashEffect
                     )
-                    val label = CitationAndStatsUtils.formatCompactNumber(tick)
+                    val label = CitationAndStatsUtils.formatCompactNumber(tick, chartLocale)
                     val measured = textMeasurer.measure(label, style = axisTextStyle)
                     drawText(
                         textLayoutResult = measured,
@@ -508,10 +520,42 @@ fun PublicationTimeSeriesChart(
 
         // Publication-grade source note
         Text(
-            text = "Sumber: $sourceText. Diolah secara otomatis oleh Unimal One.",
+            text = stringResource(R.string.chart_source_note, sourceText),
             style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.5.sp),
             color = MaterialTheme.colorScheme.outline
         )
+
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+                text = stringResource(R.string.chart_data_title),
+                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            allYears.forEach { yr ->
+                primaryMap[yr]?.let { pt ->
+                    Text(
+                        text = stringResource(
+                            R.string.chart_row_year, yr, primaryLabel,
+                            CitationAndStatsUtils.formatStatNumber(pt.value, chartLocale)
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+                if (comparisonLabel != null) {
+                    compareMap[yr]?.let { pt ->
+                        Text(
+                            text = stringResource(
+                                R.string.chart_row_year, yr, comparisonLabel,
+                                CitationAndStatsUtils.formatStatNumber(pt.value, chartLocale)
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
+        }
     }
 }
 
@@ -555,6 +599,7 @@ fun PublicationPowerCurveChart(
     val labelColor = MaterialTheme.colorScheme.onSurfaceVariant
     val bgCard = MaterialTheme.colorScheme.surfaceContainerLowest
     val textMeasurer = rememberTextMeasurer()
+    val chartLocale = LocalConfiguration.current.locales.takeIf { !it.isEmpty }?.get(0) ?: Locale.US
 
     val minN = curvePoints.first().sampleSize.toDouble()
     val maxN = curvePoints.last().sampleSize.toDouble().coerceAtLeast(minN + 1.0)
@@ -570,19 +615,27 @@ fun PublicationPowerCurveChart(
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Text(
-            text = "Kurva Daya Statistik (Power Curve)",
+            text = stringResource(R.string.chart_power_title),
             style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
             color = MaterialTheme.colorScheme.onSurface
         )
         Text(
-            text = "Hubungan ukuran sampel total (N) terhadap daya uji (1 − β) · Target = ${String.format(Locale.US, "%.0f%%", targetPower * 100)}",
+            text = stringResource(
+                R.string.chart_power_subtitle,
+                String.format(chartLocale, "%.0f%%", targetPower * 100)
+            ),
             style = MaterialTheme.typography.labelSmall.copy(fontStyle = FontStyle.Italic),
             color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        val powerSummary = stringResource(
+            R.string.chart_summary_power, curvePoints.size,
+            String.format(chartLocale, "%.0f%%", targetPower * 100)
         )
         Canvas(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(190.dp)
+                .semantics { contentDescription = powerSummary }
         ) {
             val leftPad = 38.dp.toPx()
             val rightPad = 14.dp.toPx()
@@ -598,7 +651,7 @@ fun PublicationPowerCurveChart(
             listOf(0.0, 0.25, 0.5, 0.75, 1.0).forEach { tick ->
                 val y = yFor(tick)
                 drawLine(gridColor, Offset(leftPad, y), Offset(leftPad + plotW, y), 1f, pathEffect = dash)
-                val label = String.format(Locale.US, "%.2f", tick)
+                val label = String.format(chartLocale, "%.2f", tick)
                 val m = textMeasurer.measure(label, style = axisTextStyle)
                 drawText(m, topLeft = Offset((leftPad - m.size.width - 5.dp.toPx()).coerceAtLeast(0f), y - m.size.height / 2f))
             }
@@ -663,6 +716,23 @@ fun PublicationPowerCurveChart(
             drawCircle(color = bgCard, radius = 6.dp.toPx(), center = Offset(reqX, targetY))
             drawCircle(color = primaryColor, radius = 4.2.dp.toPx(), center = Offset(reqX, targetY))
         }
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+                text = stringResource(R.string.chart_data_title),
+                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            curvePoints.forEach { pt ->
+                Text(
+                    text = stringResource(
+                        R.string.chart_row_power, pt.sampleSize,
+                        String.format(Locale.US, "%.2f", pt.power)
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
         Spacer(Modifier.height(0.dp))
     }
 }
@@ -686,6 +756,7 @@ fun PublicationHistogramChart(
     val labelColor = MaterialTheme.colorScheme.onSurfaceVariant
     val bgCard = MaterialTheme.colorScheme.surfaceContainerLowest
     val textMeasurer = rememberTextMeasurer()
+    val chartLocale = LocalConfiguration.current.locales.takeIf { !it.isEmpty }?.get(0) ?: Locale.US
 
     val minV = values.minOrNull() ?: 0.0
     val maxV = values.maxOrNull() ?: 1.0
@@ -712,19 +783,25 @@ fun PublicationHistogramChart(
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Text(
-            text = "Distribusi Frekuensi (Histogram)",
+            text = stringResource(R.string.chart_histogram_title),
             style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
             color = MaterialTheme.colorScheme.onSurface
         )
         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            LegendSwatch(color = barColor, label = "Frekuensi", isBar = true)
-            LegendSwatch(color = meanColor, label = "Mean (${CitationAndStatsUtils.formatStatNumber(mean)})", isBar = false)
-            LegendSwatch(color = medianColor, label = "Median (${CitationAndStatsUtils.formatStatNumber(median)})", isBar = false)
+            LegendSwatch(color = barColor, label = stringResource(R.string.chart_legend_frequency), isBar = true)
+            LegendSwatch(color = meanColor, label = stringResource(R.string.chart_legend_mean, CitationAndStatsUtils.formatStatNumber(mean, chartLocale)), isBar = false)
+            LegendSwatch(color = medianColor, label = stringResource(R.string.chart_legend_median, CitationAndStatsUtils.formatStatNumber(median, chartLocale)), isBar = false)
         }
+        val histSummary = stringResource(
+            R.string.chart_summary_histogram, values.size,
+            CitationAndStatsUtils.formatStatNumber(mean, chartLocale),
+            CitationAndStatsUtils.formatStatNumber(median, chartLocale)
+        )
         Canvas(
             modifier = Modifier
                 .fillMaxWidth()
                 .height(175.dp)
+                .semantics { contentDescription = histSummary }
         ) {
             val leftPad = 32.dp.toPx()
             val rightPad = 12.dp.toPx()
@@ -762,10 +839,43 @@ fun PublicationHistogramChart(
             drawText(mZero, topLeft = Offset((leftPad - mZero.size.width - 5.dp.toPx()).coerceAtLeast(0f), topPad + plotH - mZero.size.height))
 
             // X min + max
-            val mMin = textMeasurer.measure(CitationAndStatsUtils.formatCompactNumber(minV), style = axisTextStyle)
+            val mMin = textMeasurer.measure(CitationAndStatsUtils.formatCompactNumber(minV, chartLocale), style = axisTextStyle)
             drawText(mMin, topLeft = Offset(leftPad, topPad + plotH + 5.dp.toPx()))
-            val mMaxX = textMeasurer.measure(CitationAndStatsUtils.formatCompactNumber(maxV), style = axisTextStyle)
+            val mMaxX = textMeasurer.measure(CitationAndStatsUtils.formatCompactNumber(maxV, chartLocale), style = axisTextStyle)
             drawText(mMaxX, topLeft = Offset(leftPad + plotW - mMaxX.size.width, topPad + plotH + 5.dp.toPx()))
+        }
+
+        Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(
+                text = stringResource(R.string.chart_data_title),
+                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Text(
+                text = stringResource(R.string.chart_row_label_value, stringResource(R.string.chart_label_n), values.size.toString()),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Text(
+                text = stringResource(R.string.chart_row_label_value, stringResource(R.string.chart_label_mean), CitationAndStatsUtils.formatStatNumber(mean, chartLocale)),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Text(
+                text = stringResource(R.string.chart_row_label_value, stringResource(R.string.chart_label_median), CitationAndStatsUtils.formatStatNumber(median, chartLocale)),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Text(
+                text = stringResource(R.string.chart_row_label_value, stringResource(R.string.chart_label_min), CitationAndStatsUtils.formatStatNumber(minV, chartLocale)),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Text(
+                text = stringResource(R.string.chart_row_label_value, stringResource(R.string.chart_label_max), CitationAndStatsUtils.formatStatNumber(maxV, chartLocale)),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
         }
     }
 }

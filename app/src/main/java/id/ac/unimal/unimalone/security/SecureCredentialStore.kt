@@ -160,6 +160,11 @@ class SecureCredentialStore(private val context: Context) {
 
     private val lock = Any()
 
+    // A-05: an existing but undecryptable vault is "corrupted", never silently "empty".
+    private var vaultCorrupted: Boolean = false
+
+    fun isVaultCorrupted(): Boolean = synchronized(lock) { vaultCorrupted }
+
     val isPlatformKeystoreAvailable: Boolean
         get() = try {
             val ks = KeyStore.getInstance("AndroidKeyStore")
@@ -203,6 +208,8 @@ class SecureCredentialStore(private val context: Context) {
         val cleanUser = username.trim()
         if (cleanUser.isEmpty() || !isPlatformKeystoreAvailable) return null
         val existingVault = readVaultLocked()
+        // Never overwrite an undecryptable vault: that would destroy accounts we failed to read.
+        if (vaultCorrupted) return null
         val existingRecord = if (id != null) existingVault.accounts.firstOrNull { it.id == id } else null
         // Allow editing label/username while leaving password blank to keep existing secret
         val resolvedPassword = if (password.isEmpty() && existingRecord != null) {
@@ -237,6 +244,7 @@ class SecureCredentialStore(private val context: Context) {
 
     fun setActiveAccount(service: AccountService, accountId: String): Boolean = synchronized(lock) {
         val payload = readVaultLocked()
+        if (vaultCorrupted) return false
         if (payload.accounts.none { it.id == accountId && it.service == service }) return false
         return writeVaultLocked(payload.withActiveId(service, accountId))
     }
@@ -295,6 +303,7 @@ class SecureCredentialStore(private val context: Context) {
             if (ks.containsAlias(keyAlias)) {
                 ks.deleteEntry(keyAlias)
             }
+            vaultCorrupted = false
         } catch (_: Exception) {
             // Best-effort secure wipe without leaking details
         }
@@ -304,12 +313,20 @@ class SecureCredentialStore(private val context: Context) {
         if (!isPlatformKeystoreAvailable) return VaultPayload()
         // Prefer v2 multi-account vault
         if (vaultFile.exists() && vaultFile.length() > 0) {
-            val decrypted = decryptText(vaultFile) ?: return VaultPayload()
-            return AccountVaultCodec.decode(decrypted)
+            val decrypted = decryptText(vaultFile) ?: run {
+                vaultCorrupted = true
+                return VaultPayload()
+            }
+            val decoded = AccountVaultCodec.decode(decrypted)
+            vaultCorrupted = false
+            return decoded
         }
         // Seamless one-time migration from legacy single-account file if present
         if (legacyStoreFile.exists() && legacyStoreFile.length() > 0) {
-            val legacy = decryptText(legacyStoreFile) ?: return VaultPayload()
+            val legacy = decryptText(legacyStoreFile) ?: run {
+                vaultCorrupted = true
+                return VaultPayload()
+            }
             val lines = legacy.split("\n", limit = 2)
             if (lines.size == 2 && lines[0].isNotBlank() && lines[1].isNotEmpty()) {
                 val id = UUID.randomUUID().toString()
@@ -329,6 +346,7 @@ class SecureCredentialStore(private val context: Context) {
                 if (writeVaultLocked(migrated)) {
                     legacyStoreFile.writeBytes(ByteArray(legacyStoreFile.length().toInt().coerceAtMost(4096)))
                     legacyStoreFile.delete()
+                    vaultCorrupted = false
                 }
                 return migrated
             }

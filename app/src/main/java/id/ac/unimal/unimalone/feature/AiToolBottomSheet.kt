@@ -19,6 +19,9 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -49,6 +52,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import id.ac.unimal.unimalone.design.rememberSaveableScrollState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -57,6 +62,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.example.R
 import id.ac.unimal.unimalone.ai.AiChatMessage
@@ -82,9 +88,9 @@ fun AiAssistantBottomSheet(
     val aiService = remember { AiToolBridge.createService() }
 
     val messages = remember(payload.toolId) { mutableStateListOf<AiChatMessage>() }
-    var input by remember { mutableStateOf("") }
-    var isLoading by remember { mutableStateOf(false) }
-    var includeRawText by remember { mutableStateOf(false) }
+    var input by rememberSaveable { mutableStateOf("") }
+    var isLoading by rememberSaveable { mutableStateOf(false) }
+    var includeRawText by rememberSaveable { mutableStateOf(false) }
     var selectedMode by remember { mutableStateOf(AiMode.GENERAL) }
 
     fun sendQuestion(question: String) {
@@ -123,6 +129,7 @@ fun AiAssistantBottomSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .imePadding()
                 .padding(horizontal = 20.dp)
                 .padding(bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
@@ -157,7 +164,7 @@ fun AiAssistantBottomSheet(
             if (!payload.rawTextSnippet.isNullOrBlank()) {
                 Surface(
                     color = MaterialTheme.colorScheme.surfaceContainerLow,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = MaterialTheme.shapes.large,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Row(
@@ -175,7 +182,7 @@ fun AiAssistantBottomSheet(
             }
 
             Row(
-                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                modifier = Modifier.fillMaxWidth().horizontalScroll(rememberSaveableScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 listOf(AiMode.GENERAL, AiMode.FAST_LITE, AiMode.SEARCH_GROUNDING).forEach { mode ->
@@ -189,13 +196,13 @@ fun AiAssistantBottomSheet(
 
             if (payload.suggestedActions.isNotEmpty()) {
                 Row(
-                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberSaveableScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     payload.suggestedActions.forEach { action ->
                         Surface(
                             onClick = { sendQuestion(action) },
-                            shape = RoundedCornerShape(12.dp),
+                            shape = MaterialTheme.shapes.large,
                             color = MaterialTheme.colorScheme.surfaceContainer,
                             border = BorderStroke(1.dp, semantic.hairline),
                             modifier = Modifier.heightIn(min = 48.dp)
@@ -284,6 +291,8 @@ fun AiAssistantBottomSheet(
                     onValueChange = { input = it },
                     placeholder = { Text(stringResource(R.string.ai_sheet_hint)) },
                     singleLine = true,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
+                    keyboardActions = KeyboardActions(onSend = { sendQuestion(input) }),
                     shape = RoundedCornerShape(14.dp),
                     modifier = Modifier.weight(1f).testTag("ai_sheet_input")
                 )

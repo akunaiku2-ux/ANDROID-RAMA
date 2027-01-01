@@ -62,6 +62,12 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.snapshots.SnapshotStateList
+import androidx.compose.ui.res.stringResource
+import com.example.R
+import id.ac.unimal.unimalone.design.rememberSaveableScrollState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -95,6 +101,9 @@ import id.ac.unimal.unimalone.tools.RegisterSampleHandler
 import id.ac.unimal.unimalone.tools.SampleAssetsLoader
 import id.ac.unimal.unimalone.tools.WhoIndicatorEntry
 import kotlinx.coroutines.launch
+import id.ac.unimal.unimalone.design.bringFieldIntoViewOnFocus
+import id.ac.unimal.unimalone.design.autoFocusFieldOnShow
+import androidx.compose.ui.focus.FocusRequester
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -104,13 +113,21 @@ fun OpenDataExtendedHubView(
     onOpenApiKeys: () -> Unit,
     onShowMessage: (String) -> Unit
 ) {
+    val openDataExtendedHubViewFirstFieldFocus = remember { FocusRequester() }
     val context = LocalContext.current
     val semantic = LocalSemanticColors.current
     val scope = rememberCoroutineScope()
     val aiService = remember { ResearchAiService() }
+    val samplePresetFormat = stringResource(R.string.odx_sample_preset_format)
+    val wbFallbackCode = stringResource(R.string.odx_wb_fallback_code)
+    val wbFallbackLabel = stringResource(R.string.odx_wb_fallback_label)
+    val wbCodeCopiedFormat = stringResource(R.string.odx_wb_code_copied_format)
+    val wbCodeClipLabel = stringResource(R.string.odx_wb_code_clip_label)
+    val aiIndicatorFailedFormat = stringResource(R.string.odx_ai_failed_format)
+    val unexpectedErrorDetail = stringResource(R.string.error_unexpected_detail)
 
-    var sourceTab by remember { mutableIntStateOf(0) }
-    val sourceTabs = listOf("World Bank", "Cari WB", "BPS WebAPI", "WHO GHO", "data.go.id", "Open-Meteo", "AI Asisten")
+    var sourceTab by rememberSaveable { mutableIntStateOf(0) }
+    val tabResIds = listOf(R.string.odx_tab_worldbank, R.string.odx_tab_wb_search, R.string.odx_tab_bps, R.string.odx_tab_who, R.string.odx_tab_datago, R.string.odx_tab_meteo, R.string.odx_tab_ai)
 
     RegisterSampleHandler(
         toolId = "OPEN_DATA",
@@ -119,7 +136,7 @@ fun OpenDataExtendedHubView(
             val presets = SampleAssetsLoader.parseLiveQueryPresets(SampleAssetsLoader.readAsset(context, "live_query_presets.json"))
             val wb = presets.worldBank.firstOrNull()
             sourceTab = 0
-            onShowMessage("Preset indikator resmi: ${wb?.code ?: "NY.GDP.MKTP.KD.ZG"} (${wb?.label ?: "PDB Indonesia"}) · BPS: ${presets.bpsDomainGuide}")
+            onShowMessage(samplePresetFormat.format(wb?.code ?: wbFallbackCode, wb?.label ?: wbFallbackLabel, presets.bpsDomainGuide))
         },
         onClearSample = {
             sourceTab = 0
@@ -131,8 +148,8 @@ fun OpenDataExtendedHubView(
             toolId = "OPEN_DATA",
             toolTitle = "Data Terbuka",
             category = "Data Terbuka, Berita & Peta Riset",
-            structuredInputs = "Sumber aktif=${sourceTabs[sourceTab]}, BPS Key=${if (apiKeyVault.hasKey(ExternalApiKey.BPS_KEY)) "terpasang" else "belum diisi"}",
-            computedOutputs = "Tab sumber aktif: ${sourceTabs[sourceTab]}. Pastikan memverifikasi periode data dan sitasi resmi sumber."
+            structuredInputs = "Sumber aktif=${stringResource(tabResIds[sourceTab])}, BPS Key=${if (apiKeyVault.hasKey(ExternalApiKey.BPS_KEY)) "terpasang" else "belum diisi"}",
+            computedOutputs = "Tab sumber aktif: ${stringResource(tabResIds[sourceTab])}. Pastikan memverifikasi periode data dan sitasi resmi sumber."
         )
     )
 
@@ -140,12 +157,12 @@ fun OpenDataExtendedHubView(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .horizontalScroll(rememberScrollState())
+                .horizontalScroll(rememberSaveableScrollState())
                 .padding(bottom = 10.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            sourceTabs.forEachIndexed { idx, label ->
-                MinimalFilterPill(label = label, selected = sourceTab == idx, onClick = { sourceTab = idx })
+            tabResIds.forEachIndexed { idx, resId ->
+                MinimalFilterPill(label = stringResource(resId), selected = sourceTab == idx, onClick = { sourceTab = idx })
             }
         }
 
@@ -153,15 +170,15 @@ fun OpenDataExtendedHubView(
             0 -> OpenDataSearchToolView(fieldColors = fieldColors, onShowMessage = onShowMessage)
 
             1 -> {
-                var kw by remember { mutableStateOf("poverty") }
-                var loading by remember { mutableStateOf(false) }
-                var err by remember { mutableStateOf<String?>(null) }
+                var kw by rememberSaveable { mutableStateOf("poverty") }
+                var loading by rememberSaveable { mutableStateOf(false) }
+                var err by rememberSaveable { mutableStateOf<String?>(null) }
                 var results by remember { mutableStateOf<List<IndicatorPreset>>(emptyList()) }
 
                 LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     item(key = "wb_cat_search") {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                            TextField(value = kw, onValueChange = { kw = it }, placeholder = { Text("Cari kode/nama indikator (mis. inflation, rice)") }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(1f))
+                            TextField(value = kw, onValueChange = { kw = it }, placeholder = { Text(stringResource(R.string.odx_wb_search_placeholder)) }, singleLine = true, shape = MaterialTheme.shapes.medium, colors = fieldColors, modifier = Modifier.weight(1f).autoFocusFieldOnShow(openDataExtendedHubViewFirstFieldFocus))
                             Button(
                                 enabled = !loading && kw.isNotBlank(),
                                 onClick = {
@@ -174,28 +191,28 @@ fun OpenDataExtendedHubView(
                                         loading = false
                                     }
                                 },
-                                shape = RoundedCornerShape(10.dp),
+                                shape = MaterialTheme.shapes.medium,
                                 modifier = Modifier.heightIn(min = 48.dp)
                             ) {
                                 if (loading) CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
-                                else Icon(Icons.Outlined.Search, contentDescription = "Cari katalog WB")
+                                else Icon(Icons.Outlined.Search, contentDescription = stringResource(R.string.odx_wb_search_cd))
                             }
                         }
                     }
                     if (err != null) item(key = "wb_cat_err") { Text(err!!, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
                     items(results, key = { it.code }) { ind ->
-                        Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
+                        Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) {
                             Row(modifier = Modifier.padding(12.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
                                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                     Text(ind.fullName, style = MaterialTheme.typography.titleSmall)
-                                    Text("Kode: ${ind.code}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                                    Text(stringResource(R.string.odx_wb_code_format, ind.code), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                                 }
                                 IconButton(onClick = {
                                     val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                                    cm.setPrimaryClip(ClipData.newPlainText("Kode WB", ind.code))
-                                    onShowMessage("Kode ${ind.code} disalin (tempel di tab World Bank).")
+                                    cm.setPrimaryClip(ClipData.newPlainText(wbCodeClipLabel, ind.code))
+                                    onShowMessage(wbCodeCopiedFormat.format(ind.code))
                                 }, modifier = Modifier.size(48.dp)) {
-                                    Icon(Icons.Outlined.ContentCopy, contentDescription = "Salin kode indikator")
+                                    Icon(Icons.Outlined.ContentCopy, contentDescription = stringResource(R.string.odx_copy_indicator_cd))
                                 }
                             }
                         }
@@ -204,11 +221,11 @@ fun OpenDataExtendedHubView(
             }
 
             2 -> {
-                var selectedDomain by remember { mutableStateOf("1100") }
-                var kw by remember { mutableStateOf("kemiskinan") }
-                var modeTable by remember { mutableStateOf(false) }
-                var loading by remember { mutableStateOf(false) }
-                var err by remember { mutableStateOf<String?>(null) }
+                var selectedDomain by rememberSaveable { mutableStateOf("1100") }
+                var kw by rememberSaveable { mutableStateOf("kemiskinan") }
+                var modeTable by rememberSaveable { mutableStateOf(false) }
+                var loading by rememberSaveable { mutableStateOf(false) }
+                var err by rememberSaveable { mutableStateOf<String?>(null) }
                 var itemsList by remember { mutableStateOf<List<BpsItem>>(emptyList()) }
                 val hasKey = apiKeyVault.hasKey(ExternalApiKey.BPS_KEY)
 
@@ -219,24 +236,24 @@ fun OpenDataExtendedHubView(
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                                Text("BPS WebAPI (BYOK)", style = MaterialTheme.typography.titleSmall)
-                                TextButton(onClick = onOpenApiKeys) {
+                                Text(stringResource(R.string.odx_bps_title), style = MaterialTheme.typography.titleSmall)
+                                TextButton(onClick = onOpenApiKeys, modifier = Modifier.heightIn(min = 48.dp)) {
                                     Icon(Icons.Outlined.Key, contentDescription = null, modifier = Modifier.size(16.dp))
                                     Spacer(Modifier.width(4.dp))
-                                    Text(if (hasKey) "Key Aktif" else "Atur Key")
+                                    Text(stringResource(if (hasKey) R.string.odx_bps_key_active else R.string.odx_bps_key_set))
                                 }
                             }
-                            Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Row(modifier = Modifier.horizontalScroll(rememberSaveableScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 OpenDataExtendedClient.bpsDomains.forEach { (code, name) ->
                                     MinimalFilterPill(label = "$code $name", selected = selectedDomain == code, onClick = { selectedDomain = code })
                                 }
                             }
                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                MinimalFilterPill(label = "Rilis Berita (BRS)", selected = !modeTable, onClick = { modeTable = false })
-                                MinimalFilterPill(label = "Tabel Statis", selected = modeTable, onClick = { modeTable = true })
+                                MinimalFilterPill(label = stringResource(R.string.odx_bps_mode_releases), selected = !modeTable, onClick = { modeTable = false })
+                                MinimalFilterPill(label = stringResource(R.string.odx_bps_mode_tables), selected = modeTable, onClick = { modeTable = true })
                             }
                             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                TextField(value = kw, onValueChange = { kw = it }, label = { Text("Kata kunci BPS") }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(1f))
+                                TextField(value = kw, onValueChange = { kw = it }, label = { Text(stringResource(R.string.odx_bps_keyword_label)) }, singleLine = true, shape = MaterialTheme.shapes.medium, colors = fieldColors, modifier = Modifier.weight(1f).bringFieldIntoViewOnFocus())
                                 Button(
                                     enabled = !loading,
                                     onClick = {
@@ -252,29 +269,29 @@ fun OpenDataExtendedHubView(
                                             loading = false
                                         }
                                     },
-                                    shape = RoundedCornerShape(10.dp),
+                                    shape = MaterialTheme.shapes.medium,
                                     modifier = Modifier.heightIn(min = 48.dp)
                                 ) {
                                     if (loading) CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
-                                    else Text("Cari")
+                                    else Text(stringResource(R.string.odx_search_button))
                                 }
                             }
                         }
                     }
                     if (err != null) item(key = "bps_err") {
-                        Surface(color = semantic.warningContainer, shape = RoundedCornerShape(10.dp), modifier = Modifier.fillMaxWidth()) {
+                        Surface(color = semantic.warningContainer, shape = MaterialTheme.shapes.medium, modifier = Modifier.fillMaxWidth()) {
                             Text(err!!, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(12.dp))
                         }
                     }
                     items(itemsList, key = { it.id }) { b ->
-                        Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
+                        Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) {
                             Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Text(b.title, style = MaterialTheme.typography.titleSmall)
                                 if (b.subtitle.isNotBlank()) Text(b.subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                                    Text("Domain $selectedDomain · ${b.updated}", style = MaterialTheme.typography.labelSmall)
-                                    TextButton(onClick = { ExternalIntentHelper.openCampusUrl(context, b.webUrl, false, allowAnyPublicWebSource = true) }) {
-                                        Text("Buka BPS")
+                                    Text(stringResource(R.string.odx_bps_domain_row_format, selectedDomain, b.updated), style = MaterialTheme.typography.labelSmall)
+                                    TextButton(onClick = { ExternalIntentHelper.openCampusUrl(context, b.webUrl, false, allowAnyPublicWebSource = true) }, modifier = Modifier.heightIn(min = 48.dp)) {
+                                        Text(stringResource(R.string.odx_bps_open_button))
                                     }
                                 }
                             }
@@ -284,15 +301,15 @@ fun OpenDataExtendedHubView(
             }
 
             3 -> {
-                var kw by remember { mutableStateOf("Malaria") }
-                var loading by remember { mutableStateOf(false) }
-                var err by remember { mutableStateOf<String?>(null) }
+                var kw by rememberSaveable { mutableStateOf("Malaria") }
+                var loading by rememberSaveable { mutableStateOf(false) }
+                var err by rememberSaveable { mutableStateOf<String?>(null) }
                 var list by remember { mutableStateOf<List<WhoIndicatorEntry>>(emptyList()) }
 
                 LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     item(key = "who_input") {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            TextField(value = kw, onValueChange = { kw = it }, label = { Text("Indikator WHO GHO") }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(1f))
+                            TextField(value = kw, onValueChange = { kw = it }, label = { Text(stringResource(R.string.odx_who_label)) }, singleLine = true, shape = MaterialTheme.shapes.medium, colors = fieldColors, modifier = Modifier.weight(1f).bringFieldIntoViewOnFocus())
                             Button(
                                 enabled = !loading && kw.isNotBlank(),
                                 onClick = {
@@ -305,17 +322,17 @@ fun OpenDataExtendedHubView(
                                         loading = false
                                     }
                                 },
-                                shape = RoundedCornerShape(10.dp),
+                                shape = MaterialTheme.shapes.medium,
                                 modifier = Modifier.heightIn(min = 48.dp)
-                            ) { Text("Cari") }
+                            ) { Text(stringResource(R.string.odx_search_button)) }
                         }
                     }
                     if (err != null) item(key = "who_err") { Text(err!!, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
                     items(list, key = { it.code }) { w ->
-                        Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
+                        Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) {
                             Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                                 Text(w.name, style = MaterialTheme.typography.titleSmall)
-                                Text("Kode GHO: ${w.code}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                                Text(stringResource(R.string.odx_who_code_format, w.code), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                             }
                         }
                     }
@@ -323,15 +340,15 @@ fun OpenDataExtendedHubView(
             }
 
             4 -> {
-                var kw by remember { mutableStateOf("stunting aceh") }
-                var loading by remember { mutableStateOf(false) }
-                var err by remember { mutableStateOf<String?>(null) }
+                var kw by rememberSaveable { mutableStateOf("stunting aceh") }
+                var loading by rememberSaveable { mutableStateOf(false) }
+                var err by rememberSaveable { mutableStateOf<String?>(null) }
                 var list by remember { mutableStateOf<List<OpenDatasetEntry>>(emptyList()) }
 
                 LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     item(key = "dg_input") {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            TextField(value = kw, onValueChange = { kw = it }, label = { Text("Cari dataset data.go.id") }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.weight(1f))
+                            TextField(value = kw, onValueChange = { kw = it }, label = { Text(stringResource(R.string.odx_dg_label)) }, singleLine = true, shape = MaterialTheme.shapes.medium, colors = fieldColors, modifier = Modifier.weight(1f).bringFieldIntoViewOnFocus())
                             Button(
                                 enabled = !loading && kw.isNotBlank(),
                                 onClick = {
@@ -344,20 +361,20 @@ fun OpenDataExtendedHubView(
                                         loading = false
                                     }
                                 },
-                                shape = RoundedCornerShape(10.dp),
+                                shape = MaterialTheme.shapes.medium,
                                 modifier = Modifier.heightIn(min = 48.dp)
-                            ) { Text("Cari") }
+                            ) { Text(stringResource(R.string.odx_search_button)) }
                         }
                     }
                     if (err != null) item(key = "dg_err") { Text(err!!, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
                     items(list, key = { it.id }) { ds ->
-                        Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
+                        Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) {
                             Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Text(ds.title, style = MaterialTheme.typography.titleSmall)
                                 Text(ds.organization, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
                                 if (ds.summary.isNotBlank()) Text(ds.summary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                TextButton(onClick = { ExternalIntentHelper.openCampusUrl(context, ds.webUrl, false, allowAnyPublicWebSource = true) }) {
-                                    Text("Buka Halaman Resmi")
+                                TextButton(onClick = { ExternalIntentHelper.openCampusUrl(context, ds.webUrl, false, allowAnyPublicWebSource = true) }, modifier = Modifier.heightIn(min = 48.dp)) {
+                                    Text(stringResource(R.string.odx_open_official_page_button))
                                 }
                             }
                         }
@@ -366,11 +383,12 @@ fun OpenDataExtendedHubView(
             }
 
             5 -> {
-                var loc by remember { mutableStateOf(OpenDataExtendedClient.climateLocations.first()) }
-                var rain by remember { mutableStateOf(true) }
-                var loading by remember { mutableStateOf(false) }
+                var locIndex by rememberSaveable { mutableIntStateOf(0) }
+                val loc = OpenDataExtendedClient.climateLocations.getOrElse(locIndex) { OpenDataExtendedClient.climateLocations.first() }
+                var rain by rememberSaveable { mutableStateOf(true) }
+                var loading by rememberSaveable { mutableStateOf(false) }
                 var series by remember { mutableStateOf<DataSeriesResult?>(null) }
-                var err by remember { mutableStateOf<String?>(null) }
+                var err by rememberSaveable { mutableStateOf<String?>(null) }
                 var exportScene by remember { mutableStateOf<ExportFigureScene?>(null) }
 
                 LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -379,15 +397,15 @@ fun OpenDataExtendedHubView(
                             modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(14.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Text("Open-Meteo Iklim Historis (2015–2024)", style = MaterialTheme.typography.titleSmall)
-                            Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text(stringResource(R.string.odx_climate_title), style = MaterialTheme.typography.titleSmall)
+                            Row(modifier = Modifier.horizontalScroll(rememberSaveableScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 OpenDataExtendedClient.climateLocations.forEach { l ->
-                                    MinimalFilterPill(label = l.name, selected = loc == l, onClick = { loc = l })
+                                    MinimalFilterPill(label = l.name, selected = loc == l, onClick = { locIndex = OpenDataExtendedClient.climateLocations.indexOf(l) })
                                 }
                             }
                             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                                MinimalFilterPill(label = "Curah Hujan (mm/thn)", selected = rain, onClick = { rain = true })
-                                MinimalFilterPill(label = "Suhu Rata-rata (°C)", selected = !rain, onClick = { rain = false })
+                                MinimalFilterPill(label = stringResource(R.string.odx_rainfall_label), selected = rain, onClick = { rain = true })
+                                MinimalFilterPill(label = stringResource(R.string.odx_temperature_label), selected = !rain, onClick = { rain = false })
                             }
                             Button(
                                 enabled = !loading,
@@ -401,11 +419,11 @@ fun OpenDataExtendedHubView(
                                         loading = false
                                     }
                                 },
-                                shape = RoundedCornerShape(10.dp),
+                                shape = MaterialTheme.shapes.medium,
                                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                             ) {
                                 if (loading) CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
-                                else Text("Ambil Data Iklim")
+                                else Text(stringResource(R.string.odx_climate_fetch_button))
                             }
                         }
                     }
@@ -439,12 +457,12 @@ fun OpenDataExtendedHubView(
                                             asBar = rain
                                         )
                                     },
-                                    shape = RoundedCornerShape(10.dp),
+                                    shape = MaterialTheme.shapes.medium,
                                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                                 ) {
                                     Icon(Icons.Outlined.Download, contentDescription = null, modifier = Modifier.size(17.dp))
                                     Spacer(Modifier.width(6.dp))
-                                    Text("Ekspor SVG / PDF / 300–600 DPI")
+                                    Text(stringResource(R.string.odx_export_series_button))
                                 }
                                 TransparencyCard(meta = meta, onShowMessage = onShowMessage)
                             }
@@ -457,18 +475,18 @@ fun OpenDataExtendedHubView(
             }
 
             else -> {
-                var prompt by remember { mutableStateOf("data kemiskinan Aceh 5 tahun terakhir") }
-                var loading by remember { mutableStateOf(false) }
-                var output by remember { mutableStateOf("") }
+                var prompt by rememberSaveable { mutableStateOf("data kemiskinan Aceh 5 tahun terakhir") }
+                var loading by rememberSaveable { mutableStateOf(false) }
+                var output by rememberSaveable { mutableStateOf("") }
                 LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     item(key = "ai_ind") {
                         Column(
                             modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow).padding(14.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
-                            Text("AI Indicator Assistant (Anti-Halusinasi)", style = MaterialTheme.typography.titleSmall)
-                            Text("AI hanya mengusulkan kandidat kata kunci/kode indikator World Bank, BPS, atau WHO. Angka aktual wajib diambil ulang dari API resmi.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            TextField(value = prompt, onValueChange = { prompt = it }, label = { Text("Kebutuhan data Anda") }, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.fillMaxWidth())
+                            Text(stringResource(R.string.odx_ai_assistant_title), style = MaterialTheme.typography.titleSmall)
+                            Text(stringResource(R.string.odx_ai_assistant_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            TextField(value = prompt, onValueChange = { prompt = it }, label = { Text(stringResource(R.string.odx_ai_prompt_label)) }, shape = MaterialTheme.shapes.medium, colors = fieldColors, modifier = Modifier.fillMaxWidth().bringFieldIntoViewOnFocus())
                             Button(
                                 enabled = !loading && prompt.isNotBlank(),
                                 onClick = {
@@ -480,18 +498,18 @@ fun OpenDataExtendedHubView(
                                                 mode = AiMode.FAST_LITE
                                             ) { output = it.text }
                                         } catch (e: Exception) {
-                                            output = "Gagal: ${e.message}"
+                                            output = aiIndicatorFailedFormat.format(unexpectedErrorDetail)
                                         } finally {
                                             loading = false
                                         }
                                     }
                                 },
-                                shape = RoundedCornerShape(10.dp),
+                                shape = MaterialTheme.shapes.medium,
                                 modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
                             ) {
                                 Icon(Icons.Outlined.Lightbulb, contentDescription = null, modifier = Modifier.size(17.dp))
                                 Spacer(Modifier.width(6.dp))
-                                Text("Usulkan Kandidat Indikator")
+                                Text(stringResource(R.string.odx_ai_suggest_button))
                             }
                             if (loading && output.isBlank()) CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
                             if (output.isNotBlank()) Text(output, style = MaterialTheme.typography.bodySmall)
@@ -506,19 +524,21 @@ fun OpenDataExtendedHubView(
 @Composable
 private fun TransparencyCard(meta: DataTransparencyMeta, onShowMessage: (String) -> Unit) {
     val context = LocalContext.current
-    Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
+    val citationClipLabel = stringResource(R.string.odx_citation_clip_label)
+    val citationCopiedMsg = stringResource(R.string.odx_citation_copied_msg)
+    Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) {
         Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("Kartu Transparansi Data", style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold))
-            Text("Sumber: ${meta.sourceName} · Kode: ${meta.indicatorCode}", style = MaterialTheme.typography.bodySmall)
-            Text("Rentang: ${meta.yearRange} · Diakses: ${meta.accessDate}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(stringResource(R.string.odx_transparency_title), style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold))
+            Text(stringResource(R.string.odx_transparency_source_format, meta.sourceName, meta.indicatorCode), style = MaterialTheme.typography.bodySmall)
+            Text(stringResource(R.string.odx_transparency_range_format, meta.yearRange, meta.accessDate), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = {
                     val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                    cm.setPrimaryClip(ClipData.newPlainText("Sitasi Data", meta.citationText()))
-                    onShowMessage("Sitasi data disalin.")
-                }) { Text("Salin Sitasi Data") }
-                TextButton(onClick = { ExternalIntentHelper.openCampusUrl(context, meta.webUrl, false, allowAnyPublicWebSource = true) }) {
-                    Text("Sumber Asli")
+                    cm.setPrimaryClip(ClipData.newPlainText(citationClipLabel, meta.citationText()))
+                    onShowMessage(citationCopiedMsg)
+                }, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.odx_copy_citation_button)) }
+                TextButton(onClick = { ExternalIntentHelper.openCampusUrl(context, meta.webUrl, false, allowAnyPublicWebSource = true) }, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text(stringResource(R.string.odx_original_source_button))
                 }
             }
         }
@@ -530,16 +550,34 @@ fun ResearchNewsRssView(
     fieldColors: TextFieldColors,
     onShowMessage: (String) -> Unit
 ) {
+    val researchNewsRssViewFirstFieldFocus = remember { FocusRequester() }
     val context = LocalContext.current
     val semantic = LocalSemanticColors.current
     val scope = rememberCoroutineScope()
 
-    val feeds = remember { mutableStateListOf<NewsFeedSource>().apply { addAll(RssFeedClient.defaultFeeds) } }
-    var selectedFeed by remember { mutableStateOf(feeds.first()) }
+    val loadingFeedFormat = stringResource(R.string.nrx_loading_feed_format)
+    val feedAddedFormat = stringResource(R.string.nrx_feed_added_format)
+    val feedInvalidMsg = stringResource(R.string.nrx_feed_invalid_msg)
+    val feeds = rememberSaveable(
+        saver = listSaver<SnapshotStateList<NewsFeedSource>, String>(
+            save = { list -> list.map { fd -> listOf(fd.id, fd.name, fd.url, fd.category).joinToString("\u0002") } },
+            restore = { saved ->
+                mutableStateListOf<NewsFeedSource>().apply {
+                    addAll(saved.mapNotNull { entry ->
+                        val fld = entry.split("\u0002")
+                        if (fld.size == 4) NewsFeedSource(fld[0], fld[1], fld[2], fld[3]) else null
+                    })
+                    if (isEmpty()) addAll(RssFeedClient.defaultFeeds)
+                }
+            }
+        )
+    ) { mutableStateListOf<NewsFeedSource>().apply { addAll(RssFeedClient.defaultFeeds) } }
+    var selectedFeedId by rememberSaveable { mutableStateOf(RssFeedClient.defaultFeeds.first().id) }
+    val selectedFeed = feeds.firstOrNull { it.id == selectedFeedId } ?: feeds.first()
     var items by remember { mutableStateOf<List<NewsFeedItem>>(emptyList()) }
-    var loading by remember { mutableStateOf(false) }
-    var err by remember { mutableStateOf<String?>(null) }
-    var showAddDialog by remember { mutableStateOf(false) }
+    var loading by rememberSaveable { mutableStateOf(false) }
+    var err by rememberSaveable { mutableStateOf<String?>(null) }
+    var showAddDialog by rememberSaveable { mutableStateOf(false) }
 
     fun load(feed: NewsFeedSource) {
         scope.launch {
@@ -566,9 +604,9 @@ fun ResearchNewsRssView(
             val presets = SampleAssetsLoader.parseLiveQueryPresets(SampleAssetsLoader.readAsset(context, "live_query_presets.json"))
             val targetId = presets.rssPresetIds.firstOrNull()
             val feed = feeds.firstOrNull { it.id == targetId } ?: feeds.first()
-            selectedFeed = feed
+            selectedFeedId = feed.id
             load(feed)
-            onShowMessage("Memuat feed RSS resmi: ${feed.name}")
+            onShowMessage(loadingFeedFormat.format(feed.name))
         },
         onClearSample = {
             items = emptyList()
@@ -592,19 +630,19 @@ fun ResearchNewsRssView(
         Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .horizontalScroll(rememberScrollState())
+                .horizontalScroll(rememberSaveableScrollState())
                 .padding(bottom = 10.dp),
             horizontalArrangement = Arrangement.spacedBy(6.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
             feeds.forEach { f ->
-                MinimalFilterPill(label = f.name, selected = selectedFeed == f, onClick = { selectedFeed = f })
+                MinimalFilterPill(label = f.name, selected = selectedFeed == f, onClick = { selectedFeedId = f.id })
             }
             IconButton(onClick = { showAddDialog = true }, modifier = Modifier.size(48.dp)) {
-                Icon(Icons.Outlined.Add, contentDescription = "Tambah feed RSS")
+                Icon(Icons.Outlined.Add, contentDescription = stringResource(R.string.nrx_add_feed_cd))
             }
             IconButton(onClick = { load(selectedFeed) }, modifier = Modifier.size(48.dp)) {
-                Icon(Icons.Outlined.Refresh, contentDescription = "Muat ulang berita")
+                Icon(Icons.Outlined.Refresh, contentDescription = stringResource(R.string.nrx_reload_cd))
             }
         }
 
@@ -614,10 +652,10 @@ fun ResearchNewsRssView(
                 CircularProgressIndicator(modifier = Modifier.size(28.dp))
             }
         } else if (currentErr != null) {
-            Surface(color = MaterialTheme.colorScheme.errorContainer, shape = RoundedCornerShape(12.dp), modifier = Modifier.fillMaxWidth()) {
+            Surface(color = MaterialTheme.colorScheme.errorContainer, shape = MaterialTheme.shapes.large, modifier = Modifier.fillMaxWidth()) {
                 Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(currentErr, style = MaterialTheme.typography.bodySmall)
-                    Button(onClick = { load(selectedFeed) }) { Text("Coba Ulang") }
+                    Button(onClick = { load(selectedFeed) }, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.jou_retry_button)) }
                 }
             }
         } else {
@@ -635,8 +673,8 @@ fun ResearchNewsRssView(
                             if (article.summary.isNotBlank()) {
                                 Text(article.summary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
-                            TextButton(onClick = { ExternalIntentHelper.openCampusUrl(context, article.link, false, allowAnyPublicWebSource = true) }) {
-                                Text("Baca Artikel Lengkap")
+                            TextButton(onClick = { ExternalIntentHelper.openCampusUrl(context, article.link, false, allowAnyPublicWebSource = true) }, modifier = Modifier.heightIn(min = 48.dp)) {
+                                Text(stringResource(R.string.nrx_read_full_article_button))
                                 Spacer(Modifier.width(4.dp))
                                 Icon(Icons.AutoMirrored.Outlined.OpenInNew, contentDescription = null, modifier = Modifier.size(14.dp))
                             }
@@ -648,17 +686,17 @@ fun ResearchNewsRssView(
     }
 
     if (showAddDialog) {
-        var name by remember { mutableStateOf("") }
-        var url by remember { mutableStateOf("https://") }
+        var name by rememberSaveable { mutableStateOf("") }
+        var url by rememberSaveable { mutableStateOf("https://") }
         AlertDialog(
             onDismissRequest = { showAddDialog = false },
             containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-            shape = RoundedCornerShape(20.dp),
-            title = { Text("Tambah RSS/Atom Resmi", style = MaterialTheme.typography.titleMedium) },
+            shape = MaterialTheme.shapes.extraLarge,
+            title = { Text(stringResource(R.string.nrx_add_feed_dialog_title), style = MaterialTheme.typography.titleMedium) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TextField(value = name, onValueChange = { name = it }, label = { Text("Nama media") }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.fillMaxWidth())
-                    TextField(value = url, onValueChange = { url = it }, label = { Text("URL HTTPS feed") }, singleLine = true, shape = RoundedCornerShape(10.dp), colors = fieldColors, modifier = Modifier.fillMaxWidth())
+                    TextField(value = name, onValueChange = { name = it }, label = { Text(stringResource(R.string.nrx_media_name_label)) }, singleLine = true, shape = MaterialTheme.shapes.medium, colors = fieldColors, modifier = Modifier.fillMaxWidth().autoFocusFieldOnShow(researchNewsRssViewFirstFieldFocus))
+                    TextField(value = url, onValueChange = { url = it }, label = { Text(stringResource(R.string.nrx_feed_url_label)) }, singleLine = true, shape = MaterialTheme.shapes.medium, colors = fieldColors, modifier = Modifier.fillMaxWidth().bringFieldIntoViewOnFocus())
                 }
             },
             confirmButton = {
@@ -666,15 +704,15 @@ fun ResearchNewsRssView(
                     if (name.isNotBlank() && url.startsWith("https://")) {
                         val f = NewsFeedSource("custom-${feeds.size}", name.trim(), url.trim(), "Kustom")
                         feeds.add(f)
-                        selectedFeed = f
+                        selectedFeedId = f.id
                         showAddDialog = false
-                        onShowMessage("Feed ${f.name} ditambahkan.")
+                        onShowMessage(feedAddedFormat.format(f.name))
                     } else {
-                        onShowMessage("Isi nama dan URL HTTPS valid.")
+                        onShowMessage(feedInvalidMsg)
                     }
-                }) { Text("Tambah") }
+                }, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.nrx_add_button)) }
             },
-            dismissButton = { TextButton(onClick = { showAddDialog = false }) { Text("Batal") } }
+            dismissButton = { TextButton(onClick = { showAddDialog = false }, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.action_cancel)) } }
         )
     }
 }

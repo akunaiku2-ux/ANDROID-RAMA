@@ -16,13 +16,13 @@ Reply in the user's language. Keep the process visible but light: short explanat
 | The user wants… | Mode | Start with |
 |---|---|---|
 | A new logo | **Design** (full or fast track below) | Phase 1 |
-| Feedback on a logo | **Critique** | `references/critique.md` |
-| To modernise/replace a logo | **Redesign** | `references/redesign.md`, then Design phases |
-| Guidelines, sub-brands, patterns, motion | **System** | `references/identity-system.md` |
+| Feedback on a logo | **Critique** | `critique.md` |
+| To modernise/replace a logo | **Redesign** | `redesign.md`, then Design phases |
+| Guidelines, sub-brands, patterns, motion | **System** | `identity-system.md` |
 | Favicon/app icon/variants from an existing mark | **Assets** | `scripts/export_variants.py` |
 
 **Fast track** (user wants results now, or gives little info): ask at most five questions in one message
-(`references/discovery-brief.md` §2), or skip questions entirely, state your assumptions, and go straight to three
+(`discovery-brief.md` §2), or skip questions entirely, state your assumptions, and go straight to three
 concepts. You can always iterate after they react.
 
 **Concept checkpoint — show the logos before building anything else.** Every Design and Redesign run pauses after the
@@ -64,7 +64,7 @@ geometry extra simple and explicit.
 
 ### Phase 1 — Discovery → brief
 Learn: name (exact spelling), what they do, audience, 3–5 brand adjectives, competitors, constraints (colours, equity,
-where it must work), decision-maker. Write a short brief (template in `references/discovery-brief.md` §5) and list your
+where it must work), decision-maker. Write a short brief (template in `discovery-brief.md` §5) and list your
 assumptions. Adjectives are the most valuable input — they become visual cues.
 
 ### Phase 2 — Research & strategy
@@ -73,9 +73,9 @@ assumptions. Adjectives are the most valuable input — they become visual cues.
    other sectors search by `--subject`/`--query` and lean on your own knowledge of the category.
 2. List the category's **clichés** explicitly (e.g. fintech: blue, upward arrows, shields, globes; coffee: beans,
    steam, cups) — treat them as off-limits unless you give them a genuinely fresh form.
-3. **Word map** (`references/discovery-brief.md` §6): name, offering, adjectives, promise → nouns, metaphors,
+3. **Word map** (`discovery-brief.md` §6): name, offering, adjectives, promise → nouns, metaphors,
    opposites; circle the intersections.
-4. Choose candidate **mark types** with `references/mark-types.md` §12. Explore at least two different types.
+4. Choose candidate **mark types** with `mark-types.md` §12. Explore at least two different types.
 
 ### Phase 3 — Concepts
 - Write **8–12 one-sentence concepts** spread across mark types. Each needs an ownable twist; a sentence that could
@@ -89,7 +89,7 @@ assumptions. Adjectives are the most valuable input — they become visual cues.
 
 ### Phase 4 — Build in SVG (black first)
 - Describe the construction in words first (primitives, radii, angles, grid unit), then write the SVG
-  (`references/svg-construction.md`). Canvas `viewBox="0 0 256 256"` for symbols; lockups keep height 256.
+  (`svg-construction.md`). Canvas `viewBox="0 0 256 256"` for symbols; lockups keep height 256.
 - Solid black on white; no colour yet. Few anchors, arcs for circular geometry, exact angles (0/15/30/45/60/90°),
   consistent stroke widths and radii, real holes (`fill-rule="evenodd"`) for negative space.
 - No `<text>` in finished marks — construct letterforms as paths. For exploration you may use `<text>` but flag it.
@@ -100,7 +100,7 @@ assumptions. Adjectives are the most valuable input — they become visual cues.
 python3 scripts/svg_audit.py concept-a.svg concept-b.svg concept-c.svg
 python3 scripts/preview_sheet.py concept-a.svg concept-b.svg concept-c.svg --refs-industry <industry> -o preview.html
 ```
-Open and look. Fix what fails, then re-run. Key refinements (details in `references/visual-techniques.md`):
+Open and look. Fix what fails, then re-run. Key refinements (details in `visual-techniques.md`):
 - **Scale**: the idea survives 16–24 px; gaps and strokes big enough; otherwise simplify or add a small-size version.
 - **Optical corrections**: overshoot round/pointed forms (~1–3 %), fix the bone effect on rounded shapes, thin
   horizontals slightly, centre optically (slightly above geometric centre), thin the reversed version.
@@ -114,7 +114,7 @@ Open and look. Fix what fails, then re-run. Key refinements (details in `referen
   library marks at the same size (`preview_sheet.py yours.svg --refs <files from search_library.py --exemplary --format paths>`);
   it should look equally resolved. (4) *Literalness* — if a concept is simply the product drawn (a cup for coffee),
   push it further or drop it.
-Full list: `references/testing-checklist.md`.
+Full list: `testing-checklist.md`.
 
 ### Phase 6 — Show the concepts, then stop (checkpoint)
 ```bash
@@ -134,14 +134,14 @@ If they want changes instead, iterate on the concepts (back to Phase 4–5) and 
 ### Phase 7 — Build the kit (only after the user says yes)
 1. **Refine the chosen direction**: final geometry, optical corrections, small-size cut, thinned reversed version.
 2. **Colour**: 1–2 colours ideally, ownable in the category, reproducible (HEX/RGB/CMYK/Pantone), accessible; the
-   one-colour and greyscale versions must still work (`references/color.md`).
+   one-colour and greyscale versions must still work (`color.md`).
 3. **Typography & lockups**: type study, custom letters for ownership, optical spacing, max two families
-   (`references/typography.md`); horizontal, stacked, symbol-only, wordmark-only — lock relative sizes and spacing.
+   (`typography.md`); horizontal, stacked, symbol-only, wordmark-only — lock relative sizes and spacing.
 4. **Presentation board** with industry-relevant mockups: `presentation_board.py` (copy
    `templates/presentation-spec.example.json`; set `"industry"` or an explicit `"mockups"` list — a café gets cups and
    bags, a dev tool gets a README and terminal). For multi-colour marks, pass `symbol_on_tile` / `lockup_on_dark`
    artwork (and optionally `tile_color`) so the mockups keep the colours instead of forcing the mark to white.
-   `--png-dir slides` exports every slide as an image for sharing. Guidance: `references/presentation-delivery.md`.
+   `--png-dir slides` exports every slide as an image for sharing. Guidance: `presentation-delivery.md`.
 5. **Export the files**:
    ```bash
    python3 scripts/export_variants.py final-symbol.svg --title "Brand logo" --mono "#HEX" --icon-bg "#HEX" --web-icons --favicon-source final-symbol-small.svg
@@ -149,8 +149,8 @@ If they want changes instead, iterate on the concepts (back to Phase 4–5) and 
    ```
 6. **Guidelines & handover**: compact guidelines (`templates/brand-guidelines-template.md`: clear space from a logo
    element, minimum sizes, colour codes, approved backgrounds, misuse), masters (SVG; PDF/AI/EPS if the user has the
-   tools), and handover notes (rationale, test results, open items). Run the final checklist in `references/process.md`
-   §7. For bigger brands, extend into a system (`references/identity-system.md`).
+   tools), and handover notes (rationale, test results, open items). Run the final checklist in `process.md`
+   §7. For bigger brands, extend into a system (`identity-system.md`).
 
 ## Principles to hold onto
 
@@ -166,7 +166,7 @@ If they want changes instead, iterate on the concepts (back to Phase 4–5) and 
 10. **Foundation of a system** — never judge a logo in a void; it must seed patterns, icons, motion.
 11. **Craft matters** — geometry, optical corrections, spacing; the invisible details separate good from great.
 12. **Be strong, not stubborn** — defend the strategy, stay open on details, and value feedback.
-Deeper reasoning: `references/principles.md`.
+Deeper reasoning: `principles.md`.
 
 ## Red flags — fix before showing anything
 
@@ -207,17 +207,17 @@ Keep it short: the image does the work. Don't attach variants, boards or icon se
 
 | Read | When |
 |---|---|
-| `references/principles.md` | Justifying decisions, resolving debates, deep critique |
-| `references/discovery-brief.md` | Questions, brief template, word mapping |
-| `references/mark-types.md` | Choosing the type of mark; pros/cons; decision guide |
-| `references/visual-techniques.md` | Geometry, grids, balance, optical corrections, negative space, gradients, paradoxes |
-| `references/color.md` | Palette strategy, harmony, reproduction, accessibility, library colour data |
-| `references/typography.md` | Type study, custom letterforms, spacing, lockups, licensing |
-| `references/process.md` | Stage-by-stage process, exploration, vector development, final checklist |
-| `references/svg-construction.md` | Writing clean SVG logos, recipes, what to avoid |
-| `references/testing-checklist.md` | Everything to test before presenting or delivering |
-| `references/presentation-delivery.md` | Presenting, feedback, committees, deliverables, working relationship |
-| `references/identity-system.md` | Kit of parts, sub-brands, dynamic identities, patterns, motion, guidelines, rollout |
-| `references/redesign.md` | Refresh vs. rebrand, equity audit, refresh techniques |
-| `references/critique.md` | Structured logo critique with scorecard and fixes |
-| `references/library-guide.md` | What's in the 1,400+ logo library, insights, curated examples by technique |
+| `principles.md` | Justifying decisions, resolving debates, deep critique |
+| `discovery-brief.md` | Questions, brief template, word mapping |
+| `mark-types.md` | Choosing the type of mark; pros/cons; decision guide |
+| `visual-techniques.md` | Geometry, grids, balance, optical corrections, negative space, gradients, paradoxes |
+| `color.md` | Palette strategy, harmony, reproduction, accessibility, library colour data |
+| `typography.md` | Type study, custom letterforms, spacing, lockups, licensing |
+| `process.md` | Stage-by-stage process, exploration, vector development, final checklist |
+| `svg-construction.md` | Writing clean SVG logos, recipes, what to avoid |
+| `testing-checklist.md` | Everything to test before presenting or delivering |
+| `presentation-delivery.md` | Presenting, feedback, committees, deliverables, working relationship |
+| `identity-system.md` | Kit of parts, sub-brands, dynamic identities, patterns, motion, guidelines, rollout |
+| `redesign.md` | Refresh vs. rebrand, equity audit, refresh techniques |
+| `critique.md` | Structured logo critique with scorecard and fixes |
+| `library-guide.md` | What's in the 1,400+ logo library, insights, curated examples by technique |

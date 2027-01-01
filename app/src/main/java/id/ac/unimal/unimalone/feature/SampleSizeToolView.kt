@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.ContentCopy
@@ -40,19 +41,29 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldColors
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.sp
+import com.example.R
 import id.ac.unimal.unimalone.design.LocalSemanticColors
 import id.ac.unimal.unimalone.design.MinimalFilterPill
 import id.ac.unimal.unimalone.design.SectionHeader
@@ -61,68 +72,124 @@ import id.ac.unimal.unimalone.tools.SampleMethod
 import id.ac.unimal.unimalone.tools.SampleMethodCategory
 import id.ac.unimal.unimalone.tools.SampleSizeCalculator
 import java.util.Locale
+import id.ac.unimal.unimalone.design.bringFieldIntoViewOnFocus
 
 @OptIn(ExperimentalLayoutApi::class)
+class SampleSizeFormState {
+    var category by mutableStateOf(SampleMethodCategory.GENERAL)
+    var method by mutableStateOf(SampleMethod.SLOVIN)
+    var populationText by mutableStateOf("1000")
+    var marginErrorText by mutableStateOf("5")
+    var confidencePct by mutableStateOf(95.0)
+    var proportionText by mutableStateOf("0.5")
+    var dropoutText by mutableStateOf("10")
+    var effectSizeText by mutableStateOf("0.5")
+    var alphaText by mutableStateOf("0.05")
+    var powerText by mutableStateOf("0.80")
+    var twoTailed by mutableStateOf(true)
+    var ratioText by mutableStateOf("1.0")
+    var groupsText by mutableStateOf("3")
+    var predictorsText by mutableStateOf("3")
+    var propP1Text by mutableStateOf("0.50")
+    var propP2Text by mutableStateOf("0.30")
+
+    companion object {
+        val Saver = listSaver<SampleSizeFormState, Any>(
+            save = {
+                listOf(
+                    it.category.name, it.method.name, it.populationText, it.marginErrorText,
+                    it.confidencePct, it.proportionText, it.dropoutText, it.effectSizeText,
+                    it.alphaText, it.powerText, it.twoTailed, it.ratioText, it.groupsText,
+                    it.predictorsText, it.propP1Text, it.propP2Text
+                )
+            },
+            restore = { v ->
+                SampleSizeFormState().apply {
+                    category = runCatching { SampleMethodCategory.valueOf(v[0] as String) }.getOrDefault(SampleMethodCategory.GENERAL)
+                    method = runCatching { SampleMethod.valueOf(v[1] as String) }.getOrDefault(SampleMethod.SLOVIN)
+                    populationText = v[2] as String
+                    marginErrorText = v[3] as String
+                    confidencePct = v[4] as Double
+                    proportionText = v[5] as String
+                    dropoutText = v[6] as String
+                    effectSizeText = v[7] as String
+                    alphaText = v[8] as String
+                    powerText = v[9] as String
+                    twoTailed = v[10] as Boolean
+                    ratioText = v[11] as String
+                    groupsText = v[12] as String
+                    predictorsText = v[13] as String
+                    propP1Text = v[14] as String
+                    propP2Text = v[15] as String
+                }
+            }
+        )
+    }
+}
+
 @Composable
 fun SampleSizeToolView(
+    formState: SampleSizeFormState,
     fieldColors: TextFieldColors,
     onShowMessage: (String) -> Unit
 ) {
     val context = LocalContext.current
     val semantic = LocalSemanticColors.current
 
-    var category by remember { mutableStateOf(SampleMethodCategory.GENERAL) }
-    var method by remember { mutableStateOf(SampleMethod.SLOVIN) }
 
-    // General survey inputs
-    var populationText by remember { mutableStateOf("1000") }
-    var marginErrorText by remember { mutableStateOf("5") }
-    var confidencePct by remember { mutableStateOf(95.0) }
-    var proportionText by remember { mutableStateOf("0.5") }
-    var dropoutText by remember { mutableStateOf("10") }
 
-    // Inferential / G*Power inputs
-    var effectSizeText by remember { mutableStateOf("0.5") }
-    var alphaText by remember { mutableStateOf("0.05") }
-    var powerText by remember { mutableStateOf("0.80") }
-    var twoTailed by remember { mutableStateOf(true) }
-    var ratioText by remember { mutableStateOf("1.0") }
-    var groupsText by remember { mutableStateOf("3") }
-    var predictorsText by remember { mutableStateOf("3") }
-    var propP1Text by remember { mutableStateOf("0.50") }
-    var propP2Text by remember { mutableStateOf("0.30") }
 
-    val availableMethods = remember(category) {
-        SampleMethod.entries.filter { it.category == category }
+    val focusManager = LocalFocusManager.current
+    val populationRequester = remember { FocusRequester() }
+    val marginRequester = remember { FocusRequester() }
+    val numberErrorText = stringResource(R.string.sample_field_must_be_number)
+    val apaClipLabel = stringResource(R.string.sfx_apa_clip_label)
+    val apaCopiedMsg = stringResource(R.string.sfx_apa_copied_msg)
+    fun isInvalidDouble(value: String) = value.isNotBlank() && value.trim().replace(',', '.').toDoubleOrNull() == null
+    fun isInvalidInt(value: String) = value.isNotBlank() && value.trim().toIntOrNull() == null
+    val marginInvalid = isInvalidDouble(formState.marginErrorText)
+    val proportionInvalid = isInvalidDouble(formState.proportionText)
+    val dropoutInvalid = isInvalidDouble(formState.dropoutText)
+    val effectInvalid = isInvalidDouble(formState.effectSizeText)
+    val alphaInvalid = isInvalidDouble(formState.alphaText)
+    val powerInvalid = isInvalidDouble(formState.powerText)
+    val ratioInvalid = isInvalidDouble(formState.ratioText)
+    val groupsInvalid = isInvalidInt(formState.groupsText)
+    val predictorsInvalid = isInvalidInt(formState.predictorsText)
+    val propP1Invalid = isInvalidDouble(formState.propP1Text)
+    val propP2Invalid = isInvalidDouble(formState.propP2Text)
+
+    val availableMethods = remember(formState.category) {
+        SampleMethod.entries.filter { it.category == formState.category }
     }
 
     val result = remember(
-        method, populationText, marginErrorText, confidencePct, proportionText, dropoutText,
-        effectSizeText, alphaText, powerText, twoTailed, ratioText, groupsText, predictorsText,
-        propP1Text, propP2Text
+        formState.method, formState.populationText, formState.marginErrorText, formState.confidencePct, formState.proportionText, formState.dropoutText,
+        formState.effectSizeText, formState.alphaText, formState.powerText, formState.twoTailed, formState.ratioText, formState.groupsText, formState.predictorsText,
+        formState.propP1Text, formState.propP2Text
     ) {
-        val dropout = dropoutText.trim().replace(',', '.').toDoubleOrNull() ?: 0.0
-        if (method.category == SampleMethodCategory.GENERAL) {
+        val dropout = formState.dropoutText.trim().replace(',', '.').toDoubleOrNull() ?: 0.0
+        if (formState.method.category == SampleMethodCategory.GENERAL) {
             SampleSizeCalculator.calculateGeneral(
-                method = method,
-                populationN = populationText.trim().toDoubleOrNull(),
-                marginErrorPct = marginErrorText.trim().replace(',', '.').toDoubleOrNull() ?: 5.0,
-                confidencePct = confidencePct,
-                proportionP = proportionText.trim().replace(',', '.').toDoubleOrNull() ?: 0.5,
+                method = formState.method,
+                populationN = formState.populationText.trim().toDoubleOrNull(),
+                marginErrorPct = formState.marginErrorText.trim().replace(',', '.').toDoubleOrNull() ?: 5.0,
+                confidencePct = formState.confidencePct,
+                proportionP = formState.proportionText.trim().replace(',', '.').toDoubleOrNull() ?: 0.5,
                 dropoutPct = dropout
             )
         } else {
             SampleSizeCalculator.calculateInferential(
-                method = method,
-                effectSize = effectSizeText.trim().replace(',', '.').toDoubleOrNull() ?: 0.5,
-                alpha = alphaText.trim().replace(',', '.').toDoubleOrNull() ?: 0.05,
-                targetPower = powerText.trim().replace(',', '.').toDoubleOrNull() ?: 0.80,
-                twoTailed = twoTailed,
-                allocationRatio = ratioText.trim().replace(',', '.').toDoubleOrNull() ?: 1.0,
-                groupCountK = groupsText.trim().toIntOrNull() ?: 3,
-                predictorCountU = predictorsText.trim().toIntOrNull() ?: 3,
-                propP1 = propP1Text.trim().replace(',', '.').toDoubleOrNull() ?: 0.5,
-                propP2 = propP2Text.trim().replace(',', '.').toDoubleOrNull() ?: 0.3,
+                method = formState.method,
+                effectSize = formState.effectSizeText.trim().replace(',', '.').toDoubleOrNull() ?: 0.5,
+                alpha = formState.alphaText.trim().replace(',', '.').toDoubleOrNull() ?: 0.05,
+                targetPower = formState.powerText.trim().replace(',', '.').toDoubleOrNull() ?: 0.80,
+                twoTailed = formState.twoTailed,
+                allocationRatio = formState.ratioText.trim().replace(',', '.').toDoubleOrNull() ?: 1.0,
+                groupCountK = formState.groupsText.trim().toIntOrNull() ?: 3,
+                predictorCountU = formState.predictorsText.trim().toIntOrNull() ?: 3,
+                propP1 = formState.propP1Text.trim().replace(',', '.').toDoubleOrNull() ?: 0.5,
+                propP2 = formState.propP2Text.trim().replace(',', '.').toDoubleOrNull() ?: 0.3,
                 dropoutPct = dropout
             )
         }
@@ -142,17 +209,17 @@ fun SampleSizeToolView(
                     .padding(14.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                SectionHeader(title = "Kategori & Metode Sampel")
+                SectionHeader(title = stringResource(R.string.sfx_section_methods))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     SampleMethodCategory.entries.forEach { cat ->
                         MinimalFilterPill(
                             label = cat.label,
-                            selected = category == cat,
+                            selected = formState.category == cat,
                             onClick = {
-                                category = cat
-                                method = SampleMethod.entries.first { it.category == cat }
+                                formState.category = cat
+                                formState.method = SampleMethod.entries.first { it.category == cat }
                                 // Set sensible default effect size when switching test family
-                                effectSizeText = when (method) {
+                                formState.effectSizeText = when (formState.method) {
                                     SampleMethod.ANOVA_ONE_WAY -> "0.25"
                                     SampleMethod.PEARSON_CORRELATION -> "0.30"
                                     SampleMethod.MULTIPLE_REGRESSION -> "0.15"
@@ -169,11 +236,11 @@ fun SampleSizeToolView(
                     availableMethods.forEach { m ->
                         MinimalFilterPill(
                             label = m.label,
-                            selected = method == m,
+                            selected = formState.method == m,
                             onClick = {
-                                method = m
+                                formState.method = m
                                 if (m.category == SampleMethodCategory.INFERENTIAL) {
-                                    effectSizeText = when (m) {
+                                    formState.effectSizeText = when (m) {
                                         SampleMethod.ANOVA_ONE_WAY -> "0.25"
                                         SampleMethod.PEARSON_CORRELATION -> "0.30"
                                         SampleMethod.MULTIPLE_REGRESSION -> "0.15"
@@ -186,7 +253,7 @@ fun SampleSizeToolView(
                 }
                 Surface(
                     color = MaterialTheme.colorScheme.surfaceContainer,
-                    shape = RoundedCornerShape(10.dp),
+                    shape = MaterialTheme.shapes.medium,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(
@@ -194,12 +261,12 @@ fun SampleSizeToolView(
                         verticalArrangement = Arrangement.spacedBy(2.dp)
                     ) {
                         Text(
-                            text = method.shortFormula,
+                            text = formState.method.shortFormula,
                             style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold),
                             color = MaterialTheme.colorScheme.primary
                         )
                         Text(
-                            text = method.description,
+                            text = formState.method.description,
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
@@ -217,136 +284,159 @@ fun SampleSizeToolView(
                     .padding(14.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                SectionHeader(title = "Parameter Perhitungan")
+                SectionHeader(title = stringResource(R.string.sfx_section_params))
 
-                if (method.category == SampleMethodCategory.GENERAL) {
-                    val needsPop = method != SampleMethod.LEMESHOW
+                if (formState.method.category == SampleMethodCategory.GENERAL) {
+                    val needsPop = formState.method != SampleMethod.LEMESHOW
+                    LaunchedEffect(formState.method) {
+                        runCatching { (if (needsPop) populationRequester else marginRequester).requestFocus() }
+                    }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         if (needsPop) {
                             TextField(
-                                value = populationText,
-                                onValueChange = { populationText = it.filter(Char::isDigit) },
-                                label = { Text(if (method == SampleMethod.COCHRAN) "Populasi N (opsional)" else "Populasi (N)") },
+                                value = formState.populationText,
+                                onValueChange = { formState.populationText = it.filter(Char::isDigit) },
+                                label = { Text(stringResource(if (formState.method == SampleMethod.COCHRAN) R.string.sfx_population_optional else R.string.ssx_population_n)) },
                                 singleLine = true,
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                                shape = RoundedCornerShape(10.dp),
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next),
+                                keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
+                                shape = MaterialTheme.shapes.medium,
                                 colors = fieldColors,
                                 modifier = Modifier
                                     .weight(1.2f)
-                                    .testTag("sample_population_input")
+                                    .focusRequester(populationRequester).testTag("sample_population_input").bringFieldIntoViewOnFocus()
                             )
                         }
                         TextField(
-                            value = marginErrorText,
-                            onValueChange = { marginErrorText = it },
-                            label = { Text("Margin error (%)") },
+                            value = formState.marginErrorText,
+                            onValueChange = { formState.marginErrorText = it },
+                            label = { Text(stringResource(R.string.ssx_margin_error)) },
+                            isError = marginInvalid,
+                            supportingText = { if (marginInvalid) Text(numberErrorText) },
                             singleLine = true,
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                            shape = RoundedCornerShape(10.dp),
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
+                            keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
+                            shape = MaterialTheme.shapes.medium,
                             colors = fieldColors,
                             modifier = Modifier
                                 .weight(1f)
-                                .testTag("sample_margin_input")
+                                .focusRequester(marginRequester).testTag("sample_margin_input").bringFieldIntoViewOnFocus()
                         )
                     }
-                    if (method != SampleMethod.SLOVIN) {
+                    if (formState.method != SampleMethod.SLOVIN) {
                         Text(
-                            text = "Tingkat kepercayaan",
+                            text = stringResource(R.string.sfx_confidence_level),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant
                         )
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             listOf(90.0, 95.0, 99.0).forEach { lvl ->
                                 MinimalFilterPill(
-                                    label = "${lvl.toInt()}%",
-                                    selected = confidencePct == lvl,
-                                    onClick = { confidencePct = lvl }
+                                    label = stringResource(R.string.ssx_conf_pct, lvl.toInt()),
+                                    selected = formState.confidencePct == lvl,
+                                    onClick = { formState.confidencePct = lvl }
                                 )
                             }
                         }
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        if (method != SampleMethod.SLOVIN) {
+                        if (formState.method != SampleMethod.SLOVIN) {
                             TextField(
-                                value = proportionText,
-                                onValueChange = { proportionText = it },
-                                label = { Text("Proporsi p (0–1)") },
+                                value = formState.proportionText,
+                                onValueChange = { formState.proportionText = it },
+                                label = { Text(stringResource(R.string.sfx_proportion_p_range)) },
+                                isError = proportionInvalid,
+                                supportingText = { if (proportionInvalid) Text(numberErrorText) },
                                 singleLine = true,
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                                shape = RoundedCornerShape(10.dp),
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
+                                keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
+                                shape = MaterialTheme.shapes.medium,
                                 colors = fieldColors,
-                                modifier = Modifier.weight(1f)
+                                modifier = Modifier.weight(1f).bringFieldIntoViewOnFocus()
                             )
                         }
                         TextField(
-                            value = dropoutText,
-                            onValueChange = { dropoutText = it },
-                            label = { Text("Antisipasi dropout (%)") },
+                            value = formState.dropoutText,
+                            onValueChange = { formState.dropoutText = it },
+                            label = { Text(stringResource(R.string.sfx_dropout_anticipation)) },
+                            isError = dropoutInvalid,
+                            supportingText = { if (dropoutInvalid) Text(numberErrorText) },
                             singleLine = true,
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                            shape = RoundedCornerShape(10.dp),
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
+                            keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
+                            shape = MaterialTheme.shapes.medium,
                             colors = fieldColors,
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier.weight(1f).bringFieldIntoViewOnFocus()
                         )
                     }
                 } else {
                     // Inferential G*Power parameters
-                    if (method == SampleMethod.TWO_PROPORTIONS) {
+                    if (formState.method == SampleMethod.TWO_PROPORTIONS) {
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             TextField(
-                                value = propP1Text,
-                                onValueChange = { propP1Text = it },
-                                label = { Text("Proporsi p₁") },
+                                value = formState.propP1Text,
+                                onValueChange = { formState.propP1Text = it },
+                                label = { Text(stringResource(R.string.sfx_proportion_p1)) },
+                                isError = propP1Invalid,
+                                supportingText = { if (propP1Invalid) Text(numberErrorText) },
                                 singleLine = true,
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                                shape = RoundedCornerShape(10.dp),
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
+                                keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
+                                shape = MaterialTheme.shapes.medium,
                                 colors = fieldColors,
-                                modifier = Modifier.weight(1f)
+                                modifier = Modifier.weight(1f).bringFieldIntoViewOnFocus()
                             )
                             TextField(
-                                value = propP2Text,
-                                onValueChange = { propP2Text = it },
-                                label = { Text("Proporsi p₂") },
+                                value = formState.propP2Text,
+                                onValueChange = { formState.propP2Text = it },
+                                label = { Text(stringResource(R.string.sfx_proportion_p2)) },
+                                isError = propP2Invalid,
+                                supportingText = { if (propP2Invalid) Text(numberErrorText) },
                                 singleLine = true,
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                                shape = RoundedCornerShape(10.dp),
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
+                                keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
+                                shape = MaterialTheme.shapes.medium,
                                 colors = fieldColors,
-                                modifier = Modifier.weight(1f)
+                                modifier = Modifier.weight(1f).bringFieldIntoViewOnFocus()
                             )
                         }
                     } else {
-                        val esLabel = when (method) {
-                            SampleMethod.ANOVA_ONE_WAY -> "Effect size (Cohen's f)"
-                            SampleMethod.PEARSON_CORRELATION -> "Korelasi harapan (r)"
-                            SampleMethod.MULTIPLE_REGRESSION -> "Effect size (Cohen's f²)"
-                            SampleMethod.T_TEST_PAIRED -> "Effect size (Cohen's dz)"
-                            else -> "Effect size (Cohen's d)"
+                        val esLabel = when (formState.method) {
+                            SampleMethod.ANOVA_ONE_WAY -> stringResource(R.string.sfx_effect_cohens_f)
+                            SampleMethod.PEARSON_CORRELATION -> stringResource(R.string.sfx_expected_correlation_r)
+                            SampleMethod.MULTIPLE_REGRESSION -> stringResource(R.string.sfx_effect_cohens_f2)
+                            SampleMethod.T_TEST_PAIRED -> stringResource(R.string.sfx_effect_cohens_dz)
+                            else -> stringResource(R.string.sfx_effect_cohens_d)
                         }
                         TextField(
-                            value = effectSizeText,
-                            onValueChange = { effectSizeText = it },
+                            value = formState.effectSizeText,
+                            onValueChange = { formState.effectSizeText = it },
                             label = { Text(esLabel) },
+                            isError = effectInvalid,
+                            supportingText = { if (effectInvalid) Text(numberErrorText) },
                             singleLine = true,
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                            shape = RoundedCornerShape(10.dp),
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
+                            keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
+                            shape = MaterialTheme.shapes.medium,
                             colors = fieldColors,
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .testTag("sample_effect_size_input")
+                                .testTag("sample_effect_size_input").bringFieldIntoViewOnFocus()
                         )
                         // Quick Cohen convention pills
-                        val quickPresets: List<Pair<String, String>> = when (method) {
-                            SampleMethod.ANOVA_ONE_WAY -> listOf("Kecil (0.10)" to "0.10", "Sedang (0.25)" to "0.25", "Besar (0.40)" to "0.40")
-                            SampleMethod.PEARSON_CORRELATION -> listOf("Kecil (0.10)" to "0.10", "Sedang (0.30)" to "0.30", "Besar (0.50)" to "0.50")
-                            SampleMethod.MULTIPLE_REGRESSION -> listOf("Kecil (0.02)" to "0.02", "Sedang (0.15)" to "0.15", "Besar (0.35)" to "0.35")
-                            else -> listOf("Kecil (0.20)" to "0.20", "Sedang (0.50)" to "0.50", "Besar (0.80)" to "0.80")
+                        val quickValues: List<String> = when (formState.method) {
+                            SampleMethod.ANOVA_ONE_WAY -> listOf("0.10", "0.25", "0.40")
+                            SampleMethod.PEARSON_CORRELATION -> listOf("0.10", "0.30", "0.50")
+                            SampleMethod.MULTIPLE_REGRESSION -> listOf("0.02", "0.15", "0.35")
+                            else -> listOf("0.20", "0.50", "0.80")
                         }
+                        val quickLabelRes = listOf(R.string.sfx_cohen_small, R.string.sfx_cohen_medium, R.string.sfx_cohen_large)
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            quickPresets.forEach { (lbl, valStr) ->
+                            quickValues.forEachIndexed { qi, valStr ->
                                 MinimalFilterPill(
-                                    label = lbl,
-                                    selected = effectSizeText.trim() == valStr,
-                                    onClick = { effectSizeText = valStr }
+                                    label = stringResource(quickLabelRes[qi], valStr),
+                                    selected = formState.effectSizeText.trim() == valStr,
+                                    onClick = { formState.effectSizeText = valStr }
                                 )
                             }
                         }
@@ -354,85 +444,103 @@ fun SampleSizeToolView(
 
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         TextField(
-                            value = alphaText,
-                            onValueChange = { alphaText = it },
-                            label = { Text("Alpha (α)") },
+                            value = formState.alphaText,
+                            onValueChange = { formState.alphaText = it },
+                            label = { Text(stringResource(R.string.sfx_alpha)) },
+                            isError = alphaInvalid,
+                            supportingText = { if (alphaInvalid) Text(numberErrorText) },
                             singleLine = true,
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                            shape = RoundedCornerShape(10.dp),
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
+                            keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
+                            shape = MaterialTheme.shapes.medium,
                             colors = fieldColors,
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier.weight(1f).bringFieldIntoViewOnFocus()
                         )
                         TextField(
-                            value = powerText,
-                            onValueChange = { powerText = it },
-                            label = { Text("Power (1−β)") },
+                            value = formState.powerText,
+                            onValueChange = { formState.powerText = it },
+                            label = { Text(stringResource(R.string.sfx_power)) },
+                            isError = powerInvalid,
+                            supportingText = { if (powerInvalid) Text(numberErrorText) },
                             singleLine = true,
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                            shape = RoundedCornerShape(10.dp),
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
+                            keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
+                            shape = MaterialTheme.shapes.medium,
                             colors = fieldColors,
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier.weight(1f).bringFieldIntoViewOnFocus()
                         )
                     }
 
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        if (method == SampleMethod.T_TEST_INDEPENDENT) {
+                        if (formState.method == SampleMethod.T_TEST_INDEPENDENT) {
                             TextField(
-                                value = ratioText,
-                                onValueChange = { ratioText = it },
-                                label = { Text("Rasio n₂/n₁") },
+                                value = formState.ratioText,
+                                onValueChange = { formState.ratioText = it },
+                                label = { Text(stringResource(R.string.sfx_ratio_n2n1)) },
+                                isError = ratioInvalid,
+                                supportingText = { if (ratioInvalid) Text(numberErrorText) },
                                 singleLine = true,
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                                shape = RoundedCornerShape(10.dp),
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
+                                keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
+                                shape = MaterialTheme.shapes.medium,
                                 colors = fieldColors,
-                                modifier = Modifier.weight(1f)
+                                modifier = Modifier.weight(1f).bringFieldIntoViewOnFocus()
                             )
-                        } else if (method == SampleMethod.ANOVA_ONE_WAY) {
+                        } else if (formState.method == SampleMethod.ANOVA_ONE_WAY) {
                             TextField(
-                                value = groupsText,
-                                onValueChange = { groupsText = it.filter(Char::isDigit) },
-                                label = { Text("Jumlah kel. (k)") },
+                                value = formState.groupsText,
+                                onValueChange = { formState.groupsText = it.filter(Char::isDigit) },
+                                label = { Text(stringResource(R.string.sfx_groups_k)) },
+                                isError = groupsInvalid,
+                                supportingText = { if (groupsInvalid) Text(numberErrorText) },
                                 singleLine = true,
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                                shape = RoundedCornerShape(10.dp),
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next),
+                                keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
+                                shape = MaterialTheme.shapes.medium,
                                 colors = fieldColors,
-                                modifier = Modifier.weight(1f)
+                                modifier = Modifier.weight(1f).bringFieldIntoViewOnFocus()
                             )
-                        } else if (method == SampleMethod.MULTIPLE_REGRESSION) {
+                        } else if (formState.method == SampleMethod.MULTIPLE_REGRESSION) {
                             TextField(
-                                value = predictorsText,
-                                onValueChange = { predictorsText = it.filter(Char::isDigit) },
-                                label = { Text("Prediktor (u)") },
+                                value = formState.predictorsText,
+                                onValueChange = { formState.predictorsText = it.filter(Char::isDigit) },
+                                label = { Text(stringResource(R.string.sfx_predictors_u)) },
+                                isError = predictorsInvalid,
+                                supportingText = { if (predictorsInvalid) Text(numberErrorText) },
                                 singleLine = true,
-                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                                shape = RoundedCornerShape(10.dp),
+                                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next),
+                                keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
+                                shape = MaterialTheme.shapes.medium,
                                 colors = fieldColors,
-                                modifier = Modifier.weight(1f)
+                                modifier = Modifier.weight(1f).bringFieldIntoViewOnFocus()
                             )
                         }
                         TextField(
-                            value = dropoutText,
-                            onValueChange = { dropoutText = it },
-                            label = { Text("Dropout (%)") },
+                            value = formState.dropoutText,
+                            onValueChange = { formState.dropoutText = it },
+                            label = { Text(stringResource(R.string.sfx_dropout_pct)) },
+                            isError = dropoutInvalid,
+                            supportingText = { if (dropoutInvalid) Text(numberErrorText) },
                             singleLine = true,
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                            shape = RoundedCornerShape(10.dp),
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
+                            keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
+                            shape = MaterialTheme.shapes.medium,
                             colors = fieldColors,
-                            modifier = Modifier.weight(1f)
+                            modifier = Modifier.weight(1f).bringFieldIntoViewOnFocus()
                         )
                     }
 
-                    if (method != SampleMethod.ANOVA_ONE_WAY && method != SampleMethod.MULTIPLE_REGRESSION) {
+                    if (formState.method != SampleMethod.ANOVA_ONE_WAY && formState.method != SampleMethod.MULTIPLE_REGRESSION) {
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             MinimalFilterPill(
-                                label = "Dua arah (two-tailed)",
-                                selected = twoTailed,
-                                onClick = { twoTailed = true }
+                                label = stringResource(R.string.sfx_two_tailed),
+                                selected = formState.twoTailed,
+                                onClick = { formState.twoTailed = true }
                             )
                             MinimalFilterPill(
-                                label = "Satu arah (one-tailed)",
-                                selected = !twoTailed,
-                                onClick = { twoTailed = false }
+                                label = stringResource(R.string.sfx_one_tailed),
+                                selected = !formState.twoTailed,
+                                onClick = { formState.twoTailed = false }
                             )
                         }
                     }
@@ -451,7 +559,7 @@ fun SampleSizeToolView(
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Text(
-                        text = "Ukuran Sampel Minimum (${result.method.label})",
+                        text = stringResource(R.string.sfx_min_sample_title, result.method.label),
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
                     )
@@ -469,7 +577,7 @@ fun SampleSizeToolView(
                             color = MaterialTheme.colorScheme.onPrimaryContainer
                         )
                         Text(
-                            text = if (result.method == SampleMethod.T_TEST_PAIRED) "pasang" else "sampel / responden",
+                            text = stringResource(if (result.method == SampleMethod.T_TEST_PAIRED) R.string.sfx_unit_pairs else R.string.sfx_unit_respondents),
                             style = MaterialTheme.typography.titleSmall,
                             color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f),
                             modifier = Modifier.padding(bottom = 8.dp)
@@ -485,10 +593,10 @@ fun SampleSizeToolView(
                     if (result.dropoutPercent > 0.0) {
                         Surface(
                             color = MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0.85f),
-                            shape = RoundedCornerShape(10.dp)
+                            shape = MaterialTheme.shapes.medium
                         ) {
                             Text(
-                                text = "Dengan koreksi dropout ${String.format(Locale.US, "%.0f%%", result.dropoutPercent)}: ${result.adjustedWithDropout} sampel",
+                                text = stringResource(R.string.sfx_dropout_adjusted, String.format(Locale.US, "%.0f%%", result.dropoutPercent), result.adjustedWithDropout),
                                 style = MaterialTheme.typography.labelMedium.merge(TabularNumericStyle).copy(fontWeight = FontWeight.SemiBold),
                                 color = MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.padding(horizontal = 10.dp, vertical = 6.dp)
@@ -517,7 +625,7 @@ fun SampleSizeToolView(
                         .padding(14.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    SectionHeader(title = "Rincian Parameter")
+                    SectionHeader(title = stringResource(R.string.sfx_section_breakdown))
                     result.parameterSummary.forEach { (k, v) ->
                         Row(
                             modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp),
@@ -537,10 +645,10 @@ fun SampleSizeToolView(
                         }
                         HorizontalDivider(thickness = 0.5.dp, color = semantic.hairline)
                     }
-                    SectionHeader(title = "Draf Kalimat Metodologi (APA)")
+                    SectionHeader(title = stringResource(R.string.sfx_apa_draft_title))
                     Surface(
                         color = MaterialTheme.colorScheme.surfaceContainerLowest,
-                        shape = RoundedCornerShape(10.dp),
+                        shape = MaterialTheme.shapes.medium,
                         modifier = Modifier.fillMaxWidth()
                     ) {
                         Text(
@@ -553,10 +661,10 @@ fun SampleSizeToolView(
                     OutlinedButton(
                         onClick = {
                             val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
-                            cm?.setPrimaryClip(ClipData.newPlainText("Metodologi Sampel", result.apaSummaryParagraph))
-                            onShowMessage("Paragraf metodologi sampel disalin.")
+                            cm?.setPrimaryClip(ClipData.newPlainText(apaClipLabel, result.apaSummaryParagraph))
+                            onShowMessage(apaCopiedMsg)
                         },
-                        shape = RoundedCornerShape(12.dp),
+                        shape = MaterialTheme.shapes.large,
                         modifier = Modifier
                             .fillMaxWidth()
                             .heightIn(min = 48.dp)
@@ -564,7 +672,7 @@ fun SampleSizeToolView(
                     ) {
                         Icon(Icons.Outlined.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Salin Paragraf Metodologi")
+                        Text(stringResource(R.string.sfx_copy_apa_button))
                     }
                 }
             }

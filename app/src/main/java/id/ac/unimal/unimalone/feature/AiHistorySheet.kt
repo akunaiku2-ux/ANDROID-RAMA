@@ -33,7 +33,6 @@ import androidx.compose.material.icons.outlined.ChatBubbleOutline
 import androidx.compose.material.icons.outlined.DeleteOutline
 import androidx.compose.material.icons.outlined.Description
 import androidx.compose.material.icons.outlined.History
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -48,6 +47,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -59,16 +59,20 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import id.ac.unimal.unimalone.ai.AiConversationKind
 import id.ac.unimal.unimalone.ai.AiConversationSummary
+import androidx.annotation.StringRes
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.stringResource
+import com.example.R
+import id.ac.unimal.unimalone.design.ConfirmationDialog
 import id.ac.unimal.unimalone.design.LocalSemanticColors
 import id.ac.unimal.unimalone.design.MinimalFilterPill
 import java.text.SimpleDateFormat
 import java.util.Date
-import java.util.Locale
 
-private enum class HistoryFilter(val label: String) {
-    ALL("Semua"),
-    SUMMARY("Ringkasan"),
-    CHAT("Percakapan")
+private enum class HistoryFilter(@StringRes val labelRes: Int) {
+    ALL(R.string.ai_filter_all),
+    SUMMARY(R.string.ai_filter_summary),
+    CHAT(R.string.ai_filter_chat)
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -84,7 +88,7 @@ fun AiHistorySheet(
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val semantic = LocalSemanticColors.current
     var filter by remember { mutableStateOf(HistoryFilter.ALL) }
-    var confirmClear by remember { mutableStateOf(false) }
+    var confirmClear by rememberSaveable { mutableStateOf(false) }
 
     val filtered = remember(conversations, filter) {
         when (filter) {
@@ -113,12 +117,12 @@ fun AiHistorySheet(
             ) {
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = "Riwayat Asisten",
+                        text = stringResource(R.string.ai_history_title),
                         style = MaterialTheme.typography.titleLarge,
                         color = MaterialTheme.colorScheme.onSurface
                     )
                     Text(
-                        text = "Pilih ringkasan atau percakapan untuk dilanjutkan.",
+                        text = stringResource(R.string.ai_history_subtitle),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -131,7 +135,7 @@ fun AiHistorySheet(
                             .testTag("ai_history_clear_all_button")
                     ) {
                         Text(
-                            text = "Hapus semua",
+                            text = stringResource(R.string.ai_history_clear_all),
                             color = MaterialTheme.colorScheme.error,
                             style = MaterialTheme.typography.labelLarge
                         )
@@ -153,7 +157,7 @@ fun AiHistorySheet(
                             HistoryFilter.CHAT -> conversations.count { it.kind == AiConversationKind.CHAT }
                         }
                         MinimalFilterPill(
-                            label = "${tab.label} ($count)",
+                            label = "${stringResource(tab.labelRes)} ($count)",
                             selected = filter == tab,
                             onClick = { filter = tab },
                             modifier = Modifier.testTag("ai_history_filter_${tab.name.lowercase()}")
@@ -179,11 +183,9 @@ fun AiHistorySheet(
                         modifier = Modifier.size(36.dp)
                     )
                     Text(
-                        text = if (conversations.isEmpty()) {
-                            "Belum ada riwayat tersimpan."
-                        } else {
-                            "Tidak ada item pada kategori ini."
-                        },
+                        text = stringResource(
+                            if (conversations.isEmpty()) R.string.ai_history_empty else R.string.ai_history_empty_category
+                        ),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
@@ -213,30 +215,18 @@ fun AiHistorySheet(
     }
 
     if (confirmClear) {
-        AlertDialog(
-            onDismissRequest = { confirmClear = false },
-            title = { Text("Hapus semua riwayat?") },
-            text = { Text("Semua ringkasan dan percakapan AI yang tersimpan di perangkat ini akan dihapus.") },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        confirmClear = false
-                        onClearAll()
-                        onDismiss()
-                    },
-                    modifier = Modifier.heightIn(min = 48.dp)
-                ) {
-                    Text("Hapus", color = MaterialTheme.colorScheme.error)
-                }
+        ConfirmationDialog(
+            title = stringResource(R.string.ai_history_delete_all_title),
+            body = stringResource(R.string.ai_history_delete_all_body),
+            confirmLabel = stringResource(R.string.action_delete),
+            dismissLabel = stringResource(R.string.action_cancel),
+            onConfirm = {
+                confirmClear = false
+                onClearAll()
+                onDismiss()
             },
-            dismissButton = {
-                TextButton(
-                    onClick = { confirmClear = false },
-                    modifier = Modifier.heightIn(min = 48.dp)
-                ) {
-                    Text("Batal")
-                }
-            }
+            onDismiss = { confirmClear = false },
+            isDestructive = true
         )
     }
 }
@@ -261,7 +251,7 @@ fun RecentAiHistoryPreview(
             horizontalArrangement = Arrangement.SpaceBetween
         ) {
             Text(
-                text = "Lanjutkan riwayat",
+                text = stringResource(R.string.ai_history_continue),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -272,7 +262,7 @@ fun RecentAiHistoryPreview(
                         .heightIn(min = 48.dp)
                         .testTag("ai_recent_view_all_button")
                 ) {
-                    Text("Lihat semua (${conversations.size})")
+                    Text(stringResource(R.string.ai_history_view_all, conversations.size))
                 }
             }
         }
@@ -308,12 +298,12 @@ private fun AiHistoryRowCard(
     }
 
     Surface(
-        shape = RoundedCornerShape(12.dp),
+        shape = MaterialTheme.shapes.large,
         color = container,
         border = BorderStroke(if (isActive) 1.dp else 0.75.dp, borderColor),
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
+            .clip(MaterialTheme.shapes.large)
             .clickable(onClick = onOpen)
             .testTag("ai_history_item_${item.id}")
     ) {
@@ -338,7 +328,7 @@ private fun AiHistoryRowCard(
             ) {
                 Icon(
                     imageVector = if (isSummary) Icons.Outlined.Description else Icons.Outlined.ChatBubbleOutline,
-                    contentDescription = if (isSummary) "Ringkasan RAMA" else "Percakapan",
+                    contentDescription = stringResource(if (isSummary) R.string.ai_history_kind_summary_cd else R.string.ai_filter_chat),
                     tint = if (isSummary) {
                         MaterialTheme.colorScheme.onSecondaryContainer
                     } else {
@@ -357,7 +347,7 @@ private fun AiHistoryRowCard(
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Text(
-                        text = if (isSummary) "Ringkasan" else "Percakapan",
+                        text = stringResource(if (isSummary) R.string.ai_filter_summary else R.string.ai_filter_chat),
                         style = MaterialTheme.typography.labelSmall.copy(
                             fontWeight = FontWeight.SemiBold
                         ),
@@ -368,13 +358,13 @@ private fun AiHistoryRowCard(
                         }
                     )
                     Text(
-                        text = "• ${formatRelativeTimeId(item.updatedAtMs)}",
+                        text = "• ${formatRelativeTime(item.updatedAtMs)}",
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                     if (isActive) {
                         Text(
-                            text = "• Aktif",
+                            text = stringResource(R.string.ai_history_active_badge),
                             style = MaterialTheme.typography.labelSmall.copy(
                                 fontWeight = FontWeight.SemiBold
                             ),
@@ -408,7 +398,7 @@ private fun AiHistoryRowCard(
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.DeleteOutline,
-                        contentDescription = "Hapus riwayat",
+                        contentDescription = stringResource(R.string.ai_history_delete_cd),
                         tint = MaterialTheme.colorScheme.outline,
                         modifier = Modifier.size(19.dp)
                     )
@@ -418,16 +408,18 @@ private fun AiHistoryRowCard(
     }
 }
 
-private fun formatRelativeTimeId(timestampMs: Long): String {
+@Composable
+private fun formatRelativeTime(timestampMs: Long): String {
+    val locale = LocalConfiguration.current.locales[0]
     val diffMs = (System.currentTimeMillis() - timestampMs).coerceAtLeast(0L)
     val minutes = diffMs / 60_000L
     val hours = diffMs / 3_600_000L
     val days = diffMs / 86_400_000L
     return when {
-        minutes < 1 -> "Baru saja"
-        minutes < 60 -> "$minutes mnt lalu"
-        hours < 24 -> "$hours jam lalu"
-        days < 7 -> "$days hari lalu"
-        else -> SimpleDateFormat("d MMM yyyy", Locale.forLanguageTag("id-ID")).format(Date(timestampMs))
+        minutes < 1 -> stringResource(R.string.ai_time_just_now)
+        minutes < 60 -> stringResource(R.string.ai_time_minutes_ago, minutes)
+        hours < 24 -> stringResource(R.string.ai_time_hours_ago, hours)
+        days < 7 -> stringResource(R.string.ai_time_days_ago, days)
+        else -> SimpleDateFormat("d MMM yyyy", locale).format(Date(timestampMs))
     }
 }

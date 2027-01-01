@@ -50,6 +50,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import id.ac.unimal.unimalone.design.rememberSaveableScrollState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -57,6 +59,8 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
+import androidx.biometric.BiometricManager
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -66,6 +70,10 @@ import com.example.R
 import id.ac.unimal.unimalone.core.AppConstants
 import id.ac.unimal.unimalone.database.DiagnosticEventEntity
 import id.ac.unimal.unimalone.design.GroupedHairlineList
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import id.ac.unimal.unimalone.design.ConfirmationDialog
 import id.ac.unimal.unimalone.design.LocalSemanticColors
 import id.ac.unimal.unimalone.design.MinimalFilterPill
 import id.ac.unimal.unimalone.design.QuietSwitch
@@ -89,6 +97,7 @@ fun SettingsScreen(
     onThemeChange: (ThemeMode) -> Unit,
     onColorPaletteChange: (ColorPalette) -> Unit,
     onDynamicColorChange: (Boolean) -> Unit,
+    onHighContrastChange: (Boolean) -> Unit,
     onLanguageChange: (AppLanguage) -> Unit,
     onAppLockChange: (Boolean) -> Unit,
     onFlagSecureChange: (Boolean) -> Unit,
@@ -103,10 +112,22 @@ fun SettingsScreen(
     onShowMessage: (String) -> Unit
 ) {
     val semantic = LocalSemanticColors.current
-    var showLicensesDialog by remember { mutableStateOf(false) }
-    var rateLimitSlider by remember(settings.ramaRateLimitMs) { mutableFloatStateOf(settings.ramaRateLimitMs.toFloat()) }
-    var cacheLimitSlider by remember(settings.cacheLimitMb) { mutableFloatStateOf(settings.cacheLimitMb.toFloat()) }
-    val isEnglish = settings.language == AppLanguage.ENGLISH
+    val context = LocalContext.current
+    var showLicensesDialog by rememberSaveable { mutableStateOf(false) }
+    var pendingClearCredentials by remember { mutableStateOf(false) }
+    val clearCredentialsFocusRequester = remember { FocusRequester() }
+    var clearCredentialsClicked by remember { mutableStateOf(false) }
+    LaunchedEffect(pendingClearCredentials) {
+        if (!pendingClearCredentials && clearCredentialsClicked) {
+            runCatching { clearCredentialsFocusRequester.requestFocus() }
+            clearCredentialsClicked = false
+        }
+    }
+    var rateLimitSlider by rememberSaveable(settings.ramaRateLimitMs) { mutableFloatStateOf(settings.ramaRateLimitMs.toFloat()) }
+    var cacheLimitSlider by rememberSaveable(settings.cacheLimitMb) { mutableFloatStateOf(settings.cacheLimitMb.toFloat()) }
+    val lockUnavailableMessage = stringResource(R.string.settings_lock_unavailable)
+    val notifPermDeniedMessage = stringResource(R.string.settings_notif_perm_denied)
+    val dynamicOffSwitchedFormat = stringResource(R.string.settings_dynamic_off_switched)
 
     val notifPermissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission()
@@ -114,10 +135,7 @@ fun SettingsScreen(
         if (granted) {
             onClassRemindersChange(true, settings.reminderLeadMinutes)
         } else {
-            onShowMessage(
-                if (isEnglish) "Notification permission denied. Class reminders remain disabled."
-                else "Izin notifikasi ditolak. Pengingat kelas tetap nonaktif."
-            )
+            onShowMessage(notifPermDeniedMessage)
         }
     }
 
@@ -150,14 +168,13 @@ fun SettingsScreen(
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         val activeLabel = when {
-                            dynamicActive -> if (isEnglish) "Dynamic" else "Dinamis"
-                            isEnglish -> settings.colorPalette.labelEn
-                            else -> settings.colorPalette.labelId
+                            dynamicActive -> stringResource(R.string.settings_palette_dynamic)
+                            else -> stringResource(settings.colorPalette.labelRes)
                         }
                         val themeLabel = when (settings.themeMode) {
-                            ThemeMode.SYSTEM -> if (isEnglish) "System" else "Sistem"
-                            ThemeMode.LIGHT -> if (isEnglish) "Light" else "Terang"
-                            ThemeMode.DARK -> if (isEnglish) "Dark" else "Gelap"
+                            ThemeMode.SYSTEM -> stringResource(R.string.settings_theme_mode_system)
+                            ThemeMode.LIGHT -> stringResource(R.string.settings_theme_mode_light)
+                            ThemeMode.DARK -> stringResource(R.string.settings_theme_mode_dark)
                             ThemeMode.AMOLED -> "AMOLED"
                         }
                         Row(
@@ -166,7 +183,7 @@ fun SettingsScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = if (isEnglish) "Preview" else "Pratinjau",
+                                text = stringResource(R.string.settings_preview_label),
                                 style = MaterialTheme.typography.labelLarge,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -184,13 +201,13 @@ fun SettingsScreen(
                             Box(
                                 modifier = Modifier
                                     .weight(1f)
-                                    .clip(RoundedCornerShape(8.dp))
+                                    .clip(MaterialTheme.shapes.small)
                                     .background(MaterialTheme.colorScheme.primary)
                                     .padding(horizontal = 10.dp, vertical = 8.dp),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
-                                    text = if (isEnglish) "Primary" else "Utama",
+                                    text = stringResource(R.string.settings_role_primary),
                                     style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
                                     color = MaterialTheme.colorScheme.onPrimary,
                                     maxLines = 1
@@ -199,13 +216,13 @@ fun SettingsScreen(
                             Box(
                                 modifier = Modifier
                                     .weight(1f)
-                                    .clip(RoundedCornerShape(8.dp))
+                                    .clip(MaterialTheme.shapes.small)
                                     .background(MaterialTheme.colorScheme.secondary)
                                     .padding(horizontal = 10.dp, vertical = 8.dp),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
-                                    text = if (isEnglish) "Signal" else "Aksen",
+                                    text = stringResource(R.string.settings_role_signal),
                                     style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
                                     color = MaterialTheme.colorScheme.onSecondary,
                                     maxLines = 1
@@ -214,14 +231,14 @@ fun SettingsScreen(
                             Box(
                                 modifier = Modifier
                                     .weight(1f)
-                                    .clip(RoundedCornerShape(8.dp))
+                                    .clip(MaterialTheme.shapes.small)
                                     .background(MaterialTheme.colorScheme.background)
-                                    .border(0.5.dp, semantic.hairline, RoundedCornerShape(8.dp))
+                                    .border(0.5.dp, semantic.hairline, MaterialTheme.shapes.small)
                                     .padding(horizontal = 10.dp, vertical = 8.dp),
                                 contentAlignment = Alignment.Center
                             ) {
                                 Text(
-                                    text = if (isEnglish) "Canvas" else "Kanvas",
+                                    text = stringResource(R.string.settings_role_canvas),
                                     style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Medium),
                                     color = MaterialTheme.colorScheme.onSurface,
                                     maxLines = 1
@@ -240,9 +257,9 @@ fun SettingsScreen(
                         val themeOptions = ThemeMode.entries
                         val themeLabels = themeOptions.map { mode ->
                             when (mode) {
-                                ThemeMode.SYSTEM -> if (isEnglish) "System" else "Sistem"
-                                ThemeMode.LIGHT -> if (isEnglish) "Light" else "Terang"
-                                ThemeMode.DARK -> if (isEnglish) "Dark" else "Gelap"
+                                ThemeMode.SYSTEM -> stringResource(R.string.settings_theme_mode_system)
+                                ThemeMode.LIGHT -> stringResource(R.string.settings_theme_mode_light)
+                                ThemeMode.DARK -> stringResource(R.string.settings_theme_mode_dark)
                                 ThemeMode.AMOLED -> "AMOLED"
                             }
                         }
@@ -272,14 +289,11 @@ fun SettingsScreen(
                             Text(
                                 text = when {
                                     !supportsDynamicColor ->
-                                        if (isEnglish) "Requires Android 12 or newer."
-                                        else "Memerlukan Android 12 ke atas."
+                                        stringResource(R.string.settings_dynamic_requires_android12)
                                     dynamicActive ->
-                                        if (isEnglish) "Active: follows device wallpaper. Tap a dot below to switch manually."
-                                        else "Aktif: mengikuti warna wallpaper. Ketuk warna di bawah untuk manual."
+                                        stringResource(R.string.settings_dynamic_active_hint)
                                     else ->
-                                        if (isEnglish) "Off by default to keep Quiet Swiss contrast."
-                                        else "Nonaktif bawaan agar kontras Quiet Swiss tetap konsisten."
+                                        stringResource(R.string.settings_dynamic_off_hint)
                                 },
                                 style = MaterialTheme.typography.labelSmall,
                                 color = if (dynamicActive) MaterialTheme.colorScheme.secondary else MaterialTheme.colorScheme.outline
@@ -290,6 +304,30 @@ fun SettingsScreen(
                             enabled = supportsDynamicColor,
                             onCheckedChange = onDynamicColorChange,
                             modifier = Modifier.testTag("settings_dynamic_color_switch")
+                        )
+                    }
+
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+                            Text(
+                                text = stringResource(R.string.settings_high_contrast),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = stringResource(R.string.settings_high_contrast_hint),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        QuietSwitch(
+                            checked = settings.highContrastEnabled,
+                            onCheckedChange = onHighContrastChange,
+                            modifier = Modifier.testTag("settings_high_contrast_switch")
                         )
                     }
 
@@ -305,12 +343,12 @@ fun SettingsScreen(
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
-                                text = if (isEnglish) "Signal palette" else "Palet aksen",
+                                text = stringResource(R.string.settings_signal_palette),
                                 style = MaterialTheme.typography.bodyMedium
                             )
                             if (dynamicActive) {
                                 Text(
-                                    text = if (isEnglish) "Wallpaper mode" else "Mode wallpaper",
+                                    text = stringResource(R.string.settings_wallpaper_mode),
                                     style = MaterialTheme.typography.labelSmall,
                                     color = MaterialTheme.colorScheme.outline
                                 )
@@ -321,6 +359,7 @@ fun SettingsScreen(
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             ColorPalette.entries.forEach { palette ->
+                                val paletteLabel = stringResource(palette.labelRes)
                                 val selected = settings.colorPalette == palette && !dynamicActive
                                 val swatchColor = paletteSwatchColor(palette)
                                 val checkTint = if (swatchColor.luminance() > 0.45f) id.ac.unimal.unimalone.design.QuietCarbonInk else Color.White
@@ -329,14 +368,11 @@ fun SettingsScreen(
                                     verticalArrangement = Arrangement.spacedBy(4.dp),
                                     modifier = Modifier
                                         .alpha(if (dynamicActive) 0.65f else 1f)
-                                        .clip(RoundedCornerShape(8.dp))
+                                        .clip(MaterialTheme.shapes.small)
                                         .clickable {
                                             onColorPaletteChange(palette)
                                             if (dynamicActive) {
-                                                onShowMessage(
-                                                    if (isEnglish) "Dynamic Color turned off · switched to ${palette.labelEn}"
-                                                    else "Dynamic Color dimatikan · beralih ke ${palette.labelId}"
-                                                )
+                                                onShowMessage(dynamicOffSwitchedFormat.format(paletteLabel))
                                             }
                                         }
                                         .padding(horizontal = 6.dp, vertical = 6.dp)
@@ -359,14 +395,14 @@ fun SettingsScreen(
                                         if (selected) {
                                             Icon(
                                                 imageVector = UnimalIcons.Check,
-                                                contentDescription = if (isEnglish) palette.labelEn else palette.labelId,
+                                                contentDescription = paletteLabel,
                                                 tint = checkTint,
                                                 modifier = Modifier.size(UnimalIconSize.Sm)
                                             )
                                         }
                                     }
                                     Text(
-                                        text = if (isEnglish) palette.labelEn else palette.labelId,
+                                        text = paletteLabel,
                                         style = MaterialTheme.typography.labelSmall.copy(
                                             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal
                                         ),
@@ -400,11 +436,9 @@ fun SettingsScreen(
                 SettingsGroup(
                     title = stringResource(R.string.settings_security),
                     footnote = if (isKeystoreAvailable) {
-                        if (isEnglish) "Stored locally in encrypted form on this device."
-                        else "Tersimpan terenkripsi di perangkat ini."
+                        stringResource(R.string.settings_security_note_encrypted)
                     } else {
-                        if (isEnglish) "Android Keystore is unavailable on this device."
-                        else "Android Keystore tidak tersedia di perangkat ini."
+                        stringResource(R.string.settings_security_note_no_keystore)
                     }
                 ) {
                     SettingsChevronRow(
@@ -416,18 +450,33 @@ fun SettingsScreen(
                     GroupDivider(semantic.hairline)
                     SettingsToggleRow(
                         label = stringResource(R.string.settings_app_lock),
+                        supportingText = stringResource(R.string.settings_app_lock_desc),
                         checked = settings.appLockEnabled,
-                        onCheckedChange = onAppLockChange
+                        onCheckedChange = { enabled ->
+                            if (enabled) {
+                                val authenticators = BiometricManager.Authenticators.BIOMETRIC_STRONG or
+                                    BiometricManager.Authenticators.DEVICE_CREDENTIAL
+                                if (BiometricManager.from(context).canAuthenticate(authenticators) != BiometricManager.BIOMETRIC_SUCCESS) {
+                                    onShowMessage(lockUnavailableMessage)
+                                } else {
+                                    onAppLockChange(true)
+                                }
+                            } else {
+                                onAppLockChange(false)
+                            }
+                        }
                     )
                     GroupDivider(semantic.hairline)
                     SettingsToggleRow(
                         label = stringResource(R.string.settings_flag_secure),
+                        supportingText = stringResource(R.string.settings_flag_secure_desc),
                         checked = settings.flagSecureEnabled,
                         onCheckedChange = onFlagSecureChange
                     )
                     GroupDivider(semantic.hairline)
                     SettingsToggleRow(
                         label = stringResource(R.string.settings_allow_portal_http),
+                        supportingText = stringResource(R.string.settings_allow_portal_http_desc),
                         checked = settings.allowPortalHttp,
                         onCheckedChange = onAllowPortalHttpChange
                     )
@@ -435,7 +484,11 @@ fun SettingsScreen(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable(onClick = onClearCredentials)
+                            .focusRequester(clearCredentialsFocusRequester)
+                            .clickable(onClick = {
+                                clearCredentialsClicked = true
+                                pendingClearCredentials = true
+                            })
                             .padding(horizontal = 14.dp, vertical = 14.dp)
                             .testTag("clear_credentials_button"),
                         verticalAlignment = Alignment.CenterVertically,
@@ -507,7 +560,7 @@ fun SettingsScreen(
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             listOf(10, 15, 30).forEach { min ->
                                 MinimalFilterPill(
-                                    label = if (isEnglish) "$min min" else "$min mnt",
+                                    label = stringResource(R.string.settings_reminder_minutes, min),
                                     selected = settings.reminderLeadMinutes == min,
                                     onClick = { onClassRemindersChange(settings.classRemindersEnabled, min) }
                                 )
@@ -539,8 +592,7 @@ fun SettingsScreen(
             item(key = "diagnostics") {
                 SettingsGroup(
                     title = stringResource(R.string.settings_diagnostics),
-                    footnote = if (isEnglish) "${diagnostics.size} local log entries."
-                    else "${diagnostics.size} catatan lokal tersimpan."
+                    footnote = stringResource(R.string.settings_diagnostics_footnote, diagnostics.size),
                 ) {
                     SettingsChevronRow(
                         label = stringResource(R.string.settings_export_diagnostics),
@@ -597,11 +649,11 @@ fun SettingsScreen(
         AlertDialog(
             onDismissRequest = { showLicensesDialog = false },
             containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-            shape = RoundedCornerShape(20.dp),
+            shape = MaterialTheme.shapes.extraLarge,
             title = { Text(stringResource(R.string.settings_licenses_title), style = MaterialTheme.typography.titleLarge) },
             text = {
                 Text(
-                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                    modifier = Modifier.verticalScroll(rememberSaveableScrollState()),
                     text = """
                         Unimal One · Lisensi Target: Apache-2.0
                         
@@ -618,10 +670,25 @@ fun SettingsScreen(
                 )
             },
             confirmButton = {
-                TextButton(onClick = { showLicensesDialog = false }) {
+                TextButton(onClick = { showLicensesDialog = false }, modifier = Modifier.heightIn(min = 48.dp)) {
                     Text(stringResource(R.string.action_close))
                 }
             }
+        )
+    }
+
+    if (pendingClearCredentials) {
+        ConfirmationDialog(
+            title = stringResource(R.string.confirm_delete_title),
+            body = stringResource(R.string.confirm_delete_named_body, stringResource(R.string.settings_clear_credentials)),
+            confirmLabel = stringResource(R.string.settings_clear_credentials),
+            dismissLabel = stringResource(R.string.action_cancel),
+            isDestructive = true,
+            onConfirm = {
+                pendingClearCredentials = false
+                onClearCredentials()
+            },
+            onDismiss = { pendingClearCredentials = false }
         )
     }
 }
@@ -666,7 +733,8 @@ private fun GroupDivider(color: androidx.compose.ui.graphics.Color) {
 private fun SettingsToggleRow(
     label: String,
     checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit
+    onCheckedChange: (Boolean) -> Unit,
+    supportingText: String? = null
 ) {
     Row(
         modifier = Modifier
@@ -676,13 +744,17 @@ private fun SettingsToggleRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier
-                .weight(1f)
-                .padding(end = 12.dp)
-        )
+        Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+            Text(text = label, style = MaterialTheme.typography.bodyMedium)
+            if (supportingText != null) {
+                Text(
+                    text = supportingText,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 2.dp)
+                )
+            }
+        }
         QuietSwitch(checked = checked, onCheckedChange = onCheckedChange)
     }
 }

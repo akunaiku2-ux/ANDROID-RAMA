@@ -1,671 +1,374 @@
 ---
-name: antislop-copywriting
-description: "Copy and text skill for antislop. Use when writing or editing prose: headlines, tone, CTAs, and anti-AI-writing patterns. Load with the core."
+name: antislop-ui
+description: "UI and visual skill for antislop. Use when building or editing any interface: color, layout, components, motion, and page performance. Load with the core."
 allowed-tools: Read, Write, Edit, Glob, Grep
 ---
-# antislop-copywriting
+# antislop-ui
 
-> Anti Slop: Rules for AI Coding Agents. Copy & Text skill
+> Anti Slop: Rules for AI Coding Agents. UI & Visual skill
 
-> Part of the antislop system. Read together with `antislop.md` (the core). This skill deep-dives the copy and text concern: headlines, CTAs, tone, value propositions, and the patterns that make AI-written prose easy to spot. It references core rules by number and never duplicates or renumbers them. Load it when the task writes or edits marketing copy, product copy, landing-page text, or any prose meant for people to read.
+> Part of the antislop system. Read together with `antislop.md` (the core). This skill deep-dives the UI/visual concern: color, layout, components, decoration, structural flow, and motion. It references core rules by number and never duplicates or renumbers them. Load it when the task builds or edits a website, web app, or any interface.
 
 ## How to use this skill
 
-- Load together with `antislop.md` whenever the task is copy or text work. The core holds the mechanism (the purpose test, the three tiers, the Delivery Gate) and the hard bans (R-02, R-15, R-16, R-17, R-18, R-36, R-38). This skill holds copy-specific depth that the core does not.
-- Every pattern has the same shape: **The pattern**, **Why it reads as AI**, **Before** (the slop), **After** (the fix), with the governing core rule cited as R-XX.
-- Two rules apply to everything below:
-  - **Never invent facts** (R-17, R-36, R-38). A rewrite adds no fact, name, number, date, quote, or citation that is not in the source text or supplied by the user. Specificity comes from the source or the user, not from the rewrite. If a sentence needs real detail to work, ask for it or write the plain version without it.
-  - **Do not over-sterilize.** Avoiding AI patterns is half the job. Copy with no voice is as obviously machine-made as copy full of AI tells (R-37). When a user supplies a voice, keep it.
-- The Delivery Gate in the core remains the gate. The "Copywriting Skill Checklist" at the end of this file is the copy-specific supplement to run alongside it.
-
-## Tone & Voice
-
-### Empty AI Vocabulary
-
-- **The pattern:** verbs and abstract nouns stacked to sound impressive without saying anything: *unlock, elevate, empower, delve, showcase, testament, landscape (abstract), journey, robust, game-changer, next-level, seamless, cutting-edge, revolutionary*.
-- **Why it reads as AI:** these words appear far more often in machine-written text. They signal intent to impress, not intent to inform, and they are the fastest way to mark a page as AI-generated.
-- **Before:**
-  > Unlock the power of seamless collaboration to elevate your team's journey to the next level.
-- **After:**
-  > Work with your team in one shared space.
-- **Rule:** R-16 (buzzwords), R-36 (no fabricated claims).
-
-### Significance Inflation
-
-- **The pattern:** "the future of X", "marking a pivotal moment", "a testament to", "revolutionizing", "a new era of".
-- **Why it reads as AI:** the claim has no evidence behind it, and the sentence reads the same no matter what the product does. It is ceremony where content should be.
-- **Before:**
-  > Our platform is marking a pivotal moment in the evolution of team productivity, ushering in a new era of work.
-- **After:**
-  > Our platform cuts the time your team spends on status meetings.
-- **Rule:** R-36 (no fabricated claims), C-5 (evidence over claims).
-
-### Empty Claims and Social Proof with No Evidence
-
-- **The pattern:** "Trusted by thousands of teams", "industry-leading", "world-class", "loved by customers everywhere", with nothing named or verifiable.
-- **Why it reads as AI:** a trust claim without evidence is a confession. It fills the space a real customer name, a real number, or a real use case should occupy.
-- **Before:**
-  > Trusted by thousands of teams worldwide. Industry-leading technology loved by customers everywhere.
-- **After:**
-  > Used by the support teams at [customer names, only if real]. If there are no real customers to name, cut the claim entirely.
-- **Rule:** R-17 (data and numbers), R-18 (testimonials), R-36 (no fabricated claims), C-5.
-
-### Weasel Attributions
-
-- **The pattern:** "Experts say", "industry observers", "people report", "leading analysts believe", with no one named.
-- **Why it reads as AI:** the attribution exists to make an unsourced claim feel authoritative. If the authority is real, name it; if not, the claim does not get a costume.
-- **Before:**
-  > Experts say this approach dramatically improves conversion.
-- **After:**
-  > [Name the source or cut the sentence. Example with a real source: "In a 2024 study by [named firm], this approach improved conversion by [real figure]."]
-- **Rule:** R-36, C-5.
-
-### Persuasive Authority Tropes
-
-- **The pattern:** "at its core", "the real question is", "what really matters", "fundamentally", "the deeper issue", "the heart of the matter".
-- **Why it reads as AI:** these phrases pretend to cut through noise to a deeper truth, then restate an ordinary point with extra ceremony.
-- **Before:**
-  > At its core, what really matters is whether your team can move faster.
-- **After:**
-  > Whether your team can move faster depends on how quickly you can merge changes.
-- **Rule:** R-36.
-
-### Chatbot Closers
-
-- **The pattern:** "I hope this helps!", "Let me know if you have any questions", "Would you like me to expand on this?", "You're welcome!".
-- **Why it reads as AI:** these are conversation artifacts, not copy. They appear when model chat output is pasted straight into a deliverable.
-- **Before:**
-  > Here is an overview of our pricing. I hope this helps! Let me know if you'd like me to break down any tier.
-- **After:**
-  > Here is our pricing. The Starter tier includes three seats and community support.
-- **Rule:** R-36.
-
-### Fake-Candid Openers
-
-- **The pattern:** "Honestly?", "Let's be honest", "Here's the thing", "Real talk", as a theatrical pause before an ordinary point.
-- **Why it reads as AI:** a person being honest usually just says the thing. The pause-and-reveal is manufactured intimacy.
-- **Before:**
-  > Is it worth the price? Honestly? It depends on how often you'll use it.
-- **After:**
-  > Whether it is worth the price depends on how often you'll use it.
-- **Rule:** R-36.
-
-### Signposting Announcements
-
-- **The pattern:** "Let's dive in", "Here's what you need to know", "In this article we'll explore", "Without further ado".
-- **Why it reads as AI:** announcing what you are about to do instead of doing it is meta-commentary. It slows the reader and gives the text a tutorial-script feel.
-- **Before:**
-  > Let's dive into how caching works in Next.js. Here's what you need to know.
-- **After:**
-  > Next.js caches data at multiple layers, including request memoization, the data cache, and the router cache.
-- **Rule:** R-36.
-
-### Temporal Runway Clichés
-
-- **The pattern:** opening a piece, section, or paragraph with a sweeping temporal generalization: "In today's fast-paced world", "In an era of rapid technological disruption", "In today's ever-evolving digital landscape", "In an increasingly connected world".
-- **Why it reads as AI:** it is empty runway. It establishes a broad, indisputable setting before saying an ordinary thing, padding word count and delaying the real subject. Real writers start directly with the subject itself.
-- **Before:**
-  > In today's fast-paced digital landscape, engineering teams struggle to keep internal documentation fresh and accurate.
-- **After:**
-  > Engineering teams struggle to keep internal documentation fresh and accurate.
-- **Rule:** R-16, R-36.
-
-### All-Caps Emphasis
-
-- **The pattern:** a whole sentence, clause, or phrase in ALL CAPS inside a paragraph to shout emphasis: "The launch is ready and WE NEED TO MOVE NOW before the window closes."
-- **Why it reads as AI:** caps-as-emphasis is a blunt instrument the model reaches for to manufacture urgency instead of writing emphasis into the sentence. In long text it reads as shouting, and it flattens the real peaks by making everything loud.
-- **Before:**
-  > This is our last chance to win this customer, and WE MUST ACT IMMEDIATELY before they choose a competitor.
-- **After:**
-  > This is our last chance to win this customer. If we do not respond today, they will choose a competitor.
-- **Rule:** R-36. (R-06 covers uppercase labels with wide tracking as a design choice; this pattern is the prose case: caps inside a paragraph doing the emphasis work.)
-- **Not a ban:** a genuine headline, a deliberately shouted line in a voice that shouts, or a single all-caps word used once as an accent can keep its caps. The tell is caps used sentence after sentence to do the emphasis the words should do. Minimize, do not strip every cap.
-
-### Actorless Passive
-
-- **The pattern:** the passive voice with the actor deleted: "the decision was made to sunset the free tier", "the pricing page has been updated", "mistakes were made".
-- **Why it reads as AI:** the model does not know who acted, so it writes around it. The team that shipped the thing does know, and says so. Deleting the actor also quietly removes accountability from the sentence, which is why the shape survives in corporate copy and nowhere else.
-- **Before:**
-  > The pricing page was updated to reflect the new tiers.
-- **After:**
-  > We rewrote the pricing page to show the new tiers.
-- **Rule:** R-02 (text must feel natural and human).
-- **Not a ban:** passive is the right choice when the actor is unknown, irrelevant, or deliberately withheld ("the server was restarted at 03:00"), and when the object is the real subject of the paragraph. The tell is passive chosen by default, page after page, with an actor that was available the whole time.
-
-### Inanimate Subject, Human Verb
-
-- **The pattern:** an abstraction given agency: "the data tells us", "the design decides", "the complaint becomes a fix", "the roadmap wants to focus on retention".
-- **Why it reads as AI:** it sounds active while naming nobody, so it passes a passive-voice check and still hides the actor. It also flatters the product, since a dashboard that "understands" is doing something no dashboard does.
-- **Before:**
-  > The dashboard understands what your team needs and surfaces the right numbers.
-- **After:**
-  > The dashboard opens on the three metrics your team checks every morning.
-- **Rule:** R-02, R-16 (specific language over claims).
-- **Not a ban:** ordinary product verbs are fine, and so are established idioms. "The report shows", "the form submits", "the filter narrows the list" describe what the thing does. The tell is a verb that needs a mind behind it: understands, knows, decides, wants, believes, cares.
-
-### Chatbot Openers
-
-- **The pattern:** "Great question!", "Certainly!", "Absolutely!", "I'd be happy to help!", or praise for the reader's idea before any answer to it.
-- **Why it reads as AI:** these are conversation artifacts, the same as Chatbot Closers at the other end of the reply. They appear when model chat output is pasted straight into a deliverable, and praise with no reason attached reads as flattery.
-- **Before:**
-  > Great question! Choosing the right plan can feel overwhelming, but I'm happy to walk you through it. The Starter plan covers three seats.
-- **After:**
-  > The Starter plan covers three seats.
-- **Rule:** R-02 (text must feel natural and human).
-
-### Teaser Reveals
-
-- **The pattern:** a one-word question or a label with a colon, placed to unveil an ordinary point: "The result?", "The kicker:", "The best part?", "Spoiler:", "Plot twist:".
-- **Why it reads as AI:** it manufactures suspense around a fact that needs none. The reader is made to wait one beat for something the sentence before it could have said.
-- **Before:**
-  > We moved the build to a single cache layer. The result? Deploys that finish in under a minute.
-- **After:**
-  > After we moved the build to a single cache layer, deploys finish in under a minute.
-- **Rule:** R-02 (text must feel natural and human).
-- **Not a ban:** a colon that introduces a list, a definition, or a quotation is punctuation. The tell is a question mark or colon that stages a pause before a point that could simply be stated.
-
-### Scene-Setting Hypotheticals
-
-- **The pattern:** an opening that asks the reader to imagine a situation before the real subject arrives: "Picture this:", "Imagine a world where", "Let's say you're a busy founder".
-- **Why it reads as AI:** the invented scene stands in for a real example the writer does not have. It is generic enough to fit any product, and it delays the subject.
-- **Before:**
-  > Picture this: it's Monday morning, your inbox is overflowing, and your team is waiting on you. Our inbox view sorts the messages that block a teammate to the top.
-- **After:**
-  > The inbox view sorts the messages that block a teammate to the top.
-- **Rule:** R-02, R-16 (specific language over claims).
-- **Not a ban:** a real scenario the user supplied, or a worked example with concrete details, can open a piece. The tell is a hypothetical that carries no detail the reader could not have imagined alone.
-
-### Faux-Intimate Reader Address
-
-- **The pattern:** lines that claim to know what the reader is thinking or has lived: "You might be wondering", "We've all been there", "Sound familiar?", "If you're like most people".
-- **Why it reads as AI:** the writer has no idea what the reader is wondering. The line simulates rapport, then answers a question nobody asked.
-- **Before:**
-  > You might be wondering how this works with your existing tools. We've all been there. It imports projects from Jira and Linear.
-- **After:**
-  > It imports projects from Jira and Linear.
-- **Rule:** R-02 (text must feel natural and human).
-
-### Audience Sweep
-
-- **The pattern:** "Whether you're a seasoned pro or just starting out", "Whether you run a startup or an enterprise", used to claim the product is for everyone.
-- **Why it reads as AI:** naming both ends of a scale avoids naming the real audience. Copy addressed to everyone reads the same on every product page.
-- **Before:**
-  > Whether you're a seasoned developer or just getting started, our CLI has you covered.
-- **After:**
-  > [Name the audience the user gave, for example: "The CLI is for developers who deploy more than once a day." If no audience was given, cut the clause and say what the CLI does.]
-- **Rule:** R-16 (specific language over claims).
-
-### Straw-Man Setup
-
-- **The pattern:** an unnamed group invented so the copy can disagree with it: "Many people think X. But the reality is Y.", "Conventional wisdom says", "Most teams get this wrong".
-- **Why it reads as AI:** the opponent exists only to be knocked down, which lets an ordinary claim pose as a correction. Nobody is named, so nothing can be checked.
-- **Before:**
-  > Most people think onboarding is about tutorials. The truth is, it's about momentum.
-- **After:**
-  > [State the claim directly and source it. Example with a real source: "In [named study], new users who finished one task in the first session were more likely to return." With no source, state it as the team's own observation.]
-- **Rule:** R-36 (no fabricated claims), C-5 (evidence over claims).
-- **Not a ban:** correcting a misconception that is real and named (a cited survey, the user's own stated belief, a documented myth) is ordinary writing.
-
-### Copula Avoidance
-
-- **The pattern:** "serves as", "stands as", "functions as", "boasts", "offers", "represents" used where "is" or "has" would do.
-- **Why it reads as AI:** models avoid the plain verbs "is" and "has" and reach for grander substitutes. The sentence gets longer and more ceremonial without saying more.
-- **Before:**
-  > The dashboard serves as a central hub for reports and boasts filters for date, owner, and status.
-- **After:**
-  > The dashboard is where reports live. It has filters for date, owner, and status.
-- **Rule:** R-02 (text must feel natural and human).
-- **Not a ban:** the literal senses stay. A lawyer represents a client, a relay functions as a switch, a store offers a discount. The tell is the verb standing in for a plain "is" or "has", sentence after sentence.
-
-### Vague Quantifiers
-
-- **The pattern:** "countless", "a myriad of", "a plethora of", "numerous", "a wide range of" standing in for a number or a list the writer does not have.
-- **Why it reads as AI:** the quantity sounds large and commits to nothing. It is the soft form of Fabricated Specifics: no false number, but no real one either.
-- **Before:**
-  > Choose from a myriad of integrations to streamline countless workflows.
-- **After:**
-  > [Name the real ones, for example: "It connects to Slack, GitHub, and Google Drive." If the list is not in the source, ask for it or write "It connects to the tools listed on the integrations page."]
-- **Rule:** R-16, R-17 (no number without a real source).
-
-### Nominalized Verbs
-
-- **The pattern:** an action turned into a noun and propped up with a weak verb: "conduct an analysis of", "perform the implementation of", "provide assistance with", "carry out an evaluation of".
-- **Why it reads as AI:** it is the formal register a model defaults to when it wants to sound official. Two or three in a paragraph make product copy read like a procurement document.
-- **Before:**
-  > Our team will conduct an analysis of your setup and provide assistance with the implementation.
-- **After:**
-  > We will review your setup and help you install it.
-- **Rule:** R-02 (text must feel natural and human).
-- **Not a ban:** a noun that names a real thing stays ("the analysis is attached", "the migration takes an hour"). The tell is a weak verb plus a noun where one verb would do.
-
-## Rhythm & Structure
-
-### Rule of Three Overuse
-
-- **The pattern:** every idea forced into a group of three to sound complete: "innovation, inspiration, and insights".
-- **Why it reads as AI:** real lists have the number of items the content requires. A forced trio is a rhythm tell, and it appears across every section at once.
-- **Before:**
-  > Attendees can expect keynote sessions, panel discussions, and networking opportunities. They'll leave with innovation, inspiration, and industry insights.
-- **After:**
-  > The event includes talks, panels, and time for informal networking between sessions.
-- **Rule:** R-05 (page structure), R-36.
-
-### Negative Parallelism and Tailing Negations
-
-- **The pattern:** "It's not just X, it's Y", "Not only X, but also Y", and clipped fragments tacked on as emphasis: "no guessing", "no wasted motion".
-- **Why it reads as AI:** the construction is a formula the model reaches for to sound emphatic, whether or not the emphasis is earned.
-- **Before:**
-  > It's not just a dashboard, it's a command center. The options come from the selected item, no guessing.
-- **After:**
-  > The dashboard shows the data you select. The options come from the selected item without forcing you to guess.
-- **Rule:** R-36.
-
-### Aphorism Formulas
-
-- **The pattern:** "X is the language of Y", "X is the currency of Z", "X is not a tool but a mirror", "Efficiency becomes a trap when".
-- **Why it reads as AI:** a reusable formula that sounds profound without adding precision. It gestures at a point instead of stating it.
-- **Before:**
-  > Symmetry is the language of trust. Efficiency becomes a trap when teams forget the human layer.
-- **After:**
-  > Symmetric layouts feel more predictable to users. Teams can over-optimize workflows and miss how people actually work.
-- **Rule:** R-36.
-
-### Staccato Drama
-
-- **The pattern:** a run of short declarative fragments to manufacture a punchline: "It had no preference. No prior. No nostalgia."
-- **Why it reads as AI:** one short sentence for emphasis is fine; a run of them sounds engineered. The rhythm is even, the effect is theatrical.
-- **Before:**
-  > Then the old rules were gone. No templates. No defaults. No safety.
-- **After:**
-  > The old rules no longer applied, and every page had to be designed from scratch.
-- **Rule:** R-36.
-
-### Theatrical Takeaways
-
-- **The pattern:** dramatic single-line coaching commands and conclusion-labeling: "Read that again.", "Let that sink in.", "The message is clear:", "That distinction matters.", "The takeaway is simple:", "Here is the bottom line:".
-- **Why it reads as AI:** it directs the reader how to feel or react to an ordinary statement instead of letting the claim stand on its own evidence. It is stage direction pretending to be copywriting.
-- **Before:**
-  > Automated rollbacks cut customer downtime by 40%. Read that again. Let that sink in.
-- **After:**
-  > Automated rollbacks cut customer downtime by 40%.
-- **Rule:** R-36.
-
-### Synonym Cycling
-
-- **The pattern:** swapping synonyms to avoid repeating a word: "the protagonist faces a challenge, the main character must adapt, the central figure persists".
-- **Why it reads as AI:** models rewrite to dodge repetition penalties. Human writers repeat the clearest word when it is clearest.
-- **Before:**
-  > The checkout is fast. The process is quick. The flow is speedy.
-- **After:**
-  > The checkout is fast. Everything happens in three clicks.
-- **Rule:** R-36.
-
-### False Ranges
-
-- **The pattern:** "from X to Y" where X and Y are not on a meaningful scale: "from onboarding to scale", "from first click to final invoice, and everything in between".
-- **Why it reads as AI:** the range is an impressive-sounding frame that covers nothing specific.
-- **Before:**
-  > From first touch to final invoice, and everything in between.
-- **After:**
-  > Handles quotes, invoices, and payment reminders.
-- **Rule:** R-36.
-
-### Deferred Subject
-
-- **The pattern:** the real subject held back behind an empty setup clause and released after a colon: "It's the silent killer of productivity: context switching.", "There's one thing every founder misses: distribution."
-- **Why it reads as AI:** the delay is manufactured suspense. The sentence spends its first half on "it" or "there's one thing" so the second half can land like a reveal.
-- **Before:**
-  > There's one thing slowing your releases down: manual QA.
-- **After:**
-  > Manual QA slows your releases down.
-- **Rule:** R-02 (text must feel natural and human).
-- **Not a ban:** a setup that introduces a real list ("There are three plans: Starter, Team, and Enterprise") is ordinary. The tell is a single ordinary noun staged as a reveal.
-
-### Self-Answered Questions
-
-- **The pattern:** a question asked only so the next sentence can answer it: "So what does this mean for you? It means...", "Why does this matter? Because...", "How does it work? Simple."
-- **Why it reads as AI:** the writer interviews themselves to create rhythm. The question carries no information, and deleting it loses nothing.
-- **Before:**
-  > Why does this matter? Because every minute of downtime costs you customers.
-- **After:**
-  > Every minute of downtime costs you customers.
-- **Rule:** R-02 (text must feel natural and human).
-- **Not a ban:** an FAQ, or a question a real user asked, is a question. The tell is the writer asking and answering in back-to-back sentences.
-
-### Participial Tack-Ons
-
-- **The pattern:** a trailing "-ing" clause that adds a verdict to a fact: "..., highlighting its commitment to quality.", "..., making it ideal for teams of any size.", "..., ensuring peace of mind.", "..., underscoring the importance of security."
-- **Why it reads as AI:** the fact ends, then the model appends an interpretation nobody can check. It is Significance Inflation attached to the end of a sentence, and it tends to appear on sentence after sentence.
-- **Before:**
-  > The app encrypts files before upload, ensuring your data stays safe and giving you peace of mind.
-- **After:**
-  > The app encrypts files before upload.
-- **Rule:** R-16 (evidence, not claims), R-36, C-5.
-- **Not a ban:** a participle that adds a fact ("the job runs nightly, starting at 02:00") is grammar. The tell is a participle that adds praise, importance, or suitability.
-
-### Anaphora Stacks
-
-- **The pattern:** three or more sentences in a row that open with the same word or frame: "It's faster. It's cheaper. It's simpler.", "You get X. You get Y. You get Z."
-- **Why it reads as AI:** the repetition supplies rhythm, not meaning. The same content fits in one sentence, and the stack usually arrives together with Rule of Three Overuse and Staccato Drama.
-- **Before:**
-  > It syncs in real time. It works offline. It never loses a draft.
-- **After:**
-  > It syncs in real time, works offline, and saves every draft.
-- **Rule:** R-02 (text must feel natural and human).
-- **Not a ban:** a speech, a slogan, or a voice sample that repeats on purpose can keep one stack. The tell is the same opening frame returning in section after section.
-
-### Escalation Tails
-
-- **The pattern:** a line that promises more is coming instead of saying it: "But that's not all.", "And that's just the beginning.", "And it gets better."
-- **Why it reads as AI:** it is an infomercial transition. A strong next point needs no announcement, and a weak one is oversold by it.
-- **Before:**
-  > It imports your contacts in one click. But that's not all: it also removes duplicates.
-- **After:**
-  > It imports your contacts in one click and removes duplicates.
-- **Rule:** R-02 (text must feel natural and human).
-
-### Mic-Drop Closers
-
-- **The pattern:** a paragraph or section that ends on a short, quotable line restating its point: "Because in the end, simplicity wins.", "Ship fast, break nothing.", "And that changes everything."
-- **Why it reads as AI:** models end nearly every paragraph this way, so the text lands the same beat again and again. The line adds no fact; it tells the reader the paragraph is over.
-- **Before:**
-  > The new editor saves every keystroke locally. Because when it comes to your work, nothing should ever be lost.
-- **After:**
-  > The new editor saves every keystroke locally, so a crash loses nothing.
-- **Rule:** R-02 (text must feel natural and human).
-- **Not a ban:** one strong closing line on a page, such as a tagline the user supplied, is a choice. The tell is a quotable closer on paragraph after paragraph.
-
-### Summary Echo
-
-- **The pattern:** a closing sentence that restates what the reader just read, opened with "In summary,", "In conclusion,", "Overall,", "All in all,", "At the end of the day,".
-- **Why it reads as AI:** short copy does not need a recap. The echo repeats the body in vaguer words and pads the length.
-- **Before:**
-  > Dark mode is live, exports run twice as fast, and SSO is on for every plan. All in all, this update makes the app faster, safer, and easier to use.
-- **After:**
-  > Dark mode is live, exports run twice as fast, and SSO is on for every plan.
-- **Rule:** R-02 (text must feel natural and human).
-- **Not a ban:** a long report can close with a summary that adds a decision, an owner, or a date. The tell is a recap of a few paragraphs the reader has just finished.
-
-### Reflexive Concession
-
-- **The pattern:** a sentence of balance with no content of its own: "While X has its merits,", "Of course, every situation is different.", "That said, there's no one-size-fits-all answer."
-- **Why it reads as AI:** the concession names no condition under which the claim fails, so it is balance as a gesture. Excessive Hedging stacks qualifiers inside one claim; this spends a whole clause on one.
-- **Before:**
-  > While every team is different, most will benefit from weekly releases.
-- **After:**
-  > [Name the real exception if the source gives one, for example: "Weekly releases suit teams with automated tests. Teams that test by hand may need a longer cycle." With no known exception, cut the concession: "Most teams benefit from weekly releases."]
-- **Rule:** R-02 (text must feel natural and human).
-
-## Honesty & Evidence
-
-### Fabricated Specifics
-
-- **The pattern:** invented numbers, testimonials, names, dates, or features that look realistic but are not real.
-- **Why it reads as AI:** a specific-looking fabrication is worse than a vague claim, because it reads as honest while being false. This is the one pattern that is a defect even when it sounds more human.
-- **Before:**
-  > Trusted by 10,000+ teams. "Antislop cut our review time in half." - Sarah Chen, VP Engineering at [fictional company].
-- **After:**
-  > If no real customer exists, write no number and no quote. Say what the product does instead. Any real statistic needs a real source (R-17, R-36).
-- **Rule:** R-17, R-18, R-36, R-38, C-5.
-
-### Speculative Gap-Filling
-
-- **The pattern:** when the writer does not know a fact, they write a sentence about not knowing it, then invent plausible filler: "the company was likely founded in the 1990s", "she maintains a low profile".
-- **Why it reads as AI:** a guess dressed as fact. The model cannot find a source, so it papers over the gap.
-- **Before:**
-  > While specific details are limited, the founder likely started small and grew through word of mouth.
-- **After:**
-  > The founding details are not documented in our sources. (Or omit the sentence entirely. State a date only if a source provides one.)
-- **Rule:** R-17, R-36.
-
-### Generic Positive Conclusion
-
-- **The pattern:** "The future looks bright", "Exciting times lie ahead", "This is a major step in the right direction".
-- **Why it reads as AI:** an upbeat send-off that restates nothing and promises nothing. It pads the ending with optimism instead of information.
-- **Before:**
-  > The future looks bright for our customers as we continue our journey toward excellence.
-- **After:**
-  > (Cut the sentence. End on the last concrete fact, or state real plans if they exist.)
-- **Rule:** R-36.
-
-### Knowledge-Cutoff Disclaimers
-
-- **The pattern:** model caveats left inside a deliverable: "As of my last update", "As of my knowledge cutoff", "I don't have access to real-time data", "I cannot browse the internet, but".
-- **Why it reads as AI:** only a language model talks about its training cutoff. In copy, the disclaimer is a leftover from a chat, and it marks a fact nobody verified.
-- **Before:**
-  > As of my last update, the API supports three regions.
-- **After:**
-  > [Verify the number with the user or the source, then state it plainly: "The API supports three regions." If it cannot be verified, leave the number out (R-17).]
-- **Rule:** R-02, R-17 (no number without a real source).
-
-## Hygiene & Markdown
-
-### Em Dashes
-
-- **The pattern:** the em dash character (`—`) used as an aside or connector: *"institutions — not the people — continue"*.
-- **Why it reads as AI:** it is one of the most reliable AI tells, and the core bans it outright.
-- **Rule:** R-02 forbids the em dash in any text. Replace each one, in rough order of preference: a period (start a new sentence), a comma (a tight aside), a colon (introduce an explanation), parentheses (a true aside), or restructure the sentence. Also catch spaced em dashes (` — `) and double hyphens (` -- `) used the same way.
-- **Before:**
-  > The policy — announced without warning — affects thousands of workers.
-- **After:**
-  > The policy, announced without warning, affects thousands of workers.
-- **Before:**
-  > You don't say "Netherlands, Europe" as an address — yet this mislabeling continues.
-- **After:**
-  > You don't say "Netherlands, Europe" as an address, yet this mislabeling continues.
-- **False positive:** many editors and journalists use em dashes deliberately. On its own an em dash is not proof of AI. It counts when it sits in a cluster with other tells (R-02 still bans it in output, but do not rewrite the user's deliberate style without saying so).
-- **Voice sample:** if the user provides a writing sample that uses em dashes, that sample is a direction rather than agent copy. Surface it the way R-37 says (name the character, name the rule, ask), then match the sample's frequency only if the owner keeps it. Never keep or cut them silently.
-
-### Boldface Overuse
-
-- **The pattern:** every key term bolded mechanically: **"OKRs**, **KPIs**, **BMC**".
-- **Why it reads as AI:** emphasis everywhere is emphasis nowhere. The page shouts at the reader.
-- **Before:**
-  > It blends **OKRs**, **KPIs**, and **visual strategy tools** for planning.
-- **After:**
-  > It blends OKRs, KPIs, and visual strategy tools for planning.
-- **Rule:** R-36.
-- **Carve-out:** the structural labels inside the antislop rules themselves (the `**FORBIDDEN**` / `**REQUIRED**` markers in `antislop.md`) are documentation conventions, not the mechanical bold-every-key-term pattern above, and are exempt.
-
-### Excessive Quotation Marks
-
-- **The pattern:** long text studded with quotation marks: quoting words that do not need quoting, scare quotes around ordinary terms, and quotes used as a default for emphasis or hedging. The page reads quoted rather than written.
-- **Why it reads as AI:** models reach for quotation marks as a default way to add distance, irony, or emphasis without writing it into the sentence. Dense quoting is a reliable machine tell in longer text.
-- **Before:**
-  > The "solution" "streamlines" your "workflow" so you can "focus" on "what matters."
-- **After:**
-  > The solution streamlines your workflow so you can focus on what matters.
-- **Rule:** R-36.
-- **Not a ban:** dialogue, short stories, quoted real sources, and titles of works keep their quotes. The tell is quotes doing the work the sentence should do. One scare quote used once for a real reason is fine; a cluster of them is not. Minimize, do not strip quotes that carry meaning.
-
-### Inline-Header Lists
-
-- **The pattern:** list items that start with a bolded header followed by a colon: "- **User Experience:** The UX has been improved".
-- **Why it reads as AI:** the header restates what the item already says. It is a formatting habit, not a structure.
-- **Before:**
-  > - **User Experience:** The interface is easier to use.
-  > - **Performance:** Load times are faster.
-  > - **Security:** Data is encrypted.
-- **After:**
-  > The update improves the interface, speeds up load times, and encrypts data in transit.
-- **Rule:** R-36.
-- **Carve-out:** the `- **Tell:**` / `- **Why:**` / `- **Fix:**` headers that structure every antislop skill entry are a documentation convention, not the header-restates-the-item habit above, and are exempt.
-
-### Title Case in List Elements
-
-- **The pattern:** capitalizing every word in bullet items, feature cards, or body list entries: "- Comprehensive Security Audits Across All Repositories".
-- **Why it reads as AI:** models default to title case for list elements and short blocks to make them feel official. Sentence case is easier to read and sounds like a human wrote it.
-- **Before:**
-  > - Comprehensive Security Audits Across All Repositories
-  > - Instant Notifications Delivered Right To Your Team's Slack Channel
-- **After:**
-  > - Comprehensive security audits across all repositories
-  > - Instant notifications delivered to your team's Slack channel
-- **Rule:** R-36.
-- **Not a ban:** proper nouns, acronyms, and genuine publication titles keep their capitalization. The tell is capitalizing every word in a regular list item or feature bullet.
-
-### Emojis in Headings
-
-- **The pattern:** decoration emojis leading headings or bullets: 🚀 Launch, 💡 Key insight, ✅ Next steps.
-- **Why it reads as AI:** the emoji carries no information. It decorates instead of communicating.
-- **Before:**
-  > 🚀 **Launch Phase:** The product ships in Q3
-  > 💡 **Key Insight:** Users prefer simple pricing
-- **After:**
-  > The product ships in Q3. User research showed a preference for simple pricing.
-- **Rule:** R-36.
-
-### Filler Phrases
-
-- **The pattern:** "In order to" for "to", "Due to the fact that" for "because", "At this point in time" for "now", "It is important to note that" for nothing.
-- **Why it reads as AI:** filler inflates the sentence without adding meaning. It is padding a model adds to sound formal.
-- **Before:**
-  > In order to achieve this goal, it is important to note that we need more data.
-- **After:**
-  > To reach this goal, we need more data.
-- **Rule:** R-36.
-
-### Excessive Hedging
-
-- **The pattern:** multiple qualifiers stacked on one claim: "could potentially possibly", "may perhaps".
-- **Why it reads as AI:** hedging everywhere makes the text sound evasive. One qualifier does the work.
-- **Before:**
-  > This could potentially possibly be the reason the feature went unused.
-- **After:**
-  > This may be why the feature went unused.
-- **Rule:** R-36.
-
-### Colon-Reveal Headings
-
-- **The pattern:** a heading built as a metaphor, a colon, then the real topic: "The Elephant in the Server Room: Why Latency Matters", "The Silent Killer: Slow Builds", "Beyond the Dashboard: Rethinking Analytics".
-- **Why it reads as AI:** the first half performs and the second half does the labelling. Models produce this shape for almost every title, so a page of them reads as generated before the body is read.
-- **Before:**
-  > ## The Silent Killer: Why Your Builds Are Slow
-- **After:**
-  > ## Why your builds are slow
-- **Rule:** R-02 (text must feel natural and human).
-- **Not a ban:** a colon that separates a product name from its description ("Starter: for teams of three") is a label. So is a headline that states a specific benefit or asks a question the section answers.
-
-### Template Section Names
-
-- **The pattern:** sections named after the shape of an essay instead of their content: "Introduction", "Overview", "Key Takeaways", "Final Thoughts", "Conclusion", "Wrapping Up".
-- **Why it reads as AI:** the names come from a template, not from the material. A "Key Takeaways" block usually repeats the body, and a "Final Thoughts" block usually holds a Generic Positive Conclusion.
-- **Before:**
-  > ## Key Takeaways
-  > - Caching speeds up builds
-  > - Smaller images deploy faster
-- **After:**
-  > (Cut the section. If the page needs a summary, put one line at the top, where it saves the reader time.)
-- **Rule:** R-05 (structure built around actual content needs).
-- **Not a ban:** formats with a fixed convention keep their names: an academic paper, a README, an API reference. The tell is essay scaffolding on a landing page, a blog post, or an email.
-
-### Bullets for an Argument
-
-- **The pattern:** reasoning chopped into bullet points, so each step of an argument becomes a separate fragment with no "because" or "so" between them.
-- **Why it reads as AI:** bullets are for items a reader scans or compares. An argument is a chain, and bullets remove the links. Models bullet by default because the result looks organized.
-- **Before:**
-  > - Users drop off at signup
-  > - The form has twelve fields
-  > - Shorter forms convert better
-- **After:**
-  > Users drop off at signup because the form asks for twelve fields. Shorter forms convert better, so cut the fields we do not need.
-- **Rule:** R-05 (structure built around actual content needs).
-- **Not a ban:** steps, options, specs, and checklists belong in lists.
-
-### Exclamation Stacking
-
-- **The pattern:** exclamation marks on neutral statements, several to a paragraph: "Setup takes two minutes! You'll love the new dashboard!"
-- **Why it reads as AI:** the punctuation supplies excitement the content does not. Like All-Caps Emphasis, it flattens the real peaks by making every line loud.
-- **Before:**
-  > We've shipped dark mode! It's live for everyone today! Try it out!
-- **After:**
-  > Dark mode is live for everyone today.
-- **Rule:** R-02 (text must feel natural and human).
-- **Not a ban:** one exclamation in a voice that is genuinely excited, or in dialogue, can stay. The tell is one on every line. Minimize, do not strip every one.
-
-### Line-Per-Sentence Posts
-
-- **The pattern:** a social post with every sentence on its own line: a one-line hook, a blank line, "Here's what I learned:", a numbered list, an "Agree?" ending, and a wall of hashtags.
-- **Why it reads as AI:** the format began with human growth-posters, and models now reproduce it for any topic. The layout is the same whatever the content, so readers recognize the template before they read a word.
-- **Before:**
-  > We rewrote our onboarding last month.
-  >
-  > It changed everything.
-  >
-  > Here's what I learned:
-  >
-  > 1. Shorter forms win.
-  >
-  > Agree? #onboarding #growth #saas #startup #product
-- **After:**
-  > We rewrote our onboarding last month and cut the signup form to three fields. Shorter forms won. Has anyone seen the opposite? #onboarding
-- **Rule:** R-02, R-05 (no template layouts).
-- **Not a ban:** a single line set apart for emphasis is fine, and so is a user's own posting style when they supply a sample. The tell is the whole template at once.
-
-## What NOT to flag
-
-A clean human writer can hit several patterns above without any AI involvement. Before editing, sanity-check that you are not gutting legitimate prose. These are **not** reliable indicators on their own:
-
-- **Perfect grammar and consistent style.** Many writers are professionals or have been edited. Polish does not equal AI.
-- **Mixed casual and formal registers.** This often signals a real person, not a chatbot.
-- **"Bland" or "robotic" prose.** AI prose has specific tells. Generic dryness without those tells is just dry writing.
-- **Formal vocabulary.** AI overuses *specific* words (see Empty AI Vocabulary), not all fancy words. Do not flatten a precise word just because it sounds brainy.
-- **Common transition words in isolation.** One "however" or "additionally" is not a tell. They count only when piled up.
-- **Curly quotes alone.** macOS, Word, and most CMSes auto-curl by default. Curly quotes count only when stacked with other tells.
-- **Em dashes alone.** Editors and journalists use them. An em dash is evidence only inside a cluster.
-- **One short emphatic sentence.** Humans use clipped sentences to land a point. Flag staccato drama only when several fragments appear in a row.
-- **Unsourced claims.** Most of the web is unsourced. Lack of citations proves nothing.
-- **Secondhand text.** Do not rewrite phrases inside quotations, titles, proper names, or examples where the phrase is being discussed rather than used.
-
-**Look for clusters, not isolated tells.** A single em dash means nothing. Em dashes plus rule of three plus "vibrant tapestry" plus a generic conclusion is a confession. This matches the core's own guidance: Part 1 is a diagnostic scan, not a ban list.
-
-## Signs of human writing (preserve these)
-
-Lean toward leaving the prose alone when you see these. They are evidence of a real person, and over-editing destroys what makes the copy sound human:
-
-- **Specific, unusual, hard-to-fabricate detail.** A real address. A weird quote. LLMs round off specifics; humans hoard them.
-- **Mixed feelings and unresolved tension.** "I think this is mostly good, but it bothers me." LLMs default to clean takes.
-- **Dated, era-bound references.** Slang, memes, or in-jokes that map to a specific year and subculture.
-- **Variety in sentence length.** Real writing alternates short and long. AI writing tends toward an even, mid-length cadence.
-- **Genuine asides and self-corrections.** "(I keep wanting to say 'almost' here, but it really was certain.)"
-
-## Voice calibration (optional)
-
-If the user provides a sample of their own writing, match it before rewriting:
-
-1. Read the sample first. Note its sentence lengths, vocabulary, paragraph openings, punctuation, and recurring phrases.
-2. Match those habits instead of merely deleting AI patterns. Do not upgrade casual words or regularize deliberate quirks.
-3. The sample outranks this skill's style rules, except where R-02 applies. R-02 governs copy the agent authors; a sample that uses em dashes is a direction, so it goes through R-37's conflict protocol, and you match its frequency only if the owner keeps it. R-02 applies in full to any copy the user did not authorize.
-
-Without a sample, use the defaults above. Matching the author beats scrubbing the tell.
-
-## Draft, audit, final
-
-Run this loop before delivering copy:
-
-1. **Draft.** Rewrite the text applying the patterns above. Check that it reads naturally aloud, varies sentence length, prefers specific detail and simple constructions, and keeps the appropriate register.
-2. **Audit.** Ask two questions and answer them briefly: "What makes this obviously AI generated?" and "Does it state any fact, name, number, date, or citation that is not in the source?" A fabrication is a defect even when it sounds more human than the vague original.
-3. **Final.** Revise to address both answers. Check for em dashes one last time (R-02). A hit means the draft is not done.
-
-## Copywriting Skill Checklist
-
-Run these alongside the core Delivery Gate when the task is copy work. Every line below must be true:
-
-- [ ] No fabricated numbers, testimonials, names, dates, or claims; everything real or a labeled placeholder (R-17, R-18, R-36, R-38)
-- [ ] Buzzwords from R-16 and the Empty AI Vocabulary list replaced with specific, evidenced language
-- [ ] No em dashes in the output (R-02); if the user's own sample voice uses them, they were surfaced under R-37 and the owner kept them
-- [ ] No excessive quotation marks: quotes only where they carry meaning (dialogue, real citations, titles), not as default emphasis (R-36)
-- [ ] No all-caps emphasis clauses: emphasis written into the sentence, not shouted with caps (R-36)
-- [ ] Every sentence names its actor: no actorless passive, no abstraction given a human verb, where a real subject was available (R-02, R-16)
-- [ ] CTAs specific to the action, not generic templates (R-15)
-- [ ] No AI-rhythm tells: no forced rule of three, no negative parallelism, no staccato drama, no theatrical takeaways, no aphorism formulas, no false ranges (R-36)
-- [ ] No manufactured suspense: no deferred subjects, teaser reveals ("The result?"), self-answered questions, or scene-setting hypotheticals in place of a real example (R-02, R-16)
-- [ ] No participial tack-ons adding praise or importance at the end of a sentence, and no mic-drop closers or summary echoes at the end of a paragraph (R-02, R-36, C-5)
-- [ ] No chatbot openers, faux-intimate reader address, audience sweeps, straw-man setups, reflexive concessions, or knowledge-cutoff disclaimers (R-02, R-16, R-36)
-- [ ] No keynote cadence: no anaphora stacks, escalation tails ("But that's not all"), or exclamation marks on neutral statements (R-02)
-- [ ] Plain verbs and real quantities: no copula avoidance ("serves as", "boasts"), nominalized verbs, or vague quantifiers ("a myriad of") (R-02, R-16, R-17)
-- [ ] Headings label the content: no colon-reveal titles, no template sections like "Key Takeaways" or "Final Thoughts", arguments written as prose rather than bullets, no line-per-sentence social posts (R-02, R-05)
-- [ ] No temporal runway clichés ("in today's fast-paced world", "in an increasingly digital landscape") padding openings (R-16, R-36)
-- [ ] List items and bullet points use natural sentence case, not mechanical title case on every word (R-36)
-- [ ] Voice present: the copy has a real voice (the user's sample or a clearly chosen tone), not a sterile default (R-37)
-- [ ] Read aloud: the copy sounds like a person wrote it, not like a model padded it
+- Load together with `antislop.md` whenever the task is UI or visual work. The core holds the mechanism (the purpose test, the three tiers, the Delivery Gate); this skill holds UI-specific depth.
+- Every entry has the same shape: **Tell** (the pattern), **Why** (why it reads as slop), **Fix** (what to do instead), with the governing core rule cited as R-XX.
+- The Delivery Gate in the core remains the gate. The "UI Skill Checklist" at the end of this file is the UI-specific supplement to run alongside it.
+
+## Direction before layout
+
+Direction is not optional for shippable UI. Check for `DESIGN.md` or `design.md`, or an explicit reference, before building. Linux and macOS are case-sensitive, so check both names. When both exist, `DESIGN.md` wins.
+
+- **With direction:** follow it and apply the rules in this skill as a filter. When `design.md` carries a measured `:root` CSS token block from `antislop-pixel`, use those custom properties directly for colors, typography, radii, shadows, and spacing instead of re-approximating values by eye.
+- **Without direction:** ask once whether the user has a `DESIGN.md`, a `design.md`, a reference, or none.
+  - If the user gives a reference (screenshot, live link, or recording) and wants it built, offer `antislop-pixel` once. It builds a new page or section from that reference, or extracts a `design.md` for a redesign.
+  - If the user declines `antislop-pixel` or has no reference, continue without it. The result is labelled a draft without direction under R-37, and it is not a shippable deliverable.
+- **Never force `antislop-pixel`.** It only runs when the user provides a reference and agrees to it. Reference-direct redesign of an existing site is not supported: use `design.md` first, confirm, then rebuild.
+
+## Visual & Color
+
+### Generic Blue-Purple Gradient
+
+- **Tell:** blue-to-purple, blue-to-cyan, or purple-to-pink gradients used as the primary color treatment, or a full-page colored glow.
+- **Why:** the most over-represented color treatment in training data. It signals "no brand identity", not "our palette", and marks the design as AI-generated at a glance.
+- **Fix:** pull the palette from `DESIGN.md` or the product's own identity. Keep a gradient only as a hierarchy function with the reason written down (R-01). A gradient separating one level from another is craft; the same gradient on every section is a default.
+- **The same default family:** harsh or rainbow gradients, purple-and-black schemes, neon or pastel palettes, and blurred radial orbs behind the hero. They are the same tell wearing different clothes: color from the model's default, not from the brand. All of them are FORBIDDEN as defaults without purpose (R-01).
+
+### Excessive Glassmorphism
+
+- **Tell:** blur/backdrop-filter on the navbar, cards, modals, and sidebar at the same time.
+- **Why:** blur removes texture and sits every surface in the same frosted layer, flattening hierarchy. When every surface is glass, nothing is foreground.
+- **Fix:** treat glass as an accent, not a character trait. Dose cap: at most 1-2 elements (R-10). The surface that needs the attention gets the glass; everything else stays solid.
+
+### Excessive Border Radius
+
+- **Tell:** every element is pill-shaped: buttons, inputs, cards, badges, modals.
+- **Why:** uniform pill shapes erase the visual language of "this is an input, this is a card". Radius becomes decoration instead of a hierarchy tool.
+- **Fix:** set a small set of radii in the design system and apply them deliberately (R-11). One generous radius on the primary CTA reads as intentional; the same radius on every element reads as a default.
+
+### Overly Soft Shadows
+
+- **Tell:** every component carries a large shadow, so the whole page feels like it is floating.
+- **Why:** when everything is elevated, elevation communicates nothing. The page loses its ground plane and becomes generic softness.
+- **Fix:** use shadow as an elevation marker only, and write the elevation reason down (R-12). Most elements should sit flat; the one or two that need to lift above the page carry the shadow.
+
+### Glow Everywhere
+
+- **Tell:** glow on cards, buttons, icons, badges, backgrounds, and borders simultaneously.
+- **Why:** glow is an attention amplifier. Applied everywhere it amplifies nothing, and it is one of the fastest ways to look "made by AI".
+- **Fix:** reserve glow for a maximum of 1-2 important elements as a focus accent (R-13). Everything else stays matte.
+
+### Background Grid
+
+- **Tell:** grid squares, blueprint lines, graph paper, dot grids, or thin repeating lines behind content.
+- **Why:** it is a default way to make a flat page feel "technical" without doing any real work. It reads as texture without intent.
+- **Fix:** use texture or pattern only when it genuinely supports the product's identity, with the reason written down (R-07). A real identity motif (core Part 3) beats a stock grid every time.
+
+### Dark Mode Default for No Reason
+
+- **Tell:** the whole page is dark simply because it looks "tech", with no branding consideration.
+- **Why:** dark is a decision, not a default. Forcing it reads as following a trend, not serving the product.
+- **Fix:** choose the theme from brand identity, product type, and audience (R-21). Developer and creative tools have legitimate reasons for dark; a content-first product usually does not. If there is no strong reason for a fixed theme, build a working light/dark toggle.
+
+### Too Many Colors in the Palette
+
+- **Tell:** 5-7 different colors on one page with no clear design system.
+- **Why:** a scattered palette has no hierarchy. When every element can be any color, nothing is distinguished.
+- **Fix:** cap the active palette at 2-3 core colors + 1 accent (R-29), and let one of the cores be the neutral base. Restraint is what makes the accent land.
+
+### Excessive Accent Color
+
+- **Tell:** one accent color on buttons, icons, badges, links, lines, backgrounds, and glows at once.
+- **Why:** the accent stops being an accent the moment it is everywhere. It becomes just another color, and the design loses its focal point.
+- **Fix:** the accent belongs at the key moment only (one deliberate accent, core Part 3). Zero accents is sterile; an accent everywhere is slop. Choose the one or two places it matters.
+
+### Sterile Default
+
+- **Tell:** flat white or near-white, thin grey borders, small radius, no texture, generic font, no identity.
+- **Why:** this is the "safe" result of over-filtering without direction. It is not slop, but it is not design either: it is a void where a design should be.
+- **Fix:** this is a direction problem, not a filter problem. Add `DESIGN.md` or resolve the Design Read (core Part 3), then raise the liveliness dials. The fix is never more bans; it is state the purpose and add energy.
+
+## Layout & Components
+
+### Monotonous Template Layout
+
+- **Tell:** hero, subtitle, 2 CTAs, screenshot, feature grid, testimonials, FAQ, CTA, footer, in that order, every time.
+- **Why:** the order is the training-data default, not the product's narrative. Sections appear because the template has them, not because the content needs them.
+- **Fix:** build the structure around actual content needs (R-05, C-3). If the product has no testimonials, there is no testimonials section. Section order follows the product's story. Match the RHYTHM dial: if it is 3, sections visibly vary.
+
+### Copy-Paste Feature Cards
+
+- **Tell:** identical size, height, icon, layout, and padding across all feature cards.
+- **Why:** uniform cards flatten the content. When every feature is a card with an icon, the features with real weight and the ones without look the same.
+- **Fix:** create variation that reflects content hierarchy, with the reason written down (R-14). Not every feature needs to be a card. The flagship feature may deserve a full-width treatment, the supporting ones a list.
+
+### Nested Boxes
+
+- **Tell:** a bordered section card containing a bordered group box, containing bordered and shadowed item cards, with each icon sitting inside its own tinted rounded square, stacking three or four visible containers for one title and one line.
+- **Why:** every container edge competes for attention and squeezes the content inside. Wrapping elements in repeated boxes is the default way to make a flat block feel "structured" without building real visual hierarchy.
+- **Fix:** flatten to one container layer per group, or let whitespace and typography do the grouping instead of borders and shadows (R-12, R-14, R-31). Keep a box only when it separates distinct interactive items or carries a stated hierarchy reason.
+
+### Bento Grid
+
+- **Tell:** a section made of a mosaic of differently-sized cards, some spanning two columns or two rows, filling the space like a tiled dashboard.
+- **Why:** it is the default "app-like" landing layout of the last few years, so it signals nothing about the product. When every section could be a bento, the layout is a template, not a decision.
+- **Fix:** use a bento grid only when the content genuinely has elements of different sizes to show (R-05). If every cell is roughly the same, a simple grid or list is more honest. The RHYTHM dial decides whether sections vary at all.
+
+### Uniform Spacing
+
+- **Tell:** padding, margin, and gaps are identical across every section.
+- **Why:** rhythm is a tool, and a single spacing value removes it. Sections stop relating to each other; the page reads as one flat strip.
+- **Fix:** use whitespace as structure (core Part 3) and vary it with the RHYTHM dial. Establish a spacing scale, then use different levels to separate and connect. Uniform rhythm is a deliberate choice only when the dial says so (R-05).
+
+### "How It Works" Always 3 Steps
+
+- **Tell:** round icon + number 1, 2, 3 + short text, always three steps, always the same shape.
+- **Why:** the product's real process is rarely a tidy three-step list. The template forces the process into its shape, not the other way around.
+- **Fix:** present the process as it actually is (R-05). Three steps with round icons is fine if that is genuinely the process; otherwise use whatever shape the real workflow takes, including two steps or five.
+
+### "Trusted By" Logo Bar
+
+- **Tell:** a row of generic company logos directly below the hero.
+- **Why:** it is a trust claim with no evidence: generic logos, no real customers named, no proof of use.
+- **Fix:** only show real, verifiable logos (R-18, R-36, C-5). If the product has no such customers yet, do not fabricate a logo bar. Real social proof beats a generic one every time.
+
+### "Most Popular" Pricing Card
+
+- **Tell:** the middle pricing tier always highlighted with a capsule badge.
+- **Why:** it is the default pattern, which means it is not a decision. When every pricing section does it, the highlighted tier stops meaning anything.
+- **Fix:** highlight the tier that actually serves the product's goals, and write why (R-31). If no tier deserves emphasis, highlight none.
+- **Three columns is part of the tell:** pricing shown as three tiers whatever the real structure, the middle one highlighted. That shape is the default, so it is not a decision (R-05). Use as many tiers as the product really has, and highlight the one that serves it.
+
+### Demo Without a Product
+
+- **Tell:** the page sells a product that is never shown working: no real demo, no Terms of Service, no Privacy Policy, just promises.
+- **Why:** it is a demo wearing a product's clothes. Every claim is trust with nothing behind it, and the missing legal pages are the quiet tell that nothing real exists yet.
+- **Fix:** show the real product working, or say honestly that it is not shipped yet (R-38, C-5). If the page asks for signups or payment, the Terms of Service and Privacy Policy must exist. An honest "coming soon" beats a convincing demo.
+
+### 4-Column Template Footer
+
+- **Tell:** Product / Company / Resources / Legal columns with no variation.
+- **Why:** the columns exist because templates have them, not because the site has that many link groups.
+- **Fix:** structure the footer around what the product actually links to (R-05). A single column of links can be more useful than four half-empty ones.
+
+### Uniform Section Rhythm
+
+- **Tell:** every section is centered title + subtitle + identical card grid, with no variation.
+- **Why:** identical composition makes sections blur together, and the page feels repetitive and flat.
+- **Fix:** vary composition with the RHYTHM dial (R-05). Alternate text-heavy and visual sections, asymmetric and symmetric layouts. A page where every section follows the same template is a page designed by a template.
+
+## Decorative Elements
+
+### Generic AI Icons
+
+- **Tell:** sparkle, star, magic, lightning, diamond, cube, robot, or AI orb as feature icons.
+- **Why:** these glyphs are the generic vocabulary of "AI product". They communicate nothing about the specific feature.
+- **Fix:** use icons genuinely relevant to the content, with the relevance written down when the glyph is generic (R-04). If no appropriate icon exists, use none. The feature label does the work.
+
+### Lucide Icons
+
+- **Tell:** every icon comes from the same thin-stroke, rounded-corner library (Lucide or a visual clone), so all icons share one recognizable look.
+- **Why:** a single default icon library makes every AI site's icons identical, so the icons stop telling you anything about the product. The glyphs may be relevant; the uniform library look is the tell.
+- **Fix:** the icon set is a visual choice, not a default (R-04). Pick icons for relevance first; then decide whether the library's weight and stroke suit the product's character. Two icons that look "same-ish" can still read as yours if the set is a decision, not an import.
+
+### Emoji as Decoration
+
+- **Tell:** literal emoji scattered through the copy, headings, badges, and buttons: 🚀 in a headline, ✅ beside every feature bullet, 🔥 on a CTA, 📈 above a chart title.
+- **Why:** emoji is the loudest shorthand for "this was generated, not written". In a UI it competes with the content for attention and flattens the product's voice into the same cheerful default as every other AI site.
+- **Fix:** remove emoji from UI text. If a concept needs a mark, use a real, relevant icon with the reason written down (R-04), or no mark at all. The copy carries the meaning; the emoji adds nothing.
+
+### Small Arrows on Every Button
+
+- **Tell:** `→` or `↗` placed on almost every button as pure decoration.
+- **Why:** the arrow becomes a pattern, not a signal. When every CTA has one, none of them point anywhere specific.
+- **Fix:** arrows are not the default identity for buttons (R-08). Keep them for the action that genuinely benefits from a direction cue, sized proportionally, with the purpose written down.
+
+### Colored Left Stripe
+
+- **Tell:** a thin colored vertical bar on the left edge of cards, list rows, or section headers, used as decoration.
+- **Why:** the stripe adds color without adding meaning. It is the cheapest way to make a card "look designed", so it appears everywhere and says nothing.
+- **Fix:** the stripe is decoration; it must carry information or go (R-01, R-31). A left edge that marks real state (active, warning, new) is a signal. A stripe that exists to look designed is a default.
+
+### AI Capsule Badges
+
+- **Tell:** pill shape, thin border, glow, small dot, uppercase, containing "AI Powered", "Beta", "New".
+- **Why:** the capsule-plus-glow-plus-dot combination is a self-referential badge that says "made by AI, about being made by AI". It adds noise, not information.
+- **Fix:** badges only when functionally needed, with the need written down, and never the full combination (R-09). A real status label is fine; a decorative "AI Powered" pill is not.
+
+### Eyebrow Badge Above the Headline
+
+- **Tell:** a small pill sitting directly above the H1, often with a dot and a thin border, holding a category label ("Aplikasi Tagihan UKM", "The platform for teams") that the headline beneath it already says.
+- **Why:** the badge duplicates the headline, so it adds a line of reading without adding a fact. It lands in the same spot on every generated page, which is why it reads as a template rather than a decision. When it carries a dot as well, it borrows status-indicator language for a label that marks no state.
+- **Fix:** cut it and let the headline do the work. If the label carries information the headline does not, fold it into the headline or the subheadline, where it reads as content instead of ornament. A badge above the fold needs a written reason like any other badge (R-09), and a dot inside it needs a real state to mark (R-31).
+
+### Decorative Status Dot
+
+- **Tell:** a small colored dot beside a heading, eyebrow, nav item, or label, usually glowing and pulsing on a loop, that marks nothing. It borrows the visual language of a live or recording indicator for a page where nothing is live.
+- **Why:** the dot is an attention grab with nothing behind it: a glow plus an endless pulse is a double bid for the eye over a fact that does not exist. It reads as AI because generated pages reach for system-status vocabulary as decoration, and the same dot lands in the same place on every one of them.
+- **Fix:** a dot must mark a real state (active, live, recording, warning). If it does, keep one dot, drop the glow, and drop the endless pulse (R-19). If it marks nothing, remove it: a heading needs no indicator to be a heading (R-31).
+
+### Generic AI Typography
+
+- **Tell:** large monospace headings, or uppercase labels with extreme letter-spacing ("HOW IT WORKS", "FEATURES").
+- **Why:** monospace-as-aesthetic and wide-tracked uppercase are shorthand for "technical and modern" without doing any real typographic work.
+- **Fix:** choose typeface from brand character, not the model's default pick, and write the reason (R-06). Typography must improve readability and reflect the product. A type choice with a reason beats a trend every time.
+- **The default roster:** Inter, Geist, and Space Grotesk for sans; Geist Mono, JetBrains Mono, and Fira Code for mono. None are banned; each is valid with a brand reason. The tell is the font that shows up because it was the default, not because it fits (R-06).
+
+### Fake Terminal Window
+
+- **Tell:** a styled terminal window with traffic-light dots, a prompt line, and typed-out commands, used as the hero or feature visual.
+- **Why:** it is the generic "this is a developer tool" costume. The window is decoration; the real product rarely looks like that. It reads as a placeholder for a real screenshot.
+- **Fix:** if the product is genuinely a terminal or CLI, a real, working screenshot is evidence. Otherwise show the actual product UI, not a costume (R-06, C-5). Monospace as aesthetic is already covered by R-06; a fake terminal is that pattern as a component.
+
+### Illustrations With No Connection
+
+- **Tell:** Undraw, Storyset, or generic 3D blob characters with no real connection to the product.
+- **Why:** decorative illustrations say the design is decorated, not designed. They fill space without serving the content.
+- **Fix:** illustrations must have a direct connection to the product, with the connection written down (R-22). If none exists, use real screenshots or no illustration.
+
+## Structural & Flow
+
+### Dead Navigation
+
+- **Tell:** navbar links to pages or sections that do not exist.
+- **Why:** dead links are a broken promise. They break trust the moment a user clicks them.
+- **Fix:** every navigation item must have a real destination (R-24). If a feature is not built, leave it out, or label it "Coming soon" clearly. The navbar reflects content that actually exists.
+
+### Non-Functional Controls
+
+- **Tell:** buttons do nothing, dropdowns won't open, forms cannot submit.
+- **Why:** the visual is finished but the behavior is not. This is the difference between a mockup and a product.
+- **Fix:** every interactive element has real behavior, or it is removed (R-26). If an element genuinely cannot have a destination, ship a clear `// TODO` plus a visible "Coming soon" label, or do not ship it.
+
+### Placebo Controls
+
+- **Tell:** a control that looks wired up because it has an event handler, yet never performs the action it promises: an "Export CSV" button that only triggers an "Export started" toast, a search input whose text changes without filtering the list below it, or a sort dropdown that leaves row order unchanged.
+- **Why:** a toast or state flash hides a dead control behind fake feedback. It passes a superficial "does it have an `onClick`?" check while failing the user the moment they actually rely on it.
+- **Fix:** wire the control to perform its real action (filter the rendered rows, generate and download the file, update the sort order), or remove the control (R-26, C-2). If the action cannot exist yet, label it visibly as "Coming soon" with a `// TODO` in code instead of faking success.
+
+### Sections That Fill a Template
+
+- **Tell:** a section exists because "every AI landing page has one", not because the content needs it.
+- **Why:** template sections are content without purpose. They add length and remove focus.
+- **Fix:** every section earns its place from the product's content (C-3). Remove sections that only fill a template. A page with fewer, purposeful sections is stronger than a page with all the defaults.
+
+## App & Dashboard
+
+The patterns above are landing-page shapes. These are the app-side equivalents: the defaults an agent reaches for when the screen is a dashboard, an admin panel, or any signed-in view. The rules they break are the same ones; only the shape is new.
+
+### Default Dashboard Shell
+
+- **Tell:** left sidebar, top bar, four stat cards, a chart, a table. Chosen before anyone asked what the screen is for, and identical whether it manages invoices, patients, or servers.
+- **Why:** it is the landing-page template problem in an app: a layout picked from memory instead of from the work the screen supports. Swap the labels and it belongs to any product.
+- **Fix:** name the screen's job and the one decision the user makes on it, then build the hierarchy around that (C-3, R-20). If the job is "spot the failing job and retry it", the failing jobs are the page and the stat row is a footnote. Sections that survive only because dashboards usually have them get cut (C-3).
+
+### Scaffold Sidebar
+
+- **Tell:** the page got a design pass and the navigation did not: one flat list of eight or more identical rows, "active" is only a slightly darker tint, no hover or pressed state, a collapse that clips labels mid-word, and on a phone the rail disappears with no trigger.
+- **Why:** the shell is on every screen, so its defects are paid on every navigation. It is the most-seen element in the product and the only one nobody designed. Avoiding the stat-row template is not permission to leave the shell at its starter value.
+- **Fix:** design the shell as a component. Group destinations with a quiet label, mark the current one with shape or weight as well as color, and keep that marker when the rail collapses to icons (R-24, R-25). Collapse is a real button with `aria-expanded`, every icon-only destination keeps an accessible name (R-39), and on a phone the control returns as a sheet with a trigger, Escape to close, and focus back on the trigger (R-26, C-4). Rows meet the touch target minimum (R-03), and destinations that load asynchronously arrive as skeleton rows instead of a jump (R-27).
+
+### Stat Cards With Invented Numbers
+
+- **Tell:** a row of four cards reading 12,483 / 94.2% / $48.2K / 1,204, each with a green "+12% this week" delta.
+- **Why:** the numbers are decoration, and the deltas are worse: a trend claim with no series behind it. Real dashboards have metrics that matter and metrics that do not, so four equal cards is already a hierarchy failure.
+- **Fix:** show real numbers or none (R-17, R-38). Wire the cards to real data, or ship the one metric that is real. A delta appears only when the comparison period is real and named. If the screen is a prototype, label the values as placeholder where the user can see it (R-38).
+
+### Filler Activity Feed
+
+- **Tell:** "Sarah Chen updated a document, 2 hours ago", repeated with rotating names and avatars.
+- **Why:** invented people, invented events. It is the testimonial section wearing a different layout, and it makes an empty product look busy.
+- **Fix:** the feed shows real events or does not ship (R-18, R-38). An honest empty state beats a fabricated feed, and it tells the user what to do first (R-27).
+
+### Charts Without a Question
+
+- **Tell:** a line or donut chart placed because the space looked bare, with a generic title ("Overview", "Performance") and no axis the reader can act on.
+- **Why:** a chart is an answer. Without the question, it is texture, and it costs more attention than a sentence would.
+- **Fix:** write the question the chart answers before drawing it, and put that question in the title ("Failed jobs per hour, last 24h"). If a sentence answers it better, write the sentence (C-3). Chart segments still need 3:1 contrast against their neighbours (R-25).
+
+### Generic Table Columns
+
+- **Tell:** Name, Status, Date, Actions, whatever the rows actually are, with a three-dot menu on every row.
+- **Why:** the columns come from the table component, not from the data. The user scans for the field that decides their next move and it is not there.
+- **Fix:** pick columns from the decision the user makes in this table, and put the deciding field early. The row menu holds actions that exist; anything that does nothing comes out (R-26).
+
+### Filler Data in Fields and Columns
+
+- **Tell:** empty form fields and table columns filled with fake but plausible data: `John Doe`, `johndoe@example.com`, `"Let's build something"`, phone numbers and dates that belong to nobody.
+- **Why:** fabricated content disguised as real. It reads fine in a mockup and falls apart the moment a real user looks: the name is not a customer, the email is not a lead, and the message is a tagline. It is the strongest tell that the screen was generated, not built.
+- **Fix:** leave empty cells empty, or use placeholders that clearly say what goes there: `Your Name`, `email@example.com`, `Drop your message here...`, or `[REAL DATA]` when a value is expected (R-23, R-38). Real data goes in when it exists. Generic filler copy like "Let's build something" is buzzword slop and does not belong in a data column (R-16).
+
+### Placeholder Empty and Loading States
+
+- **Tell:** "No data available" with an illustration, a bare spinner, or a full-page skeleton that mimics a layout the real data never fills.
+- **Why:** R-27 requires the states, and these technically have them. They still tell the user nothing: no cause, no next action, no idea whether this is normal.
+- **Fix:** an empty state says why it is empty and gives the one action that fills it ("No jobs yet. Run a sync to see results here"). A loading state says what it is loading. An error state says what failed and what to do next (R-27). First run, filtered to nothing, and permission denied are different screens and read differently.
+
+## Motion
+
+### Endless Pulses and Loops
+
+- **Tell:** elements that pulse, bounce, or float forever with no user trigger.
+- **Why:** perpetual motion is noise. It competes with the content for attention and never stops to let the user rest.
+- **Fix:** motion must have a clear UX purpose, written down (R-19). Animation guides attention to a moment; it does not run on a loop. If the MOTION dial is 1 (hover states only), an endless loop is a FAIL against the declared dial.
+
+### Template Animations Stacked
+
+- **Tell:** every element uses Fade Up + Fade In + Floating + Scale + Bounce simultaneously.
+- **Why:** a page where everything animates has no focal point. Motion becomes wallpaper.
+- **Fix:** choreograph motion to a purpose and to the MOTION dial (R-19). Not everything moves. The hero speaks, the supporting elements stay calm. Claimed "cinematic" pages must actually move; claimed "static" pages must not.
+
+## Performance
+
+A page that looks finished but shifts under the thumb or shows its main image last was built for the screenshot, not for use. R-40 gates what the code shows; the LCP, INP, and CLS thresholds are field data and live in CORE-WEB-VITALS.md, read when a real measurement exists. Never report a number that was not measured (R-36).
+
+### Unsized Media That Shifts the Layout
+
+- **Tell:** `<img>`, `<video>`, `<iframe>`, ads, or embeds with no `width`/`height` or `aspect-ratio`; a banner or late font that pushes content down.
+- **Why:** the page jumps while people read or tap, and they hit the wrong control (R-40).
+- **Fix:** give every media element intrinsic dimensions or `aspect-ratio`, reserve space for anything that loads late, and overlay banners instead of inserting them above content.
+
+### Hero Image Loaded Like Any Other Image
+
+- **Tell:** the largest above-the-fold image is `loading="lazy"`, set as a CSS background, or injected by JavaScript.
+- **Why:** the browser discovers the most important pixel last, and the first impression is an empty box (R-40).
+- **Fix:** an `<img>` in the HTML with `fetchpriority="high"`, never lazy; lazy-load only what is below the fold.
+
+### Render-Blocking Third-Party Script
+
+- **Tell:** synchronous analytics, chat, or tag-manager scripts in `<head>`.
+- **Why:** nothing paints until someone else's server answers, which on a phone on a slow network is the whole first impression (R-40).
+- **Fix:** `defer`/`async`, or load on interaction.
+
+## Page Basics
+
+Optional page-level checks. Not a gate.
+
+### Web Baseline Checklist
+
+- **Tell:** a page shipped with no doctype, mixed `http://` content, a secret in client code, or an unpinned third-party script.
+- **Why:** none of it shows in a screenshot, so it is the first thing skipped, and each one is expensive to find after launch.
+- **Fix:** run the checklist in WEB-BASELINE.md when the task asks for a production-ready page or a web-quality review.
+
+## UI Skill Checklist
+
+Run these alongside the core Delivery Gate when the task is UI work. All answers must be **yes**:
+
+- [ ] Is the palette derived from `DESIGN.md` or a written brand identity, not the default gradient set? (R-01, R-29)
+- [ ] Is the accent used at the key moment only, not spread across every element? (core Part 3, one deliberate accent)
+- [ ] Is the copy free of decorative emoji scattered through headings, bullets, and buttons? (R-04)
+- [ ] Do section compositions vary according to the declared RHYTHM dial instead of repeating one template? (R-05)
+- [ ] Is the layout free of the default AI shapes: bento-grid mosaic, fake terminal window, three pricing columns, and left-edge color stripes with no meaning? (R-05, R-01)
+- [ ] Is the layout free of nested boxes (cards bordered inside bordered cards inside tinted icon boxes) where whitespace and typography could group the content cleanly? (R-12, R-14, R-31)
+- [ ] Is the space above the H1 clear of a pill badge holding a label the headline already says? (R-09)
+- [ ] Does every navigation item and interactive element have a real destination or behavior (no placebo controls that only show a toast without acting), or a visible "Coming soon" label? (R-24, R-26)
+- [ ] Does motion follow the declared MOTION dial and serve a written purpose, with no endless loops? (R-19)
+- [ ] Is glass, glow, shadow, and radius used at their dose caps, not as a page-wide default? (R-10, R-11, R-12, R-13)
+- [ ] Is every colored dot and status light marking a real state, with no decorative glow or endless pulse? (R-13, R-19, R-31)
+- [ ] On an app screen, is the layout built around the decision the user makes there, rather than the sidebar plus stat row plus chart plus table default? (C-3, R-20)
+- [ ] On an app screen, is the navigation shell itself designed, with grouping, a current marker that survives icon-only and mobile, a working collapse, and a mobile trigger, rather than left at the starter default? (R-24, R-26, R-39)
+- [ ] Is every number, delta, feed entry, and table row real or a labelled placeholder, with no invented metrics? (R-17, R-18, R-38)
+- [ ] Do empty form fields and table cells stay empty or carry honest placeholders (Your Name, email@example.com) instead of fake-looking data (John Doe, johndoe@example.com)? (R-23, R-38)
+- [ ] Do the empty, loading, and error states name the cause and the next action instead of saying "No data"? (R-27)
+- [ ] Does the page hold up at every breakpoint, theme, and state, and pass keyboard-only use? (R-03, R-34, C-4)
+- [ ] Is every media element sized, the hero image in the HTML with `fetchpriority="high"` and not lazy, no third-party script blocking render, and every reported metric actually measured? (R-40, R-36)

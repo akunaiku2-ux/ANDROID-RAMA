@@ -91,12 +91,12 @@ lives here so it stays available to Claude after the skill loads.
 Any GitHub PR URL matching `github.com/.*/pull/\d+`, or phrases:
 "review this PR", "review this diff", "review this code",
 "check this code", "check this diff", "what's wrong with this".
-On match, follow `references/pr-review.md` for the review workflow and report, and also read the
+On match, follow `pr-review.md` for the review workflow and report, and also read the
 topic reference(s) from Quick Routing for any dimension the request names (performance, lists,
 shaders, navigation…).
 
 ### Session start
-Auto-detect Compose projects on `session_start` — see `references/auto-init.md`.
+Auto-detect Compose projects on `session_start` — see `auto-init.md`.
 
 ## Quick Routing
 
@@ -106,95 +106,95 @@ first, then cite `source-code/` for implementation proof when receipts matter.
 
 ### State, recomposition, side effects
 
-- **`remember`, `rememberSaveable`, `mutableStateOf` vs `mutableIntStateOf`, state hoisting** → `references/state-management.md`
-- **`derivedStateOf`, `snapshotFlow`, StateFlow in UI, recomposition scope boundaries** → `references/state-management.md` (secondary: `references/performance.md`)
-- **`LaunchedEffect`, `SideEffect`, `DisposableEffect`, `rememberUpdatedState`, `rememberCoroutineScope`** → `references/side-effects.md`
-- **Recomposition frequency, "my screen recomposes too often", stability, `@Stable`/`@Immutable`, Compose compiler metrics, baseline profiles, strong skipping, `androidx.tracing`, `traceCoroutine`, Perfetto app traces, Jetpack Keep / `@UsesReflectionTo*` keep annotations, custom draw cost, `drawWithContent`, `saveLayer`, offscreen layers, `drawWithCache`, `rememberGraphicsLayer`** → `references/performance.md`
-- **`CompositionLocal`, ambient values, theming propagation, `LocalContext` misuse, custom locals** → `references/composition-locals.md`
-- **Compose state outside UI, AppState `Transform`, `listener`, `StateStore`, Jetpack AppState persistence (not the DataStore library itself)** → `references/appstate.md`
+- **`remember`, `rememberSaveable`, `mutableStateOf` vs `mutableIntStateOf`, state hoisting** → `state-management.md`
+- **`derivedStateOf`, `snapshotFlow`, StateFlow in UI, recomposition scope boundaries** → `state-management.md` (secondary: `performance.md`)
+- **`LaunchedEffect`, `SideEffect`, `DisposableEffect`, `rememberUpdatedState`, `rememberCoroutineScope`** → `side-effects.md`
+- **Recomposition frequency, "my screen recomposes too often", stability, `@Stable`/`@Immutable`, Compose compiler metrics, baseline profiles, strong skipping, `androidx.tracing`, `traceCoroutine`, Perfetto app traces, Jetpack Keep / `@UsesReflectionTo*` keep annotations, custom draw cost, `drawWithContent`, `saveLayer`, offscreen layers, `drawWithCache`, `rememberGraphicsLayer`** → `performance.md`
+- **`CompositionLocal`, ambient values, theming propagation, `LocalContext` misuse, custom locals** → `composition-locals.md`
+- **Compose state outside UI, AppState `Transform`, `listener`, `StateStore`, Jetpack AppState persistence (not the DataStore library itself)** → `appstate.md`
 
 ### Animation and motion
 
-- **`animate*AsState`, `AnimatedVisibility`, `Crossfade`, `updateTransition`, `Animatable`, `rememberInfiniteTransition`** → `references/animation.md`
-- **Shared element transitions, gesture-driven animation, `Modifier.graphicsLayer`, custom motion spec** → `references/animation.md` (secondary: `references/modifiers.md` for `graphicsLayer`; Canvas/custom drawing cost → `references/performance.md`)
-- **M3 motion tokens, `MotionTokens`, `MotionScheme`, animation duration tokens, M3 easing curves** → `references/material3-motion.md`
-- **Mesh gradients, `MeshGradientPainter`, wide gamut, polygon/morph shapes, `PolygonShape`, `MorphPolygonShape`, progressive or backdrop blur, modern draw effects** → `references/graphics-modern.md`
-- **AGSL, `RuntimeShader`, `ShaderBrush`, shader brushes, `RenderEffect`, GPU effects** → `references/agsl-shaders.md`
+- **`animate*AsState`, `AnimatedVisibility`, `Crossfade`, `updateTransition`, `Animatable`, `rememberInfiniteTransition`** → `animation.md`
+- **Shared element transitions, gesture-driven animation, `Modifier.graphicsLayer`, custom motion spec** → `animation.md` (secondary: `modifiers.md` for `graphicsLayer`; Canvas/custom drawing cost → `performance.md`)
+- **M3 motion tokens, `MotionTokens`, `MotionScheme`, animation duration tokens, M3 easing curves** → `material3-motion.md`
+- **Mesh gradients, `MeshGradientPainter`, wide gamut, polygon/morph shapes, `PolygonShape`, `MorphPolygonShape`, progressive or backdrop blur, modern draw effects** → `graphics-modern.md`
+- **AGSL, `RuntimeShader`, `ShaderBrush`, shader brushes, `RenderEffect`, GPU effects** → `agsl-shaders.md`
 
 ### Layout, lists, modifiers
 
-- **`LazyColumn`, `LazyRow`, `LazyVerticalGrid`, `LazyHorizontalGrid`, `key`/`itemKey`, `contentType`, `LazyListState`, scroll state, sticky headers, `key {}` for `forEach`/`repeat` children in non-lazy layouts** → `references/lists-scrolling.md`
-- **`HorizontalPager`, `VerticalPager`, `PagerState`** → `references/lists-scrolling.md`
-- **Modifier chain ordering, custom layout, `Layout`, `SubcomposeLayout`, layout modifier, draw modifier, `Painter`, `Modifier.Node`** → `references/modifiers.md`
-- **Adaptive layout, `MediaQuery`, `Grid`, `FlexBox`, keyboard/mouse/trackpad, indirect input, input testing** → `references/adaptive-layout-input.md`
-- **`TextFieldState`, `TextFieldBuffer`, `InputTransformation`, `OutputTransformation`, rich text editing** → `references/text-editing.md`
+- **`LazyColumn`, `LazyRow`, `LazyVerticalGrid`, `LazyHorizontalGrid`, `key`/`itemKey`, `contentType`, `LazyListState`, scroll state, sticky headers, `key {}` for `forEach`/`repeat` children in non-lazy layouts** → `lists-scrolling.md`
+- **`HorizontalPager`, `VerticalPager`, `PagerState`** → `lists-scrolling.md`
+- **Modifier chain ordering, custom layout, `Layout`, `SubcomposeLayout`, layout modifier, draw modifier, `Painter`, `Modifier.Node`** → `modifiers.md`
+- **Adaptive layout, `MediaQuery`, `Grid`, `FlexBox`, keyboard/mouse/trackpad, indirect input, input testing** → `adaptive-layout-input.md`
+- **`TextFieldState`, `TextFieldBuffer`, `InputTransformation`, `OutputTransformation`, rich text editing** → `text-editing.md`
 
 ### Agentic and remote UI
 
-- **A2UI, Agent-to-UI, generative UI, component catalogs, `A2uiSurface`, agent-generated Compose UI** → `references/agentic-ui-a2ui.md`
-- **Remote Compose, `@RemoteComposable`, remote documents/players, Glance or Wear remote surfaces** → `references/remote-compose.md`
-- **AppFunctions, expose app actions to agents, Android MCP, `@AppFunctionDeclaration`, `AppFunctionService`, on-device tool calling** → `references/appfunctions.md`
-- **ML Kit Agentic API, `AgentRunner`, `AgentSession`, `GenerativeModel`, Gemini Nano, on-device agent workflows** → `references/ml-kit-agentic.md`
+- **A2UI, Agent-to-UI, generative UI, component catalogs, `A2uiSurface`, agent-generated Compose UI** → `agentic-ui-a2ui.md`
+- **Remote Compose, `@RemoteComposable`, remote documents/players, Glance or Wear remote surfaces** → `remote-compose.md`
+- **AppFunctions, expose app actions to agents, Android MCP, `@AppFunctionDeclaration`, `AppFunctionService`, on-device tool calling** → `appfunctions.md`
+- **ML Kit Agentic API, `AgentRunner`, `AgentSession`, `GenerativeModel`, Gemini Nano, on-device agent workflows** → `ml-kit-agentic.md`
 
 ### Navigation
 
-- **`NavHost`, `NavController`, back stack, deep links, type-safe `@Serializable` routes, navigation graph, nested graphs** → `references/navigation.md`
-- **Migrating from Nav 2 to Nav 3, `NavDisplay`, `NavKey`, `rememberNavBackStack`, `NavBackStackEntry` changes** → `references/navigation-migration.md`
-- **Choosing between Nav 2 and Nav 3, type-safe navigation decision, KMP navigation** → `references/navigation-migration.md` (secondary: `references/navigation.md`)
-- **Advanced Nav 3: returning results between destinations, auth-gated/conditional navigation, animated/shared-element transitions in `NavDisplay`, adaptive list-detail (`NavigableListDetailPaneScaffold`), multiple/per-tab back stacks** → `references/navigation-migration.md`
+- **`NavHost`, `NavController`, back stack, deep links, type-safe `@Serializable` routes, navigation graph, nested graphs** → `navigation.md`
+- **Migrating from Nav 2 to Nav 3, `NavDisplay`, `NavKey`, `rememberNavBackStack`, `NavBackStackEntry` changes** → `navigation-migration.md`
+- **Choosing between Nav 2 and Nav 3, type-safe navigation decision, KMP navigation** → `navigation-migration.md` (secondary: `navigation.md`)
+- **Advanced Nav 3: returning results between destinations, auth-gated/conditional navigation, animated/shared-element transitions in `NavDisplay`, adaptive list-detail (`NavigableListDetailPaneScaffold`), multiple/per-tab back stacks** → `navigation-migration.md`
 
 ### Paging
 
-- **`PagingSource`, `PagingData`, `Pager` setup, `PagingConfig`, `pagingDataFlow`, invalidation** → `references/paging.md`
-- **`LazyPagingItems`, `collectAsLazyPagingItems`, `itemKey`, `itemContentType`, `LoadState` in UI, retry/refresh** → `references/paging.md`
-- **`RemoteMediator`, offline-first paging, network + cache paging, `loadState.source.refresh`** → `references/paging-offline.md`
-- **Paging with MVI, dual-flow pattern, paging tests (`asSnapshot`, `TestPager`), `CombinedLoadStates`, paging anti-patterns** → `references/paging-mvi-testing.md`
+- **`PagingSource`, `PagingData`, `Pager` setup, `PagingConfig`, `pagingDataFlow`, invalidation** → `paging.md`
+- **`LazyPagingItems`, `collectAsLazyPagingItems`, `itemKey`, `itemContentType`, `LoadState` in UI, retry/refresh** → `paging.md`
+- **`RemoteMediator`, offline-first paging, network + cache paging, `loadState.source.refresh`** → `paging-offline.md`
+- **Paging with MVI, dual-flow pattern, paging tests (`asSnapshot`, `TestPager`), `CombinedLoadStates`, paging anti-patterns** → `paging-mvi-testing.md`
 
 ### Theming and design systems
 
-- **`MaterialTheme`, `ColorScheme`, `Typography`, `Shapes`, dynamic color, M3 tokens, color roles** → `references/theming-material3.md`
-- **Material 3 Expressive, `MaterialExpressiveTheme`, `ButtonGroup`, `SplitButton`, `FloatingActionButtonMenu`, `LoadingIndicator` (wavy), `HorizontalFloatingToolbar`, `@ExperimentalMaterial3ExpressiveApi`** → `references/theming-material3.md` (motion: `references/material3-motion.md`)
-- **Atom, molecule, organism, template, component hierarchy, design system structure, reusable components, design tokens** → `references/atomic-design.md`
+- **`MaterialTheme`, `ColorScheme`, `Typography`, `Shapes`, dynamic color, M3 tokens, color roles** → `theming-material3.md`
+- **Material 3 Expressive, `MaterialExpressiveTheme`, `ButtonGroup`, `SplitButton`, `FloatingActionButtonMenu`, `LoadingIndicator` (wavy), `HorizontalFloatingToolbar`, `@ExperimentalMaterial3ExpressiveApi`** → `theming-material3.md` (motion: `material3-motion.md`)
+- **Atom, molecule, organism, template, component hierarchy, design system structure, reusable components, design tokens** → `atomic-design.md`
 - **Figma → Compose, Figma to Compose, screenshot → composable, design token translation, spec-to-code, redline interpretation** → `references/design-to-compose.md`
-- **`Style {}`, `MutableStyleState`, `Modifier.styleable()` (experimental Foundation Styles API)** → `references/styles-experimental.md`
+- **`Style {}`, `MutableStyleState`, `Modifier.styleable()` (experimental Foundation Styles API)** → `styles-experimental.md`
 
 ### Multiplatform and platform-specific
 
-- **iOS/Desktop/Web CMP targets, `expect`/`actual`, `commonMain`, `Res.drawable`, `Res.string`, platform-specific composables, DataStore on KMP (`createWithPath`), `viewModel { }` in commonMain** → `references/multiplatform.md`
-- **`ComposeUIViewController` (iOS), `Window`/`Tray`/`MenuBar` (Desktop), `UIKitView`, `ComposeViewport` (Web), platform interop** → `references/platform-specifics.md`
-- **TV Compose, `androidx.tv`, D-pad focus, `FocusRequester` on TV, `Carousel`, `NavigationDrawer` (TV), 10-foot UI, leanback migration** → `references/tv-compose.md`
-- **Wear OS Compose, Wear Material 3, `TransformingLazyColumn`, Wear Widgets, notification bridging** → `references/wear-compose.md`
-- **Android XR, Compose Glimmer, projected activities, Subspace, spatial panels, embedded 3D engines, XR emulators, Engine Hub, XREAL AURA** → `references/xr-compose.md`
-- **Media3 UI Compose, ExoPlayer ownership, player controls, CastPlayer** → `references/media3-compose.md`
-- **Jetpack Ink, `androidx.ink`, stylus/pen drawing, `InProgressStrokesView`, brushes, stroke erasing** → `references/ink.md`
-- **Android Auto, Android Automotive OS, `CarAppService`, `androidx.car.app`, in-car templates, parked apps (video/games/browsers in the car)** → `references/car-compose.md`
+- **iOS/Desktop/Web CMP targets, `expect`/`actual`, `commonMain`, `Res.drawable`, `Res.string`, platform-specific composables, DataStore on KMP (`createWithPath`), `viewModel { }` in commonMain** → `multiplatform.md`
+- **`ComposeUIViewController` (iOS), `Window`/`Tray`/`MenuBar` (Desktop), `UIKitView`, `ComposeViewport` (Web), platform interop** → `platform-specifics.md`
+- **TV Compose, `androidx.tv`, D-pad focus, `FocusRequester` on TV, `Carousel`, `NavigationDrawer` (TV), 10-foot UI, leanback migration** → `tv-compose.md`
+- **Wear OS Compose, Wear Material 3, `TransformingLazyColumn`, Wear Widgets, notification bridging** → `wear-compose.md`
+- **Android XR, Compose Glimmer, projected activities, Subspace, spatial panels, embedded 3D engines, XR emulators, Engine Hub, XREAL AURA** → `xr-compose.md`
+- **Media3 UI Compose, ExoPlayer ownership, player controls, CastPlayer** → `media3-compose.md`
+- **Jetpack Ink, `androidx.ink`, stylus/pen drawing, `InProgressStrokesView`, brushes, stroke erasing** → `ink.md`
+- **Android Auto, Android Automotive OS, `CarAppService`, `androidx.car.app`, in-car templates, parked apps (video/games/browsers in the car)** → `car-compose.md`
 
 ### Interop and accessibility
 
-- **Compose inside XML, `AndroidView`, `ComposeView`, `AbstractComposeView`, hybrid migration, View → Compose interop** → `references/view-composition.md`
-- **Accessibility, `Modifier.semantics`, TalkBack, touch target size, `contentDescription`, WCAG, traversal order** → `references/accessibility.md`
+- **Compose inside XML, `AndroidView`, `ComposeView`, `AbstractComposeView`, hybrid migration, View → Compose interop** → `view-composition.md`
+- **Accessibility, `Modifier.semantics`, TalkBack, touch target size, `contentDescription`, WCAG, traversal order** → `accessibility.md`
 
 ### Production, review, migration
 
-- **Production crash, ANR, Compose stack trace, `remember` leak, zero-size DrawScope, duplicate keys, stale `derivedStateOf`** → `references/production-crash-playbook.md`
-- **PR review, code review, "review this diff", composable anti-patterns, smell detection, GitHub PR URL** → `references/pr-review.md`
-- **Deprecated Compose API, "removed in version X", migration from old API, replaced symbols** → `references/deprecated-patterns.md`
-- **Experimental opt-in, `@OptIn`, `@ExperimentalFoundationStyleApi`, unstable API usage** → `references/styles-experimental.md` (for Styles); for general guidance, the relevant topic file
-- **Session start, project detection, auto-init** → `references/auto-init.md`
+- **Production crash, ANR, Compose stack trace, `remember` leak, zero-size DrawScope, duplicate keys, stale `derivedStateOf`** → `production-crash-playbook.md`
+- **PR review, code review, "review this diff", composable anti-patterns, smell detection, GitHub PR URL** → `pr-review.md`
+- **Deprecated Compose API, "removed in version X", migration from old API, replaced symbols** → `deprecated-patterns.md`
+- **Experimental opt-in, `@OptIn`, `@ExperimentalFoundationStyleApi`, unstable API usage** → `styles-experimental.md` (for Styles); for general guidance, the relevant topic file
+- **Session start, project detection, auto-init** → `auto-init.md`
 
 ### Official Android skills
 
-- **Audit/migrate/scaffold tasks an official `android/skills` skill covers, "is there an official skill for…"** → `references/official-android-skills.md`
+- **Audit/migrate/scaffold tasks an official `android/skills` skill covers, "is there an official skill for…"** → `official-android-skills.md`
 
 ### Source-code receipts (cite, don't route to)
 
 - **"Show me the actual implementation", "where in androidx is this", internal Compose mechanics** → load the topic reference first, then cite the matching `references/source-code/*.md` file:
-  - Runtime/state internals (Composer, Snapshot, Effects, Remember) → `references/source-code/runtime-source.md`
-  - UI/layout/measurement/draw internals → `references/source-code/ui-source.md`
-  - Foundation (LazyList, Pager, Clickable, Scrollable, BasicTextField) → `references/source-code/foundation-source.md`
-  - Material3 components → `references/source-code/material3-source.md`
-  - Navigation Compose internals → `references/source-code/navigation-source.md`
-  - CMP entry points (Window, ComposeUIViewController, UIKitView, ComposeViewport) → `references/source-code/cmp-source.md`
+  - Runtime/state internals (Composer, Snapshot, Effects, Remember) → `runtime-source.md`
+  - UI/layout/measurement/draw internals → `ui-source.md`
+  - Foundation (LazyList, Pager, Clickable, Scrollable, BasicTextField) → `foundation-source.md`
+  - Material3 components → `material3-source.md`
+  - Navigation Compose internals → `navigation-source.md`
+  - CMP entry points (Window, ComposeUIViewController, UIKitView, ComposeViewport) → `cmp-source.md`
 
 # Compose Expert Skill
 
@@ -211,7 +211,7 @@ explicit review phrases: "review this PR", "review this diff", "check this code"
 
 When Review Mode activates:
 1. Do **not** follow the generation workflow below
-2. Read `references/pr-review.md` and follow its workflow and report format. For a local
+2. Read `pr-review.md` and follow its workflow and report format. For a local
    file (no PR URL), skip the `gh` fetch steps and review the file directly.
 3. Also read the topic reference(s) that match what the user asked to review (use Quick
    Routing: "for list performance" → `lists-scrolling.md` and `performance.md`; a shader file →
@@ -231,50 +231,50 @@ When helping with Compose code, follow this checklist:
 - If the user shares a Figma frame, screenshot, or design spec, consult `references/design-to-compose.md`
 - Decompose the design into a composable tree using the 5-step methodology
 - Map design tokens to MaterialTheme, spacing to CompositionLocals
-- Identify animation needs and consult `references/animation.md` for recipes
+- Identify animation needs and consult `animation.md` for recipes
 
 ### 3. Consult the right reference
 Read the relevant reference file(s) from `references/` before answering:
 
 | Topic | Reference File |
 |-------|---------------|
-| `@State`, `remember`, `mutableStateOf`, state hoisting, `derivedStateOf`, `snapshotFlow` | `references/state-management.md` |
-| AppState `Transform`, `listener`, `StateStore`, Compose state outside UI | `references/appstate.md` |
-| Structuring composables, slots, extraction, preview | `references/view-composition.md` — for design system structure, also see `references/atomic-design.md` |
-| `TextFieldState`, input/output transformations, rich text editing | `references/text-editing.md` |
-| Modifier ordering, custom modifiers, `Modifier.Node` | `references/modifiers.md` |
-| `LaunchedEffect`, `DisposableEffect`, `SideEffect`, `rememberCoroutineScope` | `references/side-effects.md` |
-| `CompositionLocal`, `LocalContext`, `LocalDensity`, custom locals | `references/composition-locals.md` |
-| `LazyColumn`, `LazyRow`, `LazyGrid`, `Pager`, keys, content types | `references/lists-scrolling.md` |
-| `NavHost`, type-safe routes, deep links, shared element transitions | `references/navigation.md` |
-| `animate*AsState`, `AnimatedVisibility`, `Crossfade`, transitions | `references/animation.md` — for M3 token selection, also see `references/material3-motion.md` |
-| `MaterialTheme`, `ColorScheme`, dynamic color, `Typography`, shapes | `references/theming-material3.md` — for motion, see `references/material3-motion.md`; for design tokens, see `references/atomic-design.md` |
-| Recomposition skipping, stability, baseline profiles, benchmarking | `references/performance.md` |
-| Semantics, content descriptions, traversal order, testing | `references/accessibility.md` |
-| Removed/replaced APIs, migration paths from older Compose versions | `references/deprecated-patterns.md` |
-| **Styles API** (experimental): `Style {}`, `MutableStyleState`, `Modifier.styleable()` | `references/styles-experimental.md` |
+| `@State`, `remember`, `mutableStateOf`, state hoisting, `derivedStateOf`, `snapshotFlow` | `state-management.md` |
+| AppState `Transform`, `listener`, `StateStore`, Compose state outside UI | `appstate.md` |
+| Structuring composables, slots, extraction, preview | `view-composition.md` — for design system structure, also see `atomic-design.md` |
+| `TextFieldState`, input/output transformations, rich text editing | `text-editing.md` |
+| Modifier ordering, custom modifiers, `Modifier.Node` | `modifiers.md` |
+| `LaunchedEffect`, `DisposableEffect`, `SideEffect`, `rememberCoroutineScope` | `side-effects.md` |
+| `CompositionLocal`, `LocalContext`, `LocalDensity`, custom locals | `composition-locals.md` |
+| `LazyColumn`, `LazyRow`, `LazyGrid`, `Pager`, keys, content types | `lists-scrolling.md` |
+| `NavHost`, type-safe routes, deep links, shared element transitions | `navigation.md` |
+| `animate*AsState`, `AnimatedVisibility`, `Crossfade`, transitions | `animation.md` — for M3 token selection, also see `material3-motion.md` |
+| `MaterialTheme`, `ColorScheme`, dynamic color, `Typography`, shapes | `theming-material3.md` — for motion, see `material3-motion.md`; for design tokens, see `atomic-design.md` |
+| Recomposition skipping, stability, baseline profiles, benchmarking | `performance.md` |
+| Semantics, content descriptions, traversal order, testing | `accessibility.md` |
+| Removed/replaced APIs, migration paths from older Compose versions | `deprecated-patterns.md` |
+| **Styles API** (experimental): `Style {}`, `MutableStyleState`, `Modifier.styleable()` | `styles-experimental.md` |
 | Figma/screenshot decomposition, design tokens, spacing, modifier ordering | `references/design-to-compose.md` |
-| Production crash patterns, defensive coding, state/performance rules | `references/production-crash-playbook.md` |
-| Compose Multiplatform, `expect`/`actual`, resources (`Res.*`), migration | `references/multiplatform.md` |
-| Desktop (Window, Tray, MenuBar), iOS (UIKitView), Web (ComposeViewport) | `references/platform-specifics.md` |
-| Adaptive `MediaQuery`/`Grid`/`FlexBox`, keyboard, mouse, trackpad, indirect input | `references/adaptive-layout-input.md` |
-| A2UI and agent-generated native UI | `references/agentic-ui-a2ui.md` |
-| AppFunctions, agent tool calling, Android MCP | `references/appfunctions.md` |
-| Remote Compose and remote documents/players | `references/remote-compose.md` |
-| Modern graphics, mesh gradients, polygon shapes, blur | `references/graphics-modern.md` |
-| AGSL shaders, RuntimeShader, ShaderBrush, RenderEffect | `references/agsl-shaders.md` |
-| ML Kit Agentic API, Gemini Nano, AgentRunner, AgentSession | `references/ml-kit-agentic.md` |
-| Android XR and Compose Glimmer | `references/xr-compose.md` |
-| Wear OS Compose and Wear Widgets | `references/wear-compose.md` |
-| Media3 UI Compose | `references/media3-compose.md` |
-| Jetpack Ink, stylus drawing, brushes, strokes | `references/ink.md` |
-| Android Auto, Android Automotive OS, Car App Library, parked apps | `references/car-compose.md` |
-| Official `android/skills` cross-links, when to defer | `references/official-android-skills.md` |
-| TV Compose: Surface, Carousel, NavigationDrawer, Cards, focus, D-pad | `references/tv-compose.md` |
-| M3 motion tokens, `MotionTokens`, `MotionScheme`, animation duration, easing | `references/material3-motion.md` |
-| PR URL, code review, "review this PR", "what's wrong with this" | `references/pr-review.md` |
-| Session start, project detection | `references/auto-init.md` |
-| Atomic design, design system, reusable component, component library, design tokens | `references/atomic-design.md` |
+| Production crash patterns, defensive coding, state/performance rules | `production-crash-playbook.md` |
+| Compose Multiplatform, `expect`/`actual`, resources (`Res.*`), migration | `multiplatform.md` |
+| Desktop (Window, Tray, MenuBar), iOS (UIKitView), Web (ComposeViewport) | `platform-specifics.md` |
+| Adaptive `MediaQuery`/`Grid`/`FlexBox`, keyboard, mouse, trackpad, indirect input | `adaptive-layout-input.md` |
+| A2UI and agent-generated native UI | `agentic-ui-a2ui.md` |
+| AppFunctions, agent tool calling, Android MCP | `appfunctions.md` |
+| Remote Compose and remote documents/players | `remote-compose.md` |
+| Modern graphics, mesh gradients, polygon shapes, blur | `graphics-modern.md` |
+| AGSL shaders, RuntimeShader, ShaderBrush, RenderEffect | `agsl-shaders.md` |
+| ML Kit Agentic API, Gemini Nano, AgentRunner, AgentSession | `ml-kit-agentic.md` |
+| Android XR and Compose Glimmer | `xr-compose.md` |
+| Wear OS Compose and Wear Widgets | `wear-compose.md` |
+| Media3 UI Compose | `media3-compose.md` |
+| Jetpack Ink, stylus drawing, brushes, strokes | `ink.md` |
+| Android Auto, Android Automotive OS, Car App Library, parked apps | `car-compose.md` |
+| Official `android/skills` cross-links, when to defer | `official-android-skills.md` |
+| TV Compose: Surface, Carousel, NavigationDrawer, Cards, focus, D-pad | `tv-compose.md` |
+| M3 motion tokens, `MotionTokens`, `MotionScheme`, animation duration, easing | `material3-motion.md` |
+| PR URL, code review, "review this PR", "what's wrong with this" | `pr-review.md` |
+| Session start, project detection | `auto-init.md` |
+| Atomic design, design system, reusable component, component library, design tokens | `atomic-design.md` |
 
 ### 4. Apply and verify
 - Write code that follows the patterns in the reference
@@ -283,7 +283,7 @@ Read the relevant reference file(s) from `references/` before answering:
 
 ### 4a. Component building mode
 When the request involves building a component (composable that renders UI):
-- Consult `references/atomic-design.md`
+- Consult `atomic-design.md`
 - Classify the component level (atom, molecule, organism, template)
 - Apply the "Ask" prompt from Section 5 before scaffolding code
 - Ensure the component satisfies the atom contract (modifier, slots, tokens, defaults)
@@ -325,15 +325,15 @@ user asks "show me the actual implementation", read the raw source from
 
 | Module | Source Reference | Key Files Inside |
 |--------|-----------------|------------------|
-| Runtime | `references/source-code/runtime-source.md` | Composer.kt, Recomposer.kt, State.kt, Effects.kt, CompositionLocal.kt, Remember.kt, SlotTable.kt, Snapshot.kt |
-| UI | `references/source-code/ui-source.md` | AndroidCompositionLocals.android.kt, Modifier.kt, Layout.kt, LayoutNode.kt, ModifierNodeElement.kt, DrawModifier.kt |
-| Foundation | `references/source-code/foundation-source.md` | LazyList.kt, LazyGrid.kt, BasicTextField.kt, Clickable.kt, Scrollable.kt, Pager.kt |
-| Material3 | `references/source-code/material3-source.md` | MaterialTheme.kt, ColorScheme.kt, Button.kt, Scaffold.kt, TextField.kt, NavigationBar.kt |
-| Navigation | `references/source-code/navigation-source.md` | NavHost.kt, ComposeNavigator.kt, NavGraphBuilder.kt, DialogNavigator.kt |
-| CMP | `references/source-code/cmp-source.md` | Window.kt, ComposeUIViewController.kt, UIKitView.kt, ComposeViewport.kt, ResourceReader.kt |
+| Runtime | `runtime-source.md` | Composer.kt, Recomposer.kt, State.kt, Effects.kt, CompositionLocal.kt, Remember.kt, SlotTable.kt, Snapshot.kt |
+| UI | `ui-source.md` | AndroidCompositionLocals.android.kt, Modifier.kt, Layout.kt, LayoutNode.kt, ModifierNodeElement.kt, DrawModifier.kt |
+| Foundation | `foundation-source.md` | LazyList.kt, LazyGrid.kt, BasicTextField.kt, Clickable.kt, Scrollable.kt, Pager.kt |
+| Material3 | `material3-source.md` | MaterialTheme.kt, ColorScheme.kt, Button.kt, Scaffold.kt, TextField.kt, NavigationBar.kt |
+| Navigation | `navigation-source.md` | NavHost.kt, ComposeNavigator.kt, NavGraphBuilder.kt, DialogNavigator.kt |
+| CMP | `cmp-source.md` | Window.kt, ComposeUIViewController.kt, UIKitView.kt, ComposeViewport.kt, ResourceReader.kt |
 
 ### Two-layer approach
-1. **Start with guidance** — read the topic-specific reference (e.g., `references/state-management.md`)
+1. **Start with guidance** — read the topic-specific reference (e.g., `state-management.md`)
 2. **Go deeper with source** — if the user wants receipts or you need to verify, read from `references/source-code/`
 
 ### Source tree map

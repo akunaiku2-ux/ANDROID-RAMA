@@ -133,7 +133,7 @@ class RamaWebIndexClient(
         prodiName = prodiName,
         year = year,
         page = 0,
-        pageSize = Int.MAX_VALUE / 2,
+        pageSize = MAX_LIVE_PAGE_SIZE,
         forceRefresh = forceRefresh
     ).records
 
@@ -280,6 +280,10 @@ class RamaWebIndexClient(
 
     companion object {
         private const val MAX_VIEW_HTML_BYTES = 4L * 1024L * 1024L
+
+        // A-06.6: batas atas halaman live per tahun/fakultas - jauh di atas jumlah
+        // entri realistis satu dokumen HTML (±beberapa ratus), menggantikan MAX_VALUE/2.
+        const val MAX_LIVE_PAGE_SIZE = 5000
         private const val MIN_VALID_YEAR = 1980
 
         private val YEAR_HREF_REGEX = Regex(
@@ -316,7 +320,7 @@ class RamaWebIndexClient(
             diagnosticMessage: String? = null,
             selectorMismatch: Boolean = false
         ): RamaLivePageResult {
-            val safeSize = pageSize.coerceAtLeast(1)
+            val safeSize = pageSize.coerceIn(1, MAX_LIVE_PAGE_SIZE)
             val safePage = page.coerceAtLeast(0)
             val from = (safePage.toLong() * safeSize.toLong()).coerceAtMost(allRecords.size.toLong()).toInt()
             val to = (from.toLong() + safeSize.toLong()).coerceAtMost(allRecords.size.toLong()).toInt()

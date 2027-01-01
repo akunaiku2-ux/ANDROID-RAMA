@@ -8,7 +8,7 @@
 -->
 <resources>
     <color name="unimal_primary_light">#145C3E</color>
-    <color name="unimal_surface_light">#F7F9F7</color>
-    <color name="unimal_surface_dark">#0E1310</color>
+    <color name="unimal_surface_light">#FFFFFF</color>
+    <color name="unimal_surface_dark">#09090B</color>
     <color name="unimal_accent">#86D9AF</color>
 </resources>

@@ -11,8 +11,12 @@ package id.ac.unimal.unimalone.feature
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.snap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,6 +32,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -63,15 +69,24 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import id.ac.unimal.unimalone.design.rememberSaveableScrollState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -81,6 +96,8 @@ import com.example.R
 import id.ac.unimal.unimalone.app.ExternalIntentHelper
 import id.ac.unimal.unimalone.core.AppConstants
 import id.ac.unimal.unimalone.design.AccountMonogram
+import id.ac.unimal.unimalone.design.ConfirmationDialog
+import id.ac.unimal.unimalone.design.LocalReducedMotion
 import id.ac.unimal.unimalone.design.LocalSemanticColors
 import id.ac.unimal.unimalone.design.MinimalFilterPill
 import id.ac.unimal.unimalone.domain.RamaSessionState
@@ -113,7 +130,23 @@ fun AccountsManagerSheet(
     val semantic = LocalSemanticColors.current
     var selectedService by remember { mutableStateOf(initialService) }
     var editingAccount by remember { mutableStateOf<AccountSummary?>(null) }
-    var showFormDialog by remember { mutableStateOf(false) }
+    var showFormDialog by rememberSaveable { mutableStateOf(false) }
+    var pendingDeleteAccountId by remember { mutableStateOf<String?>(null) }
+    var pendingDeleteAccountLabel by remember { mutableStateOf("") }
+    val accountActionFocusRequesters = remember(accounts) {
+        accounts.flatMap { listOf("edit_${it.id}" to FocusRequester(), "delete_${it.id}" to FocusRequester()) }.toMap()
+    }
+    var lastFocusedAccountAction by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(showFormDialog) {
+        if (!showFormDialog) {
+            lastFocusedAccountAction?.let { runCatching { accountActionFocusRequesters[it]?.requestFocus() } }
+        }
+    }
+    LaunchedEffect(pendingDeleteAccountId) {
+        if (pendingDeleteAccountId == null) {
+            lastFocusedAccountAction?.let { runCatching { accountActionFocusRequesters[it]?.requestFocus() } }
+        }
+    }
 
     val serviceAccounts = remember(accounts, selectedService) {
         accounts.filter { it.service == selectedService }
@@ -131,7 +164,8 @@ fun AccountsManagerSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(rememberSaveableScrollState())
+                .imePadding()
                 .padding(horizontal = 20.dp, vertical = 6.dp),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
@@ -151,7 +185,7 @@ fun AccountsManagerSheet(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(10.dp))
+                    .clip(MaterialTheme.shapes.medium)
                     .background(MaterialTheme.colorScheme.surfaceContainer)
                     .padding(3.dp),
                 horizontalArrangement = Arrangement.spacedBy(2.dp)
@@ -174,13 +208,18 @@ fun AccountsManagerSheet(
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .clip(RoundedCornerShape(12.dp))
+                        .clip(MaterialTheme.shapes.large)
                         .background(MaterialTheme.colorScheme.surfaceContainerLow)
                         .padding(horizontal = 14.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
-                    Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Column(
+                        modifier = Modifier
+                            .weight(1f)
+                            .semantics { liveRegion = LiveRegionMode.Polite },
+                        verticalArrangement = Arrangement.spacedBy(2.dp)
+                    ) {
                         Text(
                             text = when (ramaSessionState.status) {
                                 RamaSessionStatus.SIGNED_IN -> "Sesi RAMA aktif"
@@ -212,7 +251,7 @@ fun AccountsManagerSheet(
                             Surface(
                                 onClick = onSignOutRama,
                                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                shape = RoundedCornerShape(10.dp),
+                                shape = MaterialTheme.shapes.medium,
                                 modifier = Modifier.heightIn(min = 48.dp).testTag("rama_sign_out_button")
                             ) {
                                 Row(
@@ -228,7 +267,7 @@ fun AccountsManagerSheet(
                         else -> {
                             Button(
                                 onClick = onSignInRama,
-                                shape = RoundedCornerShape(10.dp),
+                                shape = MaterialTheme.shapes.medium,
                                 modifier = Modifier.heightIn(min = 48.dp).testTag("rama_sign_in_button")
                             ) {
                                 Icon(Icons.AutoMirrored.Outlined.Login, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -266,11 +305,6 @@ fun AccountsManagerSheet(
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clickable {
-                                    if (!account.isActive) {
-                                        onSwitchAccount(account.service, account.id)
-                                    }
-                                }
                                 .padding(start = 14.dp, end = 4.dp, top = 12.dp, bottom = 10.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
@@ -316,10 +350,14 @@ fun AccountsManagerSheet(
                                 }
                                 IconButton(
                                     onClick = {
+                                        lastFocusedAccountAction = "edit_${account.id}"
                                         editingAccount = account
                                         showFormDialog = true
                                     },
-                                    modifier = Modifier.size(48.dp).testTag("account_edit_${account.id}")
+                                    modifier = Modifier
+                                        .size(48.dp)
+                                        .focusRequester(accountActionFocusRequesters.getValue("edit_${account.id}"))
+                                        .testTag("account_edit_${account.id}")
                                 ) {
                                     Icon(
                                         imageVector = Icons.Outlined.Edit,
@@ -329,8 +367,15 @@ fun AccountsManagerSheet(
                                     )
                                 }
                                 IconButton(
-                                    onClick = { onDeleteAccount(account.id) },
-                                    modifier = Modifier.size(48.dp).testTag("account_delete_${account.id}")
+                                    onClick = {
+                                        lastFocusedAccountAction = "delete_${account.id}"
+                                        pendingDeleteAccountId = account.id
+                                        pendingDeleteAccountLabel = account.label.ifBlank { account.username }
+                                    },
+                                    modifier = Modifier
+                                        .size(48.dp)
+                                        .focusRequester(accountActionFocusRequesters.getValue("delete_${account.id}"))
+                                        .testTag("account_delete_${account.id}")
                                 ) {
                                     Icon(
                                         imageVector = Icons.Outlined.DeleteOutline,
@@ -381,7 +426,7 @@ fun AccountsManagerSheet(
             ) {
                 Button(
                     enabled = isKeystoreAvailable,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = MaterialTheme.shapes.large,
                     onClick = {
                         editingAccount = null
                         showFormDialog = true
@@ -404,7 +449,7 @@ fun AccountsManagerSheet(
                         ExternalIntentHelper.openCampusUrl(context, url, allowPortalHttp)
                     },
                     color = MaterialTheme.colorScheme.surfaceContainer,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = MaterialTheme.shapes.large,
                     modifier = Modifier
                         .heightIn(min = 48.dp)
                         .testTag("account_open_login_button")
@@ -470,6 +515,21 @@ fun AccountsManagerSheet(
             }
         )
     }
+
+    pendingDeleteAccountId?.let { accountId ->
+        ConfirmationDialog(
+            title = stringResource(R.string.confirm_delete_title),
+            body = stringResource(R.string.confirm_delete_named_body, pendingDeleteAccountLabel),
+            confirmLabel = stringResource(R.string.action_delete),
+            dismissLabel = stringResource(R.string.action_cancel),
+            isDestructive = true,
+            onConfirm = {
+                onDeleteAccount(accountId)
+                pendingDeleteAccountId = null
+            },
+            onDismiss = { pendingDeleteAccountId = null }
+        )
+    }
 }
 
 @Composable
@@ -479,15 +539,16 @@ private fun ServiceSegmentTab(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val reducedMotion = LocalReducedMotion.current
     val bg by animateColorAsState(
         targetValue = if (selected) MaterialTheme.colorScheme.surfaceContainerLowest else Color.Transparent,
-        animationSpec = tween(160),
+        animationSpec = if (reducedMotion) snap() else tween(160),
         label = "svc_seg"
     )
     Box(
         modifier = modifier
             .heightIn(min = 48.dp)
-            .clip(RoundedCornerShape(8.dp))
+            .clip(MaterialTheme.shapes.small)
             .background(bg)
             .clickable(onClick = onClick)
             .padding(horizontal = 6.dp, vertical = 8.dp),
@@ -547,9 +608,9 @@ private fun AccountEditorDialog(
     onDismiss: () -> Unit,
     onSave: (AccountService, String, String, String) -> Unit
 ) {
-    var service by remember { mutableStateOf(initialService) }
-    var label by remember { mutableStateOf(existingAccount?.label.orEmpty()) }
-    var username by remember { mutableStateOf(existingAccount?.username.orEmpty()) }
+    var service by rememberSaveable { mutableStateOf(initialService) }
+    var label by rememberSaveable { mutableStateOf(existingAccount?.label.orEmpty()) }
+    var username by rememberSaveable { mutableStateOf(existingAccount?.username.orEmpty()) }
     var password by remember { mutableStateOf("") }
     var passwordVisible by remember { mutableStateOf(false) }
 
@@ -569,7 +630,7 @@ private fun AccountEditorDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-        shape = RoundedCornerShape(20.dp),
+        shape = MaterialTheme.shapes.extraLarge,
         title = {
             Text(
                 text = if (isEditing) stringResource(R.string.accounts_edit_title)
@@ -579,7 +640,9 @@ private fun AccountEditorDialog(
         },
         text = {
             Column(
-                modifier = Modifier.verticalScroll(rememberScrollState()),
+                modifier = Modifier
+                    .verticalScroll(rememberSaveableScrollState())
+                    .imePadding(),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 if (!isEditing) {
@@ -596,12 +659,15 @@ private fun AccountEditorDialog(
                         )
                     }
                 }
+                val focusManager = LocalFocusManager.current
                 TextField(
                     value = label,
                     onValueChange = { label = it },
                     label = { Text(stringResource(R.string.accounts_label_hint)) },
                     singleLine = true,
-                    shape = RoundedCornerShape(10.dp),
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                    keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
+                    shape = MaterialTheme.shapes.medium,
                     colors = fieldColors,
                     modifier = Modifier.fillMaxWidth().testTag("account_label_input")
                 )
@@ -611,7 +677,9 @@ private fun AccountEditorDialog(
                     label = { Text(stringResource(R.string.accounts_username_hint)) },
                     isError = userInvalid,
                     singleLine = true,
-                    shape = RoundedCornerShape(10.dp),
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                    keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
+                    shape = MaterialTheme.shapes.medium,
                     colors = fieldColors,
                     modifier = Modifier.fillMaxWidth().testTag("account_username_input")
                 )
@@ -625,7 +693,10 @@ private fun AccountEditorDialog(
                     isError = passInvalid,
                     singleLine = true,
                     visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(
+                        onDone = { if (canSave) onSave(service, label.trim(), username.trim(), password) }
+                    ),
                     trailingIcon = {
                         IconButton(onClick = { passwordVisible = !passwordVisible }) {
                             Icon(
@@ -635,7 +706,7 @@ private fun AccountEditorDialog(
                             )
                         }
                     },
-                    shape = RoundedCornerShape(10.dp),
+                    shape = MaterialTheme.shapes.medium,
                     colors = fieldColors,
                     modifier = Modifier.fillMaxWidth().testTag("account_password_input")
                 )
@@ -644,15 +715,15 @@ private fun AccountEditorDialog(
         confirmButton = {
             Button(
                 enabled = canSave,
-                shape = RoundedCornerShape(10.dp),
+                shape = MaterialTheme.shapes.medium,
                 onClick = { onSave(service, label.trim(), username.trim(), password) },
-                modifier = Modifier.testTag("account_save_button")
+                modifier = Modifier.testTag("account_save_button").heightIn(min = 48.dp)
             ) {
                 Text(stringResource(R.string.action_save))
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) {
+            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) {
                 Text(stringResource(R.string.action_cancel))
             }
         }

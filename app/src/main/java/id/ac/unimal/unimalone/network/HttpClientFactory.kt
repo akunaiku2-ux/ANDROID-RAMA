@@ -109,11 +109,15 @@ class HttpClientFactory(
 ) {
     val cookieJar = IsolatedSessionCookieJar()
 
-    private val httpCache: Cache? = httpCacheDir?.let { dir ->
-        runCatching {
-            if (!dir.exists()) dir.mkdirs()
-            Cache(dir, HTTP_CACHE_SIZE_BYTES)
-        }.getOrNull()
+    // A-10: lazy agar konstruksi factory (Application.onCreate, main thread) tidak
+    // melakukan disk IO; direktori cache dibuat saat client pertama dibangun.
+    private val httpCache: Cache? by lazy {
+        httpCacheDir?.let { dir ->
+            runCatching {
+                if (!dir.exists()) dir.mkdirs()
+                Cache(dir, HTTP_CACHE_SIZE_BYTES)
+            }.getOrNull()
+        }
     }
 
     val client: OkHttpClient by lazy {
@@ -131,8 +135,47 @@ class HttpClientFactory(
             .build()
     }
 
+    /**
+     * R-02: satu-satunya jalur pembuatan klien untuk API publik (OpenAlex, Crossref,
+     * WorldBank, RSS, dst). Cookie-free & tanpa cache HTTP; HTTPS-only lewat
+     * [HttpPolicy.PUBLIC_HTTPS] pada interceptor yang sama dengan klien kampus.
+     * Timeout dalam detik; callTimeoutSec null = tanpa batas panggilan (perilaku lama klien alat).
+     */
+    fun createPublicHttpsClient(
+        connectTimeoutSec: Long = 20L,
+        readTimeoutSec: Long = 35L,
+        callTimeoutSec: Long? = 55L,
+        userAgent: String? = null,
+        acceptHeader: String? = null
+    ): OkHttpClient {
+        val builder = OkHttpClient.Builder()
+            .connectTimeout(connectTimeoutSec, TimeUnit.SECONDS)
+            .readTimeout(readTimeoutSec, TimeUnit.SECONDS)
+            .followRedirects(false)
+            .followSslRedirects(false)
+            .addInterceptor(
+                SecurityPolicyInterceptor(allowPortalHttpProvider, onDiagnosticLog, HttpPolicy.PUBLIC_HTTPS)
+            )
+        if (callTimeoutSec != null) builder.callTimeout(callTimeoutSec, TimeUnit.SECONDS)
+        if (userAgent != null || acceptHeader != null) {
+            builder.addInterceptor { chain ->
+                val req = chain.request().newBuilder().apply {
+                    userAgent?.let { header("User-Agent", it) }
+                    acceptHeader?.let { header("Accept", it) }
+                }.build()
+                chain.proceed(req)
+            }
+        }
+        return builder.build()
+    }
+
+    /**
+     * R-02: reset sesi Portal saja (ganti/hapus akun portal) tanpa membunuh sesi
+     * RAMA. Cache HTTP tetap dievakuasi penuh agar halaman portal akun lama tidak
+     * tersaji ke akun baru; cookies RAMA (host terpisah) tidak tersentuh.
+     */
     fun clearPortalSession() {
-        cookieJar.clearAll()
+        cookieJar.clearHost(AppConstants.PORTAL_HOST)
         runCatching { httpCache?.evictAll() }
     }
 
@@ -141,7 +184,7 @@ class HttpClientFactory(
     }
 }
 
-private class UserAgentInterceptor : Interceptor {
+internal class UserAgentInterceptor : Interceptor {
     override fun intercept(chain: Interceptor.Chain): Response {
         val req = chain.request().newBuilder()
             .header("User-Agent", AppConstants.USER_AGENT)
@@ -150,17 +193,36 @@ private class UserAgentInterceptor : Interceptor {
     }
 }
 
-private class SecurityPolicyInterceptor(
+/**
+ * Mode kebijakan interceptor jaringan bersama (R-02): CAMPUS = allowlist host
+ * Unimal (+ consent HTTP khusus Portal); PUBLIC_HTTPS = HTTPS-only untuk API
+ * publik mana pun (tanpa allowlist, tetap tanpa IP privat/port aneh).
+ * Batas redirect, strip rahasia lintas-host, dan larangan downgrade berlaku di keduanya.
+ */
+internal enum class HttpPolicy {
+    CAMPUS,
+    PUBLIC_HTTPS
+}
+
+internal class SecurityPolicyInterceptor(
     private val allowPortalHttpProvider: () -> Boolean,
-    private val onDiagnosticLog: (String, String, String) -> Unit
+    private val onDiagnosticLog: (String, String, String) -> Unit,
+    private val policy: HttpPolicy = HttpPolicy.CAMPUS
 ) : Interceptor {
+
+    private fun validateForPolicy(url: String): UrlValidationResult = when (policy) {
+        HttpPolicy.CAMPUS -> UrlSecurityValidator.validateUrl(
+            url, allowPortalHttp = allowPortalHttpProvider()
+        )
+        HttpPolicy.PUBLIC_HTTPS -> UrlSecurityValidator.validatePublicHttpsUrl(url)
+    }
     override fun intercept(chain: Interceptor.Chain): Response {
         var request = chain.request()
         var redirectCount = 0
 
         while (true) {
             val urlStr = request.url.toString()
-            when (val validation = UrlSecurityValidator.validateUrl(urlStr, allowPortalHttp = allowPortalHttpProvider())) {
+            when (val validation = validateForPolicy(urlStr)) {
                 is UrlValidationResult.Blocked -> {
                     onDiagnosticLog("WARN", "NETWORK", LogRedactor.redact("Blocked URL host=${request.url.host} reason=${validation.reason}"))
                     throw SecurityPolicyException(
@@ -186,12 +248,19 @@ private class SecurityPolicyInterceptor(
                 if (redirectCount > AppConstants.MAX_REDIRECTS) {
                     throw SecurityPolicyException(AppError.RedirectNotAllowed("Terlalu banyak pengalihan URL."))
                 }
-                val resolved = request.url.resolve(location)
+                val resolvedRaw = request.url.resolve(location)
                     ?: throw SecurityPolicyException(AppError.RedirectNotAllowed())
-                val redirectValidation = UrlSecurityValidator.validateUrl(
-                    resolved.toString(),
-                    allowPortalHttp = allowPortalHttpProvider()
-                )
+                // Secrets in the query (e.g. api_key for APIs that require it) must never
+                // leak to a different host on redirect.
+                val resolved = if (resolvedRaw.host.equals(request.url.host, ignoreCase = true)) {
+                    resolvedRaw
+                } else {
+                    resolvedRaw.newBuilder().apply {
+                        listOf("api_key", "apikey", "api-key", "token", "access_token", "access-token")
+                            .forEach { removeAllQueryParameters(it) }
+                    }.build()
+                }
+                val redirectValidation = validateForPolicy(resolved.toString())
                 if (redirectValidation is UrlValidationResult.Blocked) {
                     onDiagnosticLog("WARN", "NETWORK", LogRedactor.redact("Blocked redirect to host=${resolved.host}"))
                     throw SecurityPolicyException(AppError.RedirectNotAllowed())
@@ -222,6 +291,9 @@ private class SecurityPolicyInterceptor(
 }
 
 class SecurityPolicyException(val appError: AppError) : IOException(appError.userMessage)
+
+fun ResponseBody.readBoundedUtf8(maxBytes: Long): String =
+    readBoundedBytes(this, maxBytes).toString(Charsets.UTF_8)
 
 fun readBoundedBytes(body: ResponseBody, maxBytes: Long): ByteArray {
     val contentLength = body.contentLength()

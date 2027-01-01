@@ -24,6 +24,8 @@ import id.ac.unimal.unimalone.domain.AppSettings
 import id.ac.unimal.unimalone.domain.ColorPalette
 import id.ac.unimal.unimalone.domain.ThemeMode
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
+import java.io.IOException
 import kotlinx.coroutines.flow.map
 
 private val Context.settingsDataStore: DataStore<Preferences> by preferencesDataStore(name = "unimal_one_settings")
@@ -35,6 +37,7 @@ class SettingsRepository(private val context: Context) {
         val THEME_MODE = stringPreferencesKey("theme_mode")
         val COLOR_PALETTE = stringPreferencesKey("color_palette")
         val DYNAMIC_COLOR = booleanPreferencesKey("dynamic_color")
+        val HIGH_CONTRAST = booleanPreferencesKey("high_contrast_enabled")
         val LANGUAGE = stringPreferencesKey("language")
         val APP_LOCK = booleanPreferencesKey("app_lock")
         val FLAG_SECURE = booleanPreferencesKey("flag_secure")
@@ -47,12 +50,14 @@ class SettingsRepository(private val context: Context) {
         val CACHE_LIMIT_MB = intPreferencesKey("cache_limit_mb")
     }
 
-    val settings: Flow<AppSettings> = context.settingsDataStore.data.map { prefs ->
+    val settings: Flow<AppSettings> = context.settingsDataStore.data
+        .map { prefs ->
         AppSettings(
             onboardingCompleted = prefs[Keys.ONBOARDING_COMPLETED] ?: false,
             themeMode = runCatching { ThemeMode.valueOf(prefs[Keys.THEME_MODE] ?: "SYSTEM") }.getOrDefault(ThemeMode.SYSTEM),
             colorPalette = runCatching { ColorPalette.valueOf(prefs[Keys.COLOR_PALETTE] ?: "EMERALD") }.getOrDefault(ColorPalette.EMERALD),
             dynamicColorEnabled = prefs[Keys.DYNAMIC_COLOR] ?: false,
+            highContrastEnabled = prefs[Keys.HIGH_CONTRAST] ?: false,
             language = AppLanguage.entries.firstOrNull { it.code == prefs[Keys.LANGUAGE] } ?: AppLanguage.INDONESIAN,
             appLockEnabled = prefs[Keys.APP_LOCK] ?: false,
             flagSecureEnabled = prefs[Keys.FLAG_SECURE] ?: false,
@@ -65,7 +70,12 @@ class SettingsRepository(private val context: Context) {
             reminderLeadMinutes = prefs[Keys.REMINDER_LEAD_MINUTES] ?: 15,
             cacheLimitMb = (prefs[Keys.CACHE_LIMIT_MB] ?: 512).coerceIn(256, 4096)
         )
-    }
+        }
+        // Corrupt DataStore file must degrade to defaults, never crash-loop the app (A-09/A-11).
+        // NOTE: catch must stay DOWNSTREAM of map - upstream the flow still emits Preferences.
+        .catch { e ->
+            if (e is IOException) emit(AppSettings()) else throw e
+        }
 
     suspend fun setOnboardingCompleted(done: Boolean) {
         context.settingsDataStore.edit { it[Keys.ONBOARDING_COMPLETED] = done }
@@ -84,6 +94,10 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setDynamicColor(enabled: Boolean) {
         context.settingsDataStore.edit { it[Keys.DYNAMIC_COLOR] = enabled }
+    }
+
+    suspend fun setHighContrast(enabled: Boolean) {
+        context.settingsDataStore.edit { it[Keys.HIGH_CONTRAST] = enabled }
     }
 
     suspend fun setLanguage(language: AppLanguage) {

@@ -9,10 +9,7 @@ package id.ac.unimal.unimalone.design
  * Kerangka ToolScaffold, banner data contoh sintetis, kartu rumus, dan accordion langkah hitung — biar semua 20+ alat riset punya rasa visual yang seragam.
  */
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -24,15 +21,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CheckCircle
-import androidx.compose.material.icons.outlined.ErrorOutline
-import androidx.compose.material.icons.outlined.ExpandLess
-import androidx.compose.material.icons.outlined.ExpandMore
 import androidx.compose.material.icons.outlined.Forum
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.MoreVert
@@ -41,14 +37,12 @@ import androidx.compose.material.icons.outlined.Star
 import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -60,18 +54,18 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import androidx.annotation.StringRes
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
-import id.ac.unimal.unimalone.ai.MathDisplayBlock
 
 /**
  * Swiss Academic Precision × Material 3 Expressive category micro-accents.
@@ -218,7 +212,9 @@ fun ToolScaffold(
                         ),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false)
+                        modifier = Modifier
+                            .weight(1f, fill = false)
+                            .semantics { heading() }
                     )
                     VerifiedBadge(label = badge.label, accent = accent)
                 }
@@ -313,7 +309,7 @@ fun ToolScaffold(
             )
         }
 
-        Box(modifier = Modifier.weight(1f).fillMaxWidth()) {
+        Box(modifier = Modifier.weight(1f).fillMaxWidth().imePadding()) {
             content()
         }
     }
@@ -327,14 +323,27 @@ fun ToolScaffold(
                 Text(title, style = MaterialTheme.typography.titleLarge)
             },
             text = {
-                Text(
-                    text = guideText,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+                Column(modifier = Modifier.verticalScroll(rememberSaveableScrollState())) {
+                    Text(
+                        text = stringResource(R.string.tool_glossary_title),
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Text(
+                        text = stringResource(R.string.tool_glossary_body),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 4.dp, bottom = 12.dp)
+                    )
+                    Text(
+                        text = guideText,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             },
             confirmButton = {
-                TextButton(onClick = { showGuide = false }) {
+                TextButton(onClick = { showGuide = false }, modifier = Modifier.heightIn(min = 48.dp)) {
                     Text(stringResource(R.string.action_close))
                 }
             }
@@ -352,7 +361,7 @@ fun AiToolChip(
     ClampedChromeDensity {
         Surface(
             onClick = onClick,
-            shape = RoundedCornerShape(8.dp),
+            shape = MaterialTheme.shapes.small,
             color = MaterialTheme.colorScheme.surfaceContainer,
             modifier = modifier.heightIn(min = 48.dp)
         ) {
@@ -388,7 +397,7 @@ fun VerifiedBadge(
     ClampedChromeDensity {
         Surface(
             color = MaterialTheme.colorScheme.surfaceContainer,
-            shape = RoundedCornerShape(6.dp),
+            shape = MaterialTheme.shapes.extraSmall,
             modifier = modifier
         ) {
             Text(
@@ -412,7 +421,7 @@ fun ToolInputCard(
 ) {
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainerLow,
-        shape = RoundedCornerShape(12.dp),
+        shape = MaterialTheme.shapes.large,
         modifier = modifier.fillMaxWidth()
     ) {
         Column(
@@ -445,7 +454,7 @@ fun MetricHeroCard(
     val semantic = LocalSemanticColors.current
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainer,
-        shape = RoundedCornerShape(20.dp),
+        shape = MaterialTheme.shapes.extraLarge,
         modifier = modifier.fillMaxWidth()
     ) {
         Column(
@@ -491,118 +500,6 @@ fun MetricHeroCard(
 }
 
 @Composable
-fun FormulaRenderCard(
-    title: String,
-    latex: String,
-    explanation: String,
-    reference: String? = null,
-    modifier: Modifier = Modifier
-) {
-    val semantic = LocalSemanticColors.current
-    Surface(
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        shape = RoundedCornerShape(10.dp),
-        modifier = modifier.fillMaxWidth()
-    ) {
-        Column(
-            modifier = Modifier.padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Text(
-                text = title,
-                style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold)
-            )
-            MathDisplayBlock(
-                latex = latex,
-                modifier = Modifier.fillMaxWidth()
-            )
-            Text(
-                text = explanation,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
-            if (!reference.isNullOrBlank()) {
-                Text(
-                    text = stringResource(R.string.tool_reference_prefix, reference),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.outline
-                )
-            }
-        }
-    }
-}
-
-@Composable
-fun AssumptionStrip(
-    message: String,
-    isWarning: Boolean,
-    modifier: Modifier = Modifier
-) {
-    val semantic = LocalSemanticColors.current
-    Surface(
-        color = if (isWarning) semantic.warningContainer else semantic.successContainer,
-        contentColor = if (isWarning) semantic.onWarningContainer else semantic.onSuccessContainer,
-        shape = RoundedCornerShape(12.dp),
-        modifier = modifier.fillMaxWidth()
-    ) {
-        Row(
-            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Icon(
-                imageVector = if (isWarning) Icons.Outlined.WarningAmber else Icons.Outlined.CheckCircle,
-                contentDescription = null,
-                modifier = Modifier.size(18.dp)
-            )
-            Text(message, style = MaterialTheme.typography.bodySmall)
-        }
-    }
-}
-
-@Composable
-fun WorkingsAccordion(
-    title: String? = null,
-    initiallyExpanded: Boolean = false,
-    modifier: Modifier = Modifier,
-    content: @Composable ColumnScope.() -> Unit
-) {
-    val semantic = LocalSemanticColors.current
-    var expanded by remember { mutableStateOf(initiallyExpanded) }
-    val resolvedTitle = title ?: stringResource(R.string.tool_workings_title)
-    Surface(
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        shape = RoundedCornerShape(10.dp),
-        modifier = modifier.fillMaxWidth()
-    ) {
-        Column {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 48.dp)
-                    .clickable { expanded = !expanded }
-                    .padding(horizontal = 14.dp, vertical = 10.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(resolvedTitle, style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold))
-                Icon(
-                    imageVector = if (expanded) Icons.Outlined.ExpandLess else Icons.Outlined.ExpandMore,
-                    contentDescription = stringResource(if (expanded) R.string.tool_collapse else R.string.tool_expand)
-                )
-            }
-            AnimatedVisibility(visible = expanded) {
-                Column(
-                    modifier = Modifier.padding(start = 14.dp, end = 14.dp, bottom = 14.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                    content = content
-                )
-            }
-        }
-    }
-}
-
-@Composable
 fun SampleDataBanner(
     onClear: () -> Unit,
     modifier: Modifier = Modifier
@@ -611,7 +508,7 @@ fun SampleDataBanner(
     Surface(
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         contentColor = semantic.warning,
-        shape = RoundedCornerShape(8.dp),
+        shape = MaterialTheme.shapes.small,
         border = BorderStroke(0.5.dp, semantic.hairline),
         modifier = modifier.fillMaxWidth().testTag("sample_data_banner")
     ) {
@@ -644,85 +541,6 @@ fun SampleDataBanner(
 }
 
 @Composable
-fun EmptyToolState(
-    title: String,
-    subtitle: String,
-    modifier: Modifier = Modifier,
-    sampleActionLabel: String? = null,
-    onLoadSample: (() -> Unit)? = null
-) {
-    Surface(
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        shape = RoundedCornerShape(20.dp),
-        modifier = modifier.fillMaxWidth()
-    ) {
-        Column(
-            modifier = Modifier.padding(24.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Text(title, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold))
-            Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            if (onLoadSample != null) {
-                Spacer(Modifier.height(4.dp))
-                OutlinedButton(
-                    onClick = onLoadSample,
-                    shape = RoundedCornerShape(12.dp),
-                    modifier = Modifier.heightIn(min = 48.dp).testTag("empty_try_sample_button")
-                ) {
-                    Icon(Icons.Outlined.Science, contentDescription = null, modifier = Modifier.size(16.dp))
-                    Spacer(Modifier.width(6.dp))
-                    Text(sampleActionLabel ?: stringResource(R.string.sample_try_button))
-                }
-            }
-        }
-    }
-}
-
-@Composable
-fun ErrorRetryState(
-    message: String,
-    onRetry: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    Surface(
-        color = MaterialTheme.colorScheme.errorContainer,
-        contentColor = MaterialTheme.colorScheme.onErrorContainer,
-        shape = RoundedCornerShape(16.dp),
-        modifier = modifier.fillMaxWidth()
-    ) {
-        Column(
-            modifier = Modifier.padding(14.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Icon(Icons.Outlined.ErrorOutline, contentDescription = null, modifier = Modifier.size(18.dp))
-                Text(message, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f))
-            }
-            Button(
-                onClick = onRetry,
-                shape = RoundedCornerShape(10.dp),
-                modifier = Modifier.heightIn(min = 48.dp)
-            ) {
-                Text(stringResource(R.string.action_retry))
-            }
-        }
-    }
-}
-
-/**
- * Grouped Expressive List item corner radius helper: 20/20/6/6 -> 6 -> 6/6/20/20.
- */
-fun groupedCardShape(index: Int, total: Int): RoundedCornerShape {
-    return when {
-        total <= 1 -> RoundedCornerShape(20.dp)
-        index == 0 -> RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp, bottomStart = 6.dp, bottomEnd = 6.dp)
-        index == total - 1 -> RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp, bottomStart = 20.dp, bottomEnd = 20.dp)
-        else -> RoundedCornerShape(6.dp)
-    }
-}
-
-@Composable
 fun SwissSpacer(dp: Int) {
     Spacer(Modifier.height(dp.dp))
 }
@@ -743,5 +561,6 @@ fun SwissSectionLabel(text: String, accent: Color, modifier: Modifier = Modifier
         modifier = modifier
             .fillMaxWidth()
             .padding(start = 2.dp)
+            .semantics { heading() }
     )
 }

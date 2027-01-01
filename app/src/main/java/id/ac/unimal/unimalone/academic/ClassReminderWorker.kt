@@ -27,6 +27,7 @@ import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import com.example.R
 import id.ac.unimal.unimalone.app.UnimalOneApplication
+import id.ac.unimal.unimalone.database.ScheduleEntryEntity
 import java.util.Calendar
 import java.util.TimeZone
 import java.util.concurrent.TimeUnit
@@ -71,6 +72,33 @@ object ClassReminderScheduler {
     }
 }
 
+/** Nama hari (enum jadwal) untuk konstanta Calendar.DAY_OF_WEEK. Murni - mudah diuji. */
+internal fun todayDayName(calendarDayOfWeek: Int): String = when (calendarDayOfWeek) {
+    Calendar.MONDAY -> "MONDAY"
+    Calendar.TUESDAY -> "TUESDAY"
+    Calendar.WEDNESDAY -> "WEDNESDAY"
+    Calendar.THURSDAY -> "THURSDAY"
+    Calendar.FRIDAY -> "FRIDAY"
+    Calendar.SATURDAY -> "SATURDAY"
+    else -> "SUNDAY"
+}
+
+/**
+ * Jadwal yang jatuh tempo pengingatnya: kelas hari ini yang mulai dalam
+ * (0, leadMinutes] menit dari nowMinutes. Murni - mudah diuji tanpa WorkManager.
+ */
+internal fun dueReminders(
+    schedules: List<ScheduleEntryEntity>,
+    nowMinutes: Int,
+    todayDay: String,
+    leadMinutes: Int
+): List<ScheduleEntryEntity> = schedules.filter { entry ->
+    if (entry.dayOfWeek != todayDay) return@filter false
+    val startMin = AcademicEngine.parseTimeMinutes(entry.startTime) ?: return@filter false
+    val diff = startMin - nowMinutes
+    diff in 1..leadMinutes
+}
+
 class ClassReminderWorker(
     appContext: Context,
     params: WorkerParameters
@@ -84,46 +112,41 @@ class ClassReminderWorker(
             return Result.success()
         }
 
-        val leadMinutes = inputData.getInt(ClassReminderScheduler.KEY_LEAD_MINUTES, 15)
-        val app = applicationContext as? UnimalOneApplication ?: return Result.success()
-        val schedules = app.container.database.academicDao().getAllSchedules()
-        if (schedules.isEmpty()) return Result.success()
+        // A-11: kegagalan sementara (DB terkunci dsb.) di-retry WorkManager alih-alih
+        // menjatuhkan worker tanpa jejak; CancellationException selalu diteruskan.
+        return try {
+            val leadMinutes = inputData.getInt(ClassReminderScheduler.KEY_LEAD_MINUTES, 15)
+            val app = applicationContext as? UnimalOneApplication ?: return Result.success()
+            val schedules = app.container.database.academicDao().getAllSchedules()
+            if (schedules.isEmpty()) return Result.success()
 
-        val wib = TimeZone.getTimeZone("Asia/Jakarta")
-        val cal = Calendar.getInstance(wib)
-        val nowMinutes = cal.get(Calendar.HOUR_OF_DAY) * 60 + cal.get(Calendar.MINUTE)
-        val todayEnum = when (cal.get(Calendar.DAY_OF_WEEK)) {
-            Calendar.MONDAY -> "MONDAY"
-            Calendar.TUESDAY -> "TUESDAY"
-            Calendar.WEDNESDAY -> "WEDNESDAY"
-            Calendar.THURSDAY -> "THURSDAY"
-            Calendar.FRIDAY -> "FRIDAY"
-            Calendar.SATURDAY -> "SATURDAY"
-            else -> "SUNDAY"
-        }
+            val wib = TimeZone.getTimeZone("Asia/Jakarta")
+            val cal = Calendar.getInstance(wib)
+            val nowMinutes = cal.get(Calendar.HOUR_OF_DAY) * 60 + cal.get(Calendar.MINUTE)
+            val upcoming = dueReminders(
+                schedules, nowMinutes, todayDayName(cal.get(Calendar.DAY_OF_WEEK)), leadMinutes
+            )
 
-        val upcoming = schedules.filter { entry ->
-            if (entry.dayOfWeek != todayEnum) return@filter false
-            val startMin = AcademicEngine.parseTimeMinutes(entry.startTime) ?: return@filter false
-            val diff = startMin - nowMinutes
-            diff in 1..leadMinutes
-        }
-
-        if (upcoming.isNotEmpty()) {
-            ClassReminderScheduler.ensureNotificationChannel(applicationContext)
-            val first = upcoming.first()
-            val notif = NotificationCompat.Builder(applicationContext, ClassReminderScheduler.CHANNEL_ID)
-                .setSmallIcon(R.drawable.ic_notification_unimal)
-                .setContentTitle("Kelas Sebentar Lagi: ${first.courseName}")
-                .setContentText("${first.startTime ?: ""} WIB${first.room?.let { " • Ruang $it" } ?: ""}")
-                .setPriority(NotificationCompat.PRIORITY_DEFAULT)
-                .setAutoCancel(true)
-                .build()
-            runCatching {
-                NotificationManagerCompat.from(applicationContext).notify(first.id.toInt() + 1000, notif)
+            if (upcoming.isNotEmpty()) {
+                ClassReminderScheduler.ensureNotificationChannel(applicationContext)
+                val first = upcoming.first()
+                val notif = NotificationCompat.Builder(applicationContext, ClassReminderScheduler.CHANNEL_ID)
+                    .setSmallIcon(R.drawable.ic_notification_unimal)
+                    .setContentTitle("Kelas Sebentar Lagi: ${first.courseName}")
+                    .setContentText("${first.startTime ?: ""} WIB${first.room?.let { " \u2022 Ruang $it" } ?: ""}")
+                    .setPriority(NotificationCompat.PRIORITY_DEFAULT)
+                    .setAutoCancel(true)
+                    .build()
+                runCatching {
+                    NotificationManagerCompat.from(applicationContext).notify(first.id.toInt() + 1000, notif)
+                }
             }
+            Result.success()
+        } catch (e: kotlinx.coroutines.CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            Result.retry()
         }
-        return Result.success()
     }
 }
 

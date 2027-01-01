@@ -34,6 +34,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import id.ac.unimal.unimalone.design.rememberSaveableScrollState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -84,13 +86,13 @@ fun WeeklyScheduleGrid(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .horizontalScroll(rememberScrollState())
+            .horizontalScroll(rememberSaveableScrollState())
             .testTag("portal_weekly_grid"),
         horizontalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         days.forEach { day ->
             val items = byDay[day].orEmpty()
-            val label = if (language == AppLanguage.ENGLISH) day.labelEn else day.labelId
+            val label = stringResource(day.labelRes)
             Column(
                 modifier = Modifier
                     .width(136.dp)
@@ -133,11 +135,11 @@ fun WeeklyScheduleGrid(
                     items.forEach { entry ->
                         Surface(
                             color = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.72f),
-                            shape = RoundedCornerShape(10.dp),
+                            shape = MaterialTheme.shapes.medium,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .heightIn(min = 48.dp)
-                                .clickable { onEditSchedule(entry) }
+                                .clickable(onClickLabel = stringResource(R.string.portal_schedule_edit_cd)) { onEditSchedule(entry) }
                         ) {
                             Column(
                                 modifier = Modifier.padding(8.dp),
@@ -185,8 +187,8 @@ fun PortalTomlDiagnosticCard(
     modifier: Modifier = Modifier
 ) {
     val semantic = LocalSemanticColors.current
-    var sampleHtml by remember { mutableStateOf("") }
-    var showHtmlTester by remember { mutableStateOf(false) }
+    var sampleHtml by rememberSaveable { mutableStateOf("") }
+    var showHtmlTester by rememberSaveable { mutableStateOf(false) }
 
     val (badgeBg, badgeFg) = when (diagnostic.profile.status) {
         PortalParseStatus.VERIFIED -> semantic.successContainer to semantic.onSuccessContainer
@@ -265,7 +267,7 @@ fun PortalTomlDiagnosticCard(
             Surface(
                 onClick = { showHtmlTester = !showHtmlTester },
                 color = MaterialTheme.colorScheme.surfaceContainerLowest,
-                shape = RoundedCornerShape(10.dp),
+                shape = MaterialTheme.shapes.medium,
                 modifier = Modifier
                     .weight(1f)
                     .heightIn(min = 48.dp)
@@ -284,7 +286,7 @@ fun PortalTomlDiagnosticCard(
                     onClick = {
                         onShowMessage("Profile verified (${diagnostic.validPageCount}). Open the official Portal to sync.")
                     },
-                    shape = RoundedCornerShape(10.dp),
+                    shape = MaterialTheme.shapes.medium,
                     modifier = Modifier
                         .weight(1f)
                         .heightIn(min = 48.dp)

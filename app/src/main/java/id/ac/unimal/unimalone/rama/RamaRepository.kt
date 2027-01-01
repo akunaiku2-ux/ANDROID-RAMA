@@ -16,6 +16,7 @@ import id.ac.unimal.unimalone.core.AppResult
 import id.ac.unimal.unimalone.core.Clock
 import id.ac.unimal.unimalone.core.SystemClock
 import id.ac.unimal.unimalone.core.formatUtcIso
+import id.ac.unimal.unimalone.core.maxUtcDatestamp
 import id.ac.unimal.unimalone.core.parseUtcIso
 import id.ac.unimal.unimalone.database.DiagnosticLogger
 import id.ac.unimal.unimalone.database.RamaAdvisorEntity
@@ -59,11 +60,45 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl.Companion.toHttpUrl
+import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.ByteArrayInputStream
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
 import javax.net.ssl.SSLException
+
+internal data class RamaSyncStart(
+    val resumptionToken: String?,
+    val fromDatestamp: String?
+)
+
+/**
+ * Titik mulai sinkronisasi RAMA (A-11 resync): token resumption hanya dipakai mode
+ * INCREMENTAL dan hanya bila belum kedaluwarsa (margin 60 dtk); jendela datestamp
+ * dihitung dari mode + watermark tersimpan. Dipakai saat start awal dan saat restart
+ * badResumptionToken (dengan token null) agar kedua jalur konsisten.
+ */
+internal fun resolveRamaSyncStart(
+    mode: SyncMode,
+    savedToken: String?,
+    tokenExpiresAtMs: Long?,
+    savedWatermarkUtc: String?,
+    nowMs: Long
+): RamaSyncStart {
+    val tokenKept = savedToken != null && mode == SyncMode.INCREMENTAL &&
+        (tokenExpiresAtMs == null || tokenExpiresAtMs > nowMs + 60_000L)
+    val ninetyDaysAgoUtc = formatUtcIso(nowMs - 90L * 24L * 3600L * 1000L)
+    val fromDatestamp = when {
+        tokenKept -> null
+        mode == SyncMode.QUICK_90_DAYS -> ninetyDaysAgoUtc
+        mode == SyncMode.INCREMENTAL -> savedWatermarkUtc ?: ninetyDaysAgoUtc
+        else -> null
+    }
+    return RamaSyncStart(
+        resumptionToken = if (tokenKept) savedToken else null,
+        fromDatestamp = fromDatestamp
+    )
+}
 
 class RamaRepository(
     private val database: UnimalDatabase,
@@ -71,7 +106,12 @@ class RamaRepository(
     private val diagnosticLogger: DiagnosticLogger,
     private val xmlParser: OaiXmlParser = OaiXmlParser(),
     private val clock: Clock = SystemClock(),
-    private val webIndexClient: RamaWebIndexClient = RamaWebIndexClient(httpFactory)
+    private val webIndexClient: RamaWebIndexClient = RamaWebIndexClient(httpFactory),
+    // Test seams (F21): endpoint & client injected only by integration tests.
+    // Production always uses AppConstants.RAMA_OAI_ENDPOINT + the factory
+    // campus client (allowlist, redirect cap, secret stripping).
+    private val oaiEndpoint: String = AppConstants.RAMA_OAI_ENDPOINT,
+    private val httpClientOverride: OkHttpClient? = null
 ) {
     private val dao = database.ramaDao()
     private val syncMutex = Mutex()
@@ -322,7 +362,7 @@ class RamaRepository(
     suspend fun fetchRecordDetailLive(oaiIdentifier: String): RamaRecord? = withContext(Dispatchers.IO) {
         val prefixes = listOf("uketd_dc" to MetadataSource.UKETD_DC, "oai_dc" to MetadataSource.OAI_DC)
         for ((prefix, source) in prefixes) {
-            val url = AppConstants.RAMA_OAI_ENDPOINT.toHttpUrl().newBuilder()
+            val url = oaiEndpoint.toHttpUrl().newBuilder()
                 .addQueryParameter("verb", "GetRecord")
                 .addQueryParameter("identifier", oaiIdentifier)
                 .addQueryParameter("metadataPrefix", prefix)
@@ -392,21 +432,15 @@ class RamaRepository(
 
         try {
             val savedState = dao.getSyncState()
-            var resumptionToken: String? = null
-            if (savedState?.resumptionToken != null && mode == SyncMode.INCREMENTAL) {
-                val expires = savedState.resumptionExpiresAtUtc?.let { parseUtcIso(it) }
-                if (expires == null || expires > clock.nowMillis() + 60_000L) {
-                    resumptionToken = savedState.resumptionToken
-                }
-            }
-
-            val fromDatestamp: String? = when {
-                resumptionToken != null -> null
-                mode == SyncMode.QUICK_90_DAYS -> formatUtcIso(clock.nowMillis() - 90L * 24L * 3600L * 1000L)
-                mode == SyncMode.INCREMENTAL -> savedState?.watermarkDatestampUtc
-                    ?: formatUtcIso(clock.nowMillis() - 90L * 24L * 3600L * 1000L)
-                else -> null
-            }
+            val syncStart = resolveRamaSyncStart(
+                mode = mode,
+                savedToken = savedState?.resumptionToken,
+                tokenExpiresAtMs = savedState?.resumptionExpiresAtUtc?.let { parseUtcIso(it) },
+                savedWatermarkUtc = savedState?.watermarkDatestampUtc,
+                nowMs = clock.nowMillis()
+            )
+            var resumptionToken: String? = syncStart.resumptionToken
+            var fromDatestamp: String? = syncStart.fromDatestamp
 
             _syncProgress.value = RamaSyncProgress(
                 status = SyncStatus.RUNNING,
@@ -422,6 +456,7 @@ class RamaRepository(
             }
 
             var highestDatestamp = savedState?.watermarkDatestampUtc
+            var badResumptionRestartCount = 0
 
             while (true) {
                 currentCoroutineContext().ensureActive()
@@ -476,8 +511,22 @@ class RamaRepository(
                                 return@withContext AppResult.Success(done)
                             }
                             is AppError.OaiBadResumptionToken -> {
-                                // Drop stale token and restart from saved watermark
-                                resumptionToken = null
+                                if (badResumptionRestartCount >= 1) {
+                                    _syncProgress.value = _syncProgress.value.copy(status = SyncStatus.ERROR, lastErrorMessage = err.userMessage)
+                                    return@withContext AppResult.Failure(err)
+                                }
+                                badResumptionRestartCount++
+                                // Drop stale token and restart from the correct window for this mode
+                                // (recomputed now — the initial fromDatestamp may point at a stale window).
+                                val restartStart = resolveRamaSyncStart(
+                                    mode = mode,
+                                    savedToken = null,
+                                    tokenExpiresAtMs = null,
+                                    savedWatermarkUtc = savedState?.watermarkDatestampUtc,
+                                    nowMs = clock.nowMillis()
+                                )
+                                resumptionToken = restartStart.resumptionToken
+                                fromDatestamp = restartStart.fromDatestamp
                                 dao.saveSyncState(
                                     RamaSyncStateEntity(
                                         id = 1,
@@ -520,9 +569,7 @@ class RamaRepository(
                         pages++
 
                         page.records.forEach { rec ->
-                            if (highestDatestamp == null || rec.datestampUtc > highestDatestamp) {
-                                highestDatestamp = rec.datestampUtc
-                            }
+                            highestDatestamp = maxUtcDatestamp(highestDatestamp, rec.datestampUtc)
                         }
 
                         val nextToken = page.resumptionToken
@@ -615,6 +662,7 @@ class RamaRepository(
                 val savedId = dao.upsertRecord(entity)
                 val targetId = if (existingId != null && existingId != 0L) existingId else savedId
 
+                val existingAttachments = dao.getAttachments(targetId)
                 dao.deleteAuthors(targetId)
                 dao.deleteAdvisors(targetId)
                 dao.deleteSubjects(targetId)
@@ -633,7 +681,7 @@ class RamaRepository(
                     dao.insertSubjects(record.subjects.map { s ->
                         RamaSubjectEntity(recordId = targetId, code = s.code, label = s.label)
                     })
-                    dao.insertAttachments(record.attachments.map { a ->
+                    dao.insertAttachments(mergePreservedAttachmentState(record.attachments, existingAttachments).map { a ->
                         RamaAttachmentEntity(
                             recordId = targetId,
                             remoteId = a.remoteId,
@@ -664,7 +712,7 @@ class RamaRepository(
     }
 
     private suspend fun fetchAndSaveSets() {
-        val url = AppConstants.RAMA_OAI_ENDPOINT.toHttpUrl().newBuilder()
+        val url = oaiEndpoint.toHttpUrl().newBuilder()
             .addQueryParameter("verb", "ListSets")
             .build()
             .toString()
@@ -682,7 +730,7 @@ class RamaRepository(
         fromDatestamp: String?,
         metadataPrefix: String
     ): String {
-        val builder = AppConstants.RAMA_OAI_ENDPOINT.toHttpUrl().newBuilder()
+        val builder = oaiEndpoint.toHttpUrl().newBuilder()
             .addQueryParameter("verb", "ListRecords")
         if (!resumptionToken.isNullOrBlank()) {
             // OkHttp encodes query parameter exactly once
@@ -699,13 +747,15 @@ class RamaRepository(
     private fun executeGet(url: String, maxBytes: Long): AppResult<ByteArray> {
         return try {
             val request = Request.Builder().url(url).get().build()
-            httpFactory.client.newCall(request).execute().use { response ->
+            (httpClientOverride ?: httpFactory.client).newCall(request).execute().use { response ->
                 if (!response.isSuccessful) {
                     return AppResult.Failure(AppError.HttpFailure(response.code))
                 }
                 val body = response.body ?: return AppResult.Failure(AppError.XmlParseFailure("Respons kosong."))
                 AppResult.Success(readBoundedBytes(body, maxBytes))
             }
+        } catch (ce: CancellationException) {
+            throw ce
         } catch (e: Exception) {
             AppResult.Failure(mapException(e))
         }
@@ -768,5 +818,32 @@ class RamaRepository(
             source = runCatching { MetadataSource.valueOf(entity.metadataSource) }.getOrDefault(MetadataSource.UKETD_DC),
             isBookmarked = bookmarked
         )
+    }
+}
+
+/**
+ * Parser OAI tidak pernah mengisi localPath/localSizeBytes, jadi saat halaman
+ * tersimpan ulang (delete + reinsert lampiran) status "sudah terunduh" harus
+ * diwariskan dari baris lama dengan URL yang sama — kalau tidak, setiap resync
+ * diam-diam memutus tautan unduhan pengguna dan file di disk menjadi yatim.
+ */
+internal fun mergePreservedAttachmentState(
+    incoming: List<RamaAttachment>,
+    existing: List<RamaAttachmentEntity>
+): List<RamaAttachment> {
+    val downloadedByUrl = existing
+        .filter { !it.localPath.isNullOrBlank() }
+        .associateBy { it.url }
+    if (downloadedByUrl.isEmpty()) return incoming
+    return incoming.map { attachment ->
+        val preserved = downloadedByUrl[attachment.url]
+        if (attachment.localPath.isNullOrBlank() && preserved != null) {
+            attachment.copy(
+                localPath = preserved.localPath,
+                localSizeBytes = preserved.localSizeBytes
+            )
+        } else {
+            attachment
+        }
     }
 }

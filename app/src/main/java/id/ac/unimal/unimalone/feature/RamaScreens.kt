@@ -11,6 +11,9 @@ package id.ac.unimal.unimalone.feature
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -27,6 +30,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -64,6 +68,8 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import id.ac.unimal.unimalone.design.rememberSaveableScrollState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -85,6 +91,7 @@ import id.ac.unimal.unimalone.design.AttachmentRow
 import id.ac.unimal.unimalone.design.EmptyStateCard
 import id.ac.unimal.unimalone.design.ExpressiveBackButton
 import id.ac.unimal.unimalone.design.LoadingStateCard
+import id.ac.unimal.unimalone.design.LocalReducedMotion
 import id.ac.unimal.unimalone.design.LocalSemanticColors
 import id.ac.unimal.unimalone.design.LoraFontFamily
 import id.ac.unimal.unimalone.design.MinimalFilterPill
@@ -135,7 +142,7 @@ fun RamaListScreen(
     onSyncLiveToOffline: () -> Unit = {}
 ) {
     val semantic = LocalSemanticColors.current
-    var showSyncSheet by remember { mutableStateOf(false) }
+    var showSyncSheet by rememberSaveable { mutableStateOf(false) }
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
     val activeRama = remember(accounts) {
@@ -145,7 +152,12 @@ fun RamaListScreen(
         derivedStateOf { listState.firstVisibleItemIndex > 3 }
     }
 
-    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .imePadding(),
+        contentAlignment = Alignment.TopCenter
+    ) {
         LazyColumn(
             state = listState,
             modifier = Modifier
@@ -234,7 +246,7 @@ fun RamaListScreen(
                         }
                     },
                     singleLine = true,
-                    shape = RoundedCornerShape(8.dp),
+                    shape = MaterialTheme.shapes.small,
                     colors = TextFieldDefaults.colors(
                         focusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
                         unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
@@ -369,7 +381,7 @@ fun RamaListScreen(
                         Surface(
                             onClick = onSyncLiveToOffline,
                             color = MaterialTheme.colorScheme.secondaryContainer,
-                            shape = RoundedCornerShape(10.dp),
+                            shape = MaterialTheme.shapes.medium,
                             modifier = Modifier
                                 .weight(1f)
                                 .heightIn(min = 48.dp)
@@ -400,7 +412,7 @@ fun RamaListScreen(
                                 onClick = onLoadMoreLive,
                                 enabled = !result.isLoadingLiveRecords,
                                 color = MaterialTheme.colorScheme.surfaceContainer,
-                                shape = RoundedCornerShape(10.dp),
+                                shape = MaterialTheme.shapes.medium,
                                 modifier = Modifier
                                     .weight(1f)
                                     .heightIn(min = 48.dp)
@@ -445,7 +457,7 @@ fun RamaListScreen(
                         record = record,
                         onClick = { onRecordClick(record) },
                         onToggleBookmark = { onToggleBookmark(record.oaiIdentifier) },
-                        modifier = Modifier.animateItem()
+                        modifier = if (LocalReducedMotion.current) Modifier else Modifier.animateItem()
                     )
                 }
                 if (result.records.size < result.totalCount) {
@@ -455,7 +467,7 @@ fun RamaListScreen(
                             onClick = onLoadMore,
                             enabled = !isSearching,
                             color = MaterialTheme.colorScheme.surfaceContainer,
-                            shape = RoundedCornerShape(12.dp),
+                            shape = MaterialTheme.shapes.large,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .heightIn(min = 48.dp)
@@ -510,7 +522,7 @@ fun RamaListScreen(
                         showSyncSheet = false
                         onStartSync(SyncMode.QUICK_90_DAYS)
                     },
-                    shape = RoundedCornerShape(12.dp),
+                    shape = MaterialTheme.shapes.large,
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 48.dp)
@@ -526,7 +538,7 @@ fun RamaListScreen(
                         onStartSync(SyncMode.INCREMENTAL)
                     },
                     color = MaterialTheme.colorScheme.surfaceContainer,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = MaterialTheme.shapes.large,
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 48.dp)
@@ -546,7 +558,7 @@ fun RamaListScreen(
                         onStartSync(SyncMode.FULL)
                     },
                     color = MaterialTheme.colorScheme.surfaceContainer,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = MaterialTheme.shapes.large,
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 48.dp)
@@ -616,7 +628,7 @@ fun RamaDetailScreen(
             )
             AnimatedBookmarkIconButton(
                 isBookmarked = record.isBookmarked,
-                contentDescription = "Bookmark",
+                contentDescription = stringResource(R.string.rama_bookmark_cd),
                 onClick = onToggleBookmark,
                 inactiveTint = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.testTag("detail_bookmark_button")
@@ -632,7 +644,7 @@ fun RamaDetailScreen(
                 modifier = Modifier
                     .widthIn(max = 640.dp)
                     .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
+                    .verticalScroll(rememberSaveableScrollState())
                     .padding(horizontal = 20.dp, vertical = 18.dp),
                 verticalArrangement = Arrangement.spacedBy(18.dp)
             ) {
@@ -695,7 +707,7 @@ fun RamaDetailScreen(
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Button(
                         onClick = { onSummarizeWithAi(record, null) },
-                        shape = RoundedCornerShape(10.dp),
+                        shape = MaterialTheme.shapes.medium,
                         modifier = Modifier
                             .fillMaxWidth()
                             .heightIn(min = 48.dp)
@@ -773,7 +785,7 @@ fun RamaDetailScreen(
                             record.subjects.forEach { subj ->
                                 Surface(
                                     color = MaterialTheme.colorScheme.surfaceContainer,
-                                    shape = RoundedCornerShape(8.dp)
+                                    shape = MaterialTheme.shapes.small
                                 ) {
                                     Text(
                                         text = subj.label,
@@ -805,7 +817,7 @@ fun RamaDetailScreen(
                                 else onOpenRamaAccounts()
                             },
                             color = bannerColor,
-                            shape = RoundedCornerShape(12.dp),
+                            shape = MaterialTheme.shapes.large,
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .heightIn(min = 48.dp)
@@ -862,7 +874,7 @@ fun RamaDetailScreen(
                     Surface(
                         onClick = { ExternalIntentHelper.openCampusUrl(context, sourceUrl, allowPortalHttp) },
                         color = MaterialTheme.colorScheme.surfaceContainer,
-                        shape = RoundedCornerShape(12.dp),
+                        shape = MaterialTheme.shapes.large,
                         modifier = Modifier
                             .fillMaxWidth()
                             .heightIn(min = 48.dp)
@@ -911,7 +923,7 @@ fun RamaDetailScreen(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .verticalScroll(rememberScrollState())
+                    .verticalScroll(rememberSaveableScrollState())
                     .padding(horizontal = 20.dp, vertical = 10.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
@@ -934,7 +946,7 @@ fun RamaDetailScreen(
                         topics.forEach { (kw, count) ->
                             Surface(
                                 color = MaterialTheme.colorScheme.surfaceContainer,
-                                shape = RoundedCornerShape(8.dp)
+                                shape = MaterialTheme.shapes.small
                             ) {
                                 Text(
                                     text = "$kw ($count)",
@@ -990,7 +1002,7 @@ private fun CitationPill(
     Surface(
         onClick = onClick,
         color = MaterialTheme.colorScheme.surfaceContainer,
-        shape = RoundedCornerShape(10.dp),
+        shape = MaterialTheme.shapes.medium,
         modifier = modifier.heightIn(min = 48.dp)
     ) {
         Row(
@@ -1100,7 +1112,9 @@ private fun CascadingRamaFilters(
                 color = MaterialTheme.colorScheme.outline,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f)
+                modifier = Modifier
+                    .weight(1f)
+                    .semantics { liveRegion = LiveRegionMode.Polite }
             )
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (hasActive) {
@@ -1144,13 +1158,13 @@ private fun <T> FilterDropdownBox(
     onSelect: (T) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    var expanded by remember { mutableStateOf(false) }
+    var expanded by rememberSaveable { mutableStateOf(false) }
     Box(modifier = modifier) {
         Surface(
             onClick = { if (options.size > 1) expanded = true },
             color = if (isSelected) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.surfaceContainer,
             contentColor = MaterialTheme.colorScheme.onSurface,
-            shape = RoundedCornerShape(8.dp),
+            shape = MaterialTheme.shapes.small,
             modifier = Modifier
                 .fillMaxWidth()
                 .heightIn(min = 48.dp)
@@ -1178,7 +1192,7 @@ private fun <T> FilterDropdownBox(
                 }
                 Icon(
                     imageVector = UnimalIcons.ArrowDropDown,
-                    contentDescription = "Pilih $label",
+                    contentDescription = stringResource(R.string.rama_pick_label_cd, label),
                     modifier = Modifier.size(UnimalIconSize.Md)
                 )
             }

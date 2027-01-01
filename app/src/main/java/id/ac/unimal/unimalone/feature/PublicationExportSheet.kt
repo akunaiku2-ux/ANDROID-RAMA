@@ -51,6 +51,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import id.ac.unimal.unimalone.design.rememberSaveableScrollState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -89,7 +91,7 @@ fun PublicationExportDialog(
     var preset by remember { mutableStateOf(FigureColumnPreset.DOUBLE_174MM) }
     var palette by remember { mutableStateOf(ScientificPalette.OKABE_ITO) }
     var simulation by remember { mutableStateOf(ColorblindSimulation.NORMAL) }
-    var includeFootnote by remember { mutableStateOf(true) }
+    var includeFootnote by rememberSaveable { mutableStateOf(true) }
     val isSampleActive = LocalIsSampleDataActive.current
     var includeSampleWatermark by remember(isSampleActive) { mutableStateOf(isSampleActive) }
     val watermarkText = stringResource(R.string.sample_export_watermark_text)
@@ -118,7 +120,7 @@ fun PublicationExportDialog(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .verticalScroll(rememberScrollState()),
+                    .verticalScroll(rememberSaveableScrollState()),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 // Live preview with real-time Viénot colorblind transformation
@@ -130,8 +132,8 @@ fun PublicationExportDialog(
                                 .toFloat()
                                 .coerceIn(1.1f, 2.0f)
                         )
-                        .clip(RoundedCornerShape(12.dp))
-                        .border(0.75.dp, semantic.hairline, RoundedCornerShape(12.dp))
+                        .clip(MaterialTheme.shapes.large)
+                        .border(0.75.dp, semantic.hairline, MaterialTheme.shapes.large)
                 ) {
                     Canvas(modifier = Modifier.matchParentSize()) {
                         PublicationExportEngine.drawToCanvas(
@@ -149,7 +151,7 @@ fun PublicationExportDialog(
                 // Palette selector
                 Text(stringResource(R.string.export_pub_palette), style = MaterialTheme.typography.labelLarge)
                 Row(
-                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    modifier = Modifier.horizontalScroll(rememberSaveableScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     ScientificPalette.entries.forEach { pal ->
@@ -164,7 +166,7 @@ fun PublicationExportDialog(
                 // Colorblind simulator
                 Text(stringResource(R.string.export_pub_colorblind), style = MaterialTheme.typography.labelLarge)
                 Row(
-                    modifier = Modifier.horizontalScroll(rememberScrollState()),
+                    modifier = Modifier.horizontalScroll(rememberSaveableScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     ColorblindSimulation.entries.forEach { sim ->
@@ -242,7 +244,7 @@ fun PublicationExportDialog(
                 Surface(
                     color = if (preflight.isReady) semantic.successContainer else semantic.warningContainer,
                     contentColor = if (preflight.isReady) semantic.onSuccessContainer else semantic.onWarningContainer,
-                    shape = RoundedCornerShape(10.dp),
+                    shape = MaterialTheme.shapes.medium,
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Column(
@@ -287,7 +289,7 @@ fun PublicationExportDialog(
                         cm.setPrimaryClip(ClipData.newPlainText("Caption", text))
                         onShowMessage(captionCopiedMsg)
                     },
-                    shape = RoundedCornerShape(10.dp),
+                    shape = MaterialTheme.shapes.medium,
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 48.dp)
@@ -316,10 +318,10 @@ fun PublicationExportDialog(
                         onShowMessage(resources.getString(R.string.export_pub_success, selectedFormat.label, it.name))
                         onDismiss()
                     }.onFailure { err ->
-                        onShowMessage(resources.getString(R.string.export_pub_error, err.message ?: "?"))
+                        onShowMessage(resources.getString(R.string.export_pub_error, resources.getString(R.string.error_unexpected_detail)))
                     }
                 },
-                shape = RoundedCornerShape(10.dp),
+                shape = MaterialTheme.shapes.medium,
                 modifier = Modifier
                     .heightIn(min = 48.dp)
                     .testTag("export_publication_confirm_button")
@@ -330,7 +332,7 @@ fun PublicationExportDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.action_close)) }
+            TextButton(onClick = onDismiss, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.action_close)) }
         }
     )
 }

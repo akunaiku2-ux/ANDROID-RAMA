@@ -14,12 +14,18 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -54,6 +60,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import id.ac.unimal.unimalone.design.rememberSaveableScrollState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -62,6 +70,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.example.R
+import id.ac.unimal.unimalone.design.LocalReducedMotion
 import id.ac.unimal.unimalone.design.LocalSemanticColors
 import id.ac.unimal.unimalone.design.UnimalMotion
 import id.ac.unimal.unimalone.domain.SyncMode
@@ -71,9 +80,9 @@ fun OnboardingScreen(
     onComplete: (initialSyncMode: SyncMode?, publishedOnly: Boolean) -> Unit
 ) {
     val semantic = LocalSemanticColors.current
-    var step by remember { mutableIntStateOf(0) }
+    var step by rememberSaveable { mutableIntStateOf(0) }
     var selectedSync by remember { mutableStateOf<SyncMode?>(SyncMode.QUICK_90_DAYS) }
-    var publishedOnly by remember { mutableStateOf(true) }
+    var publishedOnly by rememberSaveable { mutableStateOf(true) }
 
     BackHandler(enabled = step > 0) {
         step--
@@ -102,11 +111,12 @@ fun OnboardingScreen(
                     horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
+                    val reducedMotion = LocalReducedMotion.current
                     repeat(3) { idx ->
                         val active = idx == step
                         val barWidth by animateDpAsState(
                             targetValue = if (active) 28.dp else 12.dp,
-                            animationSpec = spring(
+                            animationSpec = if (reducedMotion) snap() else spring(
                                 dampingRatio = UnimalMotion.SpatialFastDamping,
                                 stiffness = UnimalMotion.SpatialFastStiffness
                             ),
@@ -115,7 +125,7 @@ fun OnboardingScreen(
                         val barColor by animateColorAsState(
                             targetValue = if (active) MaterialTheme.colorScheme.primary
                             else semantic.hairline,
-                            animationSpec = tween(180),
+                            animationSpec = if (reducedMotion) snap() else tween(180),
                             label = "step_color_$idx"
                         )
                         Box(
@@ -127,7 +137,7 @@ fun OnboardingScreen(
                 }
                 TextButton(
                     onClick = { onComplete(null, publishedOnly) },
-                    modifier = Modifier.testTag("onboarding_skip_button")
+                    modifier = Modifier.testTag("onboarding_skip_button").heightIn(min = 48.dp)
                 ) {
                     Text(
                         text = stringResource(R.string.action_skip),
@@ -139,14 +149,19 @@ fun OnboardingScreen(
             Column(
                 modifier = Modifier
                     .weight(1f)
-                    .verticalScroll(rememberScrollState()),
+                    .verticalScroll(rememberSaveableScrollState()),
                 verticalArrangement = Arrangement.Center
             ) {
+                val reducedMotion = LocalReducedMotion.current
                 AnimatedContent(
                     targetState = step,
                     transitionSpec = {
-                        fadeIn(tween(UnimalMotion.EnterDurationMs)) togetherWith
-                            fadeOut(tween(UnimalMotion.ExitDurationMs))
+                        if (reducedMotion) {
+                            ContentTransform(EnterTransition.None, ExitTransition.None)
+                        } else {
+                            fadeIn(tween(UnimalMotion.EnterDurationMs)) togetherWith
+                                fadeOut(tween(UnimalMotion.ExitDurationMs))
+                        }
                     },
                     label = "onboarding_step"
                 ) { currentStep ->
@@ -244,7 +259,11 @@ fun OnboardingScreen(
                                             horizontalArrangement = Arrangement.SpaceBetween,
                                             modifier = Modifier
                                                 .fillMaxWidth()
-                                                .clickable { selectedSync = mode }
+                                                .selectable(
+                                                    selected = selected,
+                                                    onClick = { selectedSync = mode },
+                                                    role = Role.RadioButton
+                                                )
                                                 .padding(horizontal = 16.dp, vertical = 14.dp)
                                         ) {
                                             Text(
@@ -304,7 +323,7 @@ fun OnboardingScreen(
                     Surface(
                         onClick = { step-- },
                         color = MaterialTheme.colorScheme.surfaceContainer,
-                        shape = RoundedCornerShape(12.dp),
+                        shape = MaterialTheme.shapes.large,
                         modifier = Modifier
                             .weight(1f)
                             .heightIn(min = 48.dp)
@@ -323,7 +342,7 @@ fun OnboardingScreen(
                     onClick = {
                         if (step < 2) step++ else onComplete(selectedSync, publishedOnly)
                     },
-                    shape = RoundedCornerShape(12.dp),
+                    shape = MaterialTheme.shapes.large,
                     modifier = Modifier
                         .weight(1f)
                         .heightIn(min = 48.dp)

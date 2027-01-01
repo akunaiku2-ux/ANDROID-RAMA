@@ -39,7 +39,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -67,6 +67,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import id.ac.unimal.unimalone.design.rememberSaveableScrollState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -77,8 +79,13 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -122,10 +129,10 @@ fun AiAssistantScreen(
 ) {
     val context = LocalContext.current
     val semantic = LocalSemanticColors.current
-    var promptText by remember { mutableStateOf("") }
-    var showHistorySheet by remember { mutableStateOf(false) }
+    var promptText by rememberSaveable { mutableStateOf("") }
+    var showHistorySheet by rememberSaveable { mutableStateOf(false) }
     val isBusy = aiState is AiUiState.Loading || aiState is AiUiState.Streaming || messages.any { it.isStreaming }
-    val listState = rememberLazyListState()
+    val listState = rememberSaveable(saver = LazyListState.Saver) { LazyListState() }
 
     val lastMessageLength = messages.lastOrNull()?.displayText?.length ?: 0
     LaunchedEffect(messages.size, lastMessageLength) {
@@ -171,7 +178,7 @@ fun AiAssistantScreen(
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.History,
-                        contentDescription = "Riwayat ringkasan dan percakapan",
+                        contentDescription = stringResource(R.string.ai_history_open_cd),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(21.dp)
                     )
@@ -216,7 +223,7 @@ fun AiAssistantScreen(
             contentAlignment = Alignment.TopCenter
         ) {
             if (messages.isEmpty()) {
-                val emptyScroll = rememberScrollState()
+                val emptyScroll = rememberSaveableScrollState()
                 Column(
                     modifier = Modifier
                         .widthIn(max = 640.dp)
@@ -387,6 +394,18 @@ fun AiAssistantScreen(
                         },
                         minLines = 1,
                         maxLines = 4,
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Send),
+                        keyboardActions = KeyboardActions(
+                            onSend = {
+                                if (!isBusy) {
+                                    val text = promptText.trim()
+                                    if (text.isNotEmpty()) {
+                                        promptText = ""
+                                        onSendPrompt(text)
+                                    }
+                                }
+                            }
+                        ),
                         shape = RoundedCornerShape(16.dp),
                         colors = TextFieldDefaults.colors(
                             focusedContainerColor = MaterialTheme.colorScheme.surfaceContainer,
@@ -458,7 +477,7 @@ private fun UserMessageBubble(message: AiChatMessage) {
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                         modifier = Modifier
-                            .clip(RoundedCornerShape(8.dp))
+                            .clip(MaterialTheme.shapes.small)
                             .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.14f))
                             .padding(horizontal = 8.dp, vertical = 4.dp)
                     ) {
@@ -493,7 +512,7 @@ private fun AssistantMessageBlock(
     val context = LocalContext.current
     val semantic = LocalSemanticColors.current
     val blocks = remember(message.displayText) { AiResponseFormatter.parseBlocks(message.displayText) }
-    var copied by remember(message.id) { mutableStateOf(false) }
+    var copied by rememberSaveable(message.id) { mutableStateOf(false) }
 
     LaunchedEffect(copied) {
         if (copied) {
@@ -510,7 +529,7 @@ private fun AssistantMessageBlock(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(MaterialTheme.shapes.large)
                     .background(MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.65f))
                     .padding(14.dp),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -719,7 +738,7 @@ private fun AssistantMessageBlock(
                     Surface(
                         onClick = { onOpenSource(src.url) },
                         color = MaterialTheme.colorScheme.surfaceContainer,
-                        shape = RoundedCornerShape(10.dp),
+                        shape = MaterialTheme.shapes.medium,
                         modifier = Modifier.heightIn(min = 48.dp)
                     ) {
                         Row(
@@ -742,7 +761,7 @@ private fun AssistantMessageBlock(
                             )
                             Icon(
                                 imageVector = Icons.AutoMirrored.Outlined.OpenInNew,
-                                contentDescription = "Buka sumber",
+                                contentDescription = stringResource(R.string.ai_open_source_cd),
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                 modifier = Modifier.size(13.dp)
                             )
@@ -760,7 +779,7 @@ private fun AssistantMessageBlock(
                 message.mode?.let { usedMode ->
                     Surface(
                         color = MaterialTheme.colorScheme.surfaceContainerLow,
-                        shape = RoundedCornerShape(8.dp)
+                        shape = MaterialTheme.shapes.small
                     ) {
                         Text(
                             text = "Mode ${usedMode.modelLabel}",
@@ -778,7 +797,7 @@ private fun AssistantMessageBlock(
                         copied = true
                     },
                     color = MaterialTheme.colorScheme.surfaceContainerLow,
-                    shape = RoundedCornerShape(8.dp),
+                    shape = MaterialTheme.shapes.small,
                     modifier = Modifier
                         .heightIn(min = 48.dp)
                         .testTag("ai_copy_response_button")
@@ -814,7 +833,7 @@ private fun SuggestionPill(
     Surface(
         onClick = onClick,
         color = MaterialTheme.colorScheme.surfaceContainer,
-        shape = RoundedCornerShape(10.dp),
+        shape = MaterialTheme.shapes.medium,
         modifier = Modifier.heightIn(min = 48.dp)
     ) {
         Box(
@@ -922,7 +941,7 @@ private fun NativeAiTable(
     val headerBg = MaterialTheme.colorScheme.surfaceContainerHigh
     val evenBg = MaterialTheme.colorScheme.surfaceContainerLowest
     val oddBg = MaterialTheme.colorScheme.surfaceContainerLow.copy(alpha = 0.55f)
-    val scrollState = rememberScrollState()
+    val scrollState = rememberSaveableScrollState()
     val density = LocalDensity.current
     val textMeasurer = rememberTextMeasurer()
 
@@ -985,7 +1004,7 @@ private fun NativeAiTable(
             val tableWidth = finalColWidths.fold(0.dp) { acc, w -> acc + w } + totalDividerWidth
 
             Surface(
-                shape = RoundedCornerShape(10.dp),
+                shape = MaterialTheme.shapes.medium,
                 color = evenBg,
                 border = BorderStroke(outerBorderWidth, headerBorderColor),
                 modifier = Modifier.fillMaxWidth()
@@ -1005,6 +1024,7 @@ private fun NativeAiTable(
                                 modifier = Modifier
                                     .width(finalColWidths[col])
                                     .fillMaxHeight()
+                                    .semantics { heading() }
                                     .padding(horizontal = 12.dp, vertical = 10.dp),
                                 contentAlignment = Alignment.CenterStart
                             ) {

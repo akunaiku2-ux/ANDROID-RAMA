@@ -12,8 +12,11 @@ package id.ac.unimal.unimalone.tools
 import android.util.Xml
 import id.ac.unimal.unimalone.core.AppError
 import id.ac.unimal.unimalone.core.AppResult
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import id.ac.unimal.unimalone.network.HttpClientFactory
+import id.ac.unimal.unimalone.network.readBoundedBytes
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.xmlpull.v1.XmlPullParser
@@ -21,7 +24,6 @@ import java.io.IOException
 import java.io.StringReader
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
-import java.util.concurrent.TimeUnit
 
 data class NewsFeedSource(
     val id: String,
@@ -56,19 +58,13 @@ object RssFeedClient {
     )
 
     private val client: OkHttpClient by lazy {
-        OkHttpClient.Builder()
-            .connectTimeout(12, TimeUnit.SECONDS)
-            .readTimeout(18, TimeUnit.SECONDS)
-            .followRedirects(true)
-            .addInterceptor { chain ->
-                chain.proceed(
-                    chain.request().newBuilder()
-                        .header("User-Agent", USER_AGENT)
-                        .header("Accept", "application/rss+xml, application/atom+xml, application/xml, text/xml")
-                        .build()
-                )
-            }
-            .build()
+        HttpClientFactory().createPublicHttpsClient(
+            connectTimeoutSec = 12,
+            readTimeoutSec = 18,
+            callTimeoutSec = null,
+            userAgent = USER_AGENT,
+            acceptHeader = "application/rss+xml, application/atom+xml, application/xml, text/xml"
+        )
     }
 
     suspend fun fetchFeed(source: NewsFeedSource): AppResult<List<NewsFeedItem>> = withContext(Dispatchers.IO) {
@@ -81,7 +77,8 @@ object RssFeedClient {
                 if (!resp.isSuccessful) {
                     return@withContext AppResult.Failure(AppError.HttpFailure(resp.code, "Feed mengembalikan HTTP ${resp.code}."))
                 }
-                val bytes = resp.body?.bytes() ?: return@withContext AppResult.Failure(AppError.XmlParseFailure("Respons feed kosong."))
+                val respBody = resp.body ?: return@withContext AppResult.Failure(AppError.XmlParseFailure("Respons feed kosong."))
+                val bytes = readBoundedBytes(respBody, MAX_XML_BYTES)
                 if (bytes.size > MAX_XML_BYTES) return@withContext AppResult.Failure(AppError.XmlParseFailure("Ukuran feed terlalu besar."))
                 val items = parseFeedXml(String(bytes, Charsets.UTF_8), source.name)
                 AppResult.Success(items)
@@ -91,9 +88,11 @@ object RssFeedClient {
         } catch (_: SocketTimeoutException) {
             AppResult.Failure(AppError.ConnectionTimeout("Koneksi feed habis waktu (timeout)."))
         } catch (e: IOException) {
-            AppResult.Failure(AppError.NetworkUnavailable(e.message ?: "Gagal mengunduh RSS feed."))
+            AppResult.Failure(AppError.NetworkUnavailable("Gagal mengunduh RSS feed."))
+        } catch (ce: CancellationException) {
+            throw ce
         } catch (e: Exception) {
-            AppResult.Failure(AppError.XmlParseFailure(e.message ?: "Format RSS/Atom tidak dapat diparse."))
+            AppResult.Failure(AppError.XmlParseFailure("Format RSS/Atom tidak dapat diparse."))
         }
     }
 

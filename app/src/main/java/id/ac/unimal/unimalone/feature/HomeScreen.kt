@@ -201,7 +201,7 @@ fun HomeScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 48.dp)
-                        .clip(RoundedCornerShape(10.dp))
+                        .clip(MaterialTheme.shapes.medium)
                         .background(MaterialTheme.colorScheme.surfaceContainer)
                         .clickable(onClick = onOpenRama)
                         .padding(horizontal = 14.dp, vertical = 12.dp),
@@ -247,7 +247,7 @@ fun HomeScreen(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .heightIn(min = 48.dp)
-                                .clip(RoundedCornerShape(12.dp))
+                                .clip(MaterialTheme.shapes.large)
                                 .background(MaterialTheme.colorScheme.surfaceContainerLow)
                                 .clickable(onClick = onOpenPortal)
                                 .padding(horizontal = 14.dp, vertical = 14.dp),
@@ -270,12 +270,12 @@ fun HomeScreen(
                         }
                     } else {
                         val upcoming = AcademicEngine.findNextUpcomingClass(schedules) ?: schedules.first()
-                        val dayLabel = if (settings.language == AppLanguage.ENGLISH) upcoming.dayOfWeek.labelEn else upcoming.dayOfWeek.labelId
+                        val dayLabel = stringResource(upcoming.dayOfWeek.labelRes)
                         Row(
                             modifier = Modifier
                                 .fillMaxWidth()
                                 .heightIn(min = 56.dp)
-                                .clip(RoundedCornerShape(12.dp))
+                                .clip(MaterialTheme.shapes.large)
                                 .background(MaterialTheme.colorScheme.surfaceContainerLow)
                                 .clickable(onClick = onOpenPortal)
                                 .padding(horizontal = 14.dp, vertical = 14.dp),
@@ -356,10 +356,10 @@ fun HomeScreen(
                         horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         SummaryTile(
-                            icon = Icons.Outlined.BookmarkBorder,
+                            icon = UnimalIcons.BookmarkOutline,
                             value = "$bookmarkCount",
                             label = stringResource(R.string.quick_bookmarks),
-                            footnote = if (bookmarkCount == 0) "Kosong" else "Tersimpan",
+                            footnote = stringResource(if (bookmarkCount == 0) R.string.home_tile_empty else R.string.home_tile_saved),
                             isActive = bookmarkCount > 0,
                             onClick = onOpenBookmarks,
                             modifier = Modifier.weight(1f)
@@ -445,7 +445,7 @@ fun HomeScreen(
                                         overflow = TextOverflow.Ellipsis
                                     )
                                     Text(
-                                        text = if (settings.language == AppLanguage.ENGLISH) link.subtitleEn else link.subtitleId,
+                                        text = stringResource(link.subtitleRes),
                                         style = MaterialTheme.typography.bodySmall,
                                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         maxLines = 1,
@@ -501,7 +501,7 @@ private fun SummaryTile(
     Column(
         modifier = modifier
             .heightIn(min = 96.dp)
-            .clip(RoundedCornerShape(12.dp))
+            .clip(MaterialTheme.shapes.large)
             .background(MaterialTheme.colorScheme.surfaceContainerLow)
             .clickable(onClick = onClick)
             .padding(14.dp),

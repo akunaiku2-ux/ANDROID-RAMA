@@ -9,6 +9,8 @@ package id.ac.unimal.unimalone.core
  * Isinya Clock injectable buat ngetes waktu dengan gampang, helper ISO UTC, plus konstanta global biar gak ada magic string nyasar di mana-mana.
  */
 
+import java.io.ByteArrayOutputStream
+import java.io.InputStream
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -30,6 +32,23 @@ fun formatUtcIso(millis: Long): String {
     return sdf.format(Date(millis))
 }
 
+/** Reads a picker-supplied stream as UTF-8 text, refusing content larger than [maxBytes].
+ * A-08: picked files are untrusted input - never read them unbounded into memory.
+ * Throws IllegalArgumentException when the bound is exceeded. */
+fun InputStream.readBoundedText(maxBytes: Int): String {
+    val buffer = ByteArray(8192)
+    val out = ByteArrayOutputStream()
+    var total = 0
+    while (true) {
+        val read = read(buffer)
+        if (read == -1) break
+        total += read
+        if (total > maxBytes) throw IllegalArgumentException("Input exceeds $maxBytes bytes.")
+        out.write(buffer, 0, read)
+    }
+    return out.toString(Charsets.UTF_8.name())
+}
+
 fun parseUtcIso(iso: String): Long? {
     val patterns = listOf(
         "yyyy-MM-dd'T'HH:mm:ss'Z'",
@@ -49,6 +68,23 @@ fun parseUtcIso(iso: String): Long? {
         }
     }
     return null
+}
+
+/**
+ * Memilih datestamp UTC yang lebih baru secara semantik (bukan leksikografis mentah),
+ * supaya checkpoint watermark tetap benar walau format OAI menyimpang sedikit
+ * (mis. ada milidetik atau hanya tanggal). Fallback terakhir baru perbandingan teks.
+ */
+fun maxUtcDatestamp(current: String?, candidate: String): String {
+    if (current.isNullOrBlank()) return candidate
+    val currentMs = parseUtcIso(current)
+    val candidateMs = parseUtcIso(candidate)
+    return when {
+        currentMs != null && candidateMs != null -> if (candidateMs > currentMs) candidate else current
+        candidateMs != null -> candidate
+        currentMs != null -> current
+        else -> maxOf(current, candidate)
+    }
 }
 
 object AppConstants {

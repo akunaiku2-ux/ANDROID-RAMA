@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
@@ -45,6 +46,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import id.ac.unimal.unimalone.design.rememberSaveableScrollState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -58,6 +61,11 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.example.R
 import id.ac.unimal.unimalone.app.ExternalIntentHelper
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import id.ac.unimal.unimalone.design.ConfirmationDialog
 import id.ac.unimal.unimalone.design.LocalSemanticColors
 import id.ac.unimal.unimalone.security.ApiKeyVault
 import id.ac.unimal.unimalone.security.ExternalApiKey
@@ -67,13 +75,29 @@ fun ApiKeysSettingsDialog(
     vault: ApiKeyVault,
     fieldColors: TextFieldColors,
     onDismiss: () -> Unit,
-    onShowMessage: (String) -> Unit
+    onShowMessage: (String) -> Unit,
+    onShowUndoMessage: (String, String, () -> Unit) -> Unit = { _, _, _ -> }
 ) {
     val context = LocalContext.current
     val semantic = LocalSemanticColors.current
     val maskedMap = remember { mutableStateMapOf<ExternalApiKey, String>().apply { putAll(vault.getAllMasked()) } }
     var editingKey by remember { mutableStateOf<ExternalApiKey?>(null) }
-    var draftValue by remember { mutableStateOf("") }
+    var pendingDeleteKey by remember { mutableStateOf<ExternalApiKey?>(null) }
+    val editFocusRequesters = remember { ExternalApiKey.entries.associateWith { FocusRequester() } }
+    val deleteFocusRequesters = remember { ExternalApiKey.entries.associateWith { FocusRequester() } }
+    var lastEditedKey by remember { mutableStateOf<ExternalApiKey?>(null) }
+    var lastDeletedKey by remember { mutableStateOf<ExternalApiKey?>(null) }
+    LaunchedEffect(editingKey) {
+        if (editingKey == null) {
+            lastEditedKey?.let { runCatching { editFocusRequesters[it]?.requestFocus() } }
+        }
+    }
+    LaunchedEffect(pendingDeleteKey) {
+        if (pendingDeleteKey == null) {
+            lastDeletedKey?.let { runCatching { deleteFocusRequesters[it]?.requestFocus() } }
+        }
+    }
+    var draftValue by remember { mutableStateOf("") } // rahasia: sengaja tidak saveable (draft hilang saat rotasi adalah harga yang benar)
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -99,7 +123,8 @@ fun ApiKeysSettingsDialog(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .verticalScroll(rememberScrollState()),
+                    .verticalScroll(rememberSaveableScrollState())
+                    .imePadding(),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Text(
@@ -114,12 +139,8 @@ fun ApiKeysSettingsDialog(
                     Column(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clip(RoundedCornerShape(12.dp))
+                            .clip(MaterialTheme.shapes.large)
                             .background(MaterialTheme.colorScheme.surfaceContainerLow)
-                            .clickable {
-                                editingKey = entry
-                                draftValue = if (entry.isEmail) vault.getKey(entry).orEmpty() else ""
-                            }
                             .padding(12.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
@@ -140,21 +161,38 @@ fun ApiKeysSettingsDialog(
                                 if (isSet) {
                                     Icon(
                                         imageVector = Icons.Outlined.CheckCircle,
-                                        contentDescription = "Tersimpan",
+                                        contentDescription = stringResource(R.string.apikeys_saved_cd),
                                         tint = semantic.success,
                                         modifier = Modifier.size(15.dp)
                                     )
                                 }
                             }
+                            IconButton(
+                                onClick = {
+                                    lastEditedKey = entry
+                                    editingKey = entry
+                                    draftValue = if (entry.isEmail) vault.getKey(entry).orEmpty() else ""
+                                },
+                                modifier = Modifier
+                                    .size(48.dp)
+                                    .focusRequester(editFocusRequesters.getValue(entry))
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.Edit,
+                                    contentDescription = "${stringResource(R.string.action_edit)} ${entry.label}",
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            }
                             if (isSet) {
-                                val deletedMsg = stringResource(R.string.apikeys_deleted_msg, entry.label)
                                 IconButton(
                                     onClick = {
-                                        vault.saveKey(entry, "")
-                                        maskedMap[entry] = ""
-                                        onShowMessage(deletedMsg)
+                                        lastDeletedKey = entry
+                                        pendingDeleteKey = entry
                                     },
-                                    modifier = Modifier.size(48.dp)
+                                    modifier = Modifier
+                                        .size(48.dp)
+                                        .focusRequester(deleteFocusRequesters.getValue(entry))
                                 ) {
                                     Icon(
                                         imageVector = Icons.Outlined.DeleteOutline,
@@ -190,7 +228,7 @@ fun ApiKeysSettingsDialog(
                                     )
                                 },
                                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                shape = RoundedCornerShape(8.dp),
+                                shape = MaterialTheme.shapes.small,
                                 modifier = Modifier.heightIn(min = 48.dp)
                             ) {
                                 Row(
@@ -213,7 +251,7 @@ fun ApiKeysSettingsDialog(
         confirmButton = {
             Button(
                 onClick = onDismiss,
-                shape = RoundedCornerShape(10.dp),
+                shape = MaterialTheme.shapes.medium,
                 modifier = Modifier.heightIn(min = 48.dp).testTag("api_keys_done_button")
             ) { Text(stringResource(R.string.apikeys_done)) }
         }
@@ -225,10 +263,13 @@ fun ApiKeysSettingsDialog(
         AlertDialog(
             onDismissRequest = { editingKey = null },
             containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-            shape = RoundedCornerShape(20.dp),
+            shape = MaterialTheme.shapes.extraLarge,
             title = { Text(target.label, style = MaterialTheme.typography.titleMedium) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Column(
+                    modifier = Modifier.imePadding(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
                     Text(target.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(Modifier.height(2.dp))
                     TextField(
@@ -237,7 +278,7 @@ fun ApiKeysSettingsDialog(
                         singleLine = true,
                         label = { Text(stringResource(if (target.isEmail) R.string.apikeys_email_label else R.string.apikeys_key_label)) },
                         visualTransformation = if (target.isEmail) VisualTransformation.None else PasswordVisualTransformation(),
-                        shape = RoundedCornerShape(10.dp),
+                        shape = MaterialTheme.shapes.medium,
                         colors = fieldColors,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -254,7 +295,7 @@ fun ApiKeysSettingsDialog(
                         }
                         editingKey = null
                     },
-                    shape = RoundedCornerShape(10.dp),
+                    shape = MaterialTheme.shapes.medium,
                     modifier = Modifier.heightIn(min = 48.dp)
                 ) {
                     Spacer(Modifier.width(4.dp))
@@ -263,8 +304,33 @@ fun ApiKeysSettingsDialog(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { editingKey = null }) { Text(stringResource(R.string.action_cancel)) }
+                TextButton(onClick = { editingKey = null }, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.action_cancel)) }
             }
+        )
+    }
+
+    pendingDeleteKey?.let { entry ->
+        val deletedMsg = stringResource(R.string.apikeys_deleted_msg, entry.label)
+        val undoLabel = stringResource(R.string.action_undo)
+        ConfirmationDialog(
+            title = stringResource(R.string.confirm_delete_title),
+            body = stringResource(R.string.confirm_delete_named_body, entry.label),
+            confirmLabel = stringResource(R.string.action_delete),
+            dismissLabel = stringResource(R.string.action_cancel),
+            isDestructive = true,
+            onConfirm = {
+                val previousValue = vault.getKey(entry).orEmpty()
+                vault.saveKey(entry, "")
+                maskedMap[entry] = ""
+                pendingDeleteKey = null
+                onShowUndoMessage(deletedMsg, undoLabel) {
+                    if (previousValue.isNotEmpty()) {
+                        vault.saveKey(entry, previousValue)
+                        maskedMap[entry] = vault.getAllMasked()[entry].orEmpty()
+                    }
+                }
+            },
+            onDismiss = { pendingDeleteKey = null }
         )
     }
 }

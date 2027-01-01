@@ -11,6 +11,7 @@ package id.ac.unimal.unimalone.tools
 
 import android.util.Xml
 import org.xmlpull.v1.XmlPullParser
+import id.ac.unimal.unimalone.core.readBoundedText
 import java.io.InputStream
 import java.util.Locale
 import java.util.zip.ZipInputStream
@@ -89,6 +90,8 @@ data class LikertReliabilityResult(
  * Pure-Kotlin Phase 1 statistical engine (zero mocks, numerically verifiable via unit tests).
  */
 object StatisticsStudioEngine {
+    // A-08: per-entry decompression bound (zip-bomb guard for .xlsx import).
+    private const val MAX_XLSX_ENTRY_BYTES = 16 * 1024 * 1024
 
     fun parseTableText(raw: String): ParsedDataTable {
         val lines = raw.lineSequence()
@@ -137,11 +140,11 @@ object StatisticsStudioEngine {
             while (entry != null) {
                 when (entry.name) {
                     "xl/sharedStrings.xml" -> {
-                        val txt = zis.bufferedReader(Charsets.UTF_8).readText()
-                        sharedStrings.addAll(parseSharedStringsXml(txt))
+                        val txt = runCatching { zis.readBoundedText(MAX_XLSX_ENTRY_BYTES) }.getOrNull()
+                        if (txt != null) sharedStrings.addAll(parseSharedStringsXml(txt))
                     }
                     "xl/worksheets/sheet1.xml" -> {
-                        sheetXml = zis.bufferedReader(Charsets.UTF_8).readText()
+                        sheetXml = runCatching { zis.readBoundedText(MAX_XLSX_ENTRY_BYTES) }.getOrDefault("")
                     }
                 }
                 entry = zis.nextEntry

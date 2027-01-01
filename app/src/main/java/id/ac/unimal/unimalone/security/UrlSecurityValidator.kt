@@ -79,6 +79,42 @@ object UrlSecurityValidator {
         return UrlValidationResult.Allowed(uri.toASCIIString(), host, isHttps = true)
     }
 
+    /**
+     * Kebijakan API publik (R-02): HTTPS-only untuk host publik mana pun, tanpa
+     * allowlist kampus. IP privat/loopback & port non-standar tetap ditolak.
+     */
+    fun validatePublicHttpsUrl(
+        rawUrl: String,
+        checkDnsLiteralIp: Boolean = true
+    ): UrlValidationResult {
+        val trimmed = rawUrl.trim()
+        if (trimmed.isEmpty()) return UrlValidationResult.Blocked("URL kosong")
+
+        val uri = try {
+            URI(trimmed)
+        } catch (_: Exception) {
+            return UrlValidationResult.Blocked("Format URL tidak valid")
+        }
+
+        val scheme = uri.scheme?.lowercase(Locale.ROOT) ?: return UrlValidationResult.Blocked("Skema URL tidak ada")
+        val host = uri.host?.lowercase(Locale.ROOT) ?: return UrlValidationResult.Blocked("Hostname tidak valid")
+        val port = uri.port
+
+        if (scheme != "https") {
+            return UrlValidationResult.Blocked("Koneksi HTTP tidak terenkripsi ditolak untuk API publik")
+        }
+        if (isForbiddenHostLiteral(host)) {
+            return UrlValidationResult.Blocked("Alamat lokal/privat diblokir")
+        }
+        if (checkDnsLiteralIp && isIpLiteralPrivateOrLoopback(host)) {
+            return UrlValidationResult.Blocked("IP privat/loopback/metadata diblokir")
+        }
+        if (port != -1 && port != 443) {
+            return UrlValidationResult.Blocked("Port non-standar ($port) tidak diizinkan")
+        }
+        return UrlValidationResult.Allowed(uri.toASCIIString(), host, isHttps = true)
+    }
+
     fun isForbiddenHostLiteral(host: String): Boolean {
         val lower = host.lowercase(Locale.ROOT).trim('[', ']')
         return lower == "localhost" ||

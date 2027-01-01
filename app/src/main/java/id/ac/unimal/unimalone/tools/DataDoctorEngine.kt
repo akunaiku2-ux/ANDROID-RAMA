@@ -11,12 +11,12 @@ package id.ac.unimal.unimalone.tools
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import okhttp3.OkHttpClient
+import id.ac.unimal.unimalone.network.HttpClientFactory
+import id.ac.unimal.unimalone.network.readBoundedUtf8
 import okhttp3.Request
 import org.json.JSONObject
 import java.util.Calendar
 import java.util.Locale
-import java.util.concurrent.TimeUnit
 import kotlin.math.ceil
 
 /**
@@ -72,10 +72,11 @@ data class SkripsiChecklistItem(
 
 object DataDoctorEngine {
 
-    private val client = OkHttpClient.Builder()
-        .connectTimeout(12, TimeUnit.SECONDS)
-        .readTimeout(20, TimeUnit.SECONDS)
-        .build()
+    private const val MAX_RESPONSE_BYTES = 4L * 1024L * 1024L
+
+    private val client = HttpClientFactory().createPublicHttpsClient(
+        connectTimeoutSec = 12, readTimeoutSec = 20, callTimeoutSec = null
+    )
 
     val defaultSkripsiChecklist: List<SkripsiChecklistItem> = listOf(
         SkripsiChecklistItem("b1_latar", "Bab I", "Latar belakang didukung data & fenomena terbaru"),
@@ -263,7 +264,7 @@ object DataDoctorEngine {
                 .build()
             client.newCall(req).execute().use { resp ->
                 if (!resp.isSuccessful) error("Open Library HTTP ${resp.code}.")
-                val body = resp.body?.string().orEmpty()
+                val body = resp.body?.readBoundedUtf8(MAX_RESPONSE_BYTES).orEmpty()
                 val root = JSONObject(body)
                 val entry = root.optJSONObject("ISBN:$clean")
                     ?: error("Buku dengan ISBN $clean tidak ditemukan di Open Library.")

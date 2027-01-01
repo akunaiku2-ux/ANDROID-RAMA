@@ -12,11 +12,11 @@ package id.ac.unimal.unimalone.security
 import java.util.UUID
 
 object LogRedactor {
-    private val passwordPattern = Regex("(?i)(password|passwd|pwd|secret|token|csrf|cookie|authorization|bearer)\\s*[:=]\\s*['\"]?[^\\s,;'\"]+['\"]?")
+    private val passwordPattern = Regex("(?i)(password|passwd|pwd|secret|token|csrf|cookie|authorization|bearer|api[_\\-]?key|access[_\\-]?token)\\s*[:=]\\s*['\"]?[^\\s,;&'\"]+['\"]?")
     private val nimPattern = Regex("(?i)\\bnim\\s*[:\\-]?\\s*\\d{7,15}\\b")
     private val longDigitPattern = Regex("\\b\\d{9,15}\\b")
     private val emailPattern = Regex("[a-zA-Z0-9._%+\\-]+@[a-zA-Z0-9.\\-]+\\.[a-zA-Z]{2,}")
-    private val querySecretPattern = Regex("([?&](?:token|key|password|pwd|auth|sid|session|csrf)=)[^&\\s]+", RegexOption.IGNORE_CASE)
+    private val querySecretPattern = Regex("([?&](?:token|key|api[_\\-]?key|access[_\\-]?token|password|pwd|auth|sid|session|csrf)=)[^&\\s]+", RegexOption.IGNORE_CASE)
     private val htmlTagPattern = Regex("(?is)<html.*?>.*?</html>")
 
     fun redact(input: String): String {
@@ -37,6 +37,7 @@ object LogRedactor {
 
     fun containsSensitiveData(input: String): Boolean {
         return passwordPattern.containsMatchIn(input) ||
+            querySecretPattern.containsMatchIn(input) ||
             nimPattern.containsMatchIn(input) ||
             longDigitPattern.containsMatchIn(input) ||
             emailPattern.containsMatchIn(input)

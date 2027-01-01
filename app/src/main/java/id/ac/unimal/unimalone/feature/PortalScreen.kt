@@ -14,11 +14,16 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -42,6 +47,9 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.OpenInNew
@@ -68,12 +76,17 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import id.ac.unimal.unimalone.design.rememberSaveableScrollState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -88,6 +101,7 @@ import id.ac.unimal.unimalone.design.ClampedChromeDensity
 import id.ac.unimal.unimalone.design.ConfirmationDialog
 import id.ac.unimal.unimalone.design.EmptyStateCard
 import id.ac.unimal.unimalone.design.GroupedHairlineList
+import id.ac.unimal.unimalone.design.LocalReducedMotion
 import id.ac.unimal.unimalone.design.LocalSemanticColors
 import id.ac.unimal.unimalone.design.MinimalFilterPill
 import id.ac.unimal.unimalone.design.SectionHeader
@@ -132,10 +146,11 @@ fun PortalScreen(
 ) {
     val context = LocalContext.current
     val semantic = LocalSemanticColors.current
-    var selectedTab by remember { mutableIntStateOf(0) }
-    var showAddScheduleDialog by remember { mutableStateOf(false) }
+    var selectedTab by rememberSaveable { mutableIntStateOf(0) }
+    var showAddScheduleDialog by rememberSaveable { mutableStateOf(false) }
     var editingSchedule by remember { mutableStateOf<ScheduleEntry?>(null) }
-    var weeklyGridMode by remember { mutableStateOf(false) }
+    var pendingDeleteSchedule by remember { mutableStateOf<ScheduleEntry?>(null) }
+    var weeklyGridMode by rememberSaveable { mutableStateOf(false) }
 
     BackHandler(enabled = selectedTab != 0) {
         selectedTab = 0
@@ -165,7 +180,7 @@ fun PortalScreen(
             readResult.onSuccess { (text, name) ->
                 onImportSchedules(text, name)
             }.onFailure { err ->
-                onShowMessage(err.message ?: "Gagal membaca file jadwal CSV/.ics.")
+                onShowMessage("Gagal membaca file jadwal CSV/.ics.")
             }
         }
     }
@@ -192,12 +207,15 @@ fun PortalScreen(
             readResult.onSuccess { text ->
                 onImportToml(text)
             }.onFailure { err ->
-                onShowMessage(err.message ?: "Gagal membaca file selector TOML.")
+                onShowMessage("Gagal membaca file selector TOML.")
             }
         }
     }
 
-    val scheduleAnalysis = remember(schedules) { AcademicEngine.detectScheduleConflicts(schedules) }
+    val scheduleDayLabels = DayOfWeekId.entries.associateWith { stringResource(it.labelRes) }
+    val scheduleAnalysis = remember(schedules, scheduleDayLabels) {
+        AcademicEngine.detectScheduleConflicts(schedules) { scheduleDayLabels[it] ?: it.name }
+    }
     val activePortal = remember(accounts) {
         accounts.firstOrNull { it.service == AccountService.PORTAL && it.isActive }
     }
@@ -267,7 +285,7 @@ fun PortalScreen(
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(12.dp))
+                    .clip(MaterialTheme.shapes.large)
                     .background(MaterialTheme.colorScheme.surfaceContainerLow)
                     .clickable(onClick = onOpenAccounts)
                     .padding(start = 14.dp, end = 6.dp, top = 4.dp, bottom = 4.dp),
@@ -300,7 +318,7 @@ fun PortalScreen(
                 }
                 TextButton(
                     onClick = onOpenAccounts,
-                    modifier = Modifier.testTag("portal_switch_account_button")
+                    modifier = Modifier.testTag("portal_switch_account_button").heightIn(min = 48.dp)
                 ) {
                     Text(
                         text = if (activePortal != null) stringResource(R.string.accounts_manage_short)
@@ -345,7 +363,11 @@ fun PortalScreen(
                             Column(
                                 modifier = Modifier
                                     .heightIn(min = 48.dp)
-                                    .clickable { selectedTab = idx }
+                                    .selectable(
+                                        selected = selected,
+                                        onClick = { selectedTab = idx },
+                                        role = Role.Tab
+                                    )
                                     .padding(horizontal = 2.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally,
                                 verticalArrangement = Arrangement.Bottom
@@ -375,17 +397,24 @@ fun PortalScreen(
 
             Spacer(Modifier.height(12.dp))
 
+            val reducedMotion = LocalReducedMotion.current
             AnimatedContent(
                 targetState = selectedTab,
                 transitionSpec = {
-                    fadeIn(tween(UnimalMotion.EnterDurationMs)) togetherWith
-                        fadeOut(tween(UnimalMotion.ExitDurationMs))
+                    if (reducedMotion) {
+                        ContentTransform(EnterTransition.None, ExitTransition.None)
+                    } else {
+                        fadeIn(tween(UnimalMotion.EnterDurationMs)) togetherWith
+                            fadeOut(tween(UnimalMotion.ExitDurationMs))
+                    }
                 },
                 label = "portal_tab_transition",
                 modifier = Modifier.weight(1f)
             ) { tab ->
                 LazyColumn(
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .imePadding(),
                     contentPadding = PaddingValues(bottom = 28.dp),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
@@ -403,7 +432,7 @@ fun PortalScreen(
                             if (scheduleAnalysis.incompleteEntries.isNotEmpty()) {
                                 item(key = "incomplete") {
                                     SecureWarningBanner(
-                                        title = "Waktu belum lengkap",
+                                        title = stringResource(R.string.portal_schedule_incomplete_title),
                                         body = stringResource(R.string.portal_schedule_incomplete)
                                     )
                                 }
@@ -476,7 +505,7 @@ fun PortalScreen(
                                 item(key = "sched_group") {
                                     GroupedHairlineList {
                                         schedules.forEachIndexed { idx, entry ->
-                                            val dayLabel = if (settings.language == AppLanguage.ENGLISH) entry.dayOfWeek.labelEn else entry.dayOfWeek.labelId
+                                            val dayLabel = stringResource(entry.dayOfWeek.labelRes)
                                             Row(
                                                 modifier = Modifier
                                                     .fillMaxWidth()
@@ -541,16 +570,27 @@ fun PortalScreen(
                                                     }
                                                 }
                                                 IconButton(
-                                                    onClick = { onDeleteSchedule(entry.id) },
+                                                    onClick = { pendingDeleteSchedule = entry },
                                                     modifier = Modifier
                                                         .size(48.dp)
                                                         .testTag("portal_delete_schedule_${entry.id}")
                                                 ) {
                                                     Icon(
                                                         imageVector = Icons.Outlined.DeleteOutline,
-                                                        contentDescription = "Hapus jadwal",
+                                                        contentDescription = stringResource(R.string.portal_delete_schedule_cd),
                                                         tint = MaterialTheme.colorScheme.outline,
                                                         modifier = Modifier.size(19.dp)
+                                                    )
+                                                }
+                                                pendingDeleteSchedule?.let { pending ->
+                                                    ConfirmationDialog(
+                                                        title = stringResource(R.string.confirm_delete_title),
+                                                        body = stringResource(R.string.confirm_delete_named_body, pending.courseName),
+                                                        confirmLabel = stringResource(R.string.action_delete),
+                                                        dismissLabel = stringResource(R.string.action_cancel),
+                                                        onConfirm = { pendingDeleteSchedule = null; onDeleteSchedule(pending.id) },
+                                                        onDismiss = { pendingDeleteSchedule = null },
+                                                        isDestructive = true
                                                     )
                                                 }
                                             }
@@ -606,7 +646,7 @@ fun PortalScreen(
                                         )
                                         Button(
                                             onClick = onProbeHttps,
-                                            shape = RoundedCornerShape(12.dp),
+                                            shape = MaterialTheme.shapes.large,
                                             modifier = Modifier
                                                 .fillMaxWidth()
                                                 .heightIn(min = 48.dp)
@@ -620,7 +660,7 @@ fun PortalScreen(
                                                 ExternalIntentHelper.openCampusUrl(context, url, settings.allowPortalHttp)
                                             },
                                             color = MaterialTheme.colorScheme.surfaceContainerLowest,
-                                            shape = RoundedCornerShape(12.dp),
+                                            shape = MaterialTheme.shapes.large,
                                             modifier = Modifier
                                                 .fillMaxWidth()
                                                 .heightIn(min = 48.dp)
@@ -648,7 +688,7 @@ fun PortalScreen(
                                         Surface(
                                             onClick = { tomlPicker.launch(arrayOf("text/plain", "application/octet-stream", "*/*")) },
                                             color = MaterialTheme.colorScheme.surfaceContainerLowest,
-                                            shape = RoundedCornerShape(12.dp),
+                                            shape = MaterialTheme.shapes.large,
                                             modifier = Modifier
                                                 .fillMaxWidth()
                                                 .heightIn(min = 48.dp)
@@ -710,14 +750,15 @@ fun PortalScreen(
 
     if (showAddScheduleDialog || editingSchedule != null) {
         val editing = editingSchedule
-        var code by remember(editing) { mutableStateOf(editing?.courseCode.orEmpty()) }
-        var name by remember(editing) { mutableStateOf(editing?.courseName.orEmpty()) }
-        var day by remember(editing) { mutableStateOf(editing?.dayOfWeek ?: DayOfWeekId.MONDAY) }
-        var start by remember(editing) { mutableStateOf(editing?.startTime ?: "08:00") }
-        var end by remember(editing) { mutableStateOf(editing?.endTime ?: "09:40") }
-        var room by remember(editing) { mutableStateOf(editing?.room.orEmpty()) }
-        var lecturer by remember(editing) { mutableStateOf(editing?.lecturer.orEmpty()) }
+        var code by rememberSaveable(editing) { mutableStateOf(editing?.courseCode.orEmpty()) }
+        var name by rememberSaveable(editing) { mutableStateOf(editing?.courseName.orEmpty()) }
+        var day by rememberSaveable(editing) { mutableStateOf(editing?.dayOfWeek ?: DayOfWeekId.MONDAY) }
+        var start by rememberSaveable(editing) { mutableStateOf(editing?.startTime ?: "08:00") }
+        var end by rememberSaveable(editing) { mutableStateOf(editing?.endTime ?: "09:40") }
+        var room by rememberSaveable(editing) { mutableStateOf(editing?.room.orEmpty()) }
+        var lecturer by rememberSaveable(editing) { mutableStateOf(editing?.lecturer.orEmpty()) }
 
+        val focusManager = LocalFocusManager.current
         val trimmedStart = start.trim()
         val trimmedEnd = end.trim()
         val parsedStart = if (trimmedStart.isBlank()) null else AcademicEngine.parseTimeMinutes(trimmedStart)
@@ -742,7 +783,7 @@ fun PortalScreen(
                 editingSchedule = null
             },
             containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
-            shape = RoundedCornerShape(20.dp),
+            shape = MaterialTheme.shapes.extraLarge,
             title = {
                 Text(
                     text = if (editing != null) "Edit Jadwal" else stringResource(R.string.portal_add_schedule),
@@ -751,16 +792,20 @@ fun PortalScreen(
             },
             text = {
                 Column(
-                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                    modifier = Modifier
+                        .verticalScroll(rememberSaveableScrollState())
+                        .imePadding(),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     TextField(
                         value = name,
                         onValueChange = { name = it },
                         label = { Text("Nama mata kuliah") },
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                        keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
                         isError = nameInvalid,
                         singleLine = true,
-                        shape = RoundedCornerShape(10.dp),
+                        shape = MaterialTheme.shapes.medium,
                         colors = fieldColors,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -768,8 +813,10 @@ fun PortalScreen(
                         value = code,
                         onValueChange = { code = it },
                         label = { Text("Kode (opsional)") },
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                        keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
                         singleLine = true,
-                        shape = RoundedCornerShape(10.dp),
+                        shape = MaterialTheme.shapes.medium,
                         colors = fieldColors,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -778,7 +825,7 @@ fun PortalScreen(
                         verticalArrangement = Arrangement.spacedBy(5.dp)
                     ) {
                         DayOfWeekId.entries.forEach { d ->
-                            val shortLabel = (if (settings.language == AppLanguage.ENGLISH) d.labelEn else d.labelId).take(3)
+                            val shortLabel = stringResource(d.labelRes).take(3)
                             MinimalFilterPill(
                                 label = shortLabel,
                                 selected = day == d,
@@ -791,9 +838,11 @@ fun PortalScreen(
                             value = start,
                             onValueChange = { start = it },
                             label = { Text("Mulai") },
+                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                            keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
                             isError = startFormatInvalid,
                             singleLine = true,
-                            shape = RoundedCornerShape(10.dp),
+                            shape = MaterialTheme.shapes.medium,
                             colors = fieldColors,
                             modifier = Modifier.weight(1f)
                         )
@@ -801,9 +850,11 @@ fun PortalScreen(
                             value = end,
                             onValueChange = { end = it },
                             label = { Text("Selesai") },
+                            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                            keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
                             isError = endFormatInvalid || rangeInvalid,
                             singleLine = true,
-                            shape = RoundedCornerShape(10.dp),
+                            shape = MaterialTheme.shapes.medium,
                             colors = fieldColors,
                             modifier = Modifier.weight(1f)
                         )
@@ -825,8 +876,10 @@ fun PortalScreen(
                         value = room,
                         onValueChange = { room = it },
                         label = { Text("Ruang (opsional)") },
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Next),
+                        keyboardActions = KeyboardActions(onNext = { focusManager.moveFocus(FocusDirection.Down) }),
                         singleLine = true,
-                        shape = RoundedCornerShape(10.dp),
+                        shape = MaterialTheme.shapes.medium,
                         colors = fieldColors,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -834,8 +887,10 @@ fun PortalScreen(
                         value = lecturer,
                         onValueChange = { lecturer = it },
                         label = { Text("Dosen (opsional)") },
+                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                        keyboardActions = KeyboardActions(onDone = { focusManager.clearFocus() }),
                         singleLine = true,
-                        shape = RoundedCornerShape(10.dp),
+                        shape = MaterialTheme.shapes.medium,
                         colors = fieldColors,
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -844,7 +899,7 @@ fun PortalScreen(
             confirmButton = {
                 Button(
                     enabled = canSave,
-                    shape = RoundedCornerShape(10.dp),
+                    shape = MaterialTheme.shapes.medium,
                     onClick = {
                         if (editing != null) {
                             onUpdateSchedule(
@@ -864,14 +919,14 @@ fun PortalScreen(
                         showAddScheduleDialog = false
                         editingSchedule = null
                     },
-                    modifier = Modifier.testTag("portal_save_schedule_button")
+                    modifier = Modifier.testTag("portal_save_schedule_button").heightIn(min = 48.dp)
                 ) { Text(stringResource(R.string.action_save)) }
             },
             dismissButton = {
                 TextButton(onClick = {
                     showAddScheduleDialog = false
                     editingSchedule = null
-                }) {
+                }, modifier = Modifier.heightIn(min = 48.dp)) {
                     Text(stringResource(R.string.action_cancel))
                 }
             }

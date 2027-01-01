@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  @license
+  Copyright 2027 Sikik AAAA x CPPxCBBxADB
+  SPDX-License-Identifier: Apache-2.0
+
+  Tema jendela malamnya biar windowBackground-nya gelap sejak frame pertama, nggak nyambar putih dulu baru Compose yang ngambil alih.
+-->
+<resources>
+    <style name="Theme.UnimalOne" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/unimal_surface_dark</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+    </style>
+</resources>

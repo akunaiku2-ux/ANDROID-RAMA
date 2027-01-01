@@ -14,6 +14,9 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -23,6 +26,7 @@ import androidx.compose.animation.scaleOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -50,7 +54,6 @@ import androidx.compose.material.icons.outlined.Summarize
 import androidx.compose.material.icons.outlined.WarningAmber
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Switch
@@ -64,12 +67,13 @@ import androidx.compose.material3.SmallFloatingActionButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.foundation.ScrollState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -77,15 +81,26 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.example.R
 import id.ac.unimal.unimalone.domain.AccessRights
 import id.ac.unimal.unimalone.domain.AttachmentTier
 import id.ac.unimal.unimalone.domain.RamaAttachment
@@ -93,7 +108,7 @@ import id.ac.unimal.unimalone.domain.RamaRecord
 import id.ac.unimal.unimalone.domain.RamaSyncProgress
 import id.ac.unimal.unimalone.domain.SyncStatus
 import id.ac.unimal.unimalone.rama.RamaNormalizer
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 /**
  * Quiet Swiss Segmented Control with flat neutral track, raised thumb, clamped chrome density, and haptics.
@@ -112,30 +127,35 @@ fun SwissSegmentedControl(
         Row(
             modifier = modifier
                 .fillMaxWidth()
-                .clip(RoundedCornerShape(10.dp))
+                .clip(MaterialTheme.shapes.medium)
                 .background(MaterialTheme.colorScheme.surfaceContainer)
                 .padding(3.dp),
             horizontalArrangement = Arrangement.spacedBy(2.dp)
         ) {
+            val reducedMotion = LocalReducedMotion.current
             options.forEachIndexed { idx, label ->
                 val selected = idx == selectedIndex
                 val bg by animateColorAsState(
                     targetValue = if (selected) thumbColor else Color.Transparent,
-                    animationSpec = tween(150),
+                    animationSpec = if (reducedMotion) snap() else tween(150),
                     label = "seg_bg_$idx"
                 )
                 Box(
                     modifier = Modifier
                         .weight(1f)
                         .heightIn(min = 48.dp)
-                        .clip(RoundedCornerShape(8.dp))
+                        .clip(MaterialTheme.shapes.small)
                         .background(bg)
-                        .clickable {
-                            if (!selected) {
-                                haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                                onSelect(idx)
-                            }
-                        }
+                        .selectable(
+                            selected = selected,
+                            onClick = {
+                                if (!selected) {
+                                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                    onSelect(idx)
+                                }
+                            },
+                            role = Role.Tab
+                        )
                         .padding(horizontal = 6.dp, vertical = 8.dp),
                     contentAlignment = Alignment.Center
                 ) {
@@ -162,7 +182,8 @@ fun MinimalFilterPill(
     label: String,
     selected: Boolean,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    role: Role = Role.RadioButton
 ) {
     val haptics = LocalHapticFeedback.current
     val bg = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainer
@@ -171,17 +192,21 @@ fun MinimalFilterPill(
         Box(
             modifier = modifier
                 .heightIn(min = 48.dp)
-                .clip(RoundedCornerShape(10.dp))
-                .clickable {
-                    haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
-                    onClick()
-                },
+                .clip(MaterialTheme.shapes.medium)
+                .selectable(
+                    selected = selected,
+                    onClick = {
+                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        onClick()
+                    },
+                    role = role
+                ),
             contentAlignment = Alignment.Center
         ) {
             Surface(
                 color = bg,
                 contentColor = fg,
-                shape = RoundedCornerShape(8.dp)
+                shape = MaterialTheme.shapes.small
             ) {
                 Box(
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
@@ -202,41 +227,6 @@ fun MinimalFilterPill(
 }
 
 /**
- * Canonical flat Carbon Ink Primary CTA (10.dp radius, min 48.dp touch target).
- */
-@Composable
-fun PrimaryInkButton(
-    label: String,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier,
-    enabled: Boolean = true,
-    icon: ImageVector? = null
-) {
-    Button(
-        onClick = onClick,
-        enabled = enabled,
-        shape = RoundedCornerShape(10.dp),
-        colors = ButtonDefaults.buttonColors(
-            containerColor = MaterialTheme.colorScheme.primary,
-            contentColor = MaterialTheme.colorScheme.onPrimary
-        ),
-        elevation = ButtonDefaults.buttonElevation(0.dp, 0.dp, 0.dp, 0.dp, 0.dp),
-        modifier = modifier.heightIn(min = 48.dp)
-    ) {
-        if (icon != null) {
-            Icon(imageVector = icon, contentDescription = null, modifier = Modifier.size(17.dp))
-            Spacer(Modifier.width(8.dp))
-        }
-        Text(
-            text = label,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            style = MaterialTheme.typography.labelLarge
-        )
-    }
-}
-
-/**
  * Canonical neutral grouped container with 12.dp outer radius (no card-in-card nesting).
  */
 @Composable
@@ -247,7 +237,7 @@ fun GroupedHairlineList(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
+            .clip(MaterialTheme.shapes.large)
             .background(MaterialTheme.colorScheme.surfaceContainerLow),
         content = content
     )
@@ -318,29 +308,6 @@ fun AccountMonogram(
     }
 }
 
-/**
- * Quiet calm entrance choreography.
- */
-@Composable
-fun StaggeredEntrance(
-    index: Int,
-    modifier: Modifier = Modifier,
-    content: @Composable () -> Unit
-) {
-    var visible by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) {
-        if (index > 0) delay((index.coerceAtMost(4) * 20L))
-        visible = true
-    }
-    AnimatedVisibility(
-        visible = visible,
-        modifier = modifier,
-        enter = fadeIn(animationSpec = spring(stiffness = Spring.StiffnessMedium))
-    ) {
-        content()
-    }
-}
-
 @Composable
 fun ExpressiveBackButton(
     contentDescription: String,
@@ -367,15 +334,16 @@ fun ScrollToTopFab(
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val reducedMotion = LocalReducedMotion.current
     AnimatedVisibility(
         visible = visible,
-        enter = scaleIn(
+        enter = if (reducedMotion) EnterTransition.None else scaleIn(
             animationSpec = spring(
                 dampingRatio = UnimalMotion.SpatialFastDamping,
                 stiffness = UnimalMotion.SpatialFastStiffness
             )
         ) + fadeIn(),
-        exit = scaleOut(animationSpec = spring(stiffness = Spring.StiffnessMedium)) + fadeOut(),
+        exit = if (reducedMotion) ExitTransition.None else scaleOut(animationSpec = spring(stiffness = Spring.StiffnessMedium)) + fadeOut(),
         modifier = modifier
     ) {
         SmallFloatingActionButton(
@@ -404,9 +372,10 @@ fun AnimatedBookmarkIconButton(
 ) {
     val semantic = LocalSemanticColors.current
     val haptics = LocalHapticFeedback.current
+    val reducedMotion = LocalReducedMotion.current
     val scale by animateFloatAsState(
         targetValue = if (isBookmarked) 1.08f else 1f,
-        animationSpec = spring(
+        animationSpec = if (reducedMotion) snap() else spring(
             dampingRatio = UnimalMotion.SpatialFastDamping,
             stiffness = UnimalMotion.SpatialFastStiffness
         ),
@@ -444,7 +413,7 @@ fun StatusBadge(
     Surface(
         color = containerColor,
         contentColor = contentColor,
-        shape = RoundedCornerShape(6.dp),
+        shape = MaterialTheme.shapes.extraSmall,
         modifier = modifier
     ) {
         Row(
@@ -487,7 +456,8 @@ fun SectionHeader(
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
-                overflow = TextOverflow.Ellipsis
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.semantics { heading() }
             )
             if (!subtitle.isNullOrBlank()) {
                 Text(
@@ -498,7 +468,7 @@ fun SectionHeader(
             }
         }
         if (actionLabel != null && onAction != null) {
-            TextButton(onClick = onAction, shape = MaterialTheme.shapes.small) {
+            TextButton(onClick = onAction, shape = MaterialTheme.shapes.small, modifier = Modifier.heightIn(min = 48.dp)) {
                 Text(
                     text = actionLabel,
                     style = MaterialTheme.typography.labelMedium,
@@ -525,7 +495,7 @@ fun SecureWarningBanner(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
+            .clip(MaterialTheme.shapes.large)
             .background(
                 if (isError) MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.55f)
                 else MaterialTheme.colorScheme.surfaceContainerLow
@@ -638,7 +608,7 @@ fun ErrorStateCard(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
+            .clip(MaterialTheme.shapes.large)
             .background(MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.6f))
             .padding(14.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)
@@ -653,7 +623,7 @@ fun ErrorStateCard(
             Text(text = message, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onErrorContainer)
         }
         if (retryLabel != null && onRetry != null) {
-            OutlinedButton(onClick = onRetry, shape = MaterialTheme.shapes.small) { Text(retryLabel) }
+            OutlinedButton(onClick = onRetry, shape = MaterialTheme.shapes.small, modifier = Modifier.heightIn(min = 48.dp)) { Text(retryLabel) }
         }
     }
 }
@@ -666,10 +636,11 @@ fun SyncProgressCard(
     onCancel: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val reducedMotion = LocalReducedMotion.current
     AnimatedVisibility(
         visible = progress.status != SyncStatus.IDLE,
-        enter = expandVertically(spring(dampingRatio = UnimalMotion.SpatialDefaultDamping)) + fadeIn(),
-        exit = shrinkVertically() + fadeOut(),
+        enter = if (reducedMotion) EnterTransition.None else expandVertically(spring(dampingRatio = UnimalMotion.SpatialDefaultDamping)) + fadeIn(),
+        exit = if (reducedMotion) ExitTransition.None else shrinkVertically() + fadeOut(),
         modifier = modifier
     ) {
         val semantic = LocalSemanticColors.current
@@ -735,7 +706,7 @@ fun SyncProgressCard(
                         OutlinedButton(
                             onClick = onPause,
                             shape = MaterialTheme.shapes.small,
-                            modifier = Modifier.testTag("sync_pause_button")
+                            modifier = Modifier.testTag("sync_pause_button").heightIn(min = 48.dp)
                         ) {
                             Icon(UnimalIcons.Pause, contentDescription = null, modifier = Modifier.size(UnimalIconSize.Sm))
                             Spacer(Modifier.width(4.dp))
@@ -745,7 +716,7 @@ fun SyncProgressCard(
                         Button(
                             onClick = onResume,
                             shape = MaterialTheme.shapes.small,
-                            modifier = Modifier.testTag("sync_resume_button")
+                            modifier = Modifier.testTag("sync_resume_button").heightIn(min = 48.dp)
                         ) {
                             Icon(UnimalIcons.Play, contentDescription = null, modifier = Modifier.size(UnimalIconSize.Sm))
                             Spacer(Modifier.width(4.dp))
@@ -755,7 +726,7 @@ fun SyncProgressCard(
                     TextButton(
                         onClick = onCancel,
                         shape = MaterialTheme.shapes.small,
-                        modifier = Modifier.testTag("sync_cancel_button")
+                        modifier = Modifier.testTag("sync_cancel_button").heightIn(min = 48.dp)
                     ) {
                         Icon(UnimalIcons.Stop, contentDescription = null, modifier = Modifier.size(UnimalIconSize.Sm))
                         Spacer(Modifier.width(4.dp))
@@ -780,9 +751,10 @@ fun RamaRecordCard(
     val semantic = LocalSemanticColors.current
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
+    val reducedMotion = LocalReducedMotion.current
     val alpha by animateFloatAsState(
         targetValue = if (isPressed) 0.65f else 1f,
-        animationSpec = spring(stiffness = UnimalMotion.SpatialFastStiffness),
+        animationSpec = if (reducedMotion) snap() else spring(stiffness = UnimalMotion.SpatialFastStiffness),
         label = "rec_alpha"
     )
 
@@ -827,11 +799,13 @@ fun RamaRecordCard(
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     if (record.tier == AttachmentTier.FULL_PDF) {
+                        val pdfFullLabel = stringResource(R.string.rama_pdf_full_available)
                         Box(
                             modifier = Modifier
                                 .size(6.dp)
                                 .clip(CircleShape)
                                 .background(semantic.success)
+                                .semantics { contentDescription = pdfFullLabel }
                         )
                     }
                     Text(
@@ -981,7 +955,7 @@ fun AttachmentRow(
                 ) {
                     Icon(
                         imageVector = Icons.Outlined.Summarize,
-                        contentDescription = "Ringkas dokumen ini",
+                        contentDescription = stringResource(R.string.cd_summarize_doc),
                         tint = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.size(19.dp)
                     )
@@ -996,7 +970,7 @@ fun AttachmentRow(
                 ) {
                     Icon(
                         imageVector = UnimalIcons.Close,
-                        contentDescription = "Batalkan unduhan",
+                        contentDescription = stringResource(R.string.cd_cancel_download),
                         tint = MaterialTheme.colorScheme.error,
                         modifier = Modifier.size(UnimalIconSize.Md)
                     )
@@ -1015,7 +989,7 @@ fun AttachmentRow(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(bottom = 10.dp)
-                    .clip(RoundedCornerShape(10.dp))
+                    .clip(MaterialTheme.shapes.medium)
                     .background(MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.65f))
                     .padding(horizontal = 10.dp, vertical = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -1075,14 +1049,14 @@ fun ConfirmationDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        shape = RoundedCornerShape(20.dp),
+        shape = MaterialTheme.shapes.extraLarge,
         title = { Text(title, style = MaterialTheme.typography.titleLarge) },
         text = { Text(body, style = MaterialTheme.typography.bodyMedium) },
         confirmButton = {
             Button(
                 onClick = onConfirm,
                 shape = MaterialTheme.shapes.small,
-                modifier = Modifier.testTag("dialog_confirm_button")
+                modifier = Modifier.testTag("dialog_confirm_button").heightIn(min = 48.dp)
             ) {
                 Text(confirmLabel)
             }
@@ -1091,10 +1065,52 @@ fun ConfirmationDialog(
             TextButton(
                 onClick = onDismiss,
                 shape = MaterialTheme.shapes.small,
-                modifier = Modifier.testTag("dialog_cancel_button")
+                modifier = Modifier.testTag("dialog_cancel_button").heightIn(min = 48.dp)
             ) {
                 Text(dismissLabel)
             }
         }
     )
+}
+
+/**
+ * Scroll state yang bertahan melewati rotasi dan process-death lewat
+ * SaveableStateRegistry (Fase 1 audit U-01): posisi gulir layar tidak lagi
+ * reset hanya karena layar diputar atau proses dibunuh sistem.
+ */
+@Composable
+fun rememberSaveableScrollState(initial: Int = 0): ScrollState =
+    rememberSaveable(saver = ScrollState.Saver) { ScrollState(initial) }
+
+/**
+ * Gulir-ke-field-aktif untuk semua formulir alat (bukti rollout X13/Fase 1):
+ * setiap field yang menerima fokus dibawa ke tampilan lewat
+ * BringIntoViewRequester sehingga field aktif tidak tertutup keyboard atau
+ * terpotong di luar viewport kontainer gulir (LazyColumn/Column scroll).
+ * Tanpa efek samping lain — aman dipasang pada setiap TextField formulir.
+ */
+@Composable
+fun Modifier.bringFieldIntoViewOnFocus(): Modifier {
+    val bringIntoViewRequester = remember { BringIntoViewRequester() }
+    val scope = rememberCoroutineScope()
+    return this
+        .bringIntoViewRequester(bringIntoViewRequester)
+        .onFocusChanged { state ->
+            if (state.isFocused) {
+                scope.launch { runCatching { bringIntoViewRequester.bringIntoView() } }
+            }
+        }
+}
+
+/**
+ * Autofocus field pertama formulir alat + gulir-ke-field-aktif: meminta fokus
+ * sekali saat field pertama kali terkomposisi, lalu berlaku sama seperti
+ * [bringFieldIntoViewOnFocus] untuk pemindahan fokus berikutnya. Pola sama
+ * dengan autofocus SampleSize (batch awal Fase 1), kini generik untuk semua
+ * formulir alat — [requester] dideklarasikan pemanggil via `remember`.
+ */
+@Composable
+fun Modifier.autoFocusFieldOnShow(requester: FocusRequester): Modifier {
+    LaunchedEffect(Unit) { runCatching { requester.requestFocus() } }
+    return this.focusRequester(requester).bringFieldIntoViewOnFocus()
 }

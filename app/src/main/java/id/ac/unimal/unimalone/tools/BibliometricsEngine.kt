@@ -11,14 +11,14 @@ package id.ac.unimal.unimalone.tools
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import okhttp3.OkHttpClient
+import id.ac.unimal.unimalone.network.HttpClientFactory
+import id.ac.unimal.unimalone.network.readBoundedUtf8
 import okhttp3.Request
 import org.json.JSONArray
 import org.json.JSONObject
 import java.net.URLEncoder
 import java.util.Calendar
 import java.util.Locale
-import java.util.concurrent.TimeUnit
 import kotlin.math.ln
 import kotlin.math.max
 import kotlin.math.min
@@ -92,10 +92,11 @@ data class VosNetwork(
 
 object BibliometricsEngine {
 
-    private val client = OkHttpClient.Builder()
-        .connectTimeout(15, TimeUnit.SECONDS)
-        .readTimeout(25, TimeUnit.SECONDS)
-        .build()
+    private const val MAX_RESPONSE_BYTES = 4L * 1024L * 1024L
+
+    private val client = HttpClientFactory().createPublicHttpsClient(
+        connectTimeoutSec = 15, readTimeoutSec = 25, callTimeoutSec = null
+    )
 
     private fun enc(s: String): String = URLEncoder.encode(s, "UTF-8")
 
@@ -505,7 +506,7 @@ object BibliometricsEngine {
             if (!resp.isSuccessful) {
                 error("OpenAlex HTTP ${resp.code}: gagal memuat data (${resp.message}).")
             }
-            val body = resp.body?.string().orEmpty()
+            val body = resp.body?.readBoundedUtf8(MAX_RESPONSE_BYTES).orEmpty()
             return JSONObject(body)
         }
     }

@@ -421,6 +421,20 @@ class AttachmentDownloadManager(
         freed
     }
 
+    /**
+     * A-06.4: bersihkan unduhan yatim - baris yang record induknya sudah terhapus/
+     * tombstone beserta file fisiknya. Dipanggil sekali saat startup (AppContainer)
+     * dan setelah sinkronisasi menghapus record. Mengembalikan jumlah yang dibersihkan.
+     */
+    suspend fun cleanupOrphanedDownloads(): Int = withContext(Dispatchers.IO) {
+        val orphans = database.storageDao().getOrphanedDownloadedFiles()
+        orphans.forEach { row ->
+            runCatching { File(row.localPath).delete() }
+            database.storageDao().deleteDownloadedFile(row.id)
+        }
+        orphans.size
+    }
+
     fun calculateDownloadsBytes(): Long {
         return downloadsDir.listFiles()?.sumOf { it.length() } ?: 0L
     }

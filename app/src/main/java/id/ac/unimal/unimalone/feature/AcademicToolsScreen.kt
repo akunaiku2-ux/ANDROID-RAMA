@@ -14,6 +14,10 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.ContentTransform
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -37,6 +41,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -87,8 +92,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import id.ac.unimal.unimalone.design.rememberSaveableScrollState
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.ui.Alignment
@@ -102,6 +110,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.testTag
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -119,6 +129,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.IconButton
 import id.ac.unimal.unimalone.design.ConfirmationDialog
 import id.ac.unimal.unimalone.design.GroupedHairlineList
+import id.ac.unimal.unimalone.design.LocalReducedMotion
 import id.ac.unimal.unimalone.design.LocalSemanticColors
 import id.ac.unimal.unimalone.design.MinimalFilterPill
 import id.ac.unimal.unimalone.design.SwissSectionLabel
@@ -142,6 +153,9 @@ import id.ac.unimal.unimalone.tools.SampleAssetsLoader
 import id.ac.unimal.unimalone.tools.SampleModeRegistry
 import id.ac.unimal.unimalone.tools.SlrRecord
 import java.util.Locale
+import id.ac.unimal.unimalone.design.bringFieldIntoViewOnFocus
+import id.ac.unimal.unimalone.design.autoFocusFieldOnShow
+import androidx.compose.ui.focus.FocusRequester
 
 private enum class StudentTool(
     val domain: ToolAccentDomain,
@@ -341,7 +355,8 @@ fun AcademicToolsScreen(
     onCalculateTarget: (currentGpa: Double, completedSks: Int, remainingSks: Int, targetGpa: Double) -> Unit,
     onClearDownloads: () -> Unit,
     onClearDiagnostics: () -> Unit,
-    onShowMessage: (String) -> Unit = {}
+    onShowMessage: (String) -> Unit = {},
+    onShowUndoMessage: (String, String, () -> Unit) -> Unit = { _, _, _ -> }
 ) {
     val context = LocalContext.current
     val haptics = LocalHapticFeedback.current
@@ -349,15 +364,17 @@ fun AcademicToolsScreen(
     val apiKeyVault = remember(context) { ApiKeyVault(context) }
     val prefs = remember(context) { context.getSharedPreferences("unimal_tool_hub_v2", Context.MODE_PRIVATE) }
     val aiContextRegistry = remember { ToolAiContextRegistry() }
+    val gpaCourseNameFocusRequester = remember { FocusRequester() }
+    val gpaScenarioFocusRequester = remember { FocusRequester() }
     val app = context.applicationContext as? UnimalOneApplication
     val toolsViewModel: ResearchToolsViewModel? = if (app != null) {
         viewModel(factory = ResearchToolsViewModel.Factory(app.container.researchToolsRepository))
     } else null
 
-    var activeTool by remember { mutableStateOf<StudentTool?>(null) }
-    var searchQuery by remember { mutableStateOf("") }
-    var selectedDomainFilter by remember { mutableStateOf<ToolAccentDomain?>(null) }
-    var showOnlyFavorites by remember { mutableStateOf(false) }
+    var activeTool by rememberSaveable { mutableStateOf<StudentTool?>(null) }
+    var searchQuery by rememberSaveable { mutableStateOf("") }
+    var selectedDomainFilter by rememberSaveable { mutableStateOf<ToolAccentDomain?>(null) }
+    var showOnlyFavorites by rememberSaveable { mutableStateOf(false) }
     var favoriteIds by remember { mutableStateOf(prefs.getStringSet("fav_ids", emptySet()).orEmpty().toSet()) }
     var recentToolNames by remember {
         mutableStateOf(prefs.getString("recent_csv", "").orEmpty().split(',').filter { it.isNotBlank() })
@@ -370,12 +387,23 @@ fun AcademicToolsScreen(
     // Cross-tool data handoff state
     var pendingCitationDraft by remember { mutableStateOf<CitationDraft?>(null) }
     val pendingSlrRecords = remember { mutableStateListOf<SlrRecord>() }
-    var pendingStatsText by remember { mutableStateOf<String?>(null) }
+    var pendingStatsText by rememberSaveable { mutableStateOf<String?>(null) }
+    var statsRawData by rememberSaveable(pendingStatsText) {
+        mutableStateOf(pendingStatsText?.takeIf { it.isNotBlank() } ?: SAMPLE_CSV)
+    }
+    var statsIsSampleActive by rememberSaveable(pendingStatsText) {
+        mutableStateOf(pendingStatsText.isNullOrBlank())
+    }
+    var statsTab by rememberSaveable { mutableIntStateOf(0) }
+    var statsXCol by rememberSaveable { mutableIntStateOf(0) }
+    var statsYCol by rememberSaveable { mutableIntStateOf(1) }
+    val sampleSizeFormState = rememberSaveable(saver = SampleSizeFormState.Saver) { SampleSizeFormState() }
+    val samplingSuiteFormState = rememberSaveable(saver = SamplingSuiteFormState.Saver) { SamplingSuiteFormState() }
 
-    var showAddCourseDialog by remember { mutableStateOf(false) }
-    var showSaveScenarioDialog by remember { mutableStateOf(false) }
-    var showResetConfirm by remember { mutableStateOf(false) }
-    var showClearCacheConfirm by remember { mutableStateOf(false) }
+    var showAddCourseDialog by rememberSaveable { mutableStateOf(false) }
+    var showSaveScenarioDialog by rememberSaveable { mutableStateOf(false) }
+    var showResetConfirm by rememberSaveable { mutableStateOf(false) }
+    var showClearCacheConfirm by rememberSaveable { mutableStateOf(false) }
 
     BackHandler(enabled = activeTool != null) { activeTool = null }
 
@@ -395,9 +423,10 @@ fun AcademicToolsScreen(
 
     val displayedCourses = sampleGpaCourses ?: activeCourses
     val gpaResult = remember(displayedCourses, retakePolicy) { AcademicEngine.calculateGpa(displayedCourses, retakePolicy) }
+    val reducedMotion = LocalReducedMotion.current
     val animatedGpaFraction by animateFloatAsState(
         targetValue = (gpaResult.gpa / 4.0).toFloat().coerceIn(0f, 1f),
-        animationSpec = spring(dampingRatio = UnimalMotion.SpatialDefaultDamping, stiffness = 280f),
+        animationSpec = if (reducedMotion) snap() else spring(dampingRatio = UnimalMotion.SpatialDefaultDamping, stiffness = 280f),
         label = "gpa_bar"
     )
     val fieldColors = TextFieldDefaults.colors(
@@ -516,9 +545,22 @@ fun AcademicToolsScreen(
                     StudentTool.CITATION -> CitationBuilderEnhancedView(pendingCitationDraft, fieldColors, { openTool(StudentTool.SKRIPSI_HELPER) }, onShowMessage)
                     StudentTool.BOOLEAN -> BooleanTranslatorView(fieldColors, onShowMessage)
                     StudentTool.WRITING -> AcademicWritingToolView(fieldColors, onShowMessage)
-                    StudentTool.SAMPLE_SIZE -> SamplingEnhancedSuiteView(fieldColors, onShowMessage)
+                    StudentTool.SAMPLE_SIZE -> SamplingEnhancedSuiteView(samplingSuiteFormState, sampleSizeFormState, fieldColors, onShowMessage)
                     StudentTool.POWER_META -> PowerAndMetaSuiteView(fieldColors, onShowMessage = onShowMessage)
-                    StudentTool.STATS_STUDIO -> StatisticsStudioView(pendingStatsText, fieldColors, onShowMessage)
+                    StudentTool.STATS_STUDIO -> StatisticsStudioView(
+                        rawData = statsRawData,
+                        onRawDataChange = { statsRawData = it },
+                        isSampleActive = statsIsSampleActive,
+                        onIsSampleActiveChange = { statsIsSampleActive = it },
+                        tab = statsTab,
+                        onTabChange = { statsTab = it },
+                        xCol = statsXCol,
+                        onXColChange = { statsXCol = it },
+                        yCol = statsYCol,
+                        onYColChange = { statsYCol = it },
+                        fieldColors = fieldColors,
+                        onShowMessage = onShowMessage
+                    )
                     StudentTool.STATS_QUICK -> DescriptiveStatsToolView(fieldColors, onShowMessage)
                     StudentTool.QUALITATIVE -> QualitativeToolsContent(fieldColors, onShowMessage)
                     StudentTool.QUAL_L1_L8 -> QualitativeL1ToL8View(fieldColors, onShowMessage)
@@ -556,7 +598,16 @@ fun AcademicToolsScreen(
                             sampleRegistry.markSample(StudentTool.GPA.name, false)
                             onLoadScenario(it)
                         },
-                        onDeleteScenario = onDeleteScenario
+                        onDeleteScenario = onDeleteScenario,
+                        onUndoRemoveCourse = { course ->
+                            val curSample = sampleGpaCourses
+                            if (curSample != null) {
+                                sampleGpaCourses = curSample + course
+                            } else {
+                                onAddCourse(course.courseName, course.credits, course.letterGrade, course.semester, course.courseCode)
+                            }
+                        },
+                        onShowUndoMessage = onShowUndoMessage
                     )
                     StudentTool.TARGET_GPA -> TargetGpaSubView(gpaResult, targetEstimate, fieldColors, onCalculateTarget)
                     StudentTool.POMODORO -> PomodoroTimerToolView()
@@ -623,10 +674,13 @@ fun AcademicToolsScreen(
                 }
             } else {
                 Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+                    val reducedMotion = LocalReducedMotion.current
                     AnimatedContent(
                         targetState = activeTool,
                         transitionSpec = {
-                            if (targetState != null && initialState == null) {
+                            if (reducedMotion) {
+                                ContentTransform(EnterTransition.None, ExitTransition.None)
+                            } else if (targetState != null && initialState == null) {
                                 (fadeIn(tween(UnimalMotion.EnterDurationMs)) + slideInHorizontally { it / 8 }) togetherWith fadeOut(tween(UnimalMotion.ExitDurationMs))
                             } else {
                                 fadeIn(tween(UnimalMotion.EnterDurationMs)) togetherWith (fadeOut(tween(UnimalMotion.ExitDurationMs)) + slideOutHorizontally { it / 8 })
@@ -670,15 +724,15 @@ fun AcademicToolsScreen(
     }
 
     if (showApiKeysDialog) {
-        ApiKeysSettingsDialog(apiKeyVault, fieldColors, { showApiKeysDialog = false }, onShowMessage)
+        ApiKeysSettingsDialog(apiKeyVault, fieldColors, { showApiKeysDialog = false }, onShowMessage, onShowUndoMessage)
     }
 
     if (showAddCourseDialog) {
-        var name by remember { mutableStateOf("") }
-        var code by remember { mutableStateOf("") }
-        var sksText by remember { mutableStateOf("3") }
-        var semester by remember { mutableStateOf("Semester 1") }
-        var selectedGrade by remember { mutableStateOf("A") }
+        var name by rememberSaveable { mutableStateOf("") }
+        var code by rememberSaveable { mutableStateOf("") }
+        var sksText by rememberSaveable { mutableStateOf("3") }
+        var semester by rememberSaveable { mutableStateOf("Semester 1") }
+        var selectedGrade by rememberSaveable { mutableStateOf("A") }
         val parsedSks = sksText.trim().toIntOrNull()
         val canSave = name.isNotBlank() && parsedSks != null && parsedSks in 1..24
         AlertDialog(
@@ -687,22 +741,22 @@ fun AcademicToolsScreen(
             shape = RoundedCornerShape(24.dp),
             title = { Text(stringResource(R.string.gpa_add_course)) },
             text = {
-                Column(modifier = Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TextField(value = name, onValueChange = { name = it }, label = { Text(stringResource(R.string.gpa_course_name)) }, singleLine = true, colors = fieldColors, modifier = Modifier.fillMaxWidth())
+                Column(modifier = Modifier.verticalScroll(rememberSaveableScrollState()).imePadding(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TextField(value = name, onValueChange = { name = it }, label = { Text(stringResource(R.string.gpa_course_name)) }, singleLine = true, colors = fieldColors, modifier = Modifier.fillMaxWidth().autoFocusFieldOnShow(gpaCourseNameFocusRequester))
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TextField(value = sksText, onValueChange = { sksText = it }, label = { Text(stringResource(R.string.gpa_sks)) }, singleLine = true, colors = fieldColors, modifier = Modifier.weight(1f))
-                        TextField(value = semester, onValueChange = { semester = it }, label = { Text("Semester") }, singleLine = true, colors = fieldColors, modifier = Modifier.weight(1.4f))
+                        TextField(value = sksText, onValueChange = { sksText = it }, label = { Text(stringResource(R.string.gpa_sks)) }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), isError = parsedSks == null || parsedSks !in 1..24, supportingText = { when { parsedSks == null -> Text(stringResource(R.string.field_must_be_integer)); parsedSks !in 1..24 -> Text(stringResource(R.string.field_must_be_between, 1, 24)) } }, colors = fieldColors, modifier = Modifier.weight(1f).bringFieldIntoViewOnFocus())
+                        TextField(value = semester, onValueChange = { semester = it }, label = { Text(stringResource(R.string.gpa_semester)) }, singleLine = true, colors = fieldColors, modifier = Modifier.weight(1.4f).bringFieldIntoViewOnFocus())
                     }
-                    TextField(value = code, onValueChange = { code = it }, label = { Text(stringResource(R.string.gpa_course_code_hint)) }, singleLine = true, colors = fieldColors, modifier = Modifier.fillMaxWidth())
+                    TextField(value = code, onValueChange = { code = it }, label = { Text(stringResource(R.string.gpa_course_code_hint)) }, singleLine = true, colors = fieldColors, modifier = Modifier.fillMaxWidth().bringFieldIntoViewOnFocus())
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(5.dp), verticalArrangement = Arrangement.spacedBy(5.dp)) {
                         AcademicEngine.defaultGradeScale.keys.forEach { g -> MinimalFilterPill(g, selectedGrade == g, { selectedGrade = g }) }
                     }
                 }
             },
             confirmButton = {
-                Button(enabled = canSave, onClick = { onAddCourse(name.trim(), parsedSks ?: 3, selectedGrade, semester.trim().ifBlank { "Semester 1" }, code.trim()); showAddCourseDialog = false }) { Text(stringResource(R.string.action_save)) }
+                Button(enabled = canSave, onClick = { onAddCourse(name.trim(), parsedSks ?: 3, selectedGrade, semester.trim().ifBlank { "Semester 1" }, code.trim()); showAddCourseDialog = false }, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.action_save)) }
             },
-            dismissButton = { TextButton(onClick = { showAddCourseDialog = false }) { Text(stringResource(R.string.action_cancel)) } }
+            dismissButton = { TextButton(onClick = { showAddCourseDialog = false }, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.action_cancel)) } }
         )
     }
 
@@ -714,9 +768,9 @@ fun AcademicToolsScreen(
             containerColor = MaterialTheme.colorScheme.surfaceContainerLowest,
             shape = RoundedCornerShape(24.dp),
             title = { Text(stringResource(R.string.gpa_save_scenario_title)) },
-            text = { TextField(value = scenarioName, onValueChange = { scenarioName = it }, label = { Text(stringResource(R.string.gpa_scenario_name_label)) }, singleLine = true, colors = fieldColors, modifier = Modifier.fillMaxWidth()) },
-            confirmButton = { Button(enabled = scenarioName.isNotBlank(), onClick = { onSaveScenario(scenarioName.trim()); showSaveScenarioDialog = false }) { Text(stringResource(R.string.action_save)) } },
-            dismissButton = { TextButton(onClick = { showSaveScenarioDialog = false }) { Text(stringResource(R.string.action_cancel)) } }
+            text = { TextField(value = scenarioName, onValueChange = { scenarioName = it }, label = { Text(stringResource(R.string.gpa_scenario_name_label)) }, singleLine = true, colors = fieldColors, modifier = Modifier.fillMaxWidth().autoFocusFieldOnShow(gpaScenarioFocusRequester)) },
+            confirmButton = { Button(enabled = scenarioName.isNotBlank(), onClick = { onSaveScenario(scenarioName.trim()); showSaveScenarioDialog = false }, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.action_save)) } },
+            dismissButton = { TextButton(onClick = { showSaveScenarioDialog = false }, modifier = Modifier.heightIn(min = 48.dp)) { Text(stringResource(R.string.action_cancel)) } }
         )
     }
 
@@ -788,7 +842,7 @@ private fun ToolsHubExpressiveView(
     }
 
     LazyColumn(
-        modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp).testTag("tools_hub_grid"),
+        modifier = Modifier.fillMaxSize().imePadding().padding(horizontal = 16.dp).testTag("tools_hub_grid"),
         contentPadding = PaddingValues(top = 16.dp, bottom = 36.dp),
         verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
@@ -882,13 +936,13 @@ private fun ToolsHubExpressiveView(
                         )
                     },
                     singleLine = true,
-                    shape = RoundedCornerShape(8.dp),
+                    shape = MaterialTheme.shapes.small,
                     colors = fieldColors,
-                    modifier = Modifier.fillMaxWidth().testTag("tools_search_input")
+                    modifier = Modifier.fillMaxWidth().testTag("tools_search_input").bringFieldIntoViewOnFocus()
                 )
 
                 Row(
-                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    modifier = Modifier.fillMaxWidth().horizontalScroll(rememberSaveableScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     MinimalFilterPill(stringResource(R.string.tools_filter_all), selectedDomain == null, { onSelectDomain(null) })
@@ -899,13 +953,13 @@ private fun ToolsHubExpressiveView(
 
                 if (recentTools.isNotEmpty() && q.isBlank() && selectedDomain == null) {
                     Row(
-                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberSaveableScrollState()),
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
                         recentTools.forEach { rt ->
                             Surface(
                                 onClick = { onSelectTool(rt) },
-                                shape = RoundedCornerShape(8.dp),
+                                shape = MaterialTheme.shapes.small,
                                 color = MaterialTheme.colorScheme.surfaceContainerLow,
                                 modifier = Modifier.heightIn(min = 48.dp)
                             ) {
@@ -999,7 +1053,7 @@ private fun BentoHeroToolCard(
 ) {
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(12.dp),
+        shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surfaceContainerLow,
         modifier = modifier
             .heightIn(min = 108.dp)

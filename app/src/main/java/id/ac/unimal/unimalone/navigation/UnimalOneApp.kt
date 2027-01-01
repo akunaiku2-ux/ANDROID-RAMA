@@ -54,7 +54,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.runtime.rememberCoroutineScope
+import kotlinx.coroutines.launch
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalDivider
@@ -66,6 +70,7 @@ import androidx.compose.runtime.ProvidedValue
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -80,7 +85,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigation.NamedNavArgument
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
+import androidx.navigation.navDeepLink
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -88,6 +97,7 @@ import androidx.navigation.compose.rememberNavController
 import com.example.BuildConfig
 import com.example.R
 import id.ac.unimal.unimalone.design.ClampedChromeDensity
+import id.ac.unimal.unimalone.design.LocalReducedMotion
 import id.ac.unimal.unimalone.design.LocalSemanticColors
 import id.ac.unimal.unimalone.design.SecureWarningBanner
 import id.ac.unimal.unimalone.design.UnimalMotion
@@ -111,7 +121,19 @@ import java.util.Locale
 object Routes {
     const val HOME = "home"
     const val RAMA = "rama"
-    const val RAMA_DETAIL = "rama_detail"
+    const val RAMA_DETAIL = "rama_detail/{oaiId}"
+    const val RAMA_DETAIL_ARG = "oaiId"
+
+    fun ramaDetail(oaiId: String): String =
+        "rama_detail/" + android.net.Uri.encode(oaiId)
+
+    val ramaDetailArguments: List<NamedNavArgument> = listOf(
+        navArgument(RAMA_DETAIL_ARG) { type = NavType.StringType }
+    )
+
+    val ramaDetailDeepLinks = listOf(
+        navDeepLink { uriPattern = "unimalone://rama/{oaiId}" }
+    )
     const val PORTAL = "portal"
     const val TOOLS = "tools"
     const val AI_ASSISTANT = "ai_assistant"
@@ -138,7 +160,7 @@ private val topLevelRouteSet = topDestinations.map { it.route }.toSet()
 @Composable
 fun UnimalOneApp(
     viewModel: UnimalViewModel,
-    onRequestBiometricUnlock: (() -> Unit) -> Unit
+    onRequestBiometricUnlock: ((onSuccess: () -> Unit, onFailure: (String) -> Unit) -> Unit)
 ) {
     val loadedSettings by viewModel.settingsOrNull.collectAsStateWithLifecycle()
     val syncState by viewModel.syncState.collectAsStateWithLifecycle()
@@ -196,9 +218,10 @@ fun UnimalOneApp(
         return
     }
 
-    var lockInitialized by remember { mutableStateOf(false) }
+    var lockInitialized by rememberSaveable { mutableStateOf(false) }
     var isAppUnlocked by remember { mutableStateOf(!settings.appLockEnabled) }
-    var showAccountsSheet by remember { mutableStateOf(false) }
+    var lockErrorMessage by remember { mutableStateOf<String?>(null) }
+    var showAccountsSheet by rememberSaveable { mutableStateOf(false) }
     var accountsInitialService by remember { mutableStateOf(AccountService.PORTAL) }
 
     if (!lockInitialized) {
@@ -244,7 +267,8 @@ fun UnimalOneApp(
         UnimalOneTheme(
             themeMode = settings.themeMode,
             colorPalette = settings.colorPalette,
-            dynamicColor = settings.dynamicColorEnabled
+            dynamicColor = settings.dynamicColorEnabled,
+            highContrast = settings.highContrastEnabled
         ) {
             val semantic = LocalSemanticColors.current
 
@@ -292,10 +316,32 @@ fun UnimalOneApp(
                             modifier = Modifier.size(UnimalIconSize.Md)
                         )
                         Text(stringResource(R.string.settings_lock_title), style = MaterialTheme.typography.headlineSmall)
+                        Text(
+                            stringResource(R.string.settings_lock_desc),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(horizontal = 12.dp)
+                        )
+                        if (lockErrorMessage != null) {
+                            Text(
+                                lockErrorMessage.orEmpty(),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.error,
+                                modifier = Modifier
+                                    .padding(horizontal = 12.dp)
+                                    .testTag("biometric_lock_error")
+                            )
+                        }
                         Button(
-                            onClick = { onRequestBiometricUnlock { isAppUnlocked = true } },
+                            onClick = {
+                                lockErrorMessage = null
+                                onRequestBiometricUnlock(
+                                    { isAppUnlocked = true },
+                                    { message -> lockErrorMessage = message }
+                                )
+                            },
                             shape = MaterialTheme.shapes.medium,
-                            modifier = Modifier.testTag("biometric_unlock_button")
+                            modifier = Modifier.testTag("biometric_unlock_button").heightIn(min = 48.dp)
                         ) {
                             Text(stringResource(R.string.settings_lock_unlock))
                         }
@@ -318,6 +364,7 @@ fun UnimalOneApp(
             val currentRoute = navBackStackEntry?.destination?.route ?: Routes.HOME
             val showChrome = currentRoute in topLevelRouteSet
             val snackbarHostState = remember { SnackbarHostState() }
+            val appScope = rememberCoroutineScope()
 
             fun navigateTopLevel(route: String) {
                 navController.navigate(route) {
@@ -495,6 +542,9 @@ fun UnimalOneApp(
                                 )
                             }
 
+                            val reducedMotion = LocalReducedMotion.current
+                            val enterDurationMs = if (reducedMotion) 0 else UnimalMotion.EnterDurationMs
+                            val exitDurationMs = if (reducedMotion) 0 else UnimalMotion.ExitDurationMs
                             NavHost(
                                 navController = navController,
                                 startDestination = Routes.HOME,
@@ -503,50 +553,50 @@ fun UnimalOneApp(
                                     val fromTop = initialState.destination.route in topLevelRouteSet
                                     val toTop = targetState.destination.route in topLevelRouteSet
                                     if (fromTop && toTop) {
-                                        fadeIn(tween(UnimalMotion.EnterDurationMs))
+                                        fadeIn(tween(enterDurationMs))
                                     } else {
                                         slideInHorizontally(
                                             initialOffsetX = { (it * 0.16f).toInt() },
-                                            animationSpec = tween(UnimalMotion.EnterDurationMs)
-                                        ) + fadeIn(tween(UnimalMotion.EnterDurationMs))
+                                            animationSpec = tween(enterDurationMs)
+                                        ) + fadeIn(tween(enterDurationMs))
                                     }
                                 },
                                 exitTransition = {
                                     val fromTop = initialState.destination.route in topLevelRouteSet
                                     val toTop = targetState.destination.route in topLevelRouteSet
                                     if (fromTop && toTop) {
-                                        fadeOut(tween(UnimalMotion.ExitDurationMs))
+                                        fadeOut(tween(exitDurationMs))
                                     } else {
                                         slideOutHorizontally(
                                             targetOffsetX = { -(it * 0.08f).toInt() },
-                                            animationSpec = tween(UnimalMotion.ExitDurationMs)
-                                        ) + fadeOut(tween(UnimalMotion.ExitDurationMs))
+                                            animationSpec = tween(exitDurationMs)
+                                        ) + fadeOut(tween(exitDurationMs))
                                     }
                                 },
                                 popEnterTransition = {
                                     val fromTop = initialState.destination.route in topLevelRouteSet
                                     val toTop = targetState.destination.route in topLevelRouteSet
                                     if (fromTop && toTop) {
-                                        fadeIn(tween(UnimalMotion.EnterDurationMs))
+                                        fadeIn(tween(enterDurationMs))
                                     } else {
                                         slideInHorizontally(
                                             initialOffsetX = { -(it * 0.08f).toInt() },
-                                            animationSpec = tween(UnimalMotion.EnterDurationMs)
-                                        ) + fadeIn(tween(UnimalMotion.EnterDurationMs))
+                                            animationSpec = tween(enterDurationMs)
+                                        ) + fadeIn(tween(enterDurationMs))
                                     }
                                 },
                                 popExitTransition = {
                                     val fromTop = initialState.destination.route in topLevelRouteSet
                                     val toTop = targetState.destination.route in topLevelRouteSet
                                     if (fromTop && toTop) {
-                                        fadeOut(tween(UnimalMotion.ExitDurationMs))
+                                        fadeOut(tween(exitDurationMs))
                                     } else {
                                         slideOutHorizontally(
                                             targetOffsetX = { (it * 0.16f).toInt() },
-                                            animationSpec = tween(UnimalMotion.ExitDurationMs)
-                                        ) + fadeOut(tween(UnimalMotion.ExitDurationMs)) + scaleOut(
+                                            animationSpec = tween(exitDurationMs)
+                                        ) + fadeOut(tween(exitDurationMs)) + scaleOut(
                                             targetScale = 0.98f,
-                                            animationSpec = tween(UnimalMotion.ExitDurationMs)
+                                            animationSpec = tween(exitDurationMs)
                                         )
                                     }
                                 }
@@ -668,7 +718,7 @@ fun UnimalOneApp(
                                             onLoadMore = { viewModel.loadMoreSearchResults() },
                                             onRecordClick = { rec ->
                                                 viewModel.selectRecord(rec)
-                                                navController.navigate(Routes.RAMA_DETAIL)
+                                                navController.navigate(Routes.ramaDetail(rec.oaiIdentifier))
                                             },
                                             onToggleBookmark = { viewModel.toggleBookmark(it) },
                                             onStartSync = { viewModel.startRamaSync(it) },
@@ -685,8 +735,18 @@ fun UnimalOneApp(
                                     }
                                 }
 
-                                composable(Routes.RAMA_DETAIL) {
-                                    val record = selectedRecord
+                                composable(
+                                    route = Routes.RAMA_DETAIL,
+                                    arguments = Routes.ramaDetailArguments,
+                                    deepLinks = Routes.ramaDetailDeepLinks
+                                ) { entry ->
+                                    val oaiId = entry.arguments?.getString(Routes.RAMA_DETAIL_ARG).orEmpty()
+                                    val record = selectedRecord?.takeIf { it.oaiIdentifier == oaiId }
+                                    if (record == null && oaiId.isNotBlank()) {
+                                        LaunchedEffect(oaiId) {
+                                            viewModel.restoreRecordByOaiId(oaiId)
+                                        }
+                                    }
                                     if (record != null) {
                                         RamaDetailScreen(
                                             record = record,
@@ -702,6 +762,9 @@ fun UnimalOneApp(
                                             onAdvisorClick = { viewModel.loadAdvisorProfile(it) },
                                             onAdvisorRecordClick = { related ->
                                                 viewModel.selectRecord(related)
+                                                navController.navigate(Routes.ramaDetail(related.oaiIdentifier)) {
+                                                    launchSingleTop = true
+                                                }
                                             },
                                             onDownloadOrOpen = { att -> viewModel.downloadOrOpenAttachment(record.oaiIdentifier, att) },
                                             onCancelDownload = { url -> viewModel.cancelAttachmentDownload(url) },
@@ -717,8 +780,23 @@ fun UnimalOneApp(
                                             onReconnectRama = { viewModel.signInRama() }
                                         )
                                     } else {
-                                        LaunchedEffect(Unit) {
-                                            navController.popBackStack()
+                                        Surface(modifier = Modifier.fillMaxSize()) {
+                                            Box(
+                                                modifier = Modifier.fillMaxSize(),
+                                                contentAlignment = Alignment.Center
+                                            ) {
+                                                Column(
+                                                    horizontalAlignment = Alignment.CenterHorizontally,
+                                                    verticalArrangement = Arrangement.spacedBy(12.dp)
+                                                ) {
+                                                    CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+                                                    Text(
+                                                        text = stringResource(R.string.rama_detail_loading),
+                                                        style = MaterialTheme.typography.bodyMedium,
+                                                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                                                    )
+                                                }
+                                            }
                                         }
                                     }
                                 }
@@ -777,7 +855,17 @@ fun UnimalOneApp(
                                         },
                                         onClearDownloads = { viewModel.clearDownloadedCache() },
                                         onClearDiagnostics = { viewModel.clearDiagnostics() },
-                                        onShowMessage = { viewModel.showMessage(it) }
+                                        onShowMessage = { viewModel.showMessage(it) },
+                                        onShowUndoMessage = { msg, actionLabel, undo ->
+                                            appScope.launch {
+                                                val result = snackbarHostState.showSnackbar(
+                                                    message = msg,
+                                                    actionLabel = actionLabel,
+                                                    duration = SnackbarDuration.Long
+                                                )
+                                                if (result == SnackbarResult.ActionPerformed) undo()
+                                            }
+                                        }
                                     )
                                 }
 
@@ -812,6 +900,7 @@ fun UnimalOneApp(
                                         onThemeChange = { viewModel.setThemeMode(it) },
                                         onColorPaletteChange = { viewModel.setColorPalette(it) },
                                         onDynamicColorChange = { viewModel.setDynamicColor(it) },
+                                        onHighContrastChange = { viewModel.setHighContrast(it) },
                                         onLanguageChange = { viewModel.setLanguage(it) },
                                         onAppLockChange = { viewModel.setAppLock(it) },
                                         onFlagSecureChange = { viewModel.setFlagSecure(it) },

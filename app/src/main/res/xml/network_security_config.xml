@@ -13,7 +13,10 @@
             <certificates src="system" />
         </trust-anchors>
     </base-config>
-    <!-- Narrow exception ONLY for Portal Akademik when HTTPS fails AND user grants explicit consent in-app -->
+    <!-- Narrow exception ONLY for Portal Akademik. Consent HTTP ditegakkan interceptor aplikasi
+         (SecurityPolicyInterceptor mode CAMPUS, satu-satunya jalur HTTP app); XML statis tidak bisa
+         membaca flag consent runtime, jadi pengecualian OS dipersempit ke host portal saja dan
+         semua host lain tetap cleartext=false di level OS. -->
     <domain-config cleartextTrafficPermitted="true">
         <domain includeSubdomains="false">portal.unimal.ac.id</domain>
     </domain-config>

@@ -61,6 +61,7 @@ import id.ac.unimal.unimalone.rama.RamaNormalizer
 import id.ac.unimal.unimalone.security.AccountService
 import id.ac.unimal.unimalone.security.AccountSummary
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -250,6 +251,7 @@ class UnimalViewModel(application: Application) : AndroidViewModel(application) 
     fun setThemeMode(mode: ThemeMode) { viewModelScope.launch { container.settingsRepository.setThemeMode(mode) } }
     fun setColorPalette(palette: ColorPalette) { viewModelScope.launch { container.settingsRepository.setColorPalette(palette) } }
     fun setDynamicColor(enabled: Boolean) { viewModelScope.launch { container.settingsRepository.setDynamicColor(enabled) } }
+    fun setHighContrast(enabled: Boolean) { viewModelScope.launch { container.settingsRepository.setHighContrast(enabled) } }
     fun setLanguage(lang: AppLanguage) { viewModelScope.launch { container.settingsRepository.setLanguage(lang) } }
     fun setAppLock(enabled: Boolean) { viewModelScope.launch { container.settingsRepository.setAppLock(enabled) } }
     fun setFlagSecure(enabled: Boolean) { viewModelScope.launch { container.settingsRepository.setFlagSecure(enabled) } }
@@ -373,6 +375,21 @@ class UnimalViewModel(application: Application) : AndroidViewModel(application) 
         }
         cm.setPrimaryClip(clip)
         _statusMessage.value = "Password disalin secara privat ke papan klip."
+        // A-05: best-effort clipboard TTL — clear if our password is still the clip content.
+        viewModelScope.launch {
+            delay(60_000L)
+            runCatching {
+                val current = cm.primaryClip
+                val text = current?.getItemAt(0)?.text?.toString()
+                if (text == creds.second) {
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                        cm.clearPrimaryClip()
+                    } else {
+                        cm.setPrimaryClip(ClipData.newPlainText("", ""))
+                    }
+                }
+            }
+        }
     }
 
     fun filterRamaBookmarked() {
@@ -647,6 +664,13 @@ class UnimalViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
+    fun restoreRecordByOaiId(oaiId: String) {
+        if (_selectedRecord.value?.oaiIdentifier == oaiId) return
+        viewModelScope.launch {
+            _selectedRecord.value = container.ramaRepository.getRecordByOaiId(oaiId)
+        }
+    }
+
     fun loadAdvisorProfile(advisorName: String) {
         viewModelScope.launch {
             _advisorRecords.value = container.ramaRepository.getRecordsByAdvisor(advisorName)
@@ -681,6 +705,8 @@ class UnimalViewModel(application: Application) : AndroidViewModel(application) 
         }
         viewModelScope.launch {
             val res = container.ramaRepository.runSync(mode, currentSettings.ramaRateLimitMs)
+            // A-06.4: record yang terhapus/tombstone saat sync meninggalkan file yatim.
+            runCatching { container.downloadManager.cleanupOrphanedDownloads() }
             executeSearch(append = false)
             if (res is AppResult.Failure) {
                 _statusMessage.value = res.error.userMessage
@@ -1035,6 +1061,7 @@ class UnimalViewModel(application: Application) : AndroidViewModel(application) 
     }
 
     fun sendAiPrompt(rawPrompt: String) {
+        // PII mana pun pada prompt TIDAK boleh disimpan (A-07); gate ketat di executeAiRequest + saveTurn.
         val prompt = rawPrompt.trim()
         if (prompt.isEmpty()) return
         if (container.researchAiService.containsBlockedPii(prompt)) {
@@ -1300,6 +1327,25 @@ class UnimalViewModel(application: Application) : AndroidViewModel(application) 
         activeMode: AiMode
     ) {
         val historySnapshot = aiHistory.toList()
+        if (container.researchAiService.containsBlockedPii(hiddenModelPrompt)) {
+            val blockedText = "Hapus data sensitif (NIM, email, atau password) sebelum mengirim."
+            updateAssistantMessage(assistantMsgId) {
+                it.copy(displayText = blockedText, isStreaming = false, isError = true)
+            }
+            _aiState.value = AiUiState.Error(blockedText)
+            return
+        }
+        // A-07: lampiran teks hasil ekstraksi (file picker) dipindai sebelum dikirim;
+        // PdfBytes (PDF biner) tidak dipindai isinya - jalur dokumen pengguna sendiri (mis. ringkasan RAMA).
+        val attachmentText = (attachmentPayload as? AiAttachmentPayload.ExtractedText)?.text
+        if (attachmentText != null && container.researchAiService.containsBlockedPii(attachmentText)) {
+            val blockedText = "Lampiran berisi data sensitif (NIM, email, atau password) dan tidak dikirim."
+            updateAssistantMessage(assistantMsgId) {
+                it.copy(displayText = blockedText, isStreaming = false, isError = true)
+            }
+            _aiState.value = AiUiState.Error(blockedText)
+            return
+        }
         val userContent = container.researchAiService.buildUserContent(hiddenModelPrompt, attachmentPayload)
         try {
             val result = container.researchAiService.generateChatStream(

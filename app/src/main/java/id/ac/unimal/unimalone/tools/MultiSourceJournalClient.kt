@@ -12,12 +12,15 @@ package id.ac.unimal.unimalone.tools
 import android.util.Xml
 import id.ac.unimal.unimalone.core.AppError
 import id.ac.unimal.unimalone.core.AppResult
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
+import id.ac.unimal.unimalone.network.HttpClientFactory
+import id.ac.unimal.unimalone.network.readBoundedBytes
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.json.JSONObject
@@ -27,7 +30,6 @@ import java.io.StringReader
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
 import java.util.Locale
-import java.util.concurrent.TimeUnit
 import kotlin.math.max
 
 enum class JournalSource(
@@ -118,19 +120,13 @@ object MultiSourceJournalClient {
     private var lastS2RequestMs = 0L
 
     private val client: OkHttpClient by lazy {
-        OkHttpClient.Builder()
-            .connectTimeout(12, TimeUnit.SECONDS)
-            .readTimeout(20, TimeUnit.SECONDS)
-            .followRedirects(true)
-            .addInterceptor { chain ->
-                chain.proceed(
-                    chain.request().newBuilder()
-                        .header("User-Agent", USER_AGENT)
-                        .header("Accept", "application/json, application/atom+xml, text/xml;q=0.9, */*;q=0.5")
-                        .build()
-                )
-            }
-            .build()
+        HttpClientFactory().createPublicHttpsClient(
+            connectTimeoutSec = 12,
+            readTimeoutSec = 20,
+            callTimeoutSec = null,
+            userAgent = USER_AGENT,
+            acceptHeader = "application/json, application/atom+xml, text/xml;q=0.9, */*;q=0.5"
+        )
     }
 
     fun buildExternalDeepLinks(query: String): List<DeepLinkPortal> {
@@ -1022,7 +1018,7 @@ object MultiSourceJournalClient {
                 if (!resp.isSuccessful) {
                     return AppResult.Failure(AppError.HttpFailure(resp.code, "Server mengembalikan HTTP ${resp.code}."))
                 }
-                val bytes = resp.body?.bytes() ?: return AppResult.Failure(AppError.XmlParseFailure("Respons kosong."))
+                val bytes = resp.body?.let { readBoundedBytes(it, MAX_BYTES) } ?: return AppResult.Failure(AppError.XmlParseFailure("Respons kosong."))
                 if (bytes.size > MAX_BYTES) return AppResult.Failure(AppError.XmlParseFailure("Respons terlalu besar."))
                 AppResult.Success(parser(String(bytes, Charsets.UTF_8)))
             }
@@ -1031,9 +1027,11 @@ object MultiSourceJournalClient {
         } catch (_: SocketTimeoutException) {
             AppResult.Failure(AppError.ConnectionTimeout("Koneksi habis waktu (timeout)."))
         } catch (e: IOException) {
-            AppResult.Failure(AppError.NetworkUnavailable(e.message ?: "Gagal menghubungi server."))
+            AppResult.Failure(AppError.NetworkUnavailable("Gagal menghubungi server."))
+        } catch (ce: CancellationException) {
+            throw ce
         } catch (e: Exception) {
-            AppResult.Failure(AppError.XmlParseFailure(e.message ?: "Gagal memproses respons API."))
+            AppResult.Failure(AppError.XmlParseFailure("Gagal memproses respons API."))
         }
     }
 }

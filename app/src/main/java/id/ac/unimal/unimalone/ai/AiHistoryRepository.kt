@@ -98,6 +98,9 @@ class AiHistoryRepository(private val database: UnimalDatabase) {
                 sequenceIndex = sequenceStart + 1
             )
         )
+
+        // A-07 retensi: riwayat lokal dibatasi agar data percakapan lama tidak menumpuk tanpa batas.
+        dao.pruneConversations(MAX_CONVERSATIONS)
     }
 
     suspend fun loadConversation(conversationId: String): LoadedAiConversation? {
@@ -172,6 +175,7 @@ class AiHistoryRepository(private val database: UnimalDatabase) {
 
     companion object {
         private const val MAX_MODEL_TEXT_CHARS = 16_000
+        private const val MAX_CONVERSATIONS = 100
 
         fun encodeSources(sources: List<GroundingSource>): String {
             if (sources.isEmpty()) return "[]"
