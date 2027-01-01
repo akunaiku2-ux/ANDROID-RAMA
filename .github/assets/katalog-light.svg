@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="740" viewBox="0 0 960 740" role="img" aria-label="Katalog enam rak. RAMA offline, Portal HTTPS-first, pencarian dan sitasi, alat akademik, pemindai, dan asisten riset penjaga NIM.">
+  <title>Enam kartu katalog</title>
+  <desc>Kartu katalog berisi RAMA, Portal Akademik, pencarian dan sitasi, alat akademik, pemindai, dan asisten riset.</desc>
+  <style>
+    .sans { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .ink { fill: #544E42; }
+    .sec { fill: #544E42; fill-opacity: .85; }
+    .acc { fill: #5E9C7F; }
+    .frame { fill: #FCF8F1; stroke: #EADBC6; stroke-width: 1; }
+    .node { fill: #FFFFFF; stroke: #EADBC6; stroke-width: 1; }
+    .rule { stroke: #EADBC6; stroke-width: 1; fill: none; }
+    .wire { stroke: #544E42; stroke-opacity: .55; stroke-width: 1.5; fill: none; }
+    .head { stroke: #544E42; stroke-opacity: .55; stroke-width: 1.5; fill: #544E42; fill-opacity: .55; }
+    .cardlift { animation: lift 5s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    @keyframes lift { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+    .carddot { animation: carddot 5s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    @keyframes carddot { 0%,100% { transform: scale(1); opacity: .75; } 50% { transform: scale(1.35); opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) {
+      .cardlift, .carddot { animation: none !important; }
+      .carddot { visibility: hidden; }
+    }
+  </style>
+
+  <rect x="0.5" y="0.5" width="959" height="739" rx="32" class="frame"/>
+  <text x="64" y="68" class="mono ink" font-size="27" font-weight="700" letter-spacing="2.5">ENAM KARTU KATALOG</text>
+  <text x="64" y="106" class="sans sec" font-size="19">Satu kartu untuk tiap rak di tabel atas</text>
+  <line x1="64" y1="140" x2="896" y2="140" class="rule"/>
+  <g class="cardlift" style="animation-delay:0.0s">
+    <rect x="64" y="168" width="400" height="164" rx="22" style="fill:#E4F0E8" class="node"/>
+    <circle cx="94" cy="196" r="5" class="carddot" style="fill:#5E9C7F;animation-delay:0.0s"/>
+    <text x="428" y="204" text-anchor="end" class="mono sec" font-size="14" letter-spacing="1">01</text>
+    <text x="100" y="240" class="sans ink" font-size="24" font-weight="700">RAMA</text>
+    <text x="100" y="276" class="sans sec" font-size="17">Metadata OAI-PMH 2.0</text>
+    <text x="100" y="304" class="sans sec" font-size="17">tersimpan dan bisa dicari offline</text>
+  </g>
+  <g class="cardlift" style="animation-delay:-0.7s">
+    <rect x="496" y="168" width="400" height="164" rx="22" style="fill:#E1EEF7" class="node"/>
+    <circle cx="526" cy="196" r="5" class="carddot" style="fill:#5B97BC;animation-delay:-0.7s"/>
+    <text x="860" y="204" text-anchor="end" class="mono sec" font-size="14" letter-spacing="1">02</text>
+    <text x="532" y="240" class="sans ink" font-size="24" font-weight="700">Portal Akademik</text>
+    <text x="532" y="276" class="sans sec" font-size="17">Terbuka lewat HTTPS lebih dulu</text>
+    <text x="532" y="304" class="sans sec" font-size="17">HTTP hanya setelah disetujui</text>
+  </g>
+  <g class="cardlift" style="animation-delay:-1.4s">
+    <rect x="64" y="356" width="400" height="164" rx="22" style="fill:#FAF0D7" class="node"/>
+    <circle cx="94" cy="384" r="5" class="carddot" style="fill:#C79A3B;animation-delay:-1.4s"/>
+    <text x="428" y="392" text-anchor="end" class="mono sec" font-size="14" letter-spacing="1">03</text>
+    <text x="100" y="428" class="sans ink" font-size="24" font-weight="700">Pencarian dan Sitasi</text>
+    <text x="100" y="464" class="sans sec" font-size="17">FTS5 berjalan di perangkat</text>
+    <text x="100" y="492" class="sans sec" font-size="17">Ekspor RIS, BibTeX, dan CSV</text>
+  </g>
+  <g class="cardlift" style="animation-delay:-2.0999999999999996s">
+    <rect x="496" y="356" width="400" height="164" rx="22" style="fill:#FBEAD9" class="node"/>
+    <circle cx="526" cy="384" r="5" class="carddot" style="fill:#DE9A6B;animation-delay:-2.0999999999999996s"/>
+    <text x="860" y="392" text-anchor="end" class="mono sec" font-size="14" letter-spacing="1">04</text>
+    <text x="532" y="428" class="sans ink" font-size="24" font-weight="700">Alat Akademik</text>
+    <text x="532" y="464" class="sans sec" font-size="17">IPS, IPK, dan jadwal kuliah</text>
+    <text x="532" y="492" class="sans sec" font-size="17">dengan pengingat kelas</text>
+  </g>
+  <g class="cardlift" style="animation-delay:-2.8s">
+    <rect x="64" y="544" width="400" height="164" rx="22" style="fill:#ECE8F8" class="node"/>
+    <circle cx="94" cy="572" r="5" class="carddot" style="fill:#9B8CD4;animation-delay:-2.8s"/>
+    <text x="428" y="580" text-anchor="end" class="mono sec" font-size="14" letter-spacing="1">05</text>
+    <text x="100" y="616" class="sans ink" font-size="24" font-weight="700">Pemindai</text>
+    <text x="100" y="652" class="sans sec" font-size="17">Barcode dan teks dipindai</text>
+    <text x="100" y="680" class="sans sec" font-size="17">dari kamera atau gambar pilihan</text>
+  </g>
+  <g class="cardlift" style="animation-delay:-3.5s">
+    <rect x="496" y="544" width="400" height="164" rx="22" style="fill:#F9E4EA" class="node"/>
+    <circle cx="526" cy="572" r="5" class="carddot" style="fill:#D4879F;animation-delay:-3.5s"/>
+    <text x="860" y="580" text-anchor="end" class="mono sec" font-size="14" letter-spacing="1">06</text>
+    <text x="532" y="616" class="sans ink" font-size="24" font-weight="700">Asisten Riset</text>
+    <text x="532" y="652" class="sans sec" font-size="17">Hanya data publik</text>
+    <text x="532" y="680" class="sans sec" font-size="17">NIM dan PII ditahan di perangkat</text>
+  </g>
+
+</svg>
