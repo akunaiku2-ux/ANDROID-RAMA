@@ -1202,6 +1202,7 @@
     <string name="rmx_vos_canvas_title_format">VOSviewer (%1$d simpul · %2$d klaster · %3$d relasi)</string>
     <string name="rmx_vos_hint">Pilih file jaringan resmi VOSviewer (.json) untuk menampilkan peta simpul interaktif yang bisa di-zoom dan diekspor ke SVG/PDF/PNG.</string>
     <string name="rmx_export_button">Ekspor</string>
+    <string name="rmx_reset_view">Atur ulang tampilan</string>
     <string name="rmx_canvas_hint">Cubit untuk zoom · Geser untuk pan</string>
     <string name="rama_pdf_full_available">PDF lengkap tersedia</string>
     <string name="error_unexpected_detail">terjadi kesalahan tak terduga</string>

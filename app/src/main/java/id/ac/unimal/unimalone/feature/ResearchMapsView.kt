@@ -38,6 +38,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.RestartAlt
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.material.icons.outlined.FolderOpen
 import androidx.compose.material.icons.outlined.FormatQuote
 import androidx.compose.material.icons.outlined.Search
@@ -561,11 +563,13 @@ private fun InteractiveNetworkCanvas(
     val byId = remember(nodes) { nodes.associateBy { it.id } }
     val maxC = remember(nodes) { max(1, nodes.maxOfOrNull { it.citations } ?: 1) }
     val labelColorArgb = labelColor.toArgb()
-    val labelPaint = remember(labelColorArgb) {
+    val canvasDensity = LocalDensity.current
+    val labelTextSizePx = with(canvasDensity) { (12.dp).toPx() * canvasDensity.fontScale.coerceIn(0.85f, 1.6f) }
+    val labelPaint = remember(labelColorArgb, labelTextSizePx) {
         android.graphics.Paint().apply {
             isAntiAlias = true
             color = labelColorArgb
-            textSize = 22f
+            textSize = labelTextSizePx
             textAlign = android.graphics.Paint.Align.CENTER
         }
     }
@@ -577,6 +581,19 @@ private fun InteractiveNetworkCanvas(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            OutlinedButton(
+                onClick = {
+                    scale = 1f
+                    offsetX = 0f
+                    offsetY = 0f
+                },
+                modifier = Modifier.heightIn(min = 48.dp).testTag("rm_reset_view_button")
+            ) {
+                Icon(Icons.Outlined.RestartAlt, contentDescription = null, modifier = Modifier.size(16.dp))
+                Spacer(Modifier.width(4.dp))
+                Text(stringResource(R.string.rmx_reset_view))
+            }
+            Spacer(Modifier.width(8.dp))
             OutlinedButton(
                 onClick = onExport,
                 modifier = Modifier.heightIn(min = 48.dp).testTag("rm_export_button")
@@ -596,8 +613,8 @@ private fun InteractiveNetworkCanvas(
                 .pointerInput(Unit) {
                     detectTransformGestures { _, pan, zoom, _ ->
                         scale = (scale * zoom).coerceIn(0.8f, 4.0f)
-                        offsetX += pan.x
-                        offsetY += pan.y
+                        offsetX = (offsetX + pan.x).coerceIn(-size.width.toFloat(), size.width.toFloat())
+                        offsetY = (offsetY + pan.y).coerceIn(-size.height.toFloat(), size.height.toFloat())
                     }
                 }
         ) {
