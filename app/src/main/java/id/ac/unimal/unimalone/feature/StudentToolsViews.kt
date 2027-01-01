@@ -57,7 +57,11 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldColors
 import androidx.compose.runtime.Composable
+import android.os.SystemClock
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.ui.res.stringResource
+import com.example.R
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -1293,28 +1297,32 @@ fun PomodoroTimerToolView() {
     )
     var selectedPreset by rememberSaveable { mutableIntStateOf(0) }
     var isBreak by rememberSaveable { mutableStateOf(false) }
-    var remainingSeconds by rememberSaveable { mutableIntStateOf(presets[0].second) }
-    var isRunning by rememberSaveable { mutableStateOf(false) }
+    var pausedRemainingSeconds by rememberSaveable { mutableIntStateOf(presets[0].second) }
+    var endAtMs by rememberSaveable { mutableLongStateOf(0L) }
     var completedSessions by rememberSaveable { mutableIntStateOf(0) }
+    var nowMs by remember { mutableLongStateOf(SystemClock.elapsedRealtime()) }
 
     val totalSeconds = if (isBreak) presets[selectedPreset].third else presets[selectedPreset].second
+    val isRunning = endAtMs > 0L
+    val remainingSeconds = if (isRunning) {
+        (((endAtMs - nowMs + 999L) / 1000L).coerceIn(0L, totalSeconds.toLong())).toInt()
+    } else {
+        pausedRemainingSeconds
+    }
     val progress = (1f - (remainingSeconds.toFloat() / totalSeconds.coerceAtLeast(1))).coerceIn(0f, 1f)
 
-    LaunchedEffect(isRunning, remainingSeconds) {
-        if (isRunning) {
-            if (remainingSeconds > 0) {
-                delay(1000L)
-                remainingSeconds--
-            } else {
-                isRunning = false
-                if (!isBreak) {
-                    completedSessions++
-                    isBreak = true
-                    remainingSeconds = presets[selectedPreset].third
-                } else {
-                    isBreak = false
-                    remainingSeconds = presets[selectedPreset].second
+    LaunchedEffect(endAtMs) {
+        if (endAtMs > 0L) {
+            while (true) {
+                nowMs = SystemClock.elapsedRealtime()
+                if (nowMs >= endAtMs) {
+                    endAtMs = 0L
+                    if (!isBreak) completedSessions++
+                    isBreak = !isBreak
+                    pausedRemainingSeconds = if (isBreak) presets[selectedPreset].third else presets[selectedPreset].second
+                    break
                 }
+                delay(200L)
             }
         }
     }
@@ -1334,13 +1342,13 @@ fun PomodoroTimerToolView() {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             presets.forEachIndexed { idx, preset ->
                 MinimalFilterPill(
-                    label = "${preset.first} mnt",
+                    label = stringResource(R.string.pomodoro_preset_minutes, preset.first),
                     selected = selectedPreset == idx,
                     onClick = {
                         selectedPreset = idx
-                        isRunning = false
+                        endAtMs = 0L
                         isBreak = false
-                        remainingSeconds = preset.second
+                        pausedRemainingSeconds = preset.second
                     }
                 )
             }
@@ -1369,7 +1377,7 @@ fun PomodoroTimerToolView() {
             }
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
-                    text = if (isBreak) "Istirahat" else "Fokus Belajar",
+                    text = stringResource(if (isBreak) R.string.pomodoro_break else R.string.pomodoro_focus),
                     style = MaterialTheme.typography.labelLarge,
                     color = ringColor
                 )
@@ -1382,7 +1390,7 @@ fun PomodoroTimerToolView() {
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Text(
-                    text = "$completedSessions sesi selesai",
+                    text = stringResource(R.string.pomodoro_sessions_done, completedSessions),
                     style = MaterialTheme.typography.labelSmall.merge(TabularNumericStyle),
                     color = MaterialTheme.colorScheme.outline
                 )
@@ -1395,18 +1403,26 @@ fun PomodoroTimerToolView() {
         ) {
             IconButton(
                 onClick = {
-                    isRunning = false
-                    remainingSeconds = totalSeconds
+                    endAtMs = 0L
+                    pausedRemainingSeconds = totalSeconds
                 },
                 modifier = Modifier
                     .size(48.dp)
                     .background(MaterialTheme.colorScheme.surfaceContainer, CircleShape)
                     .testTag("pomodoro_reset_button")
             ) {
-                Icon(UnimalIcons.Refresh, contentDescription = "Reset timer", modifier = Modifier.size(UnimalIconSize.Md))
+                Icon(UnimalIcons.Refresh, contentDescription = stringResource(R.string.pomodoro_reset_cd), modifier = Modifier.size(UnimalIconSize.Md))
             }
             Button(
-                onClick = { isRunning = !isRunning },
+                onClick = {
+                    if (isRunning) {
+                        pausedRemainingSeconds = remainingSeconds
+                        endAtMs = 0L
+                    } else {
+                        nowMs = SystemClock.elapsedRealtime()
+                        endAtMs = if (pausedRemainingSeconds > 0) nowMs + pausedRemainingSeconds * 1000L else 0L
+                    }
+                },
                 shape = RoundedCornerShape(24.dp),
                 modifier = Modifier
                     .height(52.dp)
@@ -1418,21 +1434,21 @@ fun PomodoroTimerToolView() {
                     modifier = Modifier.size(UnimalIconSize.Md)
                 )
                 Spacer(Modifier.width(6.dp))
-                Text(if (isRunning) "Jeda" else "Mulai")
+                Text(stringResource(if (isRunning) R.string.pomodoro_pause else R.string.pomodoro_start))
             }
             IconButton(
                 onClick = {
-                    isRunning = false
+                    endAtMs = 0L
                     if (!isBreak) completedSessions++
                     isBreak = !isBreak
-                    remainingSeconds = if (isBreak) presets[selectedPreset].third else presets[selectedPreset].second
+                    pausedRemainingSeconds = if (isBreak) presets[selectedPreset].third else presets[selectedPreset].second
                 },
                 modifier = Modifier
                     .size(48.dp)
                     .background(MaterialTheme.colorScheme.surfaceContainer, CircleShape)
                     .testTag("pomodoro_skip_button")
             ) {
-                Icon(UnimalIcons.SkipNext, contentDescription = "Lewati fase", modifier = Modifier.size(UnimalIconSize.Md))
+                Icon(UnimalIcons.SkipNext, contentDescription = stringResource(R.string.pomodoro_skip_cd), modifier = Modifier.size(UnimalIconSize.Md))
             }
         }
     }
@@ -1453,6 +1469,8 @@ fun DescriptiveStatsToolView(
     val stats = remember(parsedValues) {
         CitationAndStatsUtils.computeStats(parsedValues)
     }
+    val inputInvalid = inputText.isNotBlank() &&
+        inputText.split(Regex("""[\s,;]+""")).any { it.isNotBlank() && it.toDoubleOrNull() == null }
 
     var isSampleActive by rememberSaveable { mutableStateOf(false) }
 
@@ -1502,18 +1520,20 @@ fun DescriptiveStatsToolView(
                     .padding(14.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
-                SectionHeader(title = "Kalkulator Statistik Deskriptif")
+                SectionHeader(title = stringResource(R.string.stats_tool_title))
                 Text(
-                    text = "Masukkan kumpulan angka dipisahkan spasi, koma, titik koma, atau baris baru.",
+                    text = stringResource(R.string.stats_input_hint),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 TextField(
                     value = inputText,
                     onValueChange = { inputText = it },
-                    placeholder = { Text("mis. 78, 82, 85, 90, 82, 76, 88, 91, 79") },
+                    placeholder = { Text(stringResource(R.string.stats_input_placeholder)) },
                     minLines = 3,
                     maxLines = 6,
+                    isError = inputInvalid,
+                    supportingText = { if (inputInvalid) Text(stringResource(R.string.field_must_be_number)) },
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Text),
                     shape = RoundedCornerShape(12.dp),
                     colors = fieldColors,
@@ -1537,27 +1557,27 @@ fun DescriptiveStatsToolView(
 
             item(key = "stats_result") {
                 val rows = buildList {
-                    add("Jumlah data (n)" to stats.count.toString())
-                    add("Total (Σx)" to CitationAndStatsUtils.formatStatNumber(stats.sum))
-                    add("Rata-rata (Mean)" to CitationAndStatsUtils.formatStatNumber(stats.mean))
-                    add("Nilai tengah (Median)" to CitationAndStatsUtils.formatStatNumber(stats.median))
+                    add(stringResource(R.string.stats_row_count) to stats.count.toString())
+                    add(stringResource(R.string.stats_row_sum) to CitationAndStatsUtils.formatStatNumber(stats.sum))
+                    add(stringResource(R.string.stats_row_mean) to CitationAndStatsUtils.formatStatNumber(stats.mean))
+                    add(stringResource(R.string.stats_row_median) to CitationAndStatsUtils.formatStatNumber(stats.median))
                     add(
-                        "Modus" to if (stats.modes.isEmpty()) "Tidak ada"
+                        stringResource(R.string.stats_row_mode) to if (stats.modes.isEmpty()) stringResource(R.string.stats_mode_none)
                         else stats.modes.joinToString(", ") { CitationAndStatsUtils.formatStatNumber(it) }
                     )
-                    add("Minimum" to CitationAndStatsUtils.formatStatNumber(stats.min))
-                    add("Maksimum" to CitationAndStatsUtils.formatStatNumber(stats.max))
-                    add("Rentang (Range)" to CitationAndStatsUtils.formatStatNumber(stats.range))
-                    add("Kuartil 1 (Q1)" to CitationAndStatsUtils.formatStatNumber(stats.q1))
-                    add("Kuartil 3 (Q3)" to CitationAndStatsUtils.formatStatNumber(stats.q3))
-                    add("IQR (Q3 − Q1)" to CitationAndStatsUtils.formatStatNumber(stats.iqr))
+                    add(stringResource(R.string.stats_row_min) to CitationAndStatsUtils.formatStatNumber(stats.min))
+                    add(stringResource(R.string.stats_row_max) to CitationAndStatsUtils.formatStatNumber(stats.max))
+                    add(stringResource(R.string.stats_row_range) to CitationAndStatsUtils.formatStatNumber(stats.range))
+                    add(stringResource(R.string.stats_row_q1) to CitationAndStatsUtils.formatStatNumber(stats.q1))
+                    add(stringResource(R.string.stats_row_q3) to CitationAndStatsUtils.formatStatNumber(stats.q3))
+                    add(stringResource(R.string.stats_row_iqr) to CitationAndStatsUtils.formatStatNumber(stats.iqr))
                     stats.sampleVariance?.let {
-                        add("Varians sampel (s²)" to CitationAndStatsUtils.formatStatNumber(it))
+                        add(stringResource(R.string.stats_row_variance) to CitationAndStatsUtils.formatStatNumber(it))
                     }
                     stats.sampleStdDev?.let {
-                        add("Simpangan baku sampel (s)" to CitationAndStatsUtils.formatStatNumber(it))
+                        add(stringResource(R.string.stats_row_std_sample) to CitationAndStatsUtils.formatStatNumber(it))
                     }
-                    add("Simpangan baku populasi (σ)" to CitationAndStatsUtils.formatStatNumber(stats.populationStdDev))
+                    add(stringResource(R.string.stats_row_std_pop) to CitationAndStatsUtils.formatStatNumber(stats.populationStdDev))
                 }
                 Column(
                     modifier = Modifier
@@ -1567,7 +1587,7 @@ fun DescriptiveStatsToolView(
                         .padding(14.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    SectionHeader(title = "Ringkasan Statistik")
+                    SectionHeader(title = stringResource(R.string.stats_summary_title))
                     rows.forEach { (label, value) ->
                         Row(
                             modifier = Modifier.fillMaxWidth().padding(vertical = 3.dp),
@@ -1593,7 +1613,7 @@ fun DescriptiveStatsToolView(
                     OutlinedButton(
                         onClick = {
                             val summary = rows.joinToString("\n") { "${it.first}: ${it.second}" }
-                            copyToClipboard(context, "Hasil statistik", summary, onShowMessage)
+                            copyToClipboard(context, context.getString(R.string.stats_summary_clip_label), summary, onShowMessage)
                         },
                         shape = RoundedCornerShape(12.dp),
                         modifier = Modifier
@@ -1602,7 +1622,7 @@ fun DescriptiveStatsToolView(
                     ) {
                         Icon(Icons.Outlined.ContentCopy, contentDescription = null, modifier = Modifier.size(16.dp))
                         Spacer(Modifier.width(6.dp))
-                        Text("Salin Ringkasan")
+                        Text(stringResource(R.string.stats_copy_summary))
                     }
                 }
             }
