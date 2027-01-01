@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="830" viewBox="0 0 960 830" role="img" aria-label="Kompas riset. Arah jurnal multi-sumber, open data, RSS, dan peta riset mengelilingi jarum kompas.">
+  <title>Kompas riset</title>
+  <desc>Kompas menuju jurnal multi-sumber, open data, RSS, dan peta riset.</desc>
+  <style>
+    .sans { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .ink { fill: #544E42; }
+    .sec { fill: #544E42; fill-opacity: .85; }
+    .acc { fill: #5E9C7F; }
+    .frame { fill: #FCF8F1; stroke: #EADBC6; stroke-width: 1; }
+    .node { fill: #FFFFFF; stroke: #EADBC6; stroke-width: 1; }
+    .rule { stroke: #EADBC6; stroke-width: 1; fill: none; }
+    .wire { stroke: #544E42; stroke-opacity: .55; stroke-width: 1.5; fill: none; }
+    .head { stroke: #544E42; stroke-opacity: .55; stroke-width: 1.5; fill: #544E42; fill-opacity: .55; }
+    .needle { animation: sway 7s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    @keyframes sway { 0%,100% { transform: rotate(-18deg); } 50% { transform: rotate(18deg); } }
+    .tickp { animation: tickp 5s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    @keyframes tickp { 0%,100% { opacity: .45; transform: scale(1); } 50% { opacity: 1; transform: scale(1.3); } }
+    .compcard { animation: complift 6s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    @keyframes complift { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+    @media (prefers-reduced-motion: reduce) {
+      .needle, .tickp, .compcard { animation: none !important; }
+      .tickp { visibility: hidden; }
+    }
+  </style>
+
+  <rect x="0.5" y="0.5" width="959" height="829" rx="32" class="frame"/>
+  <text x="64" y="68" class="mono ink" font-size="27" font-weight="700" letter-spacing="2.5">KOMPAS RISET</text>
+  <text x="64" y="106" class="sans sec" font-size="19">Empat arah untuk mulai membaca</text>
+  <line x1="64" y1="140" x2="896" y2="140" class="rule"/>
+  <circle cx="480" cy="500" r="205" class="node"/>
+  <circle cx="480" cy="500" r="150" class="rule"/>
+  <line x1="480" y1="322" x2="480" y2="304" class="wire"/>
+  <line x1="569" y1="346" x2="578" y2="330" class="wire"/>
+  <line x1="634" y1="411" x2="650" y2="402" class="wire"/>
+  <line x1="658" y1="500" x2="676" y2="500" class="wire"/>
+  <line x1="634" y1="589" x2="650" y2="598" class="wire"/>
+  <line x1="569" y1="654" x2="578" y2="670" class="wire"/>
+  <line x1="480" y1="678" x2="480" y2="696" class="wire"/>
+  <line x1="391" y1="654" x2="382" y2="670" class="wire"/>
+  <line x1="326" y1="589" x2="310" y2="598" class="wire"/>
+  <line x1="302" y1="500" x2="284" y2="500" class="wire"/>
+  <line x1="326" y1="411" x2="310" y2="402" class="wire"/>
+  <line x1="391" y1="346" x2="382" y2="330" class="wire"/>
+  <text x="480" y="272" text-anchor="middle" class="mono tickp" font-size="18" font-weight="700" style="fill:#D4879F;animation-delay:0s">U</text>
+  <text x="712" y="500" text-anchor="middle" class="mono tickp" font-size="18" font-weight="700" style="fill:#5B97BC;animation-delay:-1.2s">T</text>
+  <text x="480" y="738" text-anchor="middle" class="mono tickp" font-size="18" font-weight="700" style="fill:#DE9A6B;animation-delay:-2.4s">S</text>
+  <text x="248" y="500" text-anchor="middle" class="mono tickp" font-size="18" font-weight="700" style="fill:#C79A3B;animation-delay:-3.6s">B</text>
+  <g class="needle">
+    <polygon points="480,332 467,500 480,486 493,500" style="fill:#D4879F"/>
+    <polygon points="480,668 467,500 480,514 493,500" style="fill:#5B97BC"/>
+  </g>
+  <circle cx="480" cy="500" r="13" class="acc"/>
+  <g class="compcard" style="animation-delay:0.0s">
+    <rect x="120" y="180" width="248" height="96" rx="18" style="fill:#E1EEF7" class="node"/>
+    <rect x="136" y="196" width="48" height="48" rx="13" style="fill:#E1EEF7" class="node"/>
+    <g transform="translate(160,220)" stroke="#5B97BC" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="-17" y="-14" width="34" height="28" rx="3"/><line x1="-11" y1="-6" x2="11" y2="-6"/><line x1="-11" y1="1" x2="11" y2="1"/><line x1="-11" y1="8" x2="4" y2="8"/></g>
+    <text x="200" y="224" class="sans ink" font-size="19" font-weight="700">Jurnal</text>
+    <text x="200" y="252" class="sans sec" font-size="15">Multi-sumber sekaligus</text>
+  </g>
+  <g class="compcard" style="animation-delay:-1.5s">
+    <rect x="592" y="180" width="248" height="96" rx="18" style="fill:#E4F0E8" class="node"/>
+    <rect x="608" y="196" width="48" height="48" rx="13" style="fill:#E4F0E8" class="node"/>
+    <g transform="translate(632,220)" stroke="#5E9C7F" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="0" cy="0" r="17"/><ellipse cx="0" cy="0" rx="8" ry="17"/><line x1="-17" y1="0" x2="17" y2="0"/></g>
+    <text x="672" y="224" class="sans ink" font-size="19" font-weight="700">Open Data</text>
+    <text x="672" y="252" class="sans sec" font-size="15">World Bank, BPS, WHO</text>
+  </g>
+  <g class="compcard" style="animation-delay:-3.0s">
+    <rect x="120" y="680" width="248" height="96" rx="18" style="fill:#FAF0D7" class="node"/>
+    <rect x="136" y="696" width="48" height="48" rx="13" style="fill:#FAF0D7" class="node"/>
+    <g transform="translate(160,720)" stroke="#C79A3B" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M-15,13 A21,21 0 0 1 8,-13"/><path d="M-15,4 A12,12 0 0 1 0,-4"/><circle cx="-11" cy="11" r="3.2" fill="#C79A3B" stroke="none"/></g>
+    <text x="200" y="724" class="sans ink" font-size="19" font-weight="700">RSS</text>
+    <text x="200" y="752" class="sans sec" font-size="15">Berita dibaca langsung</text>
+  </g>
+  <g class="compcard" style="animation-delay:-4.5s">
+    <rect x="592" y="680" width="248" height="96" rx="18" style="fill:#FBEAD9" class="node"/>
+    <rect x="608" y="696" width="48" height="48" rx="13" style="fill:#FBEAD9" class="node"/>
+    <g transform="translate(632,720)" stroke="#DE9A6B" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M-17,-12 L-6,-17 L6,-12 L17,-17 L17,12 L6,17 L-6,12 L-17,17 Z"/><path d="M-6,-17 L-6,12"/><path d="M6,-12 L6,17"/></g>
+    <text x="672" y="724" class="sans ink" font-size="19" font-weight="700">Peta Riset</text>
+    <text x="672" y="752" class="sans sec" font-size="15">Jejaring penelitian</text>
+  </g>
+
+</svg>

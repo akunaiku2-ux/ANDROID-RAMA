@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="1040" viewBox="0 0 960 1040" role="img" aria-label="Laci aplikasi dalam bingkai ponsel. RAMA, Portal, Jadwal, IPK, Pindai, Bookmark, Sitasi, dan Asisten.">
+  <title>Laci aplikasi</title>
+  <desc>Delapan jalan pintas aplikasi dalam bingkai ponsel.</desc>
+  <style>
+    .sans { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .ink { fill: #F3EEE3; }
+    .sec { fill: #F3EEE3; fill-opacity: .82; }
+    .acc { fill: #A9D9BC; }
+    .frame { fill: #272D30; stroke: #475358; stroke-width: 1; }
+    .node { fill: #333C40; stroke: #475358; stroke-width: 1; }
+    .rule { stroke: #475358; stroke-width: 1; fill: none; }
+    .wire { stroke: #F3EEE3; stroke-opacity: .55; stroke-width: 1.5; fill: none; }
+    .head { stroke: #F3EEE3; stroke-opacity: .55; stroke-width: 1.5; fill: #F3EEE3; fill-opacity: .55; }
+    .tilep { animation: tilep 5s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    @keyframes tilep { 0%,100% { transform: scale(1); } 50% { transform: scale(1.05); } }
+    .dockdot { animation: dockdot 4.5s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    @keyframes dockdot { 0%,100% { opacity: .55; } 50% { opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) {
+      .tilep, .dockdot { animation: none !important; }
+      .dockdot { visibility: hidden; }
+    }
+  </style>
+
+  <rect x="0.5" y="0.5" width="959" height="1039" rx="32" class="frame"/>
+  <rect x="230" y="40" width="500" height="960" rx="56" class="node"/>
+  <rect x="430" y="62" width="100" height="18" rx="9" style="fill:#475358"/>
+  <text x="268" y="98" class="mono sec" font-size="16" letter-spacing="1">09.41</text>
+  <rect x="650" y="86" width="8" height="12" rx="2" style="fill:#A9D9BC"/>
+  <rect x="664" y="82" width="8" height="16" rx="2" style="fill:#A9D9BC"/>
+  <rect x="678" y="78" width="8" height="20" rx="2" style="fill:#A9D9BC"/>
+  <text x="266" y="156" class="sans ink" font-size="25" font-weight="700">Laci Unimal One</text>
+  <text x="266" y="186" class="sans sec" font-size="16">Delapan jalan pintas</text>
+  <g class="tilep" style="animation-delay:0.0s">
+    <rect x="266" y="216" width="92" height="92" rx="24" style="fill:#2F3D47" class="node"/>
+    <g transform="translate(312,262)" stroke="#A5CDE8" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M-16,-18 L10,-18 L10,20 L-16,20 Z"/><path d="M10,-18 L16,-13 L16,20 L10,20"/><line x1="-9" y1="-8" x2="5" y2="-8"/><line x1="-9" y1="2" x2="5" y2="2"/></g>
+  </g>
+  <text x="312" y="340" text-anchor="middle" class="sans sec" font-size="15">RAMA</text>
+  <g class="tilep" style="animation-delay:-0.6s">
+    <rect x="378" y="216" width="92" height="92" rx="24" style="fill:#33423B" class="node"/>
+    <g transform="translate(424,262)" stroke="#A9D9BC" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="0" cy="0" r="17"/><ellipse cx="0" cy="0" rx="8" ry="17"/><line x1="-17" y1="0" x2="17" y2="0"/></g>
+  </g>
+  <text x="424" y="340" text-anchor="middle" class="sans sec" font-size="15">Portal</text>
+  <g class="tilep" style="animation-delay:-1.2s">
+    <rect x="490" y="216" width="92" height="92" rx="24" style="fill:#453F2E" class="node"/>
+    <g transform="translate(536,262)" stroke="#EBCB8B" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"><rect x="-17" y="-13" width="34" height="30" rx="4"/><line x1="-17" y1="-4" x2="17" y2="-4"/><path d="M-10,-19 L-10,-9"/><path d="M10,-19 L10,-9"/><circle cx="-8" cy="6" r="2" fill="#EBCB8B" stroke="none"/><circle cx="2" cy="6" r="2" fill="#EBCB8B" stroke="none"/></g>
+  </g>
+  <text x="536" y="340" text-anchor="middle" class="sans sec" font-size="15">Jadwal</text>
+  <g class="tilep" style="animation-delay:-1.7999999999999998s">
+    <rect x="602" y="216" width="92" height="92" rx="24" style="fill:#473A30" class="node"/>
+    <g transform="translate(648,262)" stroke="#F2BE9C" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M-17,16 L-17,-16"/><path d="M-17,16 L18,16"/><rect x="-11" y="4" width="7" height="12" fill="#F2BE9C" stroke="none"/><rect x="-1" y="-4" width="7" height="20" fill="#F2BE9C" stroke="none"/><rect x="9" y="-11" width="7" height="27" fill="#F2BE9C" stroke="none"/></g>
+  </g>
+  <text x="648" y="340" text-anchor="middle" class="sans sec" font-size="15">IPK</text>
+  <g class="tilep" style="animation-delay:-2.4s">
+    <rect x="266" y="362" width="92" height="92" rx="24" style="fill:#3B3648" class="node"/>
+    <g transform="translate(312,408)" stroke="#C3B7EC" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M-16,-7 L-16,-16 L-7,-16"/><path d="M7,-16 L16,-16 L16,-7"/><path d="M16,7 L16,16 L7,16"/><path d="M-7,16 L-16,16 L-16,7"/><line x1="-16" y1="0" x2="16" y2="0"/></g>
+  </g>
+  <text x="312" y="486" text-anchor="middle" class="sans sec" font-size="15">Pindai</text>
+  <g class="tilep" style="animation-delay:-3.0s">
+    <rect x="378" y="362" width="92" height="92" rx="24" style="fill:#45333B" class="node"/>
+    <g transform="translate(424,408)" stroke="#EEB3C4" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M-11,-19 L11,-19 L11,19 L0,10 L-11,19 Z" fill="#EEB3C4" stroke="none"/></g>
+  </g>
+  <text x="424" y="486" text-anchor="middle" class="sans sec" font-size="15">Bookmark</text>
+  <g class="tilep" style="animation-delay:-3.5999999999999996s">
+    <rect x="490" y="362" width="92" height="92" rx="24" style="fill:#453F2E" class="node"/>
+    <g transform="translate(536,408)" stroke="#EBCB8B" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M-12,-18 L6,-18 L13,-10 L13,18 L-12,18 Z"/><path d="M6,-18 L6,-10 L13,-10"/><line x1="-7" y1="-4" x2="8" y2="-4"/><line x1="-7" y1="3" x2="8" y2="3"/><line x1="-7" y1="10" x2="3" y2="10"/></g>
+  </g>
+  <text x="536" y="486" text-anchor="middle" class="sans sec" font-size="15">Sitasi</text>
+  <g class="tilep" style="animation-delay:-4.2s">
+    <rect x="602" y="362" width="92" height="92" rx="24" style="fill:#473A30" class="node"/>
+    <g transform="translate(648,408)" stroke="#F2BE9C" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M0,-19 L4,-4 L19,0 L4,4 L0,19 L-4,4 L-19,0 L-4,-4 Z" fill="#F2BE9C" stroke="none"/></g>
+  </g>
+  <text x="648" y="486" text-anchor="middle" class="sans sec" font-size="15">Asisten</text>
+  <rect x="266" y="556" width="428" height="94" rx="28" style="fill:#475358"/>
+  <circle cx="330" cy="603" r="5" class="dockdot" style="fill:#A9D9BC"/>
+  <g transform="translate(330,603)" stroke="#A9D9BC" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M-16,2 L0,-15 L16,2"/><path d="M-11,-2 L-11,16 L11,16 L11,-2"/></g>
+  <g transform="translate(437,603)" stroke="#A5CDE8" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M-16,-18 L10,-18 L10,20 L-16,20 Z"/><path d="M10,-18 L16,-13 L16,20 L10,20"/><line x1="-9" y1="-8" x2="5" y2="-8"/><line x1="-9" y1="2" x2="5" y2="2"/></g>
+  <g transform="translate(544,603)" stroke="#EBCB8B" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="0" cy="0" r="17"/><ellipse cx="0" cy="0" rx="8" ry="17"/><line x1="-17" y1="0" x2="17" y2="0"/></g>
+  <g transform="translate(651,603)" stroke="#F2BE9C" stroke-width="3.5" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="0" cy="-7" r="7"/><path d="M-13,17 A13,13 0 0 1 13,17"/></g>
+
+  <text x="480" y="712" text-anchor="middle" class="mono sec" font-size="14" letter-spacing="1.2">SEMUA JALAN BERANGKAT DARI SINI</text>
+  <rect x="430" y="952" width="100" height="8" rx="4" style="fill:#475358"/>
+</svg>
