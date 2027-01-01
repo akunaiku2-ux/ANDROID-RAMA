@@ -70,6 +70,7 @@ class SettingsRepository(private val context: Context) {
             reminderLeadMinutes = prefs[Keys.REMINDER_LEAD_MINUTES] ?: 15,
             cacheLimitMb = (prefs[Keys.CACHE_LIMIT_MB] ?: 512).coerceIn(256, 4096)
         )
+        }
         // Corrupt DataStore file must degrade to defaults, never crash-loop the app (A-09/A-11).
         // NOTE: catch must stay DOWNSTREAM of map - upstream the flow still emits Preferences.
         .catch { e ->
