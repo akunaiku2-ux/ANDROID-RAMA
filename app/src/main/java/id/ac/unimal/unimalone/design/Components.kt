@@ -70,6 +70,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -79,7 +80,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.relocation.bringIntoViewRequester
+import androidx.compose.foundation.relocation.rememberBringIntoViewRequester
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -1118,7 +1124,6 @@ fun rememberSaveableScrollState(initial: Int = 0): ScrollState =
  * terpotong di luar viewport kontainer gulir (LazyColumn/Column scroll).
  * Tanpa efek samping lain — aman dipasang pada setiap TextField formulir.
  */
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun Modifier.bringFieldIntoViewOnFocus(): Modifier {
     val bringIntoViewRequester = rememberBringIntoViewRequester()
@@ -1139,11 +1144,8 @@ fun Modifier.bringFieldIntoViewOnFocus(): Modifier {
  * dengan autofocus SampleSize (batch awal Fase 1), kini generik untuk semua
  * formulir alat — [requester] dideklarasikan pemanggil via `remember`.
  */
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun Modifier.autoFocusFieldOnShow(requester: FocusRequester): Modifier {
     LaunchedEffect(Unit) { runCatching { requester.requestFocus() } }
     return this.focusRequester(requester).bringFieldIntoViewOnFocus()
 }
-tate(initial: Int = 0): ScrollState =
-    rememberSaveable(saver = ScrollState.Saver) { ScrollState(initial) }
