@@ -142,9 +142,9 @@ class HttpClientFactory(
      * Timeout dalam detik; callTimeoutSec null = tanpa batas panggilan (perilaku lama klien alat).
      */
     fun createPublicHttpsClient(
-        connectTimeoutSec: Int = 20,
-        readTimeoutSec: Int = 35,
-        callTimeoutSec: Int? = 55,
+        connectTimeoutSec: Long = 20L,
+        readTimeoutSec: Long = 35L,
+        callTimeoutSec: Long? = 55L,
         userAgent: String? = null,
         acceptHeader: String? = null
     ): OkHttpClient {
