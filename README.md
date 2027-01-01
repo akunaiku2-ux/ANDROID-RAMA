@@ -19,12 +19,14 @@
 
 ## Ini aplikasi apa
 
-Unimal One ini aplikasi Android pendamping buat mahasiswa Unimal. Isinya data RAMA sama Portal akademik yang udah ditarik, terus disimpan di HP. Pencarian offline ada, bookmark ada, ekspor sitasi ada, hitung IPS/IPK ada, jadwal kuliah sama pengingat kelas juga ada. Jadi gini. WiFi kos lagi mati pas deadline mepet pun, datanya tetap bisa dibuka. Nggak usah nunggu sinyal. Nggak usah ngulang dari nol. Bukanya ya langsung aja.
+Lagi ngerjain skripsi, WiFi kos mati, deadline mepet. Unimal One tetap bisa dibuka. Datanya udah ditarik ke HP duluan.
 
-Soal NIM, nah ini yang paling awak jaga. NIM itu data pribadi. Tak boleh asal keluar HP. Makanya sebelum apa pun dikirim keluar, konfirmasi dulu. Ke layanan AI pun sama. Nggak langsung meluncur cuma karena tombolnya kelihatan meyakinkan.
+Unimal One ini aplikasi Android pendamping buat mahasiswa Unimal. Isinya data RAMA sama Portal akademik. Terus ada pencarian offline, bookmark, ekspor sitasi, hitung IPS/IPK, jadwal kuliah, sama pengingat kelas. Semua jalan dari data yang udah di HP. Nggak usah nunggu sinyal. Nggak usah ngulang dari nol.
+
+Soal NIM, ini yang paling dijaga di sini tuh. NIM itu data pribadi. Emang tak boleh asal keluar HP. Makanya sebelum apa pun dikirim keluar, konfirmasi dulu. Ke layanan AI pun sama. Nggak langsung meluncur cuma karena tombolnya kelihatan meyakinkan.
 
 > [!IMPORTANT]
-> Unimal One ini aplikasi pendamping buat mahasiswa Unimal, tapi bukan aplikasi resmi. Dibuat secara independen. Nggak berafiliasi sama Universitas Malikussaleh atau unit pengelola sistem akademik kampus mana pun. Nggak dikelola mereka, nggak mewakili mereka juga.
+> Unimal One ini aplikasi pendamping buat mahasiswa Unimal. Bukan aplikasi resmi. Dibuat secara independen, nggak berafiliasi sama Universitas Malikussaleh atau unit pengelola sistem akademik kampus mana pun. Nggak dikelola mereka. Nggak mewakili mereka juga.
 
 <p align="center">
   <picture>
@@ -34,9 +36,9 @@ Soal NIM, nah ini yang paling awak jaga. NIM itu data pribadi. Tak boleh asal ke
   </picture>
 </p>
 
-<p align="center"><sub>Gedung kampus Universitas Malikussaleh. Lanjut ke isinya.</sub></p>
+<p align="center"><sub>Gedung kampusnya. Isi RAMA-nya di bawah.</sub></p>
 
-Data RAMA ditariknya pelan-pelan. Halaman per halaman. Nggak sekaligus disikat semua. Kalau di tengah jalan koneksinya putus? Santai. Posisinya udah tercatat lewat datestamp sama `resumptionToken`. Tinggal lanjut dari situ. Nggak perlu ngulang dari halaman pertama. Itu yang bikin palak.
+Data RAMA ditariknya pelan-pelan. Satu-satu, halaman per halaman. Nggak disikat sekaligus. Koneksi putus di tengah? Santai aja. Posisinya tercatat lewat datestamp sama `resumptionToken`. Tinggal lanjut dari situ. Nggak perlu ngulang dari halaman pertama. Palak kali rasanya!
 
 <p align="center">
   <picture>
@@ -46,23 +48,23 @@ Data RAMA ditariknya pelan-pelan. Halaman per halaman. Nggak sekaligus disikat s
   </picture>
 </p>
 
-<p align="center"><sub>Data ditarik satu-satu dari kampus, jatuhnya ke HP. Dicari offline juga bisa.</sub></p>
+<p align="center"><sub>Ditarik pelan-pelan dari kampus, jatuhnya ke HP. Dicari offline? Bisa kali.</sub></p>
 
-Parser XML-nya baca metadata bentuk aliran. Nggak ditampung sekaligus di memori. Kedalaman XML dibatasi sampek 32 level. Prefix `rdf` langsung ditolak, nggak pakai nego. Hasilnya masuk ke tabel `rama_records`, foreign key-nya aktif. Nyarinya lewat `rama_records_fts`, indeks FTS5 `unicode61 remove_diacritics 2`. FTS5 tak ada di HP? FTS4 atau LIKE yang naik jadi cadangan. Detailnya cak tengok di [overview arsitektur](docs/architecture/overview.md), [alur data](docs/architecture/data-flow.md), sama [skema RAMA](docs/data-model/rama-schema.md).
+Parser XML-nya baca metadata bentuk aliran. Nggak ditampung semua di memori, nanti meledak. Kedalamannya dibatasi sampek 32 level. Prefix `rdf`? Langsung ditolak. Nggak pakai nego. Hasilnya masuk ke `rama_records`, foreign key-nya aktif. Nyarinya lewat `rama_records_fts`, indeks FTS5 `unicode61 remove_diacritics 2`. Rupanya FTS5 tak ada di semua HP. FTS4 atau LIKE yang naik jadi cadangan. Detailnya cak tengok di [overview arsitektur](docs/architecture/overview.md), [alur data](docs/architecture/data-flow.md), sama [skema RAMA](docs/data-model/rama-schema.md).
 
 ## Fiturnya ada apa aja
 
-Tabel ini isinya ringkasan fitur, satu baris satu urusan. Kalau kau mau ngecek satu-satu, kodenya ada, tinggal buka. [Catatan rilis v1.0.0](dist/release-notes/v1.0.0.md) juga ada. Nggak ada yang dilebih-lebihkan di sini.
+Tabel ini ringkasan fiturnya. Satu baris satu urusan. Wak, kalau mau ngecek satu-satu, kodenya ada. Tinggal buka aja. [Catatan rilis v1.0.0](dist/release-notes/v1.0.0.md) juga ada. Nggak ada yang dilebih-lebihkan di sini, kan?
 
 | Bagian | Yang dikerjakan | Catatan teknis |
 | --- | --- | --- |
-| RAMA | Metadata OAI-PMH 2.0 diambil dari `uketd_dc`, cadangannya `oai_dc`. Judul, penulis, prodinya dirapikan. `setSpec` didekode dengan benar | Prefix `rdf` ditolak. Checkpointnya pakai datestamp sama `resumptionToken` |
-| Pencarian dan sitasi | Nyarinya di HP pakai FTS5. FTS5 tak tersedia, FTS4 atau LIKE yang jalan. Bookmark disimpan lokal. Sitasi diekspor ke RIS, BibTeX, atau CSV | PDF dibuka pakai `PdfRenderer`. DOCX diekstrak pakai batas ukuran |
-| Portal Akademik | Dibuka lewat HTTPS dulu. HTTP baru jalan kalau udah disetujui. Alamat privat sama loopback ditolak, redirect juga diperiksa | Selector masih `UNVERIFIED_DEFAULT` di `portal_selectors.toml`, impor profil TOML dibatasi 256 KB, Custom Tabs tersedia |
-| Alat akademik | IPS sama IPK dihitung, skenario what-if ada juga. Retake-nya bisa `HIGHEST`, bisa `LATEST`. Jadwal kuliah harus punya jam yang valid, tak bisa ngarang | Pengingat kelas lewat `WorkManager`. HP nyala lagi, `BootRescheduleReceiver` yang ngejadwalin ulang |
-| Pemindai | Barcode sama teks dipindai pakai ML Kit. Motret langsung bisa, dari gambar yang dipilih juga bisa | Kamera ditandai opsional di manifest (`android:required="false"`) |
-| Asisten riset | AI-nya cuma baca data akademik publik. NIM sama PII tak ikut dikirim. Titik. | Firebase AI Logic dengan Google Search Grounding (`gemini-helium`), Deep Thinking (`gemini-4-carbon`, `ThinkingLevel.HIGH`), dan mode cepat (`gemini-3.5-flash-lite`). Tanpa Firestore dan tanpa Firebase Auth |
-| Antarmuka | Dibangun pakai Kotlin sama Jetpack Compose Material 3. Tema Light, Dark, AMOLED ada semua. Bahasa bisa diganti Indonesia Inggris pas aplikasi berjalan | Token visual ada di [DESIGN.md](DESIGN.md) |
+| RAMA | Metadata OAI-PMH 2.0 diambil dari `uketd_dc`, cadangannya `oai_dc`. Judul, penulis, prodinya dirapiin. `setSpec` didekode dengan benar | Prefix `rdf` ditolak. Checkpointnya pakai datestamp sama `resumptionToken` |
+| Pencarian dan sitasi | Nyarinya dari HP aja, pakai FTS5. FTS5 tak tersedia? FTS4 atau LIKE yang jalan. Bookmark disimpan lokal, aman di HP. Ekspor sitasinya bisa ke RIS, BibTeX, CSV | PDF dibuka pakai `PdfRenderer`. DOCX diekstrak pakai batas ukuran |
+| Portal Akademik | Dibuka lewat HTTPS dulu. HTTP? Belakangan, kalau udah disetujui. Alamat privat sama loopback ditolak. Redirect juga diperiksa | Selector masih `UNVERIFIED_DEFAULT` di `portal_selectors.toml`, impor profil TOML dibatasi 256 KB, Custom Tabs tersedia |
+| Alat akademik | IPS sama IPK dihitung. What-if-nya ada juga, buat ngintip skenario. Retake-nya bisa `HIGHEST`, bisa `LATEST`. Jadwal kuliah harus punya jam valid. Tak bisa ngarang jam. | Pengingat kelas lewat `WorkManager`. HP nyala lagi? `BootRescheduleReceiver` yang ngejadwalin ulang. |
+| Pemindai | Barcode sama teks bisa dipindai pakai ML Kit. Motret langsung oke. Pilih gambar juga oke | Kamera ditandai opsional di manifest (`android:required="false"`) |
+| Asisten riset | AI-nya cuma baca data akademik publik. NIM sama PII? Tak ikut. Titik. | Firebase AI Logic dengan Google Search Grounding (`gemini-helium`), Deep Thinking (`gemini-4-carbon`, `ThinkingLevel.HIGH`), dan mode cepat (`gemini-3.5-flash-lite`). Tanpa Firestore dan tanpa Firebase Auth |
+| Antarmuka | Dibangun pakai Kotlin sama Jetpack Compose Material 3. Tema terang, gelap, AMOLED, ada semua. Bahasa bisa diganti Indonesia Inggris pas lagi jalan | Token visual ada di [DESIGN.md](DESIGN.md) |
 
 <p align="center">
   <picture>
@@ -72,7 +74,7 @@ Tabel ini isinya ringkasan fitur, satu baris satu urusan. Kalau kau mau ngecek s
   </picture>
 </p>
 
-<p align="center"><sub>Enam kartu, enam urusan. Lagi nyari yang mana, tunjuk aja.</sub></p>
+<p align="center"><sub>Enam kartu. Enam urusan. Lagi nyari yang mana? Tunjuk aja.</sub></p>
 
 <p align="center">
   <picture>
@@ -82,7 +84,7 @@ Tabel ini isinya ringkasan fitur, satu baris satu urusan. Kalau kau mau ngecek s
   </picture>
 </p>
 
-<p align="center"><sub>Empat jalan buat mulai riset. Jurnal, Open Data, RSS, sama Peta Riset.</sub></p>
+<p align="center"><sub>Empat jalan masuknya di sini. Jurnal, Open Data, RSS, sama Peta Riset.</sub></p>
 
 <p align="center">
   <picture>
@@ -92,11 +94,11 @@ Tabel ini isinya ringkasan fitur, satu baris satu urusan. Kalau kau mau ngecek s
   </picture>
 </p>
 
-<p align="center"><sub>Layar utamanya gini. Delapan pintasan buat urusan harian.</sub></p>
+<p align="center"><sub>Layar depannya gini, wak. Delapan pintasan. Semua yang harian.</sub></p>
 
 ## Soal keamanan dan privasi
 
-Ada dua jalan yang bisa bawa data keluar dari HP. Portal satu. AI satu. Dua-duanya tak bisa langsung jalan. Ada pemeriksaan dulu, ada persetujuan dulu. Belum dijawab, ya belum ngirim apa-apa.
+Ada dua jalan data bisa keluar dari HP. Portal satu. AI satu. Kok bisa langsung jalan? Nggak bisa. Ada pemeriksaannya dulu. Ada persetujuannya dulu. Belum dijawab? Ya belum ngirim apa-apa.
 
 <p align="center">
   <picture>
@@ -106,7 +108,7 @@ Ada dua jalan yang bisa bawa data keluar dari HP. Portal satu. AI satu. Dua-duan
   </picture>
 </p>
 
-Tabel ini nyatet konfigurasi teknisnya sama batas-batasnya. Apa adanya. Nggak ada yang ditambahi.
+Tabel ini nyatet semuanya. Konfigurasi teknis, batas-batasnya sekalian. Apa adanya, nggak ditambahi.
 
 <p align="center">
   <picture>
@@ -116,7 +118,7 @@ Tabel ini nyatet konfigurasi teknisnya sama batas-batasnya. Apa adanya. Nggak ad
   </picture>
 </p>
 
-<p align="center"><sub>Datanya lewat tiga lapis. Atas permintaan, tengah pemeriksaan, bawah disimpan di HP.</sub></p>
+<p align="center"><sub>Tiga lapis. Atas narik data, tengah ngecek izin, bawah nyimpen di HP.</sub></p>
 
 | Hal | Yang tercatat |
 | --- | --- |
@@ -124,14 +126,14 @@ Tabel ini nyatet konfigurasi teknisnya sama batas-batasnya. Apa adanya. Nggak ad
 | Toolchain | Gradle wrapper 9.3.1, AGP 9.1.1, Kotlin 2.4.21, Compose BOM 2026.06.01, Room 2.7.0, OkHttp 4.10.0 |
 | ABI rilis | `arm64-v8a`, diatur lewat `ndk.abiFilters` pada `buildTypes.release` |
 | Identitas aplikasi | `com.aistudio.unimalone.kxrqvn`, namespace `com.example`, `versionName 1.1.0`, `versionCode 2` |
-| Penyimpanan | Room SQLite, FTS5 di depan. FTS5 tak ada, FTS4 atau LIKE yang naik jadi cadangan. DataStore Preferences buat data yang kecil-kecil. Foreign key aktif dari database pertama dibuat |
-| Jaringan | Cleartext global dimatikan total. Pengecualiannya cuma buat `portal.unimal.ac.id`, itu pun sempit. Host-nya pakai allowlist. URL divalidasi sebelum tiap request |
+| Penyimpanan | Room SQLite. FTS5 di depan. Tak ada FTS5? FTS4 atau LIKE yang naik. DataStore Preferences buat data kecil-kecil. Foreign key aktif dari awal database dibuat |
+| Jaringan | Cleartext global mati total. Pengecualiannya cuma buat `portal.unimal.ac.id`. Itu pun sempit banget. Host pakai allowlist. URL dicek dulu sebelum tiap request |
 | Izin manifest | `INTERNET`, `ACCESS_NETWORK_STATE`, `POST_NOTIFICATIONS`, `USE_BIOMETRIC`, `RECEIVE_BOOT_COMPLETED`, `RECORD_AUDIO`, dan `CAMERA` yang bersifat opsional |
-| Proteksi perangkat | `allowBackup="false"`. Database, preferensi, folder unduhan dikecualikan dari backup sama transfer perangkat. API key opsional disimpan di brankas AES-256-GCM pakai Android Keystore. App Lock biometrik ada, `FLAG_SECURE` dinamis ada, log diagnostiknya diredaksi juga |
-| Telemetri | Nggak ada. Telemetri nggak dipasang, analitik pun nggak ada di kode. Catatan akademik tetap di HP. Tak naik ke cloud sama sekali |
+| Proteksi perangkat | `allowBackup="false"`. Database, preferensi, sama folder unduhan nggak ikut backup, nggak ikut pindah perangkat. API key opsional disimpan di brankas AES-256-GCM pakai Android Keystore. App Lock biometrik ada. `FLAG_SECURE` dinamis ada. Log diagnostik diredaksi juga |
+| Telemetri | Kosong. Telemetri nggak dipasang. Analitik nggak ada di kode. Data akademik tetap di HP aja. Nggak naik ke cloud sama sekali |
 | Lisensi | Apache-2.0. Dependensi pihak ketiga dan atribusi data RAMA tercantum di [NOTICE](NOTICE) |
 
-Pengecualian buat `portal.unimal.ac.id` itu pun baru jalan kalau HTTPS gagal dan kau udah ngasih izin. Bukan jalan pintas yang selalu kebuka. Aset yang dilindungi sama ancaman yang dihitung itu udah awak tulis di [privasi](docs/security/privacy.md) sama [threat model](docs/security/threat-model.md).
+Pengecualian buat `portal.unimal.ac.id` itu pun baru jalan kalau HTTPS gagal dan udah dikasih izin. Bukan jalan pintas yang selalu kebuka. Aset yang dilindungi sama ancaman yang dihitung udah ditulis di [privasi](docs/security/privacy.md) sama [threat model](docs/security/threat-model.md).
 
 <p align="center">
   <picture>
@@ -141,18 +143,18 @@ Pengecualian buat `portal.unimal.ac.id` itu pun baru jalan kalau HTTPS gagal dan
   </picture>
 </p>
 
-<p align="center"><sub>Pengingatnya jalan gini. Jam dicatat dulu, HP nyala lagi, dibenerin ulang.</sub></p>
+<p align="center"><sub>Jalannya gini. Jam dicatat, terus dijadwalkan. HP mati nyala lagi pun, dibenerin.</sub></p>
 
 ## Rakit sendiri
 
-Mau rakit sendiri? Silakan. Yang dibutuhin JDK, Android SDK 37, sama `google-services.json` buat task Firebase. Dua perintah di bawah ini udah dicek ke build script sama catatan rilis v1.0.0. Tinggal jalanin aja.
+Mau rakit sendiri? Silakan banget. Yang dibutuhin JDK, Android SDK 37, sama `google-services.json` buat task Firebase. Dua perintah di bawah udah dicek ke build script sama catatan rilis v1.0.0. Tinggal jalanin aja.
 
 ```bash
 ./gradlew :app:testDebugUnitTest
 ./gradlew :app:assembleRelease
 ```
 
-Cemana hasilnya pas validasi v1.0.0? 19 dari 19 unit test lulus. `:app:lintVitalRelease` hijau semua. Build rilis butuh keystore, lewat `KEYSTORE_PATH`, `STORE_PASSWORD`, sama `KEY_PASSWORD`. Tak ada keystore, `:app:packageRelease` langsung gagal. Catatan rilis nyatet APK debug-signed `unimal-one-android-debug-v1.0.0.apk` (27 MB, SHA-256 `e65abd399aa4c33d53ade8f6d82ac13e8481d579344c40cab2e57b40fce811ef`). APK itu tak ada di repo ini. Dan itu bukan rilis produksi yang ditandatangani. Jangan salah kira ya.
+Cemana hasilnya? Pas validasi v1.0.0, 19 dari 19 unit test lulus! `:app:lintVitalRelease` hijau semua. Build rilis butuh keystore. Lewat `KEYSTORE_PATH`, `STORE_PASSWORD`, sama `KEY_PASSWORD`. Keystore tak ada? `packageRelease` langsung gagal. Catatan rilis nyatet APK debug-signed `unimal-one-android-debug-v1.0.0.apk` (27 MB, SHA-256 `e65abd399aa4c33d53ade8f6d82ac13e8481d579344c40cab2e57b40fce811ef`). APK itu tak ada di repo ini. Dan itu bukan rilis produksi yang ditandatangani. Jangan salah kira ya.
 
 <details>
 <summary>Isi direktori</summary>
@@ -178,21 +180,21 @@ dist/release-notes/              catatan rilis
 | Berkas atau variabel | Fungsi |
 | --- | --- |
 | `.env.example` | Contoh konfigurasi untuk Secrets Gradle Plugin. Firebase AI Logic memakai `google-services.json`, bukan `GEMINI_API_KEY` |
-| `app/src/main/assets/portal_selectors.toml` | Profil selector Portal, statusnya `UNVERIFIED_DEFAULT`. Gantinya lewat pemilih berkas. Batas impornya 256 KB |
-| `KEYSTORE_PATH`, `STORE_PASSWORD`, `KEY_PASSWORD` | Buat tanda tangan build rilis. Nilainya tak pernah disimpan di repo |
+| `app/src/main/assets/portal_selectors.toml` | Profil selector Portal. Statusnya `UNVERIFIED_DEFAULT`. Gantinya lewat pemilih berkas. Mau impor? Batasnya 256 KB |
+| `KEYSTORE_PATH`, `STORE_PASSWORD`, `KEY_PASSWORD` | Buat tanda tangan build rilis. Nilainya nggak pernah disimpan di repo |
 | `app/src/main/res/xml/network_security_config.xml` | Cleartext global mati, satu pengecualian sempit untuk `portal.unimal.ac.id` |
 | `app/src/main/res/xml/data_extraction_rules.xml` | Database, shared preferences, `no_backup/`, `datastore/`, dan `downloads/` dikecualikan dari backup cloud dan transfer perangkat |
 
-Alasan tiap izin ditulis satu-satu di `app/src/main/AndroidManifest.xml`. Pemakaian hariannya ada di [panduan Android](docs/user-guide/android.md).
+Alasan tiap izin ditulis satu-satu di `app/src/main/AndroidManifest.xml`. Yang harian-harian boleh tengok [panduan Android](docs/user-guide/android.md).
 
 </details>
 
 <details>
 <summary>Edit bersama agen</summary>
 
-Aturan header lisensi Apache-2.0, catatan dev di berkas sumber, sama isolasi data contoh sintetis itu ada di [AGENTS.md](AGENTS.md). Kalau kau agen yang mau ngedit repo ini, baca dulu [.agents/skills/repo-readme/SKILL.md](.agents/skills/repo-readme/SKILL.md). Fitur berubah atau arsitektur berubah? README sama diagramnya ikut berubah di PR yang sama. Perubahan kecil di kode? Tak usah ngusik README.
+Aturan header lisensi Apache-2.0, catatan dev di berkas sumber, sama isolasi data contoh sintetis ada di [AGENTS.md](AGENTS.md). Ada agen yang mau ngedit repo ini? Baca dulu [.agents/skills/repo-readme/SKILL.md](.agents/skills/repo-readme/SKILL.md). Fitur berubah atau arsitektur berubah? README sama diagramnya ikut berubah di PR yang sama. Perubahan kecil di kode? Tak usah ngusik README.
 
-Workflow [readme-guard.yml](.github/workflows/readme-guard.yml) ngecek XML SVG, batas ukuran, `prefers-reduced-motion`, `transform-box`, tautan relatif, sama markup gambar di dalam `<p>`. Peringatan nadanya cuma saran kok. Nggak ngeblokir apa-apa.
+Workflow [readme-guard.yml](.github/workflows/readme-guard.yml) ngecek XML SVG, batas ukuran, `prefers-reduced-motion`, `transform-box`, tautan relatif, sama markup gambar di dalam `<p>`. Peringatan nadanya cuma saran aja. Nggak ngeblokir apa-apa.
 
 </details>
 
@@ -209,14 +211,16 @@ Atribusi data RAMA. Public metadata fetched directly by the user device from RAM
 
 ## Yang belum beres
 
-Tiga hal ini sampek sekarang masih tak beres di v1.0.0. Awak tulis terbuka aja dari awal. Kalau ditutup-tutupin, payah kali ujungnya, bah.
+Tiga hal ini sampek sekarang masih tak beres di v1.0.0. Ditulis terbuka aja dari awal. Nggak usah ditutup-tutupin.
+
+Payah kali ujungnya, bah.
 
 <details>
 <summary>Rincian yang belum beres</summary>
 
-1. **Selector Portal belum terverifikasi.** Profil bawaannya masih `UNVERIFIED_DEFAULT`. Soalnya sampel HTML habis login belum pernah ada. Bikin data akademik contoh buat nutupin selector yang belum diuji? Nggak. Awak tak mau ngarang data. Yang bisa dipakai sekarang ada empat kok. HTTPS langsung. HTTP dengan persetujuan. Impor profil TOML yang udah divalidasi. Atau Custom Tabs.
-2. **Keystore rilis tak ada di sandbox.** Build produksi yang ditandatangani pun belum pernah dibuat. Yang tercatat di v1.0.0 cuma APK debug-signed. Jangan salah kira itu rilis resmi ya.
-3. **Belum diuji di perangkat fisik.** Validasi v1.0.0 isinya unit test, kompilasi, `lintVitalRelease`, sama verifikasi tanda tangan APK. Segitu aja dulu yang udah jalan. Uji jaringan langsung sama HP ARM64 beneran belum pernah jalan.
+1. **Selector Portal belum terverifikasi.** Profil bawaannya masih `UNVERIFIED_DEFAULT`. Soalnya sampel HTML habis login belum pernah ada. Bikin data contoh buat nutupinnya, terus ngarang selektornya? Nggak lah. Yang bisa dipakai sekarang ada empat kok. HTTPS langsung. HTTP kalau memang perlu dan udah setuju. Impor profil TOML yang udah divalidasi. Atau Custom Tabs.
+2. **Keystore rilis tak ada di sandbox.** Build produksi yang ditandatangani pun belum pernah dibuat. Yang tercatat di v1.0.0 cuma APK debug-signed. Itu bukan rilis resmi ya. Jangan salah kira.
+3. **Belum diuji di perangkat fisik.** Validasi v1.0.0 isinya unit test, kompilasi, `lintVitalRelease`, sama verifikasi tanda tangan APK. Segitu dulu yang udah jalan. Uji jaringan langsung? Belum. HP ARM64 beneran? Belum pernah.
 
 </details>
 
@@ -228,6 +232,6 @@ Tiga hal ini sampek sekarang masih tak beres di v1.0.0. Awak tulis terbuka aja d
   </picture>
 </p>
 
-Udah. Segitu aja isinya. Yang belum beres udah ditulis di atas, tak ada yang disembunyiin. Data yang udah tersimpan tetap bisa dibuka. WiFi mati? Tak masalah.
+Udah, segitu aja. Yang belum beres udah ditulis di atas. Tak ada yang disembunyiin. Datanya udah di HP. WiFi mati? Tak masalah.
 
 [Apache-2.0](LICENSE) · [NOTICE](NOTICE) · [Catatan rilis v1.0.0](dist/release-notes/v1.0.0.md)
