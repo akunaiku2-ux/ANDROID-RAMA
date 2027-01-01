@@ -441,7 +441,7 @@
     <string name="apikeys_subtitle">Terenkripsi lokal via Android Keystore</string>
     <string name="apikeys_intro">Sebagian besar sumber (OpenAlex, Crossref, DOAJ, arXiv, Europe PMC, World Bank, Open-Meteo) aktif tanpa API key. Isi hanya layanan opsional yang Anda miliki.</string>
     <string name="apikeys_saved">Tersimpan: %1$s</string>
-    <string name="apikeys_tap_to_fill">Ketuk untuk mengisi</string>
+    <string name="apikeys_tap_to_fill">Belum terisi</string>
     <string name="apikeys_signup">Daftar</string>
     <string name="apikeys_done">Selesai</string>
     <string name="apikeys_email_label">Email aktif</string>

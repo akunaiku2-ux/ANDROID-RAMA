@@ -61,6 +61,10 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.example.R
 import id.ac.unimal.unimalone.app.ExternalIntentHelper
+import androidx.compose.material.icons.outlined.Edit
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import id.ac.unimal.unimalone.design.ConfirmationDialog
 import id.ac.unimal.unimalone.design.LocalSemanticColors
 import id.ac.unimal.unimalone.security.ApiKeyVault
@@ -78,6 +82,20 @@ fun ApiKeysSettingsDialog(
     val maskedMap = remember { mutableStateMapOf<ExternalApiKey, String>().apply { putAll(vault.getAllMasked()) } }
     var editingKey by remember { mutableStateOf<ExternalApiKey?>(null) }
     var pendingDeleteKey by remember { mutableStateOf<ExternalApiKey?>(null) }
+    val editFocusRequesters = remember { mutableStateMapOf<ExternalApiKey, FocusRequester>() }
+    val deleteFocusRequesters = remember { mutableStateMapOf<ExternalApiKey, FocusRequester>() }
+    var lastEditedKey by remember { mutableStateOf<ExternalApiKey?>(null) }
+    var lastDeletedKey by remember { mutableStateOf<ExternalApiKey?>(null) }
+    LaunchedEffect(editingKey) {
+        if (editingKey == null) {
+            lastEditedKey?.let { runCatching { editFocusRequesters[it]?.requestFocus() } }
+        }
+    }
+    LaunchedEffect(pendingDeleteKey) {
+        if (pendingDeleteKey == null) {
+            lastDeletedKey?.let { runCatching { deleteFocusRequesters[it]?.requestFocus() } }
+        }
+    }
     var draftValue by remember { mutableStateOf("") } // rahasia: sengaja tidak saveable (draft hilang saat rotasi adalah harga yang benar)
 
     AlertDialog(
@@ -122,10 +140,6 @@ fun ApiKeysSettingsDialog(
                             .fillMaxWidth()
                             .clip(RoundedCornerShape(12.dp))
                             .background(MaterialTheme.colorScheme.surfaceContainerLow)
-                            .clickable {
-                                editingKey = entry
-                                draftValue = if (entry.isEmail) vault.getKey(entry).orEmpty() else ""
-                            }
                             .padding(12.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
@@ -152,10 +166,32 @@ fun ApiKeysSettingsDialog(
                                     )
                                 }
                             }
+                            IconButton(
+                                onClick = {
+                                    lastEditedKey = entry
+                                    editingKey = entry
+                                    draftValue = if (entry.isEmail) vault.getKey(entry).orEmpty() else ""
+                                },
+                                modifier = Modifier
+                                    .size(48.dp)
+                                    .focusRequester(editFocusRequesters.getOrPut(entry) { FocusRequester() })
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Outlined.Edit,
+                                    contentDescription = "${stringResource(R.string.action_edit)} ${entry.label}",
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            }
                             if (isSet) {
                                 IconButton(
-                                    onClick = { pendingDeleteKey = entry },
-                                    modifier = Modifier.size(48.dp)
+                                    onClick = {
+                                        lastDeletedKey = entry
+                                        pendingDeleteKey = entry
+                                    },
+                                    modifier = Modifier
+                                        .size(48.dp)
+                                        .focusRequester(deleteFocusRequesters.getOrPut(entry) { FocusRequester() })
                                 ) {
                                     Icon(
                                         imageVector = Icons.Outlined.DeleteOutline,

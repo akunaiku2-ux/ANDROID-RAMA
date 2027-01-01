@@ -70,6 +70,9 @@ import com.example.R
 import id.ac.unimal.unimalone.core.AppConstants
 import id.ac.unimal.unimalone.database.DiagnosticEventEntity
 import id.ac.unimal.unimalone.design.GroupedHairlineList
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import id.ac.unimal.unimalone.design.ConfirmationDialog
 import id.ac.unimal.unimalone.design.LocalSemanticColors
 import id.ac.unimal.unimalone.design.MinimalFilterPill
@@ -111,6 +114,14 @@ fun SettingsScreen(
     val context = LocalContext.current
     var showLicensesDialog by rememberSaveable { mutableStateOf(false) }
     var pendingClearCredentials by remember { mutableStateOf(false) }
+    val clearCredentialsFocusRequester = remember { FocusRequester() }
+    var clearCredentialsClicked by remember { mutableStateOf(false) }
+    LaunchedEffect(pendingClearCredentials) {
+        if (!pendingClearCredentials && clearCredentialsClicked) {
+            runCatching { clearCredentialsFocusRequester.requestFocus() }
+            clearCredentialsClicked = false
+        }
+    }
     var rateLimitSlider by rememberSaveable(settings.ramaRateLimitMs) { mutableFloatStateOf(settings.ramaRateLimitMs.toFloat()) }
     var cacheLimitSlider by rememberSaveable(settings.cacheLimitMb) { mutableFloatStateOf(settings.cacheLimitMb.toFloat()) }
     val isEnglish = settings.language == AppLanguage.ENGLISH
@@ -455,7 +466,11 @@ fun SettingsScreen(
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .clickable(onClick = { pendingClearCredentials = true })
+                            .focusRequester(clearCredentialsFocusRequester)
+                            .clickable(onClick = {
+                                clearCredentialsClicked = true
+                                pendingClearCredentials = true
+                            })
                             .padding(horizontal = 14.dp, vertical = 14.dp)
                             .testTag("clear_credentials_button"),
                         verticalAlignment = Alignment.CenterVertically,

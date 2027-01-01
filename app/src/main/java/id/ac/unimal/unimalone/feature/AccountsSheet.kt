@@ -75,7 +75,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
@@ -127,6 +131,18 @@ fun AccountsManagerSheet(
     var showFormDialog by rememberSaveable { mutableStateOf(false) }
     var pendingDeleteAccountId by remember { mutableStateOf<String?>(null) }
     var pendingDeleteAccountLabel by remember { mutableStateOf("") }
+    val accountActionFocusRequesters = remember { mutableStateMapOf<String, FocusRequester>() }
+    var lastFocusedAccountAction by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(showFormDialog) {
+        if (!showFormDialog) {
+            lastFocusedAccountAction?.let { runCatching { accountActionFocusRequesters[it]?.requestFocus() } }
+        }
+    }
+    LaunchedEffect(pendingDeleteAccountId) {
+        if (pendingDeleteAccountId == null) {
+            lastFocusedAccountAction?.let { runCatching { accountActionFocusRequesters[it]?.requestFocus() } }
+        }
+    }
 
     val serviceAccounts = remember(accounts, selectedService) {
         accounts.filter { it.service == selectedService }
@@ -285,11 +301,6 @@ fun AccountsManagerSheet(
                         Column(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clickable {
-                                    if (!account.isActive) {
-                                        onSwitchAccount(account.service, account.id)
-                                    }
-                                }
                                 .padding(start = 14.dp, end = 4.dp, top = 12.dp, bottom = 10.dp),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
@@ -335,10 +346,14 @@ fun AccountsManagerSheet(
                                 }
                                 IconButton(
                                     onClick = {
+                                        lastFocusedAccountAction = "edit_${account.id}"
                                         editingAccount = account
                                         showFormDialog = true
                                     },
-                                    modifier = Modifier.size(48.dp).testTag("account_edit_${account.id}")
+                                    modifier = Modifier
+                                        .size(48.dp)
+                                        .focusRequester(accountActionFocusRequesters.getOrPut("edit_${account.id}") { FocusRequester() })
+                                        .testTag("account_edit_${account.id}")
                                 ) {
                                     Icon(
                                         imageVector = Icons.Outlined.Edit,
@@ -349,10 +364,14 @@ fun AccountsManagerSheet(
                                 }
                                 IconButton(
                                     onClick = {
+                                        lastFocusedAccountAction = "delete_${account.id}"
                                         pendingDeleteAccountId = account.id
                                         pendingDeleteAccountLabel = account.label.ifBlank { account.username }
                                     },
-                                    modifier = Modifier.size(48.dp).testTag("account_delete_${account.id}")
+                                    modifier = Modifier
+                                        .size(48.dp)
+                                        .focusRequester(accountActionFocusRequesters.getOrPut("delete_${account.id}") { FocusRequester() })
+                                        .testTag("account_delete_${account.id}")
                                 ) {
                                     Icon(
                                         imageVector = Icons.Outlined.DeleteOutline,

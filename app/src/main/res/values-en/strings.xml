@@ -441,7 +441,7 @@
     <string name="apikeys_subtitle">Encrypted locally via Android Keystore</string>
     <string name="apikeys_intro">Most sources (OpenAlex, Crossref, DOAJ, arXiv, Europe PMC, World Bank, Open-Meteo) work without an API key. Add only optional services you own.</string>
     <string name="apikeys_saved">Saved: %1$s</string>
-    <string name="apikeys_tap_to_fill">Tap to configure</string>
+    <string name="apikeys_tap_to_fill">Not set yet</string>
     <string name="apikeys_signup">Sign Up</string>
     <string name="apikeys_done">Done</string>
     <string name="apikeys_email_label">Active email</string>
