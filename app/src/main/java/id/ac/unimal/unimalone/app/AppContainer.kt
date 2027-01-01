@@ -67,6 +67,11 @@ class AppContainer(val context: Context) {
                 allowPortalHttpCache = settings.allowPortalHttp
             }
         }
+        // A-06.4: sapu unduhan yatim sekali per proses (best-effort, tidak boleh
+        // menggagalkan startup).
+        appScope.launch {
+            runCatching { downloadManager.cleanupOrphanedDownloads() }
+        }
     }
 
     fun getPortalHttpAllowedSnapshot(): Boolean = allowPortalHttpCache

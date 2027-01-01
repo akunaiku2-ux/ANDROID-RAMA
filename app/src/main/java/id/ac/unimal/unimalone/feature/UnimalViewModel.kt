@@ -705,6 +705,8 @@ class UnimalViewModel(application: Application) : AndroidViewModel(application) 
         }
         viewModelScope.launch {
             val res = container.ramaRepository.runSync(mode, currentSettings.ramaRateLimitMs)
+            // A-06.4: record yang terhapus/tombstone saat sync meninggalkan file yatim.
+            runCatching { container.downloadManager.cleanupOrphanedDownloads() }
             executeSearch(append = false)
             if (res is AppResult.Failure) {
                 _statusMessage.value = res.error.userMessage

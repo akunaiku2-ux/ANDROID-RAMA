@@ -30,7 +30,7 @@
 - [x] Restart `badResumptionToken`: `fromDatestamp` dihitung ulang sesuai mode (Quick 90 hari / Incremental dari watermark / Full null), restart dibatasi 1× per run agar tidak loop abadi.
 - [x] Perbandingan watermark semantik: `maxUtcDatestamp()` di `core/CoreUtils.kt` (parse UTC dulu, leksikografis hanya fallback) + unit test `MaxUtcDatestampTest`.
 - [ ] Uji resync nyata melawan server RAMA: unduh lampiran → sinkron ulang → status “terunduh” tetap (Lampiran 4 laporan) — butuh perangkat + jaringan.
-- [ ] FK untuk `DownloadedFileEntity` + penanganan file yatim saat record terhapus (A-06.4) — migrasi Room baru.
+- [ ] FK untuk `DownloadedFileEntity` + penanganan file yatim saat record terhapus (A-06.4) — migrasi Room baru. *Status:* **penanganan yatim tuntas (F12), FK menyusul** — `AttachmentDownloadManager.cleanupOrphanedDownloads()` menghapus file+baris unduhan yang record induknya hilang/tombstone; dipanggil saat startup (`AppContainer`) dan setelah sinkronisasi (`UnimalViewModel.startRamaSync`); test `OrphanedDownloadCleanupTest`. FK `oai_identifier -> rama_records.oai_identifier` (UNIQUE) menunggu migrasi v4 terpisah - sweep diperlukan juga dengan FK karena FK hanya menghapus baris, bukan file fisik.
 - [x] `pageSize = Int.MAX_VALUE/2` di `RamaWebIndexClient` diganti batas wajar (A-06.6). — **Bukti:** F11: `MAX_LIVE_PAGE_SIZE = 5000` di companion `RamaWebIndexClient`; `fetchLiveRecords` memintanya eksplisit dan `paginateRecords` men-coerce `pageSize` ke `1..5000` (aritmetika offset sudah Long sejak sebelumnya).
 
 ### R-02 · Satu HTTP client (A-03) — tahap darurat Fase 0 selesai, migrasi penuh di Fase 6

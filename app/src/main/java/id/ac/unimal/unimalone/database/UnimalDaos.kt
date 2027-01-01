@@ -279,6 +279,13 @@ interface StorageAndDiagnosticDao {
     @Query("DELETE FROM downloaded_files")
     suspend fun clearAllDownloadedFiles()
 
+    // A-06.4: unduhan yatim = record induk tidak ada atau sudah tombstone (is_deleted).
+    @Query(
+        "SELECT * FROM downloaded_files WHERE oai_identifier NOT IN " +
+            "(SELECT oai_identifier FROM rama_records WHERE is_deleted = 0)"
+    )
+    suspend fun getOrphanedDownloadedFiles(): List<DownloadedFileEntity>
+
     @Query("SELECT * FROM diagnostic_events ORDER BY id DESC LIMIT 200")
     fun observeDiagnostics(): Flow<List<DiagnosticEventEntity>>
 
