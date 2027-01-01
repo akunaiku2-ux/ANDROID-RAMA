@@ -1,0 +1,236 @@
+name: README Guard
+
+on:
+  pull_request:
+    paths:
+      - 'README.md'
+      - '.github/assets/**'
+      - '.github/workflows/readme-guard.yml'
+      - '.agents/skills/repo-readme/**'
+      - 'AGENTS.md'
+      - 'app/**'
+      - 'gradle/**'
+      - 'build.gradle.kts'
+      - 'settings.gradle.kts'
+      - 'LICENSE'
+      - 'NOTICE'
+      - 'DESIGN.md'
+      - 'metadata.json'
+      - '.env.example'
+      - 'dist/**'
+  push:
+    branches: [main]
+    paths:
+      - 'README.md'
+      - '.github/assets/**'
+      - '.github/workflows/readme-guard.yml'
+      - '.agents/skills/repo-readme/**'
+      - 'AGENTS.md'
+      - 'app/**'
+      - 'gradle/**'
+      - 'build.gradle.kts'
+      - 'settings.gradle.kts'
+      - 'LICENSE'
+      - 'NOTICE'
+      - 'DESIGN.md'
+      - 'metadata.json'
+      - '.env.example'
+      - 'dist/**'
+
+permissions:
+  contents: read
+
+jobs:
+  validate-assets:
+    name: Validate README and SVG assets
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Check SVG XML, safety, motion budget, and README links
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import re
+          import sys
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+
+          root = Path('.')
+          readme = root / 'README.md'
+          assets = sorted((root / '.github' / 'assets').glob('*.svg'))
+          errors = []
+
+          # 1-4: SVG structural and security checks
+          for svg in assets:
+              raw = svg.read_text(encoding='utf-8')
+              if len(raw.encode('utf-8')) > 81920:
+                  errors.append(f'{svg}: exceeds 81920 bytes')
+              try:
+                  ET.fromstring(raw)
+              except ET.ParseError as exc:
+                  errors.append(f'{svg}: invalid XML ({exc})')
+                  continue
+              for pattern, label in (
+                  (r'<\s*script\b', '<script>'),
+                  (r'<\s*foreignObject\b', '<foreignObject>'),
+                  (r'<\s*animate', 'SMIL <animate>'),
+                  (r'\bon[a-z]+\s*=', 'inline event handler'),
+                  (r'(?:xlink:)?href\s*=\s*["\']\s*(?:https?:|//)', 'external href'),
+                  (r'@import', 'CSS @import'),
+                  (r'url\(\s*["\']?\s*(?:https?:|//)', 'external url()'),
+              ):
+                  if re.search(pattern, raw, re.I):
+                      errors.append(f'{svg}: forbidden {label}')
+              if '@keyframes' in raw and 'prefers-reduced-motion' not in raw:
+                  errors.append(f'{svg}: @keyframes without prefers-reduced-motion')
+              if '@keyframes' in raw and re.search(r'transform\s*:(?!-)', raw) and 'transform-box: fill-box' not in raw:
+                  errors.append(f'{svg}: animated transforms without transform-box: fill-box')
+
+          stems = {p.stem for p in assets}
+          for svg in assets:
+              if svg.stem.endswith('-dark') or svg.stem.endswith('-light'):
+                  pair = svg.stem[:-5] + '-light' if svg.stem.endswith('-dark') else svg.stem[:-6] + '-dark'
+                  if pair not in stems:
+                      errors.append(f'{svg}: missing theme pair {pair}.svg')
+
+          text = readme.read_text(encoding='utf-8')
+          # 5: relative paths and heading anchors inside README
+          fenced = False
+          no_code = []
+          for line in text.splitlines():
+              if line.strip().startswith('```'):
+                  fenced = not fenced
+                  continue
+              if not fenced:
+                  no_code.append(line)
+          clean = '\n'.join(no_code)
+          anchors = set()
+          for heading in re.finditer(r'^#{1,6}\s+(.+)$', clean, re.M):
+              slug = re.sub(r'[^\w\s-]', '', heading.group(1).strip().lower()).replace(' ', '-')
+              anchors.add(slug)
+          refs = set()
+          for m in re.finditer(r'(?<!!)\[[^\]]*\]\(([^)]+)\)', clean):
+              refs.add(m.group(1).strip())
+          for m in re.finditer(r'(?:src|srcset|href)="([^"]+)"', clean):
+              for part in m.group(1).split(','):
+                  refs.add(part.strip())
+          for ref in sorted(refs):
+              if ref.startswith(('http://', 'https://', 'mailto:')):
+                  continue
+              path, _, frag = ref.partition('#')
+              if path and not (root / path).exists():
+                  errors.append(f'README.md: missing relative path {ref}')
+              if frag and frag not in anchors:
+                  errors.append(f'README.md: unknown heading anchor {ref}')
+
+          # 6: <picture> dark/light pair + <img> fallback
+          for block in re.findall(r'<picture>(.*?)</picture>', clean, re.S):
+              if 'prefers-color-scheme: dark' in block:
+                  if 'prefers-color-scheme: light' not in block:
+                      errors.append('README.md: <picture> dark source without light source')
+                  if not re.search(r'<img\b', block):
+                      errors.append('README.md: <picture> dark source without <img> fallback')
+
+          # 7: reject Markdown image syntax inside <p> HTML blocks (GitHub does not parse it)
+          in_p = False
+          for line in clean.splitlines():
+              if re.search(r'<p\b', line):
+                  in_p = True
+              if in_p and re.search(r'!\[', line):
+                  errors.append('README.md: Markdown ![alt](url) inside <p> block will not render; use <img>')
+              if re.search(r'</p>', line):
+                  in_p = False
+
+          # 8: reject accidental screenshot/video/GIF embeds in README
+          # Owner note: change this rule if screenshots or video demos are ever wanted.
+          if re.search(r'\.(?:mp4|mov|webm|gif)\b', clean, re.I):
+              errors.append('README.md: video/GIF embed is not allowed by this design system')
+
+          # 9: README voice guard (ADVISORY only, never blocks). The word "aku" is banned
+          # outright (whole word only, so words like "saku" or "berlaku" are not flagged)
+          # and lazy prose colons are banned too, but URLs, HTML tags, and inline code are
+          # exempt because their syntax needs the colon. Fenced code was removed above.
+          # Violations print ::warning:: so edge cases stay reviewable, not red.
+          warnings = []
+          for lineno, line in enumerate(clean.splitlines(), 1):
+              if re.search(r'\b(aku|akulah|akupun|diriku)\b', line, re.I):
+                  warnings.append(f'README.md: line {lineno} uses the banned pronoun "aku"')
+              prose = re.sub(r'https?://\S+', '', line)
+              prose = re.sub(r'<[^>]+>', '', prose)
+              prose = re.sub(r'`[^`]*`', '', prose)
+              if ':' in prose:
+                  warnings.append(f'README.md: line {lineno} has a colon in prose (titik dua is banned)')
+
+          for err in errors:
+              print(f'::error::{err}')
+          for warn in warnings:
+              print(f'::warning::{warn}')
+          if errors:
+              sys.exit(1)
+          print(f'Validated {len(assets)} SVG assets and {len(refs)} README references.')
+          PY
+
+  advisory-readme-sync:
+    name: Advisory README sync reminder
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Warn only when high-signal paths changed without README.md
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import os
+          import re
+          import subprocess
+          import sys
+
+          event = os.environ['GITHUB_EVENT_NAME']
+          if event == 'pull_request':
+              base = os.environ['PR_BASE_SHA']
+              head = os.environ['PR_HEAD_SHA']
+              cmd = ['git', 'diff', '--name-only', base, head]
+          else:
+              cmd = ['git', 'diff', '--name-only', 'HEAD~1', 'HEAD']
+          changed = subprocess.check_output(cmd, text=True).splitlines()
+
+          high_signal = re.compile(
+              r'^(?:'
+              r'app/build\.gradle\.kts|settings\.gradle\.kts|build\.gradle\.kts|'
+              r'gradle/libs\.versions\.toml|metadata\.json|\.env\.example|'
+              r'LICENSE|NOTICE|DESIGN\.md|dist/|'
+              r'app/src/main/AndroidManifest\.xml|'
+              r'app/src/main/res/values(?:-en)?/strings\.xml|'
+              r'app/src/main/res/values/colors\.xml|'
+              r'app/src/main/res/xml/network_security_config\.xml|'
+              r'app/src/main/assets/portal_selectors\.toml|'
+              r'app/src/main/java/'
+              r')'
+          )
+          hits = [p for p in changed if high_signal.search(p)]
+          if not hits or 'README.md' in changed:
+              print('README sync check: no action needed.')
+              sys.exit(0)
+
+          msg = ('Perubahan menyentuh path high-signal tanpa README.md. '
+                 'Baca .agents/skills/repo-readme/SKILL.md, lalu perbarui README.md '
+                 'di PR ini atau catat README: N/A (<alasan>) di ringkasan PR.')
+          print(f'::warning::{msg}')
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as f:
+              f.write('## README sync reminder (advisory)\n\n')
+              f.write(msg + '\n\nHigh-signal paths changed:\n')
+              for path in hits[:20]:
+                  f.write(f'- `{path}`\n')
+          # Advisory only: never block legitimate internal refactors.
+          sys.exit(0)
+          PY
+        env:
+          PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}

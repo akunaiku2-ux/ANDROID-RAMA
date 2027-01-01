@@ -1,0 +1,174 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="1180" viewBox="0 0 960 1180" role="img" aria-label="Rak skripsi di saku. Alur OAI-PMH 2.0 lewat OkHttp TLS, OaiXmlParser, Room FTS5, pencarian offline, hingga ekspor sitasi dan aset lokal.">
+  <title>Rak skripsi di saku</title>
+  <desc>Alur OAI-PMH 2.0 lewat OkHttp TLS, OaiXmlParser, Room FTS5, pencarian offline, hingga ekspor sitasi dan aset lokal.</desc>
+  <style>
+    .sans { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .ink { fill: #544E42; }
+    .sec { fill: #544E42; fill-opacity: .85; }
+    .acc { fill: #5E9C7F; }
+    .frame { fill: #FCF8F1; stroke: #EADBC6; stroke-width: 1; }
+    .node { fill: #FFFFFF; stroke: #EADBC6; stroke-width: 1; }
+    .rule { stroke: #EADBC6; stroke-width: 1; fill: none; }
+    .wire { stroke: #544E42; stroke-opacity: .55; stroke-width: 1.5; fill: none; }
+    .head { stroke: #544E42; stroke-opacity: .55; stroke-width: 1.5; fill: #544E42; fill-opacity: .55; }
+    .pkt { fill: #5E9C7F; animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); animation-iteration-count: infinite; transform-box: fill-box; transform-origin: center; }
+    .ring { fill: none; stroke: #5E9C7F; stroke-width: 1.5; opacity: 0; animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); animation-iteration-count: infinite; transform-box: fill-box; transform-origin: center; }
+    .glow { fill: #5E9C7F; opacity: 0; animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); animation-iteration-count: infinite; transform-box: fill-box; transform-origin: center; }
+    .pkt, .ring, .glow { animation-duration: 8s; }
+    @keyframes p1 {
+      0%,3% { transform: translate(0px, 0px); opacity: 0; }
+      4% { opacity: 1; }
+      15% { transform: translate(0px, 44px); opacity: 1; }
+      16%,100% { transform: translate(0px, 44px); opacity: 0; }
+    }
+    @keyframes r1 {
+      0%,15% { opacity: 0; transform: scale(0.4); }
+      16% { opacity: .9; transform: scale(0.6); }
+      23% { opacity: 0; transform: scale(1.6); }
+      100% { opacity: 0; transform: scale(1.6); }
+    }
+    @keyframes g1 {
+      0%,15% { opacity: 0; }
+      17% { opacity: .14; }
+      24%,100% { opacity: 0; }
+    }
+    @keyframes p2 {
+      0%,21% { transform: translate(0px, 0px); opacity: 0; }
+      22% { opacity: 1; }
+      33% { transform: translate(0px, 44px); opacity: 1; }
+      34%,100% { transform: translate(0px, 44px); opacity: 0; }
+    }
+    @keyframes r2 {
+      0%,33% { opacity: 0; transform: scale(0.4); }
+      34% { opacity: .9; transform: scale(0.6); }
+      41% { opacity: 0; transform: scale(1.6); }
+      100% { opacity: 0; transform: scale(1.6); }
+    }
+    @keyframes g2 {
+      0%,33% { opacity: 0; }
+      35% { opacity: .14; }
+      42%,100% { opacity: 0; }
+    }
+    @keyframes p3 {
+      0%,39% { transform: translate(0px, 0px); opacity: 0; }
+      40% { opacity: 1; }
+      51% { transform: translate(0px, 44px); opacity: 1; }
+      52%,100% { transform: translate(0px, 44px); opacity: 0; }
+    }
+    @keyframes r3 {
+      0%,51% { opacity: 0; transform: scale(0.4); }
+      52% { opacity: .9; transform: scale(0.6); }
+      59% { opacity: 0; transform: scale(1.6); }
+      100% { opacity: 0; transform: scale(1.6); }
+    }
+    @keyframes g3 {
+      0%,51% { opacity: 0; }
+      53% { opacity: .14; }
+      60%,100% { opacity: 0; }
+    }
+    @keyframes p4 {
+      0%,57% { transform: translate(0px, 0px); opacity: 0; }
+      58% { opacity: 1; }
+      69% { transform: translate(0px, 44px); opacity: 1; }
+      70%,100% { transform: translate(0px, 44px); opacity: 0; }
+    }
+    @keyframes r4 {
+      0%,69% { opacity: 0; transform: scale(0.4); }
+      70% { opacity: .9; transform: scale(0.6); }
+      77% { opacity: 0; transform: scale(1.6); }
+      100% { opacity: 0; transform: scale(1.6); }
+    }
+    @keyframes g4 {
+      0%,69% { opacity: 0; }
+      71% { opacity: .14; }
+      78%,100% { opacity: 0; }
+    }
+    @keyframes p5 {
+      0%,75% { transform: translate(0px, 0px); opacity: 0; }
+      76% { opacity: 1; }
+      87% { transform: translate(0px, 44px); opacity: 1; }
+      88%,100% { transform: translate(0px, 44px); opacity: 0; }
+    }
+    @keyframes r5 {
+      0%,87% { opacity: 0; transform: scale(0.4); }
+      88% { opacity: .9; transform: scale(0.6); }
+      95% { opacity: 0; transform: scale(1.6); }
+      100% { opacity: 0; transform: scale(1.6); }
+    }
+    @keyframes g5 {
+      0%,87% { opacity: 0; }
+      89% { opacity: .14; }
+      96%,100% { opacity: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .pkt, .ring, .glow, .drift, .bead, .breathe { animation: none !important; }
+      .pkt, .ring, .glow { visibility: hidden; }
+      .bead { opacity: 0; }
+    }
+  </style>
+
+  <rect x="0.5" y="0.5" width="959" height="1179" rx="32" class="frame"/>
+  <text x="64" y="80" class="mono ink" font-size="27" font-weight="700" letter-spacing="2.5">RAK SKRIPSI DI SAKU</text>
+  <text x="64" y="118" class="sans sec" font-size="19">OAI-PMH 2.0 berhenti di perangkat, bukan di server</text>
+  <line x1="64" y1="152" x2="896" y2="152" class="rule"/>
+  <rect x="170" y="352" width="620" height="100" rx="22" class="glow" style="animation-name:g1"/>
+  <rect x="170" y="512" width="620" height="100" rx="22" class="glow" style="animation-name:g2"/>
+  <rect x="170" y="672" width="620" height="100" rx="22" class="glow" style="animation-name:g3"/>
+  <rect x="170" y="832" width="620" height="100" rx="22" class="glow" style="animation-name:g4"/>
+  <rect x="170" y="992" width="620" height="100" rx="22" class="glow" style="animation-name:g5"/>
+  <path d="M480,292 L480,340" class="wire"/>
+  <polygon points="471,338 489,338 480,349" class="head"/>
+  <circle cx="480" cy="300" r="6" class="pkt" style="animation-name:p1"/>
+  <circle cx="480" cy="352" r="11" class="ring" style="animation-name:r1"/>
+  <circle cx="480" cy="352" r="4.5" class="acc"/>
+  <path d="M480,452 L480,500" class="wire"/>
+  <polygon points="471,498 489,498 480,509" class="head"/>
+  <circle cx="480" cy="460" r="6" class="pkt" style="animation-name:p2"/>
+  <circle cx="480" cy="512" r="11" class="ring" style="animation-name:r2"/>
+  <circle cx="480" cy="512" r="4.5" class="acc"/>
+  <path d="M480,612 L480,660" class="wire"/>
+  <polygon points="471,658 489,658 480,669" class="head"/>
+  <circle cx="480" cy="620" r="6" class="pkt" style="animation-name:p3"/>
+  <circle cx="480" cy="672" r="11" class="ring" style="animation-name:r3"/>
+  <circle cx="480" cy="672" r="4.5" class="acc"/>
+  <path d="M480,772 L480,820" class="wire"/>
+  <polygon points="471,818 489,818 480,829" class="head"/>
+  <circle cx="480" cy="780" r="6" class="pkt" style="animation-name:p4"/>
+  <circle cx="480" cy="832" r="11" class="ring" style="animation-name:r4"/>
+  <circle cx="480" cy="832" r="4.5" class="acc"/>
+  <path d="M480,932 L480,980" class="wire"/>
+  <polygon points="471,978 489,978 480,989" class="head"/>
+  <circle cx="480" cy="940" r="6" class="pkt" style="animation-name:p5"/>
+  <circle cx="480" cy="992" r="11" class="ring" style="animation-name:r5"/>
+  <circle cx="480" cy="992" r="4.5" class="acc"/>
+  <rect x="170" y="192" width="620" height="100" rx="22" class="node"/>
+  <circle cx="198" cy="216" r="4" class="acc"/>
+  <text x="480.0" y="238.0" text-anchor="middle" class="mono ink" font-size="25" font-weight="600" letter-spacing=".4">OAI-PMH 2.0</text>
+  <text x="480.0" y="278.0" text-anchor="middle" class="sans sec" font-size="18">uketd_dc, oai_dc</text>
+  <rect x="170" y="352" width="620" height="100" rx="22" class="node"/>
+  <circle cx="198" cy="376" r="4" class="acc"/>
+  <text x="480.0" y="398.0" text-anchor="middle" class="mono ink" font-size="25" font-weight="600" letter-spacing=".4">OkHttp TLS</text>
+  <text x="480.0" y="438.0" text-anchor="middle" class="sans sec" font-size="18">allowlist host</text>
+  <rect x="170" y="512" width="620" height="100" rx="22" class="node"/>
+  <circle cx="198" cy="536" r="4" class="acc"/>
+  <text x="480.0" y="558.0" text-anchor="middle" class="mono ink" font-size="25" font-weight="600" letter-spacing=".4">OaiXmlParser</text>
+  <text x="480.0" y="598.0" text-anchor="middle" class="sans sec" font-size="18">kedalaman XML 32 level</text>
+  <rect x="170" y="672" width="620" height="100" rx="22" class="node"/>
+  <circle cx="198" cy="696" r="4" class="acc"/>
+  <text x="480.0" y="718.0" text-anchor="middle" class="mono ink" font-size="25" font-weight="600" letter-spacing=".4">Room + FTS5</text>
+  <text x="480.0" y="758.0" text-anchor="middle" class="sans sec" font-size="18">unicode61, FTS4/LIKE</text>
+  <rect x="170" y="832" width="620" height="100" rx="22" class="node"/>
+  <circle cx="198" cy="856" r="4" class="acc"/>
+  <text x="480.0" y="878.0" text-anchor="middle" class="mono ink" font-size="25" font-weight="600" letter-spacing=".4">Pencarian</text>
+  <text x="480.0" y="918.0" text-anchor="middle" class="sans sec" font-size="18">offline, bookmark</text>
+  <rect x="170" y="992" width="620" height="100" rx="22" class="node"/>
+  <circle cx="198" cy="1016" r="4" class="acc"/>
+  <text x="480.0" y="1038.0" text-anchor="middle" class="mono ink" font-size="25" font-weight="600" letter-spacing=".4">Sitasi &amp; Aset</text>
+  <text x="480.0" y="1078.0" text-anchor="middle" class="sans sec" font-size="18">RIS, BibTeX, CSV</text>
+
+  <circle cx="68" cy="1134" r="5" class="acc"/>
+  <text x="82" y="1140" class="mono sec" font-size="13" letter-spacing=".8">PAKET OAI-PMH</text>
+  <line x1="308" y1="1134" x2="348" y2="1134" class="wire"/>
+  <text x="360" y="1140" class="mono sec" font-size="13" letter-spacing=".8">BACAAN FOLIO / TLS</text>
+</svg>
