@@ -15,6 +15,8 @@ import id.ac.unimal.unimalone.core.AppConstants
 import id.ac.unimal.unimalone.core.AppError
 import okhttp3.Call
 import okhttp3.Connection
+import okhttp3.Cookie
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.Interceptor
 import okhttp3.Protocol
 import okhttp3.Request
@@ -227,6 +229,44 @@ class HttpClientFactoryTest {
         assertEquals("api.crossref.org", second.url.host)
         assertNull("api_key must not leak cross-host", second.url.queryParameter("api_key"))
         assertEquals("1", second.url.queryParameter("ok"))
+    }
+
+    private fun seedCookies(factory: HttpClientFactory) {
+        fun cookie(domain: String, name: String) =
+            Cookie.Builder().name(name).value("v-$name").domain(domain).path("/").build()
+        factory.cookieJar.saveFromResponse(
+            "https://${AppConstants.PORTAL_HOST}/".toHttpUrl(),
+            listOf(cookie(AppConstants.PORTAL_HOST, "portal_session"))
+        )
+        factory.cookieJar.saveFromResponse(
+            "https://${AppConstants.RAMA_HOST}/".toHttpUrl(),
+            listOf(cookie(AppConstants.RAMA_HOST, "rama_session"))
+        )
+    }
+
+    @Test
+    fun clearPortalSessionPreservesRamaCookies() {
+        val factory = HttpClientFactory()
+        seedCookies(factory)
+        assertTrue(factory.cookieJar.hasCookiesForHost(AppConstants.PORTAL_HOST))
+        assertTrue(factory.cookieJar.hasCookiesForHost(AppConstants.RAMA_HOST))
+
+        factory.clearPortalSession()
+
+        assertEquals(false, factory.cookieJar.hasCookiesForHost(AppConstants.PORTAL_HOST))
+        assertTrue(
+            "RAMA session must survive a portal session reset",
+            factory.cookieJar.hasCookiesForHost(AppConstants.RAMA_HOST)
+        )
+    }
+
+    @Test
+    fun clearHostOnlyRemovesTargetHost() {
+        val factory = HttpClientFactory()
+        seedCookies(factory)
+        factory.cookieJar.clearHost(AppConstants.RAMA_HOST)
+        assertEquals(false, factory.cookieJar.hasCookiesForHost(AppConstants.RAMA_HOST))
+        assertTrue(factory.cookieJar.hasCookiesForHost(AppConstants.PORTAL_HOST))
     }
 
     @Test

@@ -169,8 +169,13 @@ class HttpClientFactory(
         return builder.build()
     }
 
+    /**
+     * R-02: reset sesi Portal saja (ganti/hapus akun portal) tanpa membunuh sesi
+     * RAMA. Cache HTTP tetap dievakuasi penuh agar halaman portal akun lama tidak
+     * tersaji ke akun baru; cookies RAMA (host terpisah) tidak tersentuh.
+     */
     fun clearPortalSession() {
-        cookieJar.clearAll()
+        cookieJar.clearHost(AppConstants.PORTAL_HOST)
         runCatching { httpCache?.evictAll() }
     }
 
