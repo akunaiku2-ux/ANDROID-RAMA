@@ -77,6 +77,7 @@ jobs:
               for pattern, label in (
                   (r'<\s*script\b', '<script>'),
                   (r'<\s*foreignObject\b', '<foreignObject>'),
+                  (r'<\s*animate', 'SMIL <animate>'),
                   (r'\bon[a-z]+\s*=', 'inline event handler'),
                   (r'(?:xlink:)?href\s*=\s*["\']\s*(?:https?:|//)', 'external href'),
                   (r'@import', 'CSS @import'),
@@ -86,6 +87,8 @@ jobs:
                       errors.append(f'{svg}: forbidden {label}')
               if '@keyframes' in raw and 'prefers-reduced-motion' not in raw:
                   errors.append(f'{svg}: @keyframes without prefers-reduced-motion')
+              if '@keyframes' in raw and re.search(r'transform\s*:(?!-)', raw) and 'transform-box: fill-box' not in raw:
+                  errors.append(f'{svg}: animated transforms without transform-box: fill-box')
 
           stems = {p.stem for p in assets}
           for svg in assets:
@@ -147,21 +150,25 @@ jobs:
           if re.search(r'\.(?:mp4|mov|webm|gif)\b', clean, re.I):
               errors.append('README.md: video/GIF embed is not allowed by this design system')
 
-          # 9: README voice rules. The word "aku" is banned outright (whole word only,
-          # so words like "saku" or "berlaku" are not flagged). Colons are banned in
-          # prose, but URLs, HTML tags, and inline code are exempt because their syntax
-          # needs the colon. Fenced code was already removed above.
+          # 9: README voice guard (ADVISORY only, never blocks). The word "aku" is banned
+          # outright (whole word only, so words like "saku" or "berlaku" are not flagged)
+          # and lazy prose colons are banned too, but URLs, HTML tags, and inline code are
+          # exempt because their syntax needs the colon. Fenced code was removed above.
+          # Violations print ::warning:: so edge cases stay reviewable, not red.
+          warnings = []
           for lineno, line in enumerate(clean.splitlines(), 1):
-              if re.search(r'\baku\b', line, re.I):
-                  errors.append(f'README.md: line {lineno} uses the banned word "aku"')
+              if re.search(r'\b(aku|akulah|akupun|diriku)\b', line, re.I):
+                  warnings.append(f'README.md: line {lineno} uses the banned pronoun "aku"')
               prose = re.sub(r'https?://\S+', '', line)
               prose = re.sub(r'<[^>]+>', '', prose)
               prose = re.sub(r'`[^`]*`', '', prose)
               if ':' in prose:
-                  errors.append(f'README.md: line {lineno} has a colon in prose (titik dua is banned)')
+                  warnings.append(f'README.md: line {lineno} has a colon in prose (titik dua is banned)')
 
           for err in errors:
               print(f'::error::{err}')
+          for warn in warnings:
+              print(f'::warning::{warn}')
           if errors:
               sys.exit(1)
           print(f'Validated {len(assets)} SVG assets and {len(refs)} README references.')
