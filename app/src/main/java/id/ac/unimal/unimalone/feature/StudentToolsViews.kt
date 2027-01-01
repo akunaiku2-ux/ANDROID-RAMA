@@ -749,7 +749,7 @@ fun OpenDataSearchToolView(
                         Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                             PublicationChartMode.entries.forEach { mode ->
                                 MinimalFilterPill(
-                                    label = mode.label,
+                                    label = stringResource(mode.labelRes),
                                     selected = chartMode == mode,
                                     onClick = { chartModeOrdinal = mode.ordinal }
                                 )
