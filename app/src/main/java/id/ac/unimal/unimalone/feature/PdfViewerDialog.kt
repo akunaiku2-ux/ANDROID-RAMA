@@ -49,6 +49,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -86,6 +87,7 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
@@ -127,6 +129,11 @@ import kotlin.math.roundToInt
 
 private const val PDF_PREFS_NAME = "rama_pdf_prefs"
 private const val PDF_DARK_MODE_KEY = "night_invert_enabled"
+
+private val OffsetSaver = Saver<Offset, FloatArray>(
+    save = { floatArrayOf(it.x, it.y) },
+    restore = { Offset(it[0], it[1]) }
+)
 
 private val NightInvertColorFilter = ColorFilter.colorMatrix(
     ColorMatrix(
@@ -304,15 +311,15 @@ fun PdfViewerDialog(
     val pageKey = remember(file.absolutePath) { "last_page_${file.absolutePath.hashCode()}" }
     val initialSavedPage = remember(pageKey) { prefs.getInt(pageKey, 0).coerceAtLeast(0) }
 
-    val listState = rememberLazyListState()
+    val listState = rememberSaveable(saver = LazyListState.Saver) { LazyListState() }
 
-    var errorMsg by remember { mutableStateOf<String?>(null) }
+    var errorMsg by rememberSaveable { mutableStateOf<String?>(null) }
     var isOpening by rememberSaveable { mutableStateOf(true) }
     var session by remember { mutableStateOf<PdfSession?>(null) }
     var restoredInitialPage by rememberSaveable(file) { mutableStateOf(false) }
 
     var scale by rememberSaveable { mutableFloatStateOf(1f) }
-    var offset by remember { mutableStateOf(Offset.Zero) }
+    var offset by rememberSaveable(saver = OffsetSaver) { mutableStateOf(Offset.Zero) }
     var showJumpDialog by rememberSaveable { mutableStateOf(false) }
     var showSliderBar by rememberSaveable { mutableStateOf(false) }
     var nightInvert by remember { mutableStateOf(prefs.getBoolean(PDF_DARK_MODE_KEY, false)) }
@@ -1013,7 +1020,7 @@ fun ImagePreviewDialog(
     var bitmap by remember(file) { mutableStateOf<Bitmap?>(null) }
     var errorMsg by remember(file) { mutableStateOf<String?>(null) }
     var scale by rememberSaveable { mutableFloatStateOf(1f) }
-    var offset by remember { mutableStateOf(Offset.Zero) }
+    var offset by rememberSaveable(saver = OffsetSaver) { mutableStateOf(Offset.Zero) }
 
     val mime = remember(file.extension) {
         if (file.extension.equals("png", true)) "image/png" else "image/jpeg"

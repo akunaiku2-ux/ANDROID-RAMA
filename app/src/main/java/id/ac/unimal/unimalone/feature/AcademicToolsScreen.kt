@@ -91,6 +91,7 @@ import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.SaveableStateProvider
 import id.ac.unimal.unimalone.design.rememberSaveableScrollState
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -500,6 +501,8 @@ fun AcademicToolsScreen(
             }
         ) {
             CompositionLocalProvider(LocalIsSampleDataActive provides (isSampleActive && !isLiveSourceTool)) {
+              // Keyed saveable registry: each tool's field state survives switching tools, rotation, and process death.
+              SaveableStateProvider(currentTool.name) {
                 when (currentTool) {
                     StudentTool.JOURNALS -> JournalMultiSourceView(
                         apiKeyVault = apiKeyVault,
@@ -566,6 +569,7 @@ fun AcademicToolsScreen(
                     StudentTool.DIRECTORY -> CampusDirectorySubView(isEnglish, campusDirectory) { link -> ExternalIntentHelper.openCampusUrl(context, link.url, settings.allowPortalHttp) }
                     StudentTool.CACHE -> CacheManagementSubView(settings, totalDownloadBytes, downloadedFileCount, bookmarkCount, { showClearCacheConfirm = true }, onClearDiagnostics)
                 }
+              }
             }
         }
     }
