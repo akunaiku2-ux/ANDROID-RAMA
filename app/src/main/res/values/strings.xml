@@ -198,6 +198,9 @@
     <string name="settings_app_lock">Kunci Aplikasi Biometrik</string>
     <string name="settings_flag_secure">Blokir Screenshot (FLAG_SECURE)</string>
     <string name="settings_allow_portal_http">Izinkan HTTP Portal (Berisiko)</string>
+    <string name="settings_app_lock_desc">Meminta verifikasi biometrik atau PIN perangkat setiap kali aplikasi dibuka. Tidak dapat diaktifkan pada perangkat tanpa kunci layar.</string>
+    <string name="settings_flag_secure_desc">Mencegah screenshot dan perekaman layar di seluruh aplikasi. Berbagi layar sistem ikut terblokir.</string>
+    <string name="settings_allow_portal_http_desc">Mengizinkan HTTP tanpa enkripsi ke portal kampus hanya bila HTTPS gagal. Hindari memasukkan data sensitif saat mode ini aktif.</string>
     <string name="settings_clear_credentials">Hapus Kredensial Tersimpan</string>
     <string name="settings_sync">Sinkronisasi RAMA</string>
     <string name="settings_rate_limit">Jeda Antarhalaman (min 1000 ms)</string>

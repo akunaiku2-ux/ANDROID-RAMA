@@ -198,6 +198,9 @@
     <string name="settings_app_lock">Biometric App Lock</string>
     <string name="settings_flag_secure">Block Screenshots (FLAG_SECURE)</string>
     <string name="settings_allow_portal_http">Allow Portal HTTP (Risky)</string>
+    <string name="settings_app_lock_desc">Require biometric or device PIN verification every time the app opens. Cannot be enabled on devices without a screen lock.</string>
+    <string name="settings_flag_secure_desc">Blocks screenshots and screen recording app-wide, including system screen sharing.</string>
+    <string name="settings_allow_portal_http_desc">Allows unencrypted HTTP to the campus portal only when HTTPS fails. Avoid entering sensitive data while this is on.</string>
     <string name="settings_clear_credentials">Clear Stored Credentials</string>
     <string name="settings_sync">RAMA Sync</string>
     <string name="settings_rate_limit">Page Delay (min 1000 ms)</string>

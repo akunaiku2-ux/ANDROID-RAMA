@@ -450,6 +450,7 @@ fun SettingsScreen(
                     GroupDivider(semantic.hairline)
                     SettingsToggleRow(
                         label = stringResource(R.string.settings_app_lock),
+                        supportingText = stringResource(R.string.settings_app_lock_desc),
                         checked = settings.appLockEnabled,
                         onCheckedChange = { enabled ->
                             if (enabled) {
@@ -468,12 +469,14 @@ fun SettingsScreen(
                     GroupDivider(semantic.hairline)
                     SettingsToggleRow(
                         label = stringResource(R.string.settings_flag_secure),
+                        supportingText = stringResource(R.string.settings_flag_secure_desc),
                         checked = settings.flagSecureEnabled,
                         onCheckedChange = onFlagSecureChange
                     )
                     GroupDivider(semantic.hairline)
                     SettingsToggleRow(
                         label = stringResource(R.string.settings_allow_portal_http),
+                        supportingText = stringResource(R.string.settings_allow_portal_http_desc),
                         checked = settings.allowPortalHttp,
                         onCheckedChange = onAllowPortalHttpChange
                     )
@@ -730,7 +733,8 @@ private fun GroupDivider(color: androidx.compose.ui.graphics.Color) {
 private fun SettingsToggleRow(
     label: String,
     checked: Boolean,
-    onCheckedChange: (Boolean) -> Unit
+    onCheckedChange: (Boolean) -> Unit,
+    supportingText: String? = null
 ) {
     Row(
         modifier = Modifier
@@ -740,13 +744,17 @@ private fun SettingsToggleRow(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.bodyMedium,
-            modifier = Modifier
-                .weight(1f)
-                .padding(end = 12.dp)
-        )
+        Column(modifier = Modifier.weight(1f).padding(end = 12.dp)) {
+            Text(text = label, style = MaterialTheme.typography.bodyMedium)
+            if (supportingText != null) {
+                Text(
+                    text = supportingText,
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 2.dp)
+                )
+            }
+        }
         QuietSwitch(checked = checked, onCheckedChange = onCheckedChange)
     }
 }

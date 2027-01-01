@@ -9,6 +9,7 @@ package id.ac.unimal.unimalone.ai
  * Penghubung konteks real-time antara alat riset sama asisten AI, lengkap sama flag isSampleData biar AI gak kecele nganggep data latihan sebagai riset asli.
  */
 
+import kotlinx.coroutines.CancellationException
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Immutable
@@ -173,9 +174,11 @@ object AiToolBridge {
             } else {
                 latest.copy(isFinal = true)
             }
+        } catch (ce: CancellationException) {
+            throw ce
         } catch (e: Exception) {
             AiStreamUpdate(
-                text = "AI tidak tersedia saat ini (${e.message?.take(120) ?: "koneksi terputus"}). Seluruh perhitungan lokal tetap berfungsi 100%.",
+                text = "AI tidak tersedia saat ini (koneksi terputus). Seluruh perhitungan lokal tetap berfungsi 100%.",
                 isFinal = true
             )
         }

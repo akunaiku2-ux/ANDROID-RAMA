@@ -754,6 +754,8 @@ class RamaRepository(
                 val body = response.body ?: return AppResult.Failure(AppError.XmlParseFailure("Respons kosong."))
                 AppResult.Success(readBoundedBytes(body, maxBytes))
             }
+        } catch (ce: CancellationException) {
+            throw ce
         } catch (e: Exception) {
             AppResult.Failure(mapException(e))
         }

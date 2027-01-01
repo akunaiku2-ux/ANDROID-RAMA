@@ -11,6 +11,7 @@ package id.ac.unimal.unimalone.tools
 
 import id.ac.unimal.unimalone.core.AppError
 import id.ac.unimal.unimalone.core.AppResult
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
@@ -540,8 +541,10 @@ object PublicResearchClient {
             AppResult.Failure(AppError.ConnectionTimeout())
         } catch (_: UnknownHostException) {
             AppResult.Failure(AppError.NetworkUnavailable())
+        } catch (ce: CancellationException) {
+            throw ce
         } catch (e: Exception) {
-            AppResult.Failure(AppError.UnexpectedFailure(e.message ?: "Gagal menghubungi layanan data publik."))
+            AppResult.Failure(AppError.UnexpectedFailure("Gagal menghubungi layanan data publik."))
         }
     }
 }

@@ -11,6 +11,7 @@ package id.ac.unimal.unimalone.tools
 
 import id.ac.unimal.unimalone.core.AppError
 import id.ac.unimal.unimalone.core.AppResult
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
@@ -299,9 +300,11 @@ object OpenDataExtendedClient {
         } catch (_: SocketTimeoutException) {
             AppResult.Failure(AppError.ConnectionTimeout("Koneksi timeout."))
         } catch (e: IOException) {
-            AppResult.Failure(AppError.NetworkUnavailable(e.message ?: "Gagal menghubungi server."))
+            AppResult.Failure(AppError.NetworkUnavailable("Gagal menghubungi server."))
+        } catch (ce: CancellationException) {
+            throw ce
         } catch (e: Exception) {
-            AppResult.Failure(AppError.XmlParseFailure(e.message ?: "Gagal memproses data API."))
+            AppResult.Failure(AppError.XmlParseFailure("Gagal memproses data API."))
         }
     }
 }

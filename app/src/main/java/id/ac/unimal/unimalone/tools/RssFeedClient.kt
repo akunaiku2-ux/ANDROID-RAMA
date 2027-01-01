@@ -12,6 +12,7 @@ package id.ac.unimal.unimalone.tools
 import android.util.Xml
 import id.ac.unimal.unimalone.core.AppError
 import id.ac.unimal.unimalone.core.AppResult
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import id.ac.unimal.unimalone.network.HttpClientFactory
@@ -87,9 +88,11 @@ object RssFeedClient {
         } catch (_: SocketTimeoutException) {
             AppResult.Failure(AppError.ConnectionTimeout("Koneksi feed habis waktu (timeout)."))
         } catch (e: IOException) {
-            AppResult.Failure(AppError.NetworkUnavailable(e.message ?: "Gagal mengunduh RSS feed."))
+            AppResult.Failure(AppError.NetworkUnavailable("Gagal mengunduh RSS feed."))
+        } catch (ce: CancellationException) {
+            throw ce
         } catch (e: Exception) {
-            AppResult.Failure(AppError.XmlParseFailure(e.message ?: "Format RSS/Atom tidak dapat diparse."))
+            AppResult.Failure(AppError.XmlParseFailure("Format RSS/Atom tidak dapat diparse."))
         }
     }
 

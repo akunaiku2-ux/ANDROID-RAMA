@@ -12,6 +12,7 @@ package id.ac.unimal.unimalone.tools
 import android.util.Xml
 import id.ac.unimal.unimalone.core.AppError
 import id.ac.unimal.unimalone.core.AppResult
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
@@ -1026,9 +1027,11 @@ object MultiSourceJournalClient {
         } catch (_: SocketTimeoutException) {
             AppResult.Failure(AppError.ConnectionTimeout("Koneksi habis waktu (timeout)."))
         } catch (e: IOException) {
-            AppResult.Failure(AppError.NetworkUnavailable(e.message ?: "Gagal menghubungi server."))
+            AppResult.Failure(AppError.NetworkUnavailable("Gagal menghubungi server."))
+        } catch (ce: CancellationException) {
+            throw ce
         } catch (e: Exception) {
-            AppResult.Failure(AppError.XmlParseFailure(e.message ?: "Gagal memproses respons API."))
+            AppResult.Failure(AppError.XmlParseFailure("Gagal memproses respons API."))
         }
     }
 }
