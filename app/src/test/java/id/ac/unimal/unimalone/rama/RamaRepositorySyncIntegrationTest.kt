@@ -13,7 +13,7 @@ import id.ac.unimal.unimalone.database.DiagnosticLogger
 import id.ac.unimal.unimalone.database.UnimalDatabase
 import id.ac.unimal.unimalone.domain.SyncMode
 import id.ac.unimal.unimalone.network.HttpClientFactory
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.runTest
 import okhttp3.OkHttpClient
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
@@ -127,7 +127,8 @@ class RamaRepositorySyncIntegrationTest {
     }
 
     @Test
-    fun runSync_persistsRecordsTombstoneAndCheckpoint() = runBlocking {
+    fun runSync_persistsRecordsTombstoneAndCheckpoint()  {
+        runTest {
         val h = harness()
         try {
             h.server.enqueue(xmlResponse(listSetsXml))
@@ -157,9 +158,11 @@ class RamaRepositorySyncIntegrationTest {
             h.db.close()
         }
     }
+    }
 
     @Test
-    fun runSync_oaiErrorOnFirstPageFailsWithoutPersisting() = runBlocking {
+    fun runSync_oaiErrorOnFirstPageFailsWithoutPersisting()  {
+        runTest {
         val h = harness()
         try {
             h.server.enqueue(xmlResponse(listSetsXml))
@@ -173,5 +176,6 @@ class RamaRepositorySyncIntegrationTest {
             h.server.shutdown()
             h.db.close()
         }
+    }
     }
 }

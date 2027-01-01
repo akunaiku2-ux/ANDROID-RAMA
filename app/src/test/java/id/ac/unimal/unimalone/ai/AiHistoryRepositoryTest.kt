@@ -14,7 +14,7 @@ import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import id.ac.unimal.unimalone.database.UnimalDatabase
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
@@ -48,7 +48,8 @@ class AiHistoryRepositoryTest {
     }
 
     @Test
-    fun saveLoadResumeAndDeleteSummaryConversation() = runBlocking {
+    fun saveLoadResumeAndDeleteSummaryConversation()  {
+        runTest {
         val convId = "conv-summary-1"
         val user1 = AiChatMessage(
             id = "u1",
@@ -127,5 +128,6 @@ class AiHistoryRepositoryTest {
         repo.deleteConversation(convId)
         assertNull(repo.loadConversation(convId))
         assertTrue(repo.conversations.first().isEmpty())
+    }
     }
 }

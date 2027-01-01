@@ -14,7 +14,9 @@ import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import id.ac.unimal.unimalone.domain.AppSettings
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -26,19 +28,23 @@ import java.io.File
 class SettingsCorruptionTest {
 
     @Test
-    // runBlocking (jam nyata): DataStore membaca file lewat IO nyata; runTest
-    // memakai jam virtual yang bisa membuat withTimeout kedaluwarsa semu.
-    fun corruptDataStoreFallsBackToDefaults() = runBlocking {
+    // runTest, tetapi bacaan DataStore dibungkus Dispatchers.IO (jam nyata):
+    // di bawah dispatcher uji, withTimeout bisa kedaluwarsa semu oleh jam virtual.
+    fun corruptDataStoreFallsBackToDefaults()  {
+        runTest {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val file = File(context.filesDir, "datastore/unimal_one_settings.preferences_pb")
         file.parentFile?.mkdirs()
         file.writeBytes(byteArrayOf(0x0A, 0xFF.toByte(), 0x00, 0x42, 0x13, 0x37))
         try {
             val repo = SettingsRepository(context)
-            val first = withTimeout(30_000L) { repo.settings.first() }
+            val first = withContext(Dispatchers.IO) {
+                withTimeout(30_000L) { repo.settings.first() }
+            }
             assertEquals(AppSettings(), first)
         } finally {
             file.delete()
         }
+    }
     }
 }

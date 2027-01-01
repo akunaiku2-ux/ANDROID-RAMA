@@ -18,7 +18,7 @@ import androidx.test.core.app.ApplicationProvider
 import id.ac.unimal.unimalone.ai.AiContextPayload
 import id.ac.unimal.unimalone.ai.ToolAiContextRegistry
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
@@ -33,7 +33,8 @@ import org.robolectric.annotation.Config
 class UnimalDatabaseV3MigrationTest {
 
     @Test
-    fun `migration 2 to 3 creates all research tool tables and persists data`() = runBlocking {
+    fun `migration 2 to 3 creates all research tool tables and persists data`()  {
+        runTest {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val dbName = "migration_v2_v3_test_${System.nanoTime()}.db"
         context.deleteDatabase(dbName)
@@ -155,6 +156,7 @@ class UnimalDatabaseV3MigrationTest {
             roomDb.close()
         }
     }
+    }
 
     @Test
     fun `ToolAiContextRegistry returns live context and clears on unregister`() {
@@ -190,7 +192,8 @@ class UnimalDatabaseV3MigrationTest {
      * Melengkapi test 2->3 di atas yang hanya memeriksa bentuk tabel baru.
      */
     @Test
-    fun `migration chain 1 to 2 to 3 preserves ai history data`() = runBlocking {
+    fun `migration chain 1 to 2 to 3 preserves ai history data`()  {
+        runTest {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val dbName = "migration_chain_test_${System.nanoTime()}.db"
         context.deleteDatabase(dbName)
@@ -269,6 +272,7 @@ class UnimalDatabaseV3MigrationTest {
         // Penutup eksplisit Unit: deleteDatabase() mengembalikan Boolean, dan
         // method test JUnit4 wajib void (InvalidTestClassError bila tidak).
         Unit
+    }
     }
 
     private fun assertFalseContainsRawText(prompt: String) {

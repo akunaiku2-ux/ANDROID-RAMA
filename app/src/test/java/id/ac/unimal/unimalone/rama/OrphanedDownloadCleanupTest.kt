@@ -19,7 +19,7 @@ import id.ac.unimal.unimalone.database.DiagnosticLogger
 import id.ac.unimal.unimalone.database.RamaRecordEntity
 import id.ac.unimal.unimalone.database.UnimalDatabase
 import id.ac.unimal.unimalone.network.HttpClientFactory
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -66,7 +66,8 @@ class OrphanedDownloadCleanupTest {
     )
 
     @Test
-    fun cleanupRemovesOrphanAndTombstoneDownloadsButKeepsLiveOnes() = runBlocking {
+    fun cleanupRemovesOrphanAndTombstoneDownloadsButKeepsLiveOnes()  {
+        runTest {
         val context = ApplicationProvider.getApplicationContext<Context>()
         val db = Room.inMemoryDatabaseBuilder(context, UnimalDatabase::class.java)
             .allowMainThreadQueries()
@@ -111,5 +112,6 @@ class OrphanedDownloadCleanupTest {
             tempFiles.forEach { runCatching { it.delete() } }
             db.close()
         }
+    }
     }
 }
