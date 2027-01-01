@@ -69,7 +69,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
-import id.ac.unimal.unimalone.R
+import com.example.R
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
