@@ -12,24 +12,21 @@
     .rule { stroke: #475358; stroke-width: 1; fill: none; }
     .wire { stroke: #F3EEE3; stroke-opacity: .55; stroke-width: 1.5; fill: none; }
     .head { stroke: #F3EEE3; stroke-opacity: .55; stroke-width: 1.5; fill: #F3EEE3; fill-opacity: .55; }
-    .pkt { fill: #A9D9BC; animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); animation-iteration-count: infinite; transform-box: fill-box; transform-origin: center; }
-    .ring { fill: none; stroke: #A9D9BC; stroke-width: 1.5; opacity: 0; animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); animation-iteration-count: infinite; transform-box: fill-box; transform-origin: center; }
-    .glow { fill: #A9D9BC; opacity: 0; animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); animation-iteration-count: infinite; transform-box: fill-box; transform-origin: center; }
-    .bead { animation: bead 16s cubic-bezier(0.37, 0, 0.63, 1) infinite; transform-box: fill-box; transform-origin: center; }
-    @keyframes bead {
-      0% { transform: translateX(0); opacity: 0; }
-      6% { opacity: 1; }
-      92% { opacity: 1; }
-      100% { transform: translateX(906px); opacity: 0; }
-    }
-
+    .bead { fill: #A9D9BC; animation: bead 16s cubic-bezier(0.37, 0, 0.63, 1) infinite; transform-box: fill-box; transform-origin: center; }
+    .bead2 { fill: #A9D9BC; fill-opacity: .45; animation: bead 16s cubic-bezier(0.37, 0, 0.63, 1) infinite; animation-delay: -0.9s; transform-box: fill-box; transform-origin: center; }
+    .bead3 { fill: #A9D9BC; fill-opacity: .22; animation: bead 16s cubic-bezier(0.37, 0, 0.63, 1) infinite; animation-delay: -1.8s; transform-box: fill-box; transform-origin: center; }
+    @keyframes bead { 0% { transform: translateX(0); opacity: 0; } 6% { opacity: 1; } 92% { opacity: 1; } 100% { transform: translateX(906px); opacity: 0; } }
+    .basepulse { animation: basep 4s ease-in-out infinite; }
+    @keyframes basep { 0%,100% { opacity: .55; } 50% { opacity: 1; } }
     @media (prefers-reduced-motion: reduce) {
-      .pkt, .ring, .glow, .drift, .bead, .breathe { animation: none !important; }
-      .pkt, .ring, .glow { visibility: hidden; }
-      .bead { opacity: 0; }
+      .pkt, .ring, .glow, .drift, .bead, .bead2, .bead3, .beadR, .breathe, .tw, .halo, .mote, .drawL, .drawR, .drawS, .wirepulse, .entrydot, .uline, .nodeanim, .basepulse { animation: none !important; }
+      .pkt, .ring, .glow, .wirepulse { visibility: hidden; }
+      .bead, .bead2, .bead3, .beadR { opacity: 0; }
     }
   </style>
   <line x1="24" y1="12" x2="936" y2="12" class="rule"/>
-  <rect x="24" y="11" width="16" height="2" rx="1" class="acc"/>
-  <rect x="24" y="11" width="6" height="2" rx="1" class="acc bead"/>
+  <rect x="24" y="11" width="16" height="2" rx="1" class="acc basepulse"/>
+  <rect x="24" y="11" width="6" height="2" rx="1" class="bead3"/>
+  <rect x="24" y="11" width="6" height="2" rx="1" class="bead2"/>
+  <rect x="24" y="11" width="6" height="2" rx="1" class="bead"/>
 </svg>
