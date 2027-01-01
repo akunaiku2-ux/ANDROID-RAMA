@@ -73,7 +73,6 @@ import id.ac.unimal.unimalone.tools.SampleAssetsLoader
 import id.ac.unimal.unimalone.tools.SamplingExtrasEngine
 
 @OptIn(ExperimentalLayoutApi::class)
-@Composable
 class SamplingSuiteFormState {
     var subTab by mutableIntStateOf(0)
     var liveSamplingOutputs by mutableStateOf("")
@@ -137,6 +136,7 @@ class SamplingSuiteFormState {
     }
 }
 
+@Composable
 fun SamplingEnhancedSuiteView(
     formState: SamplingSuiteFormState,
     sampleSizeFormState: SampleSizeFormState,

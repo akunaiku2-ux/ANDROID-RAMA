@@ -74,7 +74,6 @@ import id.ac.unimal.unimalone.tools.SampleSizeCalculator
 import java.util.Locale
 
 @OptIn(ExperimentalLayoutApi::class)
-@Composable
 class SampleSizeFormState {
     var category by mutableStateOf(SampleMethodCategory.GENERAL)
     var method by mutableStateOf(SampleMethod.SLOVIN)
@@ -127,6 +126,7 @@ class SampleSizeFormState {
     }
 }
 
+@Composable
 fun SampleSizeToolView(
     formState: SampleSizeFormState,
     fieldColors: TextFieldColors,
