@@ -585,4 +585,46 @@
     <string name="mtu_isbn_filled">ISBN/DOI filled: %1$s</string>
     <string name="mtu_year_unknown">n.d.</string>
     <string name="mtu_book_line">%1$s (%2$s) · %3$s</string>
+    <string name="pm_tab_power">Power &amp; MDE</string>
+    <string name="pm_tab_effect">Effect Size</string>
+    <string name="pm_tab_correction">p Correction / CI</string>
+    <string name="pm_tab_advanced">Advanced Tests</string>
+    <string name="pm_tab_meta">Meta-Analysis</string>
+    <string name="pm_mode_ttest">t-test</string>
+    <string name="pm_mode_anova">ANOVA</string>
+    <string name="pm_mode_corr">Correlation r</string>
+    <string name="pm_mode_chi">Chi-Square</string>
+    <string name="pm_mode_regression">Regression f²</string>
+    <string name="pm_effect_f">Effect f</string>
+    <string name="pm_effect_w">Effect w</string>
+    <string name="pm_effect_f2">Cohen\'s f²</string>
+    <string name="pm_effect_d">Effect d</string>
+    <string name="pm_param_groups">Number of groups (k)</string>
+    <string name="pm_param_df">Degrees of freedom (df)</string>
+    <string name="pm_param_predictors">Predictors (p)</string>
+    <string name="pm_total_n_posthoc">Total N (post-hoc)</string>
+    <string name="pm_apriori_title">A Priori Total N: %1$s</string>
+    <string name="pm_posthoc_title">Post-Hoc Power</string>
+    <string name="pm_sensitivity_title">Sensitivity MDE (d)</string>
+    <string name="pm_conv_hedges">Hedges\' g = %1$s</string>
+    <string name="pm_conv_pearson">Pearson r = %1$s · R² = %2$s</string>
+    <string name="pm_conv_or">Odds Ratio = %1$s · log(OR) = %2$s</string>
+    <string name="pm_conv_cles">CLES = %1$s · NNT = %2$s</string>
+    <string name="pm_plist_label">p-value list (comma-separated)</string>
+    <string name="pm_p_row">#%1$d: p=%2$s | Bonf=%3$s | Holm=%4$s | BH q=%5$s</string>
+    <string name="pm_success_label">Successes (k)</string>
+    <string name="pm_total_label">Total (n)</string>
+    <string name="pm_proportion_title">Proportion &amp; Wilson 95% CI</string>
+    <string name="pm_proportion_sub">Wilson [%1$s, %2$s] · CP [%3$s, %4$s]</string>
+    <string name="pm_table_label">2×2 table a,b,c,d (Fisher &amp; McNemar)</string>
+    <string name="pm_fisher_line">Fisher\'s Exact p (2-tailed) = %1$s</string>
+    <string name="pm_mcnemar_line">McNemar: χ²=%1$s, p=%2$s</string>
+    <string name="pm_trend_label">Mann-Kendall time series (comma-separated)</string>
+    <string name="pm_mk_title">Mann-Kendall &amp; Sen\'s Slope</string>
+    <string name="pm_mk_sub">τ=%1$s · z=%2$s · p=%3$s · slope=%4$s</string>
+    <string name="pm_meta_format_hint">Format per line: Study Name, Effect (MD/SMD/logOR), Standard Error</string>
+    <string name="pm_random_effects_title">Random Effects (DerSimonian-Laird)</string>
+    <string name="pm_meta_sub">95% CI [%1$s, %2$s] · I²=%3$s%% · τ²=%4$s</string>
+    <string name="pm_forest_button">Preview &amp; Export Forest Plot (SVG/PDF/PNG)</string>
+    <string name="pm_funnel_button">Preview &amp; Export Funnel Plot (SVG/PDF/PNG)</string>
 </resources>

@@ -82,7 +82,7 @@ fun PowerAndMetaSuiteView(
     val accent = ToolAccentDomain.QUANTITATIVE.accentColor()
     val semantic = LocalSemanticColors.current
     var tab by rememberSaveable { mutableIntStateOf(0) }
-    val tabs = listOf("Power & MDE", "Effect Size", "Koreksi p / CI", "Uji Lanjutan", "Meta-Analisis")
+    val tabResIds = listOf(R.string.pm_tab_power, R.string.pm_tab_effect, R.string.pm_tab_correction, R.string.pm_tab_advanced, R.string.pm_tab_meta)
     var exportScene by remember { mutableStateOf<ExportFigureScene?>(null) }
     var liveSummary by rememberSaveable { mutableStateOf("") }
     var isSampleActive by rememberSaveable { mutableStateOf(false) }
@@ -112,7 +112,7 @@ fun PowerAndMetaSuiteView(
             toolId = "POWER_META",
             toolTitle = "Power, Effect & Meta",
             category = "Kuantitatif & Statistik",
-            structuredInputs = "Sub-tab aktif=${tabs[tab]}",
+            structuredInputs = "Sub-tab aktif=${stringResource(tabResIds[tab])}",
             computedOutputs = liveSummary,
             isSampleData = isSampleActive
         )
@@ -128,8 +128,8 @@ fun PowerAndMetaSuiteView(
                 modifier = Modifier.fillMaxWidth().horizontalScroll(rememberSaveableScrollState()),
                 horizontalArrangement = Arrangement.spacedBy(6.dp)
             ) {
-                tabs.forEachIndexed { idx, label ->
-                    MinimalFilterPill(label = label, selected = tab == idx, onClick = { tab = idx })
+                tabResIds.forEachIndexed { idx, resId ->
+                    MinimalFilterPill(label = stringResource(resId), selected = tab == idx, onClick = { tab = idx })
                 }
             }
         }
@@ -137,7 +137,7 @@ fun PowerAndMetaSuiteView(
         when (tab) {
             0 -> item(key = "pm_power") {
                 var powerMode by rememberSaveable { mutableIntStateOf(0) }
-                val powerModes = listOf("t-test", "ANOVA", "Korelasi r", "Chi-Square", "Regresi f²")
+                val powerModeResIds = listOf(R.string.pm_mode_ttest, R.string.pm_mode_anova, R.string.pm_mode_corr, R.string.pm_mode_chi, R.string.pm_mode_regression)
                 var dText by rememberSaveable { mutableStateOf("0.50") }
                 var alphaText by rememberSaveable { mutableStateOf("0.05") }
                 var powerText by rememberSaveable { mutableStateOf("0.80") }
@@ -175,23 +175,23 @@ fun PowerAndMetaSuiteView(
                 onResultSummaryChanged(summaryStr)
 
                 val effLabel = when (powerMode) {
-                    1 -> "Effect f"
-                    2 -> "Korelasi r"
-                    3 -> "Effect w"
-                    4 -> "Cohen's f²"
-                    else -> "Effect d"
+                    1 -> stringResource(R.string.pm_effect_f)
+                    2 -> stringResource(R.string.pm_mode_corr)
+                    3 -> stringResource(R.string.pm_effect_w)
+                    4 -> stringResource(R.string.pm_effect_f2)
+                    else -> stringResource(R.string.pm_effect_d)
                 }
                 val paramLabel = when (powerMode) {
-                    1 -> "Jumlah kelompok (k)"
-                    3 -> "Derajat bebas (df)"
-                    4 -> "Prediktor (p)"
+                    1 -> stringResource(R.string.pm_param_groups)
+                    3 -> stringResource(R.string.pm_param_df)
+                    4 -> stringResource(R.string.pm_param_predictors)
                     else -> ""
                 }
 
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberSaveableScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        powerModes.forEachIndexed { i, lbl ->
-                            MinimalFilterPill(lbl, powerMode == i, { powerMode = i })
+                        powerModeResIds.forEachIndexed { i, resId ->
+                            MinimalFilterPill(stringResource(resId), powerMode == i, { powerMode = i })
                         }
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -203,13 +203,13 @@ fun PowerAndMetaSuiteView(
                         if (paramLabel.isNotEmpty()) {
                             TextField(value = paramText, onValueChange = { paramText = it }, label = { Text(paramLabel) }, singleLine = true, colors = fieldColors, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done), isError = paramInvalid, supportingText = if (paramInvalid) { { Text(integerErrorText) } } else null, modifier = Modifier.weight(1f).focusRequester(paramFocus))
                         } else {
-                            TextField(value = nTotalText, onValueChange = { nTotalText = it }, label = { Text("N total (post-hoc)") }, singleLine = true, colors = fieldColors, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done), isError = nTotalInvalid, supportingText = if (nTotalInvalid) { { Text(integerErrorText) } } else null, modifier = Modifier.weight(1f).focusRequester(paramFocus))
+                            TextField(value = nTotalText, onValueChange = { nTotalText = it }, label = { Text(stringResource(R.string.pm_total_n_posthoc)) }, singleLine = true, colors = fieldColors, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done), isError = nTotalInvalid, supportingText = if (nTotalInvalid) { { Text(integerErrorText) } } else null, modifier = Modifier.weight(1f).focusRequester(paramFocus))
                         }
                     }
-                    MetricHeroCard("A Priori Total N: ${apriori.testLabel}", "${apriori.sampleSizeN}", apriori.note, accent, assumptionOk = true)
+                    MetricHeroCard(stringResource(R.string.pm_apriori_title, apriori.testLabel), "${apriori.sampleSizeN}", apriori.note, accent, assumptionOk = true)
                     if (powerMode == 0) {
-                        MetricHeroCard("Post-Hoc Power", QuantitativeSuiteEngine.fmt(postHoc.power), postHoc.note, accent, assumptionOk = postHoc.power >= 0.80)
-                        MetricHeroCard("Sensitivity MDE (d)", QuantitativeSuiteEngine.fmt(sens.effectSize), sens.note, accent)
+                        MetricHeroCard(stringResource(R.string.pm_posthoc_title), QuantitativeSuiteEngine.fmt(postHoc.power), postHoc.note, accent, assumptionOk = postHoc.power >= 0.80)
+                        MetricHeroCard(stringResource(R.string.pm_sensitivity_title), QuantitativeSuiteEngine.fmt(sens.effectSize), sens.note, accent)
                     }
                 }
             }
@@ -234,10 +234,10 @@ fun PowerAndMetaSuiteView(
                     }
                     Surface(color = MaterialTheme.colorScheme.surfaceContainerLow, shape = RoundedCornerShape(16.dp), border = BorderStroke(1.dp, semantic.hairline), modifier = Modifier.fillMaxWidth()) {
                         Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text("Hedges' g = ${QuantitativeSuiteEngine.fmt(conv.hedgesG)}", style = MaterialTheme.typography.bodyMedium.merge(TabularNumericStyle))
-                            Text("Pearson r = ${QuantitativeSuiteEngine.fmt(conv.pearsonR)} · R² = ${QuantitativeSuiteEngine.fmt(conv.rSquared)}", style = MaterialTheme.typography.bodyMedium.merge(TabularNumericStyle))
-                            Text("Odds Ratio = ${QuantitativeSuiteEngine.fmt(conv.oddsRatio)} · log(OR) = ${QuantitativeSuiteEngine.fmt(conv.logOddsRatio)}", style = MaterialTheme.typography.bodyMedium.merge(TabularNumericStyle))
-                            Text("CLES = ${QuantitativeSuiteEngine.fmt(conv.cles)} · NNT = ${QuantitativeSuiteEngine.fmt(conv.nnt)}", style = MaterialTheme.typography.bodyMedium.merge(TabularNumericStyle))
+                            Text(stringResource(R.string.pm_conv_hedges, QuantitativeSuiteEngine.fmt(conv.hedgesG)), style = MaterialTheme.typography.bodyMedium.merge(TabularNumericStyle))
+                            Text(stringResource(R.string.pm_conv_pearson, QuantitativeSuiteEngine.fmt(conv.pearsonR), QuantitativeSuiteEngine.fmt(conv.rSquared)), style = MaterialTheme.typography.bodyMedium.merge(TabularNumericStyle))
+                            Text(stringResource(R.string.pm_conv_or, QuantitativeSuiteEngine.fmt(conv.oddsRatio), QuantitativeSuiteEngine.fmt(conv.logOddsRatio)), style = MaterialTheme.typography.bodyMedium.merge(TabularNumericStyle))
+                            Text(stringResource(R.string.pm_conv_cles, QuantitativeSuiteEngine.fmt(conv.cles), QuantitativeSuiteEngine.fmt(conv.nnt)), style = MaterialTheme.typography.bodyMedium.merge(TabularNumericStyle))
                         }
                     }
                 }
@@ -259,19 +259,19 @@ fun PowerAndMetaSuiteView(
                 }
                 liveSummary = "Koreksi p (${rows.size} uji) · CI=${ci?.let { "${QuantitativeSuiteEngine.fmt(it.proportion)} CP[${QuantitativeSuiteEngine.fmt(it.clopperLower)}, ${QuantitativeSuiteEngine.fmt(it.clopperUpper)}]" } ?: "-"}"
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    TextField(value = pListText, onValueChange = { pListText = it }, label = { Text("Daftar p-value (pisah koma)") }, singleLine = true, colors = fieldColors, isError = pListInvalid, supportingText = if (pListInvalid) { { Text(numberErrorText) } } else null, modifier = Modifier.fillMaxWidth())
+                    TextField(value = pListText, onValueChange = { pListText = it }, label = { Text(stringResource(R.string.pm_plist_label)) }, singleLine = true, colors = fieldColors, isError = pListInvalid, supportingText = if (pListInvalid) { { Text(numberErrorText) } } else null, modifier = Modifier.fillMaxWidth())
                     rows.forEach { r ->
-                        Text("#${r.index}: p=${QuantitativeSuiteEngine.fmt(r.rawP)} | Bonf=${QuantitativeSuiteEngine.fmt(r.bonferroniP)} | Holm=${QuantitativeSuiteEngine.fmt(r.holmP)} | BH q=${QuantitativeSuiteEngine.fmt(r.bhFdrQ)}", style = MaterialTheme.typography.bodySmall.merge(TabularNumericStyle))
+                        Text(stringResource(R.string.pm_p_row, r.index, QuantitativeSuiteEngine.fmt(r.rawP), QuantitativeSuiteEngine.fmt(r.bonferroniP), QuantitativeSuiteEngine.fmt(r.holmP), QuantitativeSuiteEngine.fmt(r.bhFdrQ)), style = MaterialTheme.typography.bodySmall.merge(TabularNumericStyle))
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TextField(value = succText, onValueChange = { succText = it }, label = { Text("Sukses (k)") }, singleLine = true, colors = fieldColors, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next), keyboardActions = KeyboardActions(onNext = { totFocus.requestFocus() }), isError = succInvalid, supportingText = if (succInvalid) { { Text(integerErrorText) } } else null, modifier = Modifier.weight(1f).focusRequester(succFocus))
-                        TextField(value = totText, onValueChange = { totText = it }, label = { Text("Total (n)") }, singleLine = true, colors = fieldColors, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done), isError = totInvalid, supportingText = if (totInvalid) { { Text(integerErrorText) } } else null, modifier = Modifier.weight(1f).focusRequester(totFocus))
+                        TextField(value = succText, onValueChange = { succText = it }, label = { Text(stringResource(R.string.pm_success_label)) }, singleLine = true, colors = fieldColors, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Next), keyboardActions = KeyboardActions(onNext = { totFocus.requestFocus() }), isError = succInvalid, supportingText = if (succInvalid) { { Text(integerErrorText) } } else null, modifier = Modifier.weight(1f).focusRequester(succFocus))
+                        TextField(value = totText, onValueChange = { totText = it }, label = { Text(stringResource(R.string.pm_total_label)) }, singleLine = true, colors = fieldColors, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number, imeAction = ImeAction.Done), isError = totInvalid, supportingText = if (totInvalid) { { Text(integerErrorText) } } else null, modifier = Modifier.weight(1f).focusRequester(totFocus))
                     }
                     ci?.let {
                         MetricHeroCard(
-                            "Proporsi & Wilson 95% CI",
+                            stringResource(R.string.pm_proportion_title),
                             QuantitativeSuiteEngine.fmt(it.proportion),
-                            "Wilson [${QuantitativeSuiteEngine.fmt(it.wilsonLower)}, ${QuantitativeSuiteEngine.fmt(it.wilsonUpper)}] · CP [${QuantitativeSuiteEngine.fmt(it.clopperLower)}, ${QuantitativeSuiteEngine.fmt(it.clopperUpper)}]",
+                            stringResource(R.string.pm_proportion_sub, QuantitativeSuiteEngine.fmt(it.wilsonLower), QuantitativeSuiteEngine.fmt(it.wilsonUpper), QuantitativeSuiteEngine.fmt(it.clopperLower), QuantitativeSuiteEngine.fmt(it.clopperUpper)),
                             accent
                         )
                     }
@@ -290,12 +290,12 @@ fun PowerAndMetaSuiteView(
                 liveSummary = "Fisher p=${fisherP?.let(QuantitativeSuiteEngine::fmt) ?: "-"} · McNemar χ²=${mcnemar?.let { QuantitativeSuiteEngine.fmt(it.primaryStatValue) } ?: "-"} · MK=${mk?.trend ?: "-"}"
 
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    TextField(value = fisherText, onValueChange = { fisherText = it }, label = { Text("Tabel 2×2 a,b,c,d (Fisher & McNemar)") }, singleLine = true, colors = fieldColors, isError = fisherInvalid, supportingText = if (fisherInvalid) { { Text(integerErrorText) } } else null, modifier = Modifier.fillMaxWidth())
-                    fisherP?.let { Text("Fisher's Exact p (2-tailed) = ${QuantitativeSuiteEngine.fmt(it)}", style = MaterialTheme.typography.bodyMedium.merge(TabularNumericStyle)) }
-                    mcnemar?.let { Text("McNemar: χ²=${QuantitativeSuiteEngine.fmt(it.primaryStatValue)}, p=${QuantitativeSuiteEngine.fmt(it.pValue ?: 1.0)}", style = MaterialTheme.typography.bodyMedium.merge(TabularNumericStyle)) }
-                    TextField(value = trendText, onValueChange = { trendText = it }, label = { Text("Deret waktu Mann-Kendall (pisah koma)") }, singleLine = true, colors = fieldColors, isError = trendInvalid, supportingText = if (trendInvalid) { { Text(numberErrorText) } } else null, modifier = Modifier.fillMaxWidth())
+                    TextField(value = fisherText, onValueChange = { fisherText = it }, label = { Text(stringResource(R.string.pm_table_label)) }, singleLine = true, colors = fieldColors, isError = fisherInvalid, supportingText = if (fisherInvalid) { { Text(integerErrorText) } } else null, modifier = Modifier.fillMaxWidth())
+                    fisherP?.let { Text(stringResource(R.string.pm_fisher_line, QuantitativeSuiteEngine.fmt(it)), style = MaterialTheme.typography.bodyMedium.merge(TabularNumericStyle)) }
+                    mcnemar?.let { Text(stringResource(R.string.pm_mcnemar_line, QuantitativeSuiteEngine.fmt(it.primaryStatValue), QuantitativeSuiteEngine.fmt(it.pValue ?: 1.0)), style = MaterialTheme.typography.bodyMedium.merge(TabularNumericStyle)) }
+                    TextField(value = trendText, onValueChange = { trendText = it }, label = { Text(stringResource(R.string.pm_trend_label)) }, singleLine = true, colors = fieldColors, isError = trendInvalid, supportingText = if (trendInvalid) { { Text(numberErrorText) } } else null, modifier = Modifier.fillMaxWidth())
                     mk?.let {
-                        MetricHeroCard("Mann-Kendall & Sen's Slope", it.trend, "τ=${QuantitativeSuiteEngine.fmt(it.tau)} · z=${QuantitativeSuiteEngine.fmt(it.z)} · p=${QuantitativeSuiteEngine.fmt(it.pValue)} · slope=${QuantitativeSuiteEngine.fmt(it.sensSlope)}", accent, assumptionOk = it.pValue < 0.05)
+                        MetricHeroCard(stringResource(R.string.pm_mk_title), it.trend, stringResource(R.string.pm_mk_sub, QuantitativeSuiteEngine.fmt(it.tau), QuantitativeSuiteEngine.fmt(it.z), QuantitativeSuiteEngine.fmt(it.pValue), QuantitativeSuiteEngine.fmt(it.sensSlope)), accent, assumptionOk = it.pValue < 0.05)
                     }
                 }
             }
@@ -322,7 +322,7 @@ fun PowerAndMetaSuiteView(
                 }
 
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("Format tiap baris: Nama Studi, Efek (MD/SMD/logOR), Standard Error", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.pm_meta_format_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     val rawStudiesInvalid = rawStudies.lines().any { line ->
                         val t = line.trim()
                         if (t.isEmpty()) false else t.split(',').let { parts ->
@@ -332,9 +332,9 @@ fun PowerAndMetaSuiteView(
                     TextField(value = rawStudies, onValueChange = { rawStudies = it }, minLines = 4, maxLines = 8, colors = fieldColors, isError = rawStudiesInvalid, supportingText = if (rawStudiesInvalid) { { Text(numberErrorText) } } else null, modifier = Modifier.fillMaxWidth())
                     res?.let { r ->
                         MetricHeroCard(
-                            "Random Effects (DerSimonian-Laird)",
+                            stringResource(R.string.pm_random_effects_title),
                             QuantitativeSuiteEngine.fmt(r.randomEffect),
-                            "95% CI [${QuantitativeSuiteEngine.fmt(r.randomCiLow)}, ${QuantitativeSuiteEngine.fmt(r.randomCiHigh)}] · I²=${QuantitativeSuiteEngine.fmt(r.iSquaredPct)}% · τ²=${QuantitativeSuiteEngine.fmt(r.tauSquared)}",
+                            stringResource(R.string.pm_meta_sub, QuantitativeSuiteEngine.fmt(r.randomCiLow), QuantitativeSuiteEngine.fmt(r.randomCiHigh), QuantitativeSuiteEngine.fmt(r.iSquaredPct), QuantitativeSuiteEngine.fmt(r.tauSquared)),
                             accent,
                             assumptionOk = r.iSquaredPct < 50.0
                         )
@@ -345,7 +345,7 @@ fun PowerAndMetaSuiteView(
                         ) {
                             Icon(Icons.Outlined.Download, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text("Pratinjau & Ekspor Forest Plot (SVG/PDF/PNG)")
+                            Text(stringResource(R.string.pm_forest_button))
                         }
                         OutlinedButton(
                             onClick = { exportScene = QuantitativeExtensions.buildFunnelPlotScene(r) },
@@ -354,7 +354,7 @@ fun PowerAndMetaSuiteView(
                         ) {
                             Icon(Icons.Outlined.Download, contentDescription = null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text("Pratinjau & Ekspor Funnel Plot (SVG/PDF/PNG)")
+                            Text(stringResource(R.string.pm_funnel_button))
                         }
                     }
                 }
