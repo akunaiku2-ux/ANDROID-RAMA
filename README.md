@@ -19,9 +19,9 @@
 
 ## ini aplikasi apa
 
-wifi kos mati pas deadline? santai aja, datanya udah di hp. gausa nunggu sinyal, gausa ngulang dari nol.
+woi bujang, cak lah ko tengok ini. datanya udah di hp semua, jadi wifi kos mati pas deadline pun ya tetap kubuka. gausa nunggu sinyal, gausa ngulang dari nol.
 
-soal NIM awas ya, itu yang paling kujaga. jan sampek bocor ke mana-mana. mau ngirim apa pun keluar, izin dulu, ke AI pun sama.
+soal NIM awas ya. itu yang paling kujaga, jan sampek bocor ke mana-mana. mau ngirim apa pun keluar, izin dulu, ke AI pun sama.
 
 > [!IMPORTANT]
 > unimal one ini aplikasi pendamping buat mahasiswa Unimal, tapi bukan resmi. kubangun sendiri, independen, nggak berafiliasi sama Universitas Malikussaleh atau unit pengelola kampus mana pun. nggak dikelola mereka, nggak mewakili mereka juga.
@@ -36,7 +36,7 @@ soal NIM awas ya, itu yang paling kujaga. jan sampek bocor ke mana-mana. mau ngi
 
 <p align="center"><sub>gedung kampusnya. isi RAMA-nya di bawah.</sub></p>
 
-ditariknya pelan-pelan, satu-satu. putus di tengah? lanjut aja dari situ, gausa ngulang. palak kali rasanya!
+ditariknya pelan-pelan, satu-satu, halaman per halaman. putus di tengah? lanjut aja dari situ, gausa ngulang dari pertama. palak kali rasanya!
 
 <p align="center">
   <picture>
@@ -52,7 +52,7 @@ soal parsernya cak tengok aja [overview arsitektur](docs/architecture/overview.m
 
 ## fiturnya ada apa aja
 
-fiturnya di tabel bawah ini, satu baris satu urusan. kau mau ngecek satu-satu? kodenya ada, tinggal buka aja.
+fiturnya kubuat di tabel bawah ini, satu baris satu urusan. kau mau ngecek satu-satu? kodenya ada, tinggal buka aja.
 
 | bagian | yang dikerjakan | catatan teknis |
 | --- | --- | --- |
@@ -96,7 +96,7 @@ fiturnya di tabel bawah ini, satu baris satu urusan. kau mau ngecek satu-satu? k
 
 ## soal keamanan dan privasi
 
-portal satu, ai satu. dua-duanya harus izin dulu, belum diizinin ya belum ngirim apa-apa.
+data keluar hp cuma dua jalan, bujang. portal sama ai. dua-duanya harus izin dulu, belum diizinin ya belum ngirim apa-apa loh.
 
 <p align="center">
   <picture>
@@ -145,7 +145,7 @@ pengecualian portalnya pun baru jalan kalau HTTPS gagal dan udah dikasih izin, s
 
 ## rakit sendiri
 
-ko mau rakit sendiri? silakan banget, yang dibutuhin cuma JDK, Android SDK 37, sama `google-services.json`. tinggal jalanin aja.
+ko mau rakit sendiri, bujang? silakan banget, yang dibutuhin cuma JDK, Android SDK 37, sama `google-services.json`. tinggal jalanin aja.
 
 ```bash
 ./gradlew :app:testDebugUnitTest
@@ -209,7 +209,7 @@ Atribusi data RAMA. Public metadata fetched directly by the user device from RAM
 
 ## yang belum beres
 
-tiga hal ini sampek sekarang masih tak beres di v1.0.0, kutulis terbuka aja dari awal, nggak usah ditutup-tutupin. payah kali ujungnya, bah.
+ada tiga hal, bujang, yang sampek sekarang masih tak beres di v1.0.0. kubilang dari awal aja ya biar nggak kaget, kutulis terbuka, nggak usah ditutup-tutupin. payah kali ujungnya, bah.
 
 <details>
 <summary>rincian yang belum beres</summary>
