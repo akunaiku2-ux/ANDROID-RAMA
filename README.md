@@ -1,10 +1,19 @@
 <p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/hero-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset=".github/assets/hero-light.svg">
+    <img src=".github/assets/hero-light.svg" alt="Unimal One, aplikasi Android pendamping mahasiswa Universitas Malikussaleh" width="720">
+  </picture>
+</p>
+
+<p align="center">
   <a href="#ini-aplikasi-apa">aplikasi ini</a> · <a href="#soal-keamanan-dan-privasi">keamanan</a> · <a href="#rakit-sendiri">build</a> · <a href="#yang-belum-beres">yang kurang</a>
 </p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/lisensi-Apache--2.0-43785D?style=flat-square" alt="Lisensi Apache-2.0" height="20">
   <img src="https://img.shields.io/badge/Android-minSdk%2024%20%7C%20arm64--v8a-544E42?style=flat-square" alt="Android minSdk 24 dan arm64-v8a" height="20">
+  <img src="https://img.shields.io/badge/Kotlin-100%25%20%7C%20Compose%20M3-544E42?style=flat-square" alt="100% Kotlin dan Compose Material 3" height="20">
   <img src="https://img.shields.io/badge/versi-1.1.0-43785D?style=flat-square" alt="Versi 1.1.0" height="20">
 </p>
 
@@ -27,7 +36,17 @@ soal NIM awas ya. itu yang paling kujaga, jan sampek bocor, bodat lah nanti, kam
 
 <p align="center"><sub>gedung kampusnya. udah, itu aja.</sub></p>
 
-putus di tengah jalan? bangsat kali rasanya. kusambung lagi nanti aja, gausa dipaksa ngulang dari awal.
+ditariknya pelan-pelan, satu-satu, halaman per halaman. putus di tengah? bangsat kali rasanya, lanjut aja dari situ, gausa ngulang dari pertama. palak kali rasanya!
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/arch-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset=".github/assets/arch-light.svg">
+    <img src=".github/assets/arch-light.svg" alt="Alur vertikal OAI-PMH 2.0 dari atas ke bawah lewat OkHttp TLS, OaiXmlParser, Room FTS5, pencarian offline, hingga ekspor sitasi dan aset lokal" width="660">
+  </picture>
+</p>
+
+<p align="center"><sub>ditarik pelan-pelan dari kampus, jatuhnya ke hp. dicari offline? bisa kali.</sub></p>
 
 soal parsernya cak tengok aja [overview arsitektur](docs/architecture/overview.md), [alur data](docs/architecture/data-flow.md), sama [skema RAMA](docs/data-model/rama-schema.md). lengkapnya di sana. gausa kubahas di sini, semak kali kalo dijelasin panjang-panjang.
 
@@ -36,7 +55,25 @@ soal parsernya cak tengok aja [overview arsitektur](docs/architecture/overview.m
 soal data keluar, bujang, itu yang paling kubikin ribet sendiri. izin dulu, jan asal ngirim. selebihnya kutulis di tabel sama dokumen di bawah, gausa dibahas di sini.
 
 <p align="center">
-  tabel ini nyatet semuanya, apa adanya.
+  <p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/flow-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset=".github/assets/flow-light.svg">
+    <img src=".github/assets/flow-light.svg" alt="Jalur Portal HTTPS-first dengan persetujuan HTTP, dan jalur AI publik dengan pemeriksaan PII sebelum prompt meninggalkan perangkat" width="660">
+  </picture>
+</p>
+
+tabel ini nyatet semuanya, apa adanya.
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/zona-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset=".github/assets/zona-light.svg">
+    <img src=".github/assets/zona-light.svg" alt="Diagram tiga bagian data, permintaan Portal dan RAMA di atas, pemeriksaan HTTPS dan PII di tengah, dan penyimpanan di perangkat di bawah" width="660">
+  </picture>
+</p>
+
+<p align="center"><sub>tiga lapis. atas narik data, tengah ngecek izin, bawah nyimpen di hp.</sub></p>
 
 | hal | yang tercatat |
 | --- | --- |
