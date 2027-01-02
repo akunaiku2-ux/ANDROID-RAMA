@@ -19,9 +19,9 @@
 
 ## ini aplikasi apa
 
-woi bujang, cak lah ko tengok ini. datanya udah di hp semua, jadi wifi kos mati pas deadline pun ya tetap kubuka. gausa nunggu sinyal, gausa ngulang dari nol.
+woi bujang, cak lah ko tengok ini. wifi kos mati lagi, bapakmu, deadline mepet-mepetnya. santai aja, datanya udah di hp semua, tetap kubuka. bukan kuiklanin ini loh, memang gitu keadaannya. gausa nunggu sinyal, gausa ngulang dari nol.
 
-soal NIM awas ya. itu yang paling kujaga, jan sampek bocor ke mana-mana. mau ngirim apa pun keluar, izin dulu, ke AI pun sama.
+soal NIM awas ya. itu yang paling kujaga, jan sampek bocor, bodat lah nanti. mau ngirim apa pun keluar, izin dulu, ke AI pun sama.
 
 > [!IMPORTANT]
 > unimal one ini aplikasi pendamping buat mahasiswa Unimal, tapi bukan resmi. kubangun sendiri, independen, nggak berafiliasi sama Universitas Malikussaleh atau unit pengelola kampus mana pun. nggak dikelola mereka, nggak mewakili mereka juga.
@@ -152,7 +152,7 @@ ko mau rakit sendiri, bujang? silakan banget, yang dibutuhin cuma JDK, Android S
 ./gradlew :app:assembleRelease
 ```
 
-cemana hasilnya? 19 dari 19 unit test lulus! lint hijau semua. keystore tak ada? gagal build rilisnya. apk yang kecatet cuma debug-signed, bukan rilis resmi. jan salah kira ya.
+cemana hasilnya? 19 dari 19 unit test lulus! lint hijau semua. keystore tak ada? bodat, gagal build rilisnya. apk yang kecatet cuma debug-signed, bukan rilis resmi. jan salah kira ya.
 
 <details>
 <summary>isi direktori</summary>
@@ -209,7 +209,7 @@ Atribusi data RAMA. Public metadata fetched directly by the user device from RAM
 
 ## yang belum beres
 
-ada tiga hal, bujang, yang sampek sekarang masih tak beres di v1.0.0. kubilang dari awal aja ya biar nggak kaget, kutulis terbuka, nggak usah ditutup-tutupin. payah kali ujungnya, bah.
+bodatnya, ada tiga hal, bujang, yang sampek sekarang masih tak beres di v1.0.0. kubilang dari awal aja ya biar nggak kaget, kutulis terbuka, nggak usah ditutup-tutupin. payah kali ujungnya, bah.
 
 <details>
 <summary>rincian yang belum beres</summary>
