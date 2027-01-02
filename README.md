@@ -19,24 +19,12 @@
 
 ## ini aplikasi apa
 
-wifi kos mati pas deadline? santai. datanya udah di hp.
+wifi kos mati pas deadline? santai aja, datanya udah di hp. unimal one ini aplikasi pendamping mahasiswa unimal, isinya RAMA sama portal kampus yang udah ketarik semua ke hp. jadi wifi lagi mati pun ya tetap kebuka, gausa nunggu sinyal, gausa ngulang dari nol.
 
-unimal one ini aplikasi pendamping mahasiswa unimal. isinya RAMA sama portal kampus, udah ketarik semua ke hp.
-
-jadi wifi lagi mati pun tetap kebuka. nggak usah nunggu sinyal, nggak usah ngulang dari nol.
-
-soal NIM, ini yang paling kujaga di sini tuh.
-
-NIM itu data pribadi. emang tak boleh asal keluar hp.
-
-makanya sebelum apa pun dikirim keluar, konfirmasi dulu. ke AI pun sama.
-
-nggak langsung meluncur cuma gara-gara tombolnya kelihatan meyakinkan.
+soal NIM ini yang paling kujaga. NIM itu data pribadi, emang tak boleh asal keluar hp. makanya sebelum apa pun dikirim keluar, konfirmasi dulu, ke AI pun sama. nggak langsung meluncur cuma gara-gara tombolnya kelihatan meyakinkan. awas ya, NIM jan sampek bocor ke mana-mana.
 
 > [!IMPORTANT]
-> unimal one ini aplikasi pendamping buat mahasiswa Unimal. bukan resmi.
-> kubangun sendiri, independen. nggak berafiliasi sama Universitas Malikussaleh atau unit pengelola sistem akademik kampus mana pun.
-> nggak dikelola mereka. nggak mewakili mereka juga.
+> unimal one ini aplikasi pendamping buat mahasiswa Unimal, tapi bukan resmi. kubangun sendiri, independen, nggak berafiliasi sama Universitas Malikussaleh atau unit pengelola sistem akademik kampus mana pun. nggak dikelola mereka, nggak mewakili mereka juga.
 
 <p align="center">
   <picture>
@@ -48,13 +36,7 @@ nggak langsung meluncur cuma gara-gara tombolnya kelihatan meyakinkan.
 
 <p align="center"><sub>gedung kampusnya. isi RAMA-nya di bawah.</sub></p>
 
-ditariknya pelan-pelan, satu-satu, halaman per halaman. nggak sekaligus disikat.
-
-koneksi putus di tengah? santai aja. posisinya kecatet lewat datestamp sama `resumptionToken`.
-
-lanjut dari situ aja. nggak usah ngulang dari pertama.
-
-palak kali rasanya!
+ditariknya pelan-pelan, satu-satu, halaman per halaman, nggak sekaligus disikat. koneksi putus di tengah? santai aja, posisinya kecatet lewat datestamp sama `resumptionToken`. lanjut dari situ aja, nggak usah ngulang dari pertama, palak kali rasanya!
 
 <p align="center">
   <picture>
@@ -66,23 +48,11 @@ palak kali rasanya!
 
 <p align="center"><sub>ditarik pelan-pelan dari kampus, jatuhnya ke hp. dicari offline? bisa kali.</sub></p>
 
-parser XML-nya baca metadata bentuk aliran. nggak ditampung semua, nanti meledak.
-
-kedalamannya dibatasi sampek 32 level. prefix `rdf`? langsung ditolak, nggak pakai nego.
-
-hasilnya masuk ke `rama_records`, foreign key-nya aktif. nyarinya lewat `rama_records_fts`, indeks FTS5 `unicode61 remove_diacritics 2`.
-
-rupanya FTS5 tak ada di semua hp. FTS4 atau LIKE yang naik jadi cadangan.
-
-lengkapnya cak tengok di [overview arsitektur](docs/architecture/overview.md), [alur data](docs/architecture/data-flow.md), sama [skema RAMA](docs/data-model/rama-schema.md).
+parsernya pun gitu, nggak nampung semua di memori, nanti meledak. kedalamannya kubatasi sampek 32 level, prefix `rdf` langsung kutolak, nggak pakai nego. hasilnya masuk ke `rama_records`, nyarinya lewat `rama_records_fts`, indeks FTS5 `unicode61 remove_diacritics 2`, foreign key-nya aktif. rupanya FTS5 tak ada di semua hp, FTS4 atau LIKE yang naik. lengkapnya cak tengok di [overview arsitektur](docs/architecture/overview.md), [alur data](docs/architecture/data-flow.md), sama [skema RAMA](docs/data-model/rama-schema.md).
 
 ## fiturnya ada apa aja
 
-fiturnya di tabel bawah ini. satu baris satu urusan.
-
-kau mau ngecek satu-satu? kodenya ada, tinggal buka aja.
-
-[catatan rilis v1.0.0](dist/release-notes/v1.0.0.md) pun ada. nggak ada yang kubesar-besarkan di sini, kan?
+fiturnya di tabel bawah ini, satu baris satu urusan. kau mau ngecek satu-satu? kodenya ada, tinggal buka aja. [catatan rilis v1.0.0](dist/release-notes/v1.0.0.md) pun ada, nggak ada yang kubesar-besarkan kok di sini, kan?
 
 | bagian | yang dikerjakan | catatan teknis |
 | --- | --- | --- |
@@ -126,17 +96,7 @@ kau mau ngecek satu-satu? kodenya ada, tinggal buka aja.
 
 ## soal keamanan dan privasi
 
-dua jalan aja data bisa keluar dari hp.
-
-portal satu.
-
-ai satu.
-
-kok bisa langsung jalan? nggak bisa.
-
-ada pemeriksaannya dulu, ada persetujuannya dulu.
-
-belum dijawab? ya belum ngirim apa-apa.
+dua jalan aja data bisa keluar dari hp, portal satu, ai satu. kok bisa langsung jalan? nggak bisa, ada pemeriksaannya dulu, ada persetujuannya dulu. belum dijawab? ya belum ngirim apa-apa.
 
 <p align="center">
   <picture>
@@ -146,9 +106,7 @@ belum dijawab? ya belum ngirim apa-apa.
   </picture>
 </p>
 
-tabel ini nyatet semuanya.
-
-konfigurasi teknis, batas-batasnya sekalian. apa adanya, nggak ditambahi.
+tabel ini nyatet semuanya, konfigurasi teknis sama batas-batasnya, apa adanya, nggak ditambahi.
 
 <p align="center">
   <picture>
@@ -173,11 +131,7 @@ konfigurasi teknis, batas-batasnya sekalian. apa adanya, nggak ditambahi.
 | telemetri | kosong. telemetri nggak dipasang. analitik nggak ada. data akademik di HP aja. nggak naik cloud |
 | lisensi | Apache-2.0. dependensi pihak ketiga dan atribusi data RAMA tercantum di [NOTICE](NOTICE) |
 
-pengecualian buat `portal.unimal.ac.id` itu pun baru jalan kalau HTTPS gagal dan udah dikasih izin.
-
-bukan jalan pintas yang selalu kebuka.
-
-aset yang dilindungi sama ancaman yang dihitung udah kutulis di [privasi](docs/security/privacy.md) sama [threat model](docs/security/threat-model.md).
+pengecualian buat `portal.unimal.ac.id` itu pun baru jalan kalau HTTPS gagal dan udah dikasih izin, bukan jalan pintas yang selalu kebuka. aset yang dilindungi sama ancaman yang dihitung udah kutulis di [privasi](docs/security/privacy.md) sama [threat model](docs/security/threat-model.md).
 
 <p align="center">
   <picture>
@@ -191,28 +145,14 @@ aset yang dilindungi sama ancaman yang dihitung udah kutulis di [privasi](docs/s
 
 ## rakit sendiri
 
-ko mau rakit sendiri? silakan banget.
-
-yang dibutuhin JDK, Android SDK 37, sama `google-services.json` buat task Firebase.
-
-dua perintah di bawah udah kucek ke build script sama catatan rilis v1.0.0. tinggal jalanin aja.
+ko mau rakit sendiri? silakan banget. yang dibutuhin JDK, Android SDK 37, sama `google-services.json` buat task Firebase. dua perintah di bawah udah kucek ke build script sama catatan rilis v1.0.0, tinggal jalanin aja.
 
 ```bash
 ./gradlew :app:testDebugUnitTest
 ./gradlew :app:assembleRelease
 ```
 
-cemana hasilnya? pas validasi v1.0.0, 19 dari 19 unit test lulus!
-
-`:app:lintVitalRelease` hijau semua.
-
-build rilis butuh keystore. lewat `KEYSTORE_PATH`, `STORE_PASSWORD`, sama `KEY_PASSWORD`.
-
-keystore tak ada? `packageRelease` langsung gagal.
-
-catatan rilis nyatet APK debug-signed `unimal-one-android-debug-v1.0.0.apk` (27 MB, SHA-256 `e65abd399aa4c33d53ade8f6d82ac13e8481d579344c40cab2e57b40fce811ef`).
-
-apk itu tak ada di repo ini. bukan rilis produksi yang ditandatangani. jangan salah kira ya.
+cemana hasilnya? pas validasi v1.0.0, 19 dari 19 unit test lulus! `:app:lintVitalRelease` hijau semua. build rilis butuh keystore, lewat `KEYSTORE_PATH`, `STORE_PASSWORD`, sama `KEY_PASSWORD`. keystore tak ada? `packageRelease` langsung gagal. catatan rilis nyatet APK debug-signed `unimal-one-android-debug-v1.0.0.apk` (27 MB, SHA-256 `e65abd399aa4c33d53ade8f6d82ac13e8481d579344c40cab2e57b40fce811ef`). apk itu tak ada di repo ini, bukan rilis produksi yang ditandatangani. jan salah kira ya.
 
 <details>
 <summary>isi direktori</summary>
@@ -243,28 +183,16 @@ dist/release-notes/              catatan rilis
 | `app/src/main/res/xml/network_security_config.xml` | cleartext global mati. satu pengecualian sempit buat `portal.unimal.ac.id` |
 | `app/src/main/res/xml/data_extraction_rules.xml` | database, shared preferences, `no_backup/`, `datastore/`, dan `downloads/` dikecualikan dari backup cloud dan transfer perangkat |
 
-alasan tiap izin kutulis satu-satu di `app/src/main/AndroidManifest.xml`.
-
-yang harian-harian boleh tengok [panduan Android](docs/user-guide/android.md).
+alasan tiap izin kutulis satu-satu di `app/src/main/AndroidManifest.xml`, yang harian-harian boleh tengok [panduan Android](docs/user-guide/android.md).
 
 </details>
 
 <details>
 <summary>edit bersama agen</summary>
 
-aturan header lisensi Apache-2.0, catatan dev di berkas sumber, sama isolasi data contoh sintetis ada di [AGENTS.md](AGENTS.md).
+aturan header lisensi Apache-2.0, catatan dev di berkas sumber, sama isolasi data contoh sintetis ada di [AGENTS.md](AGENTS.md). ada agen yang mau ngedit repo ini? baca dulu [.agents/skills/repo-readme/SKILL.md](.agents/skills/repo-readme/SKILL.md). fitur berubah atau arsitektur berubah? README sama diagramnya ikut berubah di PR yang sama. perubahan kecil di kode? tak usah ngusik README.
 
-ada agen yang mau ngedit repo ini? baca dulu [.agents/skills/repo-readme/SKILL.md](.agents/skills/repo-readme/SKILL.md).
-
-fitur berubah atau arsitektur berubah? README sama diagramnya ikut berubah di PR yang sama.
-
-perubahan kecil di kode? tak usah ngusik README.
-
-workflow [readme-guard.yml](.github/workflows/readme-guard.yml) ngecek XML SVG sama batas ukurannya.
-
-`prefers-reduced-motion`, `transform-box`, tautan relatif, sama markup gambar di dalam `<p>` juga dicek.
-
-peringatan nadanya cuma saran aja. nggak ngeblokir apa-apa.
+workflow [readme-guard.yml](.github/workflows/readme-guard.yml) ngecek XML SVG sama batas ukurannya, `prefers-reduced-motion`, `transform-box`, tautan relatif, sama markup gambar di dalam `<p>` juga dicek. peringatan nadanya cuma saran aja, nggak ngeblokir apa-apa.
 
 </details>
 
@@ -281,11 +209,7 @@ Atribusi data RAMA. Public metadata fetched directly by the user device from RAM
 
 ## yang belum beres
 
-tiga hal ini sampek sekarang masih tak beres di v1.0.0.
-
-kutulis terbuka aja dari awal. nggak usah ditutup-tutupin.
-
-payah kali ujungnya, bah.
+tiga hal ini sampek sekarang masih tak beres di v1.0.0, kutulis terbuka aja dari awal, nggak usah ditutup-tutupin. payah kali ujungnya, bah.
 
 <details>
 <summary>rincian yang belum beres</summary>
@@ -304,10 +228,6 @@ payah kali ujungnya, bah.
   </picture>
 </p>
 
-udah, segitu aja.
-
-yang belum beres udah kutulis di atas. gada yang kusembunyiin.
-
-datanya udah di hp. wifi mati? tak masalah.
+udah lah, segitu aja. yang belum beres udah kutulis di atas, gada yang kusembunyiin. datanya udah di hp, wifi mati? tak masalah.
 
 [Apache-2.0](LICENSE) · [NOTICE](NOTICE) · [catatan rilis v1.0.0](dist/release-notes/v1.0.0.md)
