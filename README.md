@@ -7,7 +7,7 @@
 </p>
 
 <p align="center">
-  <a href="#ini-aplikasi-apa">aplikasi ini</a> · <a href="#fiturnya-ada-apa-aja">fiturnya</a> · <a href="#soal-keamanan-dan-privasi">keamanan</a> · <a href="#rakit-sendiri">build</a> · <a href="#yang-belum-beres">yang kurang</a>
+  <a href="#ini-aplikasi-apa">aplikasi ini</a> · <a href="#soal-keamanan-dan-privasi">keamanan</a> · <a href="#rakit-sendiri">build</a> · <a href="#yang-belum-beres">yang kurang</a>
 </p>
 
 <p align="center">
@@ -50,50 +50,6 @@ ditariknya pelan-pelan, satu-satu, halaman per halaman. putus di tengah? lanjut 
 
 soal parsernya cak tengok aja [overview arsitektur](docs/architecture/overview.md), [alur data](docs/architecture/data-flow.md), sama [skema RAMA](docs/data-model/rama-schema.md). lengkapnya di sana.
 
-## fiturnya ada apa aja
-
-fiturnya kubuat di tabel bawah ini, satu baris satu urusan. kau mau ngecek satu-satu? kodenya ada, tinggal buka aja.
-
-| bagian | yang dikerjakan | catatan teknis |
-| --- | --- | --- |
-| RAMA | `uketd_dc` ditarik, `oai_dc` cadangan. judul, penulis, prodi dirapiin. `setSpec` didekode beneran | `rdf` ditolak. checkpoint pakai datestamp sama `resumptionToken` |
-| pencarian dan sitasi | dari HP aja, pakai FTS5. tak ada FTS5? FTS4 atau LIKE. bookmark lokal. ekspor ke RIS, BibTeX, CSV | PDF pakai `PdfRenderer`. DOCX diekstrak, ada batas ukurannya |
-| portal akademik | HTTPS dulu. HTTP belakangan, kalau udah setuju. alamat privat sama loopback ditolak. redirect juga diperiksa | selector masih `UNVERIFIED_DEFAULT` di `portal_selectors.toml`. impor TOML maks 256 KB. Custom Tabs ada |
-| alat akademik | IPS IPK dihitung. what-if ada, buat ngintip skenario. retake `HIGHEST` atau `LATEST`. jadwal wajib jam valid. tak bisa ngarang | pengingat lewat `WorkManager`. HP nyala lagi? `BootRescheduleReceiver` ngejadwalin ulang |
-| pemindai | barcode sama teks pakai ML Kit. motret langsung oke. pilih gambar juga oke | kamera opsional di manifest (`android:required="false"`) |
-| asisten riset | AI cuma baca data akademik publik. NIM sama PII? tak ikut. titik | Firebase AI Logic, Google Search Grounding (`gemini-helium`). Deep Thinking `gemini-4-carbon` (`ThinkingLevel.HIGH`). mode cepat `gemini-3.5-flash-lite`. tanpa Firestore, tanpa Auth |
-| antarmuka | Kotlin sama Jetpack Compose Material 3. tema terang, gelap, AMOLED ada. bahasa ganti pas lagi jalan, Indonesia Inggris | token visual ada di [DESIGN.md](DESIGN.md) |
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/katalog-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset=".github/assets/katalog-light.svg">
-    <img src=".github/assets/katalog-light.svg" alt="Enam kartu katalog pastel untuk RAMA, Portal Akademik, pencarian dan sitasi, alat akademik, pemindai, dan asisten riset" width="680">
-  </picture>
-</p>
-
-<p align="center"><sub>enam kartu. enam urusan. lagi nyari yang mana? tunjuk aja.</sub></p>
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/kompas-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset=".github/assets/kompas-light.svg">
-    <img src=".github/assets/kompas-light.svg" alt="Kompas riset dengan jarum berayun dan empat arah jurnal, open data, RSS, dan peta riset" width="700">
-  </picture>
-</p>
-
-<p align="center"><sub>empat jalan masuknya di sini. Jurnal, Open Data, RSS, sama Peta Riset.</sub></p>
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/laci-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset=".github/assets/laci-light.svg">
-    <img src=".github/assets/laci-light.svg" alt="Bingkai HP berisi delapan ikon jalan pintas RAMA, Portal, Jadwal, IPK, Pindai, Bookmark, Sitasi, dan Asisten" width="620">
-  </picture>
-</p>
-
-<p align="center"><sub>layar depannya gini, wak. delapan pintasan. semua yang harian.</sub></p>
-
 ## soal keamanan dan privasi
 
 data keluar hp cuma dua jalan, bujang. portal sama ai. dua-duanya harus izin dulu, belum diizinin ya belum ngirim apa-apa loh.
@@ -132,16 +88,6 @@ tabel ini nyatet semuanya, apa adanya.
 | lisensi | Apache-2.0. dependensi pihak ketiga dan atribusi data RAMA tercantum di [NOTICE](NOTICE) |
 
 pengecualian portalnya pun baru jalan kalau HTTPS gagal dan udah dikasih izin, selebihnya kubahas di [privasi](docs/security/privacy.md) sama [threat model](docs/security/threat-model.md).
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/relwaktu-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset=".github/assets/relwaktu-light.svg">
-    <img src=".github/assets/relwaktu-light.svg" alt="Linimasa pengingat kelas dari jam yang tercatat, WorkManager, HP menyala lagi, sampai kelas dimulai" width="640">
-  </picture>
-</p>
-
-<p align="center"><sub>jalannya gini. jam dicatat, terus dijadwalkan. hp mati nyala lagi pun, dibenerin.</sub></p>
 
 ## rakit sendiri
 
