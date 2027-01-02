@@ -1,27 +1,18 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/hero-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset=".github/assets/hero-light.svg">
-    <img src=".github/assets/hero-light.svg" alt="Unimal One, aplikasi Android pendamping mahasiswa Universitas Malikussaleh" width="720">
-  </picture>
-</p>
-
-<p align="center">
   <a href="#ini-aplikasi-apa">aplikasi ini</a> · <a href="#soal-keamanan-dan-privasi">keamanan</a> · <a href="#rakit-sendiri">build</a> · <a href="#yang-belum-beres">yang kurang</a>
 </p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/lisensi-Apache--2.0-43785D?style=flat-square" alt="Lisensi Apache-2.0" height="20">
   <img src="https://img.shields.io/badge/Android-minSdk%2024%20%7C%20arm64--v8a-544E42?style=flat-square" alt="Android minSdk 24 dan arm64-v8a" height="20">
-  <img src="https://img.shields.io/badge/Kotlin-100%25%20%7C%20Compose%20M3-544E42?style=flat-square" alt="100% Kotlin dan Compose Material 3" height="20">
   <img src="https://img.shields.io/badge/versi-1.1.0-43785D?style=flat-square" alt="Versi 1.1.0" height="20">
 </p>
 
 ## ini aplikasi apa
 
-woi bujang, cak lah ko tengok ini. wifi kos mati lagi, bapakmu, deadline mepet-mepetnya. santai aja, datanya udah di hp semua, tetap kubuka. bukan kuiklanin ini loh, memang gitu keadaannya. gausa nunggu sinyal, gausa ngulang dari nol.
+woi bujang, cak lah ko tengok ini. wifi kos mati lagi, bapakmu, sialan kali, deadline mepet-mepetnya. santai aja, datanya udah di hp semua, tetap kubuka. bukan kuiklanin ini loh, memang gitu keadaannya. gausa nunggu sinyal, gausa ngulang dari nol.
 
-soal NIM awas ya. itu yang paling kujaga, jan sampek bocor, bodat lah nanti. mau ngirim apa pun keluar, izin dulu, ke AI pun sama.
+soal NIM awas ya. itu yang paling kujaga, jan sampek bocor, bodat lah nanti, kampret kali kalo sampek keluar. mau ngirim apa pun keluar, izin dulu, ke AI pun sama.
 
 > [!IMPORTANT]
 > unimal one ini aplikasi pendamping buat mahasiswa Unimal, tapi bukan resmi. kubangun sendiri, independen, nggak berafiliasi sama Universitas Malikussaleh atau unit pengelola kampus mana pun. nggak dikelola mereka, nggak mewakili mereka juga.
@@ -34,45 +25,18 @@ soal NIM awas ya. itu yang paling kujaga, jan sampek bocor, bodat lah nanti. mau
   </picture>
 </p>
 
-<p align="center"><sub>gedung kampusnya. isi RAMA-nya di bawah.</sub></p>
+<p align="center"><sub>gedung kampusnya. udah, itu aja.</sub></p>
 
-ditariknya pelan-pelan, satu-satu, halaman per halaman. putus di tengah? lanjut aja dari situ, gausa ngulang dari pertama. palak kali rasanya!
+putus di tengah jalan? bangsat kali rasanya. kusambung lagi nanti aja, gausa dipaksa ngulang dari awal.
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/arch-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset=".github/assets/arch-light.svg">
-    <img src=".github/assets/arch-light.svg" alt="Alur vertikal OAI-PMH 2.0 dari atas ke bawah lewat OkHttp TLS, OaiXmlParser, Room FTS5, pencarian offline, hingga ekspor sitasi dan aset lokal" width="660">
-  </picture>
-</p>
-
-<p align="center"><sub>ditarik pelan-pelan dari kampus, jatuhnya ke hp. dicari offline? bisa kali.</sub></p>
-
-soal parsernya cak tengok aja [overview arsitektur](docs/architecture/overview.md), [alur data](docs/architecture/data-flow.md), sama [skema RAMA](docs/data-model/rama-schema.md). lengkapnya di sana.
+soal parsernya cak tengok aja [overview arsitektur](docs/architecture/overview.md), [alur data](docs/architecture/data-flow.md), sama [skema RAMA](docs/data-model/rama-schema.md). lengkapnya di sana. gausa kubahas di sini, semak kali kalo dijelasin panjang-panjang.
 
 ## soal keamanan dan privasi
 
-data keluar hp cuma dua jalan, bujang. portal sama ai. dua-duanya harus izin dulu, belum diizinin ya belum ngirim apa-apa loh.
+soal data keluar, bujang, itu yang paling kubikin ribet sendiri. izin dulu, jan asal ngirim. selebihnya kutulis di tabel sama dokumen di bawah, gausa dibahas di sini.
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/flow-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset=".github/assets/flow-light.svg">
-    <img src=".github/assets/flow-light.svg" alt="Jalur Portal HTTPS-first dengan persetujuan HTTP, dan jalur AI publik dengan pemeriksaan PII sebelum prompt meninggalkan perangkat" width="660">
-  </picture>
-</p>
-
-tabel ini nyatet semuanya, apa adanya.
-
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/zona-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset=".github/assets/zona-light.svg">
-    <img src=".github/assets/zona-light.svg" alt="Diagram tiga bagian data, permintaan Portal dan RAMA di atas, pemeriksaan HTTPS dan PII di tengah, dan penyimpanan di perangkat di bawah" width="660">
-  </picture>
-</p>
-
-<p align="center"><sub>tiga lapis. atas narik data, tengah ngecek izin, bawah nyimpen di hp.</sub></p>
+  tabel ini nyatet semuanya, apa adanya.
 
 | hal | yang tercatat |
 | --- | --- |
@@ -98,7 +62,7 @@ ko mau rakit sendiri, bujang? silakan banget, yang dibutuhin cuma JDK, Android S
 ./gradlew :app:assembleRelease
 ```
 
-cemana hasilnya? 19 dari 19 unit test lulus! lint hijau semua. keystore tak ada? bodat, gagal build rilisnya. apk yang kecatet cuma debug-signed, bukan rilis resmi. jan salah kira ya.
+cemana hasilnya? 19 dari 19 unit test lulus, lint pun hijau. keystore tak ada? keparat, gagal build rilisnya. apk yang kecatet cuma debug-signed, bukan rilis resmi. jan salah kira ya.
 
 <details>
 <summary>isi direktori</summary>
@@ -136,7 +100,7 @@ alasan tiap izin kutulis satu-satu di `app/src/main/AndroidManifest.xml`, yang h
 <details>
 <summary>edit bersama agen</summary>
 
-aturan mainnya ada di [AGENTS.md](AGENTS.md). ada agen yang mau ngedit repo ini? baca dulu [.agents/skills/repo-readme/SKILL.md](.agents/skills/repo-readme/SKILL.md). fitur berubah? README sama diagramnya ikut berubah di PR yang sama. perubahan kecil di kode? tak usah ngusik README.
+aturan mainnya ada di [AGENTS.md](AGENTS.md). ada agen yang mau ngedit repo ini? baca dulu [.agents/skills/repo-readme/SKILL.md](.agents/skills/repo-readme/SKILL.md). fitur berubah? panduan pengguna sama catatan rilisnya ikut berubah di PR yang sama. perubahan kecil di kode? tak usah ngusik README.
 
 workflow [readme-guard.yml](.github/workflows/readme-guard.yml) ngecek svg sama tautan di readme ini. peringatan nadanya cuma saran aja, nggak ngeblokir apa-apa.
 
@@ -155,12 +119,12 @@ Atribusi data RAMA. Public metadata fetched directly by the user device from RAM
 
 ## yang belum beres
 
-bodatnya, ada tiga hal, bujang, yang sampek sekarang masih tak beres di v1.0.0. kubilang dari awal aja ya biar nggak kaget, kutulis terbuka, nggak usah ditutup-tutupin. payah kali ujungnya, bah.
+bodatnya, paok kali, ada tiga hal, bujang, yang sampek sekarang masih tak beres di v1.0.0. kubilang dari awal aja ya biar nggak kaget, kutulis terbuka, nggak usah ditutup-tutupin. payah kali ujungnya, bah.
 
 <details>
 <summary>rincian yang belum beres</summary>
 
-1. **selector portal belum terverifikasi.** profil bawaannya masih `UNVERIFIED_DEFAULT`. soalnya sampel HTML habis login belum pernah ada. kubikin data contoh buat nutupinnya, terus ngarang selektornya? nggak lah. yang bisa dipakai sekarang ada empat. HTTPS langsung. HTTP kalau memang perlu dan udah setuju. impor profil TOML yang udah divalidasi. custom tabs.
+1. **selector portal belum terverifikasi.** profil bawaannya masih `UNVERIFIED_DEFAULT`. soalnya sampel HTML habis login belum pernah ada. kubikin data contoh buat nutupinnya, terus ngarang selektornya? nggak lah. jalannya sekarang biar panduan yang cerita, di sini gausa kubahas.
 2. **keystore rilis tak ada di sandbox.** build produksi yang ditandatangani pun belum pernah dibuat. yang kecatet di v1.0.0 cuma APK debug-signed. itu bukan rilis resmi ya. jangan salah kira.
 3. **belum diuji di perangkat fisik.** validasi v1.0.0 isinya unit test, kompilasi, `lintVitalRelease`, sama verifikasi tanda tangan APK. segitu dulu yang udah jalan. uji jaringan langsung? belum. HP ARM64 beneran? belum pernah.
 
